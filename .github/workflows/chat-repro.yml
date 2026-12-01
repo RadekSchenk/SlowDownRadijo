@@ -14,7 +14,7 @@ on:
 jobs:
   repro:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -38,7 +38,7 @@ jobs:
               if "iOS" not in runtime:
                   continue
               major = version(runtime)[0]
-              phones = [d for d in data[runtime] if d["name"].startswith("iPhone") and "Pro" in d["name"] and "Max" not in d["name"]] or [d for d in data[runtime] if d["name"].startswith("iPhone")]
+              phones = [d for d in data[runtime] if d["name"].startswith("iPhone") and "Pro Max" in d["name"]] or [d for d in data[runtime] if d["name"].startswith("iPhone")]
               if phones and major not in picked:
                   picked[major] = phones[0]
           ids = [picked[m]["udid"] for m in sorted(picked, reverse=True)][:2]

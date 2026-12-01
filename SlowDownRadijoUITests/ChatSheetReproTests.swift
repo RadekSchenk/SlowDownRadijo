@@ -44,6 +44,55 @@ final class ChatSheetReproTests: XCTestCase {
         report(app, "scrolled down")
     }
 
+    /// The app stays open while the show on air changes (as on Pufaz's
+    /// phone): the sheet is opened before the change and after it.
+    func testChatSheetAcrossShowChange() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-autoplayEnabled", "NO", "-statsDryRun", "YES", "-app.language", "cs"]
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.0"].waitForExistence(timeout: 60))
+        sleep(6)
+        openSheet(app)
+        let before = subtitle(app)
+        capture(app, "A before \(before)")
+        report(app, "A before")
+        closeSheet(app)
+        // Up to 70 minutes for the next show.
+        var after = before
+        for _ in 0..<14 {
+            sleep(300)
+            openSheet(app)
+            after = subtitle(app)
+            capture(app, "B poll \(after)")
+            if after != before { break }
+            closeSheet(app)
+        }
+        report(app, "B changed")
+        closeSheet(app)
+        sleep(120)
+        openSheet(app)
+        capture(app, "C 2 min after change")
+        report(app, "C after")
+    }
+
+    private func openSheet(_ app: XCUIApplication) {
+        let open = app.buttons["chat.open"]
+        for _ in 0..<6 where !(open.exists && open.isHittable) { app.swipeUp() }
+        open.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.1)).tap()
+        sleep(3)
+    }
+
+    private func closeSheet(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 700)))
+        sleep(2)
+    }
+
+    /// The sheet header's "Show · Host" line.
+    private func subtitle(_ app: XCUIApplication) -> String {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS ' · '")).firstMatch.label
+    }
+
     /// Prints the texts in the window with their frames: are message rows
     /// there, and are they on screen?
     private func report(_ app: XCUIApplication, _ step: String) {
