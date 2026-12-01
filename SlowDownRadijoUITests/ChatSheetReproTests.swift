@@ -17,8 +17,13 @@ final class ChatSheetReproTests: XCTestCase {
         for _ in 0..<6 where !(open.exists && open.isHittable) { app.swipeUp() }
         capture(app, "0 home")
         XCTAssertTrue(open.waitForExistence(timeout: 10), "no chat card\n\(app.debugDescription)")
-        open.tap()
+        print("open frame", open.frame)
+        open.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.1)).tap()
         sleep(3)
+        if !app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Napiš'")).firstMatch.exists {
+            app.staticTexts["Chat"].firstMatch.tap()
+            sleep(3)
+        }
         capture(app, "1 sheet opened")
         report(app, "opened")
 
@@ -50,8 +55,12 @@ final class ChatSheetReproTests: XCTestCase {
             let on = screen.intersects(f) ? "on " : "OFF"
             lines.append("[repro \(step)] \(on) y=\(Int(f.minY)) h=\(Int(f.height)) \(t.label.prefix(60))")
         }
-        print("[repro \(step)] screen \(screen), \(texts.count) texts")
-        print(lines.joined(separator: "\n"))
+        let text = "[repro \(step)] screen \(screen), \(texts.count) texts\n" + lines.joined(separator: "\n")
+            + "\n\n" + app.debugDescription
+        let attachment = XCTAttachment(string: text)
+        attachment.name = "report \(step)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {

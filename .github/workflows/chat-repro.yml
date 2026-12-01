@@ -90,6 +90,10 @@ jobs:
                   for att in test.get("attachments", []):
                       name = att.get("suggestedHumanReadableName", "")
                       path = os.path.join(folder, att["exportedFileName"])
+                      if path.endswith(".txt"):
+                          print(f"===== TEXT {name}")
+                          print(open(path).read()[:20000])
+                          continue
                       if not path.endswith(".png"):
                           continue
                       jpg = path[:-4] + ".jpg"
