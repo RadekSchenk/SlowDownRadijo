@@ -10,7 +10,7 @@ pražského času.
 |---|---|---|
 | Sněžení v záhlaví (za mrakem, mizí před přehrávačem) a ozdoba na „O“ v logu | ✅ | ✅ |
 | Přepínač Nastavení → Zimní vzhled (jen v sezóně; volba platí i do dalších let) | ✅ | ✅ |
-| Zimní splash (noc, sněžení, ozdoba na niti) při prvním spuštění dne, ~1,5 s | ✅ | – (Android nemá vlastní splash; systémový ukazuje ikonu aplikace) |
+| Zimní splash (noc, sněžení, ozdoba na niti) při každém spuštění (v 1.4 jen při prvním spuštění dne), ~1,5 s | ✅ | – (Android nemá vlastní splash; systémový ukazuje ikonu aplikace) |
 | Přání „Klidné svátky přeje Slow Down Rádijo“ na splashi 24.–26. 12. | ✅ | – |
 
 Logika: `WinterSeason.swift` a `android/.../winter/WinterSeason.kt` (unit

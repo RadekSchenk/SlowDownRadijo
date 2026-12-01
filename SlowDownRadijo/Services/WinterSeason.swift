@@ -2,9 +2,8 @@ import Foundation
 
 /// "Zimní vzhled" (Figma "Advent ❄︎", docs/winter.md): from the first
 /// Sunday of Advent to Epiphany (6 January, inclusive) the home header
-/// snows and the logo's sun hangs as a Christmas bauble, and the first
-/// launch of each day gets a winter splash — with a short wish on
-/// 24–26 December. Dates are Prague's. The listener can turn it off in
+/// snows and the logo's sun hangs as a Christmas bauble, and every
+/// launch gets a winter splash — with a short wish on 24–26 December. Dates are Prague's. The listener can turn it off in
 /// Settings, and that choice stays for the following years too.
 ///
 /// The winter app icon is not switched here: iOS would show an alert each
@@ -18,8 +17,6 @@ enum WinterSeason {
     /// `-winterLookChristmasPreview YES`: and as Christmas.
     static let previewKey = "winterLookPreview"
     static let christmasPreviewKey = "winterLookChristmasPreview"
-    /// The day (yyyy-MM-dd) the winter splash was last shown.
-    private static let splashDayKey = "winterSplashLastDay"
 
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -65,16 +62,9 @@ enum WinterSeason {
         defaults.bool(forKey: christmasPreviewKey) || isChristmas(date)
     }
 
-    /// Whether this launch gets the winter splash: the look is on and it
-    /// hasn't been shown today (once a day, so it never gets in the way).
-    /// Marks today as done. A preview shows it every launch.
+    /// Whether this launch gets the winter splash: every launch while the
+    /// look is on (1.4.1; in 1.4 it was the first launch of each day only).
     static func takeSplash(_ date: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
-        guard isOn(date, defaults: defaults) else { return false }
-        if defaults.bool(forKey: previewKey) { return true }
-        let day = calendar.dateComponents([.year, .month, .day], from: date)
-        let key = String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
-        guard defaults.string(forKey: splashDayKey) != key else { return false }
-        defaults.set(key, forKey: splashDayKey)
-        return true
+        isOn(date, defaults: defaults)
     }
 }
