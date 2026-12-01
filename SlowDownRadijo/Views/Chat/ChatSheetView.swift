@@ -395,6 +395,19 @@ struct ChatSheetView: View {
             }
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
+            // `defaultScrollAnchor` alone can open the sheet scrolled past
+            // the last message, on an empty area (the lazy stack guesses the
+            // rows' heights): seen on an iPhone 16 Pro Max with 1.4. Settle
+            // on the newest message once the rows are laid out, unless the
+            // sheet opens on a reply (`focusMessageID`).
+            .onAppear {
+                for delay in [0.0, 0.15, 0.5] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                        guard jumpTarget == nil, !hasJumped else { return }
+                        proxy.scrollTo(Self.bottomID, anchor: .bottom)
+                    }
+                }
+            }
             .overlay(alignment: .bottom) {
                 if !isAtBottom, unseenCount > 0 || hasJumped {
                     Button {
