@@ -163,7 +163,7 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | `show_opened` | otevřená stránka pořadu (z programu nebo z právě hrajícího pořadu) | `show_id` |
 | `host_opened` | otevřený profil moderátora | `host_id` |
 | `screen_viewed` | Menu → O rádiu | `screen`: `about` |
-| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; `stream_copied` (zkopírovaná adresa streamu); z profilu moderátora `host_instagram`, `host_youtube`, `host_mixcloud`, `host_soundcloud`; z O rádiu `about_email`, `about_phone`, `partner` |
+| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; z profilu moderátora `host_instagram`, `host_youtube`, `host_mixcloud`, `host_soundcloud`; z O rádiu `about_email`, `about_phone`, `partner` |
 
 | otázka | jak |
 |---|---|

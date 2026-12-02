@@ -683,10 +683,6 @@
     <string name="listenLinkWeb">Web</string>
     <string name="listenLinkApp">App</string>
     <string name="listenLinkStation">Station</string>
-    <string name="listenStreamTitle">Stream address</string>
-    <string name="listenStreamText">For your own player or an internet radio.</string>
-    <string name="listenCopy">Copy</string>
-    <string name="listenCopied">Stream address copied</string>
     <string name="listenTransmittersTitle">Transmitters</string>
     <string name="showWhenTitle">When it\'s on</string>
     <string name="showHostsTitle">Who\'s behind it</string>

@@ -683,10 +683,6 @@
     <string name="listenLinkWeb">Web</string>
     <string name="listenLinkApp">Aplikace</string>
     <string name="listenLinkStation">Stanice</string>
-    <string name="listenStreamTitle">Adresa streamu</string>
-    <string name="listenStreamText">Pro vlastní přehrávač nebo internetové rádio.</string>
-    <string name="listenCopy">Kopírovat</string>
-    <string name="listenCopied">Adresa streamu je zkopírovaná</string>
     <string name="listenTransmittersTitle">Vysílače</string>
     <string name="showWhenTitle">Kdy hraje</string>
     <string name="showHostsTitle">Kdo ho dělá</string>

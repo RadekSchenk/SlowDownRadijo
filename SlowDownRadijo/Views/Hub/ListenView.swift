@@ -7,8 +7,7 @@ import SwiftUI
 ///
 /// Store rules: links only to the station's own pages on other services
 /// (no other app store, no other platform named); the car text names
-/// CarPlay here and Android Auto on Android. The stream address is only
-/// copied, not opened.
+/// CarPlay here and Android Auto on Android.
 struct ListenView: View {
     @ObservedObject private var loc = LocalizationManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -31,7 +30,6 @@ struct ListenView: View {
                 section(L10n.listenHomeTitle, icon: "tv.fill", text: L10n.listenHomeText)
 
                 links
-                stream
             }
             .padding(.horizontal, 20)
             .padding(.top, 20)
@@ -92,46 +90,6 @@ struct ListenView: View {
             ListDivider()
         }
     }
-
-    private var stream: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-            Text(L10n.listenStreamTitle)
-                .font(Theme.Typography.Heading.section)
-                .foregroundStyle(Theme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Text(L10n.listenStreamText)
-                .font(Theme.Typography.Copy.body)
-                .foregroundStyle(Theme.mutedText)
-            HStack(spacing: 12) {
-                Text(ListenLink.streamAddress)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .textSelection(.enabled)
-                Spacer(minLength: 0)
-                Button {
-                    UIPasteboard.general.string = ListenLink.streamAddress
-                    Analytics.shared.track(.linkOpened(target: "stream_copied"))
-                    UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-                    ToastCenter.shared.show(.init(systemImage: "doc.on.doc", message: L10n.listenCopied))
-                } label: {
-                    Label(L10n.listenCopy, systemImage: "doc.on.doc")
-                        .font(Theme.Typography.Copy.link)
-                        .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 12)
-                        .frame(height: 36)
-                        .background(Theme.statsCardRaised, in: Capsule())
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.leading, 14)
-            .padding(.trailing, 6)
-            .frame(minHeight: 48)
-            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .padding(.top, Theme.Spacing.sm)
-    }
 }
 
 /// The places that carry the stream, in the order of the web page.
@@ -169,8 +127,6 @@ struct ListenLink: Identifiable {
         ListenLink(id: "radiohub", title: "Radiohub", kind: .web, icon: "globe",
                    url: URL(string: "https://radiohub.cz/radio/slow-down-radijo")!),
     ]
-
-    static let streamAddress = "http://icecast9.play.cz/slowdown.mp3"
 }
 
 /// A DAB+ transmitter on the coverage map; `x`, `y` relative to the image

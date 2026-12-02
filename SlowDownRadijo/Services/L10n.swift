@@ -5009,34 +5009,6 @@ extension L10n {
         }
     }
 
-    static var listenStreamTitle: String {
-        switch lang {
-        case .cs: return "Adresa streamu"
-        case .en: return "Stream address"
-        }
-    }
-
-    static var listenStreamText: String {
-        switch lang {
-        case .cs: return "Pro vlastní přehrávač nebo internetové rádio."
-        case .en: return "For your own player or an internet radio."
-        }
-    }
-
-    static var listenCopy: String {
-        switch lang {
-        case .cs: return "Kopírovat"
-        case .en: return "Copy"
-        }
-    }
-
-    static var listenCopied: String {
-        switch lang {
-        case .cs: return "Adresa streamu je zkopírovaná"
-        case .en: return "Stream address copied"
-        }
-    }
-
     static var listenTransmittersTitle: String {
         switch lang {
         case .cs: return "Vysílače"

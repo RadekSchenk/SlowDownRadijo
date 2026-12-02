@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.CellTower
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.MusicNote
@@ -51,7 +50,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -62,7 +60,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -88,7 +85,6 @@ data class ListenLink(val id: String, val title: String, val kind: Kind, val ico
             ListenLink("ceskaradiaonline", "Česká rádia online", Kind.WEB, Icons.Rounded.Language, "https://ceskaradiaonline.cz/slow-down/"),
             ListenLink("radiohub", "Radiohub", Kind.WEB, Icons.Rounded.Language, "https://radiohub.cz/radio/slow-down-radijo"),
         )
-        const val STREAM_ADDRESS = "http://icecast9.play.cz/slowdown.mp3"
     }
 }
 
@@ -115,13 +111,11 @@ data class DabTransmitter(val name: String, val x: Float, val y: Float) {
  * Menu → "Jak nás pustit" (1.5), as `ListenView.swift`: the web page
  * slowdownradijo.cz/jak-si-nas-pustit as a screen. DAB+ with the coverage map and its
  * transmitters, the car (Android Auto here, CarPlay on iOS), home devices, the other
- * services that carry the stream, and the stream address to copy.
+ * services that carry the stream.
  */
 @Composable
 fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
-    val haptics = LocalHapticFeedback.current
     Column(
         Modifier
             .fillMaxSize()
@@ -158,39 +152,6 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
                 }
             }
             ListDivider()
-        }
-
-        Column(Modifier.padding(top = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
-            Text(stringResource(R.string.listenStreamTitle), style = Theme.Typography.Heading.section, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.listenStreamText), style = Theme.Typography.Copy.body, color = Theme.mutedText)
-            val copied = stringResource(R.string.listenCopied)
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.statsCard, RoundedCornerShape(12.dp)).padding(start = 14.dp, end = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    ListenLink.STREAM_ADDRESS, style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.textPrimary,
-                    maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f),
-                )
-                Row(
-                    Modifier
-                        .height(36.dp)
-                        .clip(CircleShape)
-                        .background(Theme.statsCardRaised)
-                        .clickable(role = Role.Button) {
-                            clipboard.setText(AnnotatedString(ListenLink.STREAM_ADDRESS))
-                            onLinkOpened("stream_copied")
-                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            ToastCenter.show(ToastCenter.Toast(Icons.Rounded.ContentCopy, copied))
-                        }
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(Icons.Rounded.ContentCopy, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.listenCopy), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
-                }
-            }
         }
     }
 }
