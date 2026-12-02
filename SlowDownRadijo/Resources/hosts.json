@@ -1,0 +1,452 @@
+{
+  "_comment": "Texts for the show detail and host pages (1.5): written for the apps from slowdownradijo.cz (shows, members), edited to the same length and tone. Times come from schedule.json, not from here. Shared by iOS and Android (Android copies it as an asset).",
+  "hosts": [
+    {
+      "id": "dj-pufaz",
+      "name": "DJ Pufaz",
+      "imageName": "HostDjPufaz",
+      "role": {
+        "cs": "DJ a spoluzakladatel rádia",
+        "en": "DJ and co-founder of the station"
+      },
+      "bio": {
+        "cs": "Za gramofony stojí od roku 2000 a léta patřil k partě kolem časopisu BBarák a festivalu Hip Hop Kemp. V roce 2006 založil web cream.cz o black music a později label Cream Sound. S Jarem Cossigou založil Slow Down Rádijo, které začalo vysílat 7. října 2024.",
+        "en": "He has been behind the decks since 2000 and spent years with the crew around BBarák magazine and the Hip Hop Kemp festival. In 2006 he started cream.cz, a site about black music, and later the Cream Sound label. With Jaro Cossiga he founded Slow Down Rádijo, on air since 7 October 2024."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/djpufaz/"
+        },
+        {
+          "kind": "youtube",
+          "url": "https://www.youtube.com/@creamcz"
+        },
+        {
+          "kind": "soundcloud",
+          "url": "https://soundcloud.com/cream-cz"
+        }
+      ]
+    },
+    {
+      "id": "jaro-cossiga",
+      "name": "Jaro Cossiga",
+      "imageName": "HostJaroCossiga",
+      "role": {
+        "cs": "Beatboxer, DJ a spoluzakladatel rádia",
+        "en": "Beatboxer, DJ and co-founder of the station"
+      },
+      "bio": {
+        "cs": "Beatboxer, beatmaker, moderátor a zvukař, na scéně od roku 2000. Se svou formací Beatburger Band je vicemistrem světa, předskakoval Snoopu Doggovi i 50 Centovi a moderoval první ročníky Hip Hop Kempu. S DJ Pufazem založil Slow Down Rádijo.",
+        "en": "Beatboxer, beatmaker, host and sound engineer, active since 2000. With his Beatburger Band he is a world vice-champion; he has opened for Snoop Dogg and 50 Cent and hosted the first Hip Hop Kemp festivals. With DJ Pufaz he founded Slow Down Rádijo."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/jarocossiga/"
+        }
+      ]
+    },
+    {
+      "id": "chuck-diesal",
+      "name": "Chuck Diesal",
+      "imageName": "HostChuckDiesal",
+      "role": {
+        "cs": "DJ",
+        "en": "DJ"
+      },
+      "bio": {
+        "cs": "Hrdý rodák z Chicaga, který se před lety usadil v Praze a pořád piluje své „čau people“. V pořadu Africa Incorporated vybírá black music z celého světa.",
+        "en": "A proud Chicago native who settled in Prague a few years ago and is still polishing his „Čau people“. In Africa Incorporated he picks black music from all over the world."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/cdiesal/"
+        }
+      ]
+    },
+    {
+      "id": "c-monts",
+      "name": "C. Monts",
+      "imageName": "HostCMonts",
+      "role": {
+        "cs": "Blogger, novinář a DJ",
+        "en": "Blogger, journalist and DJ"
+      },
+      "bio": {
+        "cs": "Brit jak poleno, který už dlouhé roky žije v Praze. Blogger, novinář, moderátor a DJ, jehož hlas jsi mohl slyšet i na jiných rádiích.",
+        "en": "As British as they come, he has lived in Prague for many years. A blogger, journalist, presenter and DJ whose voice you may know from other stations."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/sashaflamingo/"
+        }
+      ]
+    },
+    {
+      "id": "patrik-gabriel",
+      "name": "Patrik Gabriel",
+      "imageName": "HostPatrikGabriel",
+      "role": {
+        "cs": "Skejťák a moderátor",
+        "en": "Skater and host"
+      },
+      "bio": {
+        "cs": "Skejťák, který v pořadu Grind Time ukazuje skateboarding zevnitř. Spolu s DJ Pufazem mluví o skatu, hudbě a všem, co k nim patří.",
+        "en": "A skater who shows skateboarding from the inside in Grind Time. Together with DJ Pufaz he talks about skating, music and everything around them."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/patrikgabriel_/"
+        }
+      ]
+    },
+    {
+      "id": "dj-aphect",
+      "name": "DJ Aphect",
+      "imageName": "HostDjAphect",
+      "role": {
+        "cs": "DJ",
+        "en": "DJ"
+      },
+      "bio": {
+        "cs": "Za DJským pultem od roku 1998, kdy poprvé okusil atmosféru pražských klubů a barů. Vyrůstal v jazzové rodině a v pořadu Like it Slow spojuje tuhle lásku s jižanským Dirty South rapem.",
+        "en": "Behind the decks since 1998, when he first tasted the atmosphere of Prague's clubs and bars. He grew up in a jazz family, and in Like it Slow he brings that love together with Dirty South rap."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/djaphect"
+        },
+        {
+          "kind": "mixcloud",
+          "url": "https://www.mixcloud.com/aph01/"
+        },
+        {
+          "kind": "youtube",
+          "url": "https://www.youtube.com/@djaphect"
+        }
+      ]
+    },
+    {
+      "id": "dj-cube-positive",
+      "name": "DJ cube positive",
+      "imageName": "HostDjCubePositive",
+      "role": {
+        "cs": "DJ",
+        "en": "DJ"
+      },
+      "bio": {
+        "cs": "Po čtyřicítce se rozhodl rozjet paralelní kariéru za DJským pultem. Je posedlý novou hudbou, pravidelným rytmem a silnými vokálními i rapovými linkami.",
+        "en": "After turning forty he started a parallel career behind the decks. He is obsessed with new music, a steady rhythm and strong vocal and rap lines."
+      },
+      "links": [
+        {
+          "kind": "mixcloud",
+          "url": "https://www.mixcloud.com/Honza_K/"
+        }
+      ]
+    },
+    {
+      "id": "dj-larose",
+      "name": "DJ LaRose",
+      "imageName": "HostDjLaRose",
+      "role": {
+        "cs": "DJ a rozhlasový moderátor",
+        "en": "DJ and radio host"
+      },
+      "bio": {
+        "cs": "Rodák z New Yorku, který dnes žije v Portlandu, začínal s DJingem v 90. letech v pražském klubu XT3. Vysílal na East Village Radio, WVKR, free103point9 a Freeform Portland, teď i u nás.",
+        "en": "Born in New York and now based in Portland, he started DJing in the '90s at Prague's XT3 club. He has hosted shows on East Village Radio, WVKR, free103point9 and Freeform Portland, and now on Slow Down Rádijo."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/fieldrecord/"
+        }
+      ]
+    },
+    {
+      "id": "fatal-dna",
+      "name": "Fatal DNA",
+      "imageName": null,
+      "role": {
+        "cs": "DJ a vizuální umělec",
+        "en": "DJ and visual artist"
+      },
+      "bio": {
+        "cs": "Pražský DJ a vizuální umělec, za gramofony od roku 2018. Díky eklektickému záběru si umí hrát s náladou a vzít tě na výpravu do světa rytmu.",
+        "en": "A Prague DJ and visual artist, behind the decks since 2018. With his eclectic range he plays with the mood and takes you on a journey into the world of rhythm."
+      },
+      "links": []
+    },
+    {
+      "id": "dj-magic",
+      "name": "DJ Magič",
+      "imageName": null,
+      "role": {
+        "cs": "DJ a sběratel vinylů",
+        "en": "DJ and record digger"
+      },
+      "bio": {
+        "cs": "Diggovat začal u hiphopových samplů, které ho zavedly k přepravkám s jazzem, funkem a soulem. Rok v anglickém Bournemouthu poblíž legendární b-boy crew Second to None mu otevřel svět vinylů a desky sbírá skoro dvacet let.",
+        "en": "His digging started with hip-hop samples that led him to crates of jazz, funk and soul. A year in Bournemouth, close to the legendary b-boy crew Second to None, opened up the world of vinyl, and he has been collecting records for almost twenty years."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/magickej_dj"
+        },
+        {
+          "kind": "youtube",
+          "url": "https://www.youtube.com/@diggintime"
+        }
+      ]
+    },
+    {
+      "id": "bone-constructor",
+      "name": "Bone Constructor",
+      "imageName": "HostBoneConstructor",
+      "role": {
+        "cs": "DJ a producent",
+        "en": "DJ and producer"
+      },
+      "bio": {
+        "cs": "Na hudební scéně se pohybuje proklatě dlouho. Jako DJ léta působil pod jménem Ghonzales, jako producent vydává pod jménem Bone Constructor.",
+        "en": "He has been on the music scene for a very long time. As a DJ he played for years as Ghonzales; as a producer he releases as Bone Constructor."
+      },
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/boneconstructor"
+        }
+      ]
+    },
+    {
+      "id": "dj-poem",
+      "name": "DJ Poem",
+      "imageName": "HostDjPoem",
+      "role": {
+        "cs": "DJ, producent a autor",
+        "en": "DJ, producer and writer"
+      },
+      "bio": {
+        "cs": "Za gramofony od roku 2000, kdy začínal v pražském klubu Wakata. Člen Supreme Diplomats a spoluzakladatel DJ crew Dissillusion vydal řadu mixtapů i vlastní rapové album. Je také autorem sci-fi knihy Trappist-One.",
+        "en": "Behind the decks since 2000, when he started at Prague's Wakata club. A member of Supreme Diplomats and co-founder of the Dissillusion DJ crew, he has released several mixtapes and a rap album of his own. He is also the author of the sci-fi novel Trappist-One."
+      },
+      "links": [
+        {
+          "kind": "mixcloud",
+          "url": "https://www.mixcloud.com/powem"
+        }
+      ]
+    },
+    {
+      "id": "philip-tbc",
+      "name": "Philip TBC",
+      "imageName": "HostPhilipTbc",
+      "role": {
+        "cs": "DJ a producent",
+        "en": "DJ and producer"
+      },
+      "bio": {
+        "cs": "Pražský DJ a producent ze Shadowbox crew. K DJingu se dostal v roce 1998 a jeho stylem je od začátku breakbeat, do živého hraní přidává hiphopové techniky. Pravidelně hraje po Česku a Slovensku.",
+        "en": "A Prague DJ and producer from the Shadowbox crew. He started DJing in 1998 with breakbeat as his style from day one, and brings hip-hop techniques into his live sets. He plays regularly across Czechia and Slovakia."
+      },
+      "links": []
+    },
+    {
+      "id": "don-hoblinon",
+      "name": "Don Hobliňon",
+      "imageName": "HostDonHoblinon",
+      "role": {
+        "cs": "DJ",
+        "en": "DJ"
+      },
+      "bio": null,
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://www.instagram.com/don.hoblinon"
+        }
+      ]
+    }
+  ],
+  "shows": [
+    {
+      "id": "the-best-of-slow-down",
+      "hostIds": [],
+      "about": {
+        "cs": "To nejlepší z toho, co u nás hraje: black music napříč žánry, od soulu a funku přes hip hop po jazz a elektroniku. Bez moderace, jen hudba, která prošla naším pečlivým výběrem.",
+        "en": "The best of what we play: black music across genres, from soul and funk through hip hop to jazz and electronica. No talk, just music that made it through our careful selection."
+      }
+    },
+    {
+      "id": "morning-coffee-s-dj-pufaz",
+      "hostIds": [
+        "dj-pufaz"
+      ],
+      "about": {
+        "cs": "Hudební start do všedního dne s DJ Pufazem. K ranní kávě beaty, soul, funk a novinky, které stojí za to slyšet hned po probuzení.",
+        "en": "A musical start to the working day with DJ Pufaz. Beats, soul, funk and new releases worth hearing right after you wake up, to go with your morning coffee."
+      }
+    },
+    {
+      "id": "beat-brunch-s-jaro-cossiga",
+      "hostIds": [
+        "jaro-cossiga"
+      ],
+      "about": {
+        "cs": "Dopolední mix hip hopu, neo soulu, funku, jazzu a elektroniky plný hudebních rarit, příběhů a hostů. Každý den má své téma: v pondělí novinky, v úterý klasiky black music, ve středu UK sound, ve čtvrtek future funk a v pátek samply a jejich originály.",
+        "en": "A late-morning mix of hip hop, neo soul, funk, jazz and electronica, full of rarities, stories and guests. Each day has its theme: new music on Monday, black music classics on Tuesday, UK sound on Wednesday, future funk on Thursday and samples with their originals on Friday."
+      }
+    },
+    {
+      "id": "show-podle-majkla",
+      "hostIds": [],
+      "about": {
+        "cs": "Vrtulník Michael V. je zpět. Hodina hudby, historek a soutěží pro posluchače, každý všední den s odpolední reprízou.",
+        "en": "Vrtulník Michael V. is back. An hour of music, stories and listener competitions every weekday, repeated in the afternoon."
+      }
+    },
+    {
+      "id": "africa-incorporated-s-chuck-diesal",
+      "hostIds": [
+        "chuck-diesal"
+      ],
+      "about": {
+        "cs": "Cesta do světa black music z celého světa, od afrobeatu přes jazz a soul po reggae. Chuck Diesal vybírá hudbu, která slaví kořeny, rytmy a příběhy Afriky a africké diaspory.",
+        "en": "A journey into black music from around the world, from Afrobeat through jazz and soul to reggae. Chuck Diesal picks music that celebrates the roots, rhythms and stories of Africa and its diaspora."
+      }
+    },
+    {
+      "id": "britsky-state-of-mind",
+      "hostIds": [
+        "c-monts"
+      ],
+      "about": {
+        "cs": "Hodina, která tě vezme do Británie. Provází C. Monts, Brit žijící v Praze, a s ním hudba, jakou umí jen ostrovy.",
+        "en": "An hour that takes you to Britain, with C. Monts, a Brit living in Prague, and the kind of music only the islands make."
+      }
+    },
+    {
+      "id": "bass-time",
+      "hostIds": [
+        "jaro-cossiga"
+      ],
+      "about": {
+        "cs": "Pořad o legendárních basových linkách, jejich hráčích a příbězích, které za nimi stojí. Připravuje kurátor Matěj Grulich, provází Jaro Cossiga.",
+        "en": "A show about legendary bass lines, the players behind them and their stories. Curated by Matěj Grulich, hosted by Jaro Cossiga."
+      }
+    },
+    {
+      "id": "grind-time",
+      "hostIds": [
+        "patrik-gabriel",
+        "dj-pufaz"
+      ],
+      "about": {
+        "cs": "Nejen o skateboardingu. Zevnitř ho ukazuje skejťák Patrik Gabriel, zvenku poslouchá DJ Pufaz. Dvě perspektivy, jedna vášeň, živě.",
+        "en": "Not just about skateboarding. Skater Patrik Gabriel shows it from the inside, DJ Pufaz listens from the outside. Two perspectives, one passion, live."
+      }
+    },
+    {
+      "id": "go-deeper-s-fatal-dna",
+      "hostIds": [
+        "fatal-dna"
+      ],
+      "about": {
+        "cs": "Hodina na zpomalení: pomalé hypnotické basy a vzletné výšky v rytmu downtempa a progresivní elektroniky. Vybírá Fatal DNA.",
+        "en": "An hour to slow down: slow hypnotic bass lines and soaring highs to the rhythm of downtempo and progressive electronica, picked by Fatal DNA."
+      }
+    },
+    {
+      "id": "mixtape-medley-s-dj-poem",
+      "hostIds": [
+        "dj-poem"
+      ],
+      "about": {
+        "cs": "Různorodé mixy DJ Poema, který za gramofony stojí od roku 2000. Každý díl je jiný, spojuje je cit pro plynulý mix.",
+        "en": "Eclectic mixes from DJ Poem, behind the decks since 2000. Every episode is different; what ties them together is a feel for the smooth mix."
+      }
+    },
+    {
+      "id": "kuratorska-selekce-s-philip-tbc",
+      "hostIds": [
+        "philip-tbc"
+      ],
+      "about": {
+        "cs": "Hodina hudby podle Philipa TBC, pražského DJe a producenta ze Shadowbox crew. Breakbeat, hip hop a technika mixu, které se věnuje od roku 1998.",
+        "en": "An hour of music picked by Philip TBC, a Prague DJ and producer from the Shadowbox crew. Breakbeat, hip hop and the craft of mixing he has practised since 1998."
+      }
+    },
+    {
+      "id": "kuratorska-selekce-s-bone-constructor",
+      "hostIds": [
+        "bone-constructor"
+      ],
+      "about": {
+        "cs": "Hodina hudby podle Bone Constructora, veterána scény, který léta hrál jako DJ Ghonzales.",
+        "en": "An hour of music picked by Bone Constructor, a scene veteran who played for years as DJ Ghonzales."
+      }
+    },
+    {
+      "id": "groove-lab-s-don-hoblinon",
+      "hostIds": [
+        "don-hoblinon"
+      ],
+      "about": {
+        "cs": "Laboratoř grooveu: autorská hudební selekce Dona Hobliňona.",
+        "en": "A groove laboratory: an original music selection by Don Hobliňon."
+      }
+    },
+    {
+      "id": "bonus-beats-s-dj-larose",
+      "hostIds": [
+        "dj-larose"
+      ],
+      "about": {
+        "cs": "Hodina s DJ LaRose, newyorským rodákem, který s DJingem začínal v 90. letech v pražském XT3 a dnes vysílá z Portlandu.",
+        "en": "An hour with DJ LaRose, a New Yorker who started DJing in the '90s at Prague's XT3 and now broadcasts from Portland."
+      }
+    },
+    {
+      "id": "like-it-slow-s-dj-aphect",
+      "hostIds": [
+        "dj-aphect"
+      ],
+      "about": {
+        "cs": "Fialová mlha Houstonu a syrovost Memphisu v balení zakouřeného jazzového klubu. DJ Aphect v hodinovém mixu propojuje Dirty South rap se soulem a příběhy ulice.",
+        "en": "Houston's purple haze and Memphis grit, served like a smoky jazz club. In an hour-long mix DJ Aphect weaves Dirty South rap together with soul and street stories."
+      }
+    },
+    {
+      "id": "weekend-aftertaste-s-cube-positive",
+      "hostIds": [
+        "dj-cube-positive"
+      ],
+      "about": {
+        "cs": "Neděle večer a nechce se ti opustit víkend? Elektronika, latino a hip hop, okořeněné dalšími ingrediencemi a hřejivým slovem. Afterparty víkendu, nebo warm-up týdne.",
+        "en": "Sunday night and not ready to let the weekend go? Electronica, Latin and hip hop, spiced with other ingredients and a warm word. The weekend's afterparty or the week's warm-up."
+      }
+    },
+    {
+      "id": "diggin-time-s-dj-magic",
+      "hostIds": [
+        "dj-magic"
+      ],
+      "about": {
+        "cs": "Raritní funk, soul a disco ze 70. let z východního bloku, Brazílie, Afriky i odjinud. Sběratel vinylů DJ Magič vytahuje z přepravek poklady, které jinde neuslyšíš.",
+        "en": "Rare '70s funk, soul and disco from the Eastern Bloc, Brazil, Africa and beyond. Record digger DJ Magič pulls treasures out of the crates that you won't hear anywhere else."
+      }
+    },
+    {
+      "id": "the-golden-era",
+      "hostIds": [],
+      "about": null
+    }
+  ]
+}

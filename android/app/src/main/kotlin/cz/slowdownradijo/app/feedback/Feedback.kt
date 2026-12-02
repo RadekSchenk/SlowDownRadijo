@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.offset
@@ -247,7 +245,7 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
         Box(
-            Modifier.fillMaxWidth().height(48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (email.isEmpty()) Text(stringResource(R.string.settingsFeedbackEmailPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
@@ -258,7 +256,8 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
                 textStyle = Theme.Typography.Copy.reading.copy(color = Theme.textPrimary),
                 cursorBrush = SolidColor(Theme.liveRed),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+                // The label above names it; a description of its own would say it twice.
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
         }
         if (FeedbackForm.isEmailValid(email)) {
