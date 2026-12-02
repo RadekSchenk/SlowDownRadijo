@@ -118,30 +118,35 @@ final class ChatService: ObservableObject {
                 .limit(1)
                 .execute()
                 .value
+            // Messages and "loaded" in one go, before anything else is
+            // awaited: the home page's ticker starts when it sees both.
             messages = recent.reversed()
             pinned = pins.first.flatMap { $0.isDeleted ? nil : $0 }
-            if let oldest = messages.first?.id {
-                // Older apps' tables stay as they were; a failure here leaves
-                // the messages without reactions rather than failing the load.
-                if let rows: [ChatReactionRow] = try? await client.from("chat_reactions")
-                    .select("message_id,user_id,emoji")
-                    .gte("message_id", value: Int(oldest))
-                    .limit(2000)
-                    .execute()
-                    .value {
-                    var map: [Int64: [UUID: String]] = [:]
-                    for row in rows { map[row.messageID, default: [:]][row.userID] = row.emoji }
-                    reactions = map
-                }
-            }
             isLoaded = true
             loadFailed = false
             if lastSeenID == 0, let newest = messages.last {
                 // First time: nothing is "new" yet, no ticker to play.
                 setLastSeen(newest.id)
             }
+            await reloadReactions()
         } catch {
             if !isLoaded { loadFailed = true }
+        }
+    }
+
+    /// The reactions to the loaded messages (1.5). A failure leaves them as
+    /// they were rather than failing the load.
+    private func reloadReactions() async {
+        guard let oldest = messages.first?.id else { return }
+        if let rows: [ChatReactionRow] = try? await client.from("chat_reactions")
+            .select("message_id,user_id,emoji")
+            .gte("message_id", value: Int(oldest))
+            .limit(2000)
+            .execute()
+            .value {
+            var map: [Int64: [UUID: String]] = [:]
+            for row in rows { map[row.messageID, default: [:]][row.userID] = row.emoji }
+            reactions = map
         }
     }
 

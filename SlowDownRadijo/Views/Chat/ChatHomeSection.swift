@@ -77,6 +77,7 @@ struct ChatHomeSection: View {
         }
         .onAppear(perform: sync)
         .onChange(of: chat.messages) { _, _ in sync() }
+        .onChange(of: chat.isLoaded) { _, _ in sync() }
         .onChange(of: chat.hiddenUserIDs) { _, _ in sync() }
         .onChange(of: chat.lastSeenID) { _, _ in sync() }
     }
