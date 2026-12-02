@@ -92,5 +92,6 @@ budík (`docs/radio-alarm.md`).
 - ✅ Android 1.4 **odeslaná ke kontrole 2. 12. 2026**: build 54 (běh „Android“
   #54 na `main`), poznámky k verzi z `docs/google-play.md`, nové screenshoty
   pro Google Play (`StoreScreenshotTest` se žebříčkem 1.4) v cs i en.
-- ⬜ Po schválení: Přehled publikování → **Publikovat** (řízené publikování je
-  zapnuté, samo to nevyjde).
+- ✅ Řízené publikování **vypnuté** (2. 12. 2026): 1.4 i screenshoty vyjdou
+  samy hned po schválení. Kdo chce vydání načasovat, zapne ho v Přehledu
+  publikování znovu.
