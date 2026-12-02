@@ -122,7 +122,8 @@ fun ChatMessageMenu(
 ) {
     val words = chatWords()
     val name = message.authorName ?: stringResource(R.string.deletedAccount)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding()) {
+    // Scrolls, so a moderator's long menu never pushes the reactions off the top.
+    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding()) {
         if (myReaction != null) {
             ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = 18.dp))
         }

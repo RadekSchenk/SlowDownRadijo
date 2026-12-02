@@ -68,6 +68,15 @@ struct ChatMessageMenu: View {
     @ObservedObject private var loc = LocalizationManager.shared
 
     var body: some View {
+        // Scrolls, so it always starts at the top (the reactions) however many
+        // actions a moderator has; the half-height sheet used to cut it off.
+        ScrollView {
+            content
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let reactions {
                 ChatReactionStrip(mine: reactions.isEmpty ? nil : reactions, onPick: onReact)
