@@ -57,13 +57,17 @@ enum ShowBadges {
                                      detail: L10n.statsBadgeHoursDetail(duration(summary.totalSeconds)), earned: true))
         }
 
-        if let top = summary.shows.first(where: { $0.id != rotationShowID }), top.seconds >= 10 * 3600 {
+        // Morning Coffee already has its own badge ("Ranní ptáče"), so then
+        // "Srdcovka" goes to the next show rather than repeating it.
+        let morning = summary.shows.first { $0.id == morningShowID }?.seconds ?? 0
+        let morningEarned = morning >= 5 * 3600
+        if let top = summary.shows.first(where: { $0.id != rotationShowID && !(morningEarned && $0.id == morningShowID) }),
+           top.seconds >= 10 * 3600 {
             badges.append(StatsBadge(id: "favourite", emoji: "🎧", title: L10n.statsBadgeFavourite(top.name),
                                      detail: L10n.statsBadgeFavouriteDetail(duration(top.seconds), top.name), earned: true))
         }
 
-        let morning = summary.shows.first { $0.id == morningShowID }?.seconds ?? 0
-        if morning >= 5 * 3600 {
+        if morningEarned {
             badges.append(StatsBadge(id: "morning", emoji: "☕", title: L10n.statsBadgeMorning,
                                      detail: L10n.statsBadgeMorningDetail(duration(morning)), earned: true))
         }

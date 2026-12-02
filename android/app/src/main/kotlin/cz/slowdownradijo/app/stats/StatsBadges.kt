@@ -54,11 +54,15 @@ object StatsBadges {
         HOUR_STEPS.lastOrNull { it <= hours }?.let {
             badges += Badge("hours", Kind.HOURS, "💜", earned = true, number = it, seconds = summary.totalSeconds)
         }
-        summary.shows.firstOrNull { it.id != ROTATION_SHOW_ID }?.takeIf { it.seconds >= 10 * 3600 && it.name != null }?.let {
-            badges += Badge("favourite", Kind.FAVOURITE, "🎧", earned = true, seconds = it.seconds, showName = it.name)
-        }
+        // Morning Coffee already has its own badge ("Ranní ptáče"), so then "Srdcovka" goes to
+        // the next show rather than repeating it.
         val morning = summary.shows.firstOrNull { it.id == MORNING_SHOW_ID }?.seconds ?: 0
-        if (morning >= 5 * 3600) badges += Badge("morning", Kind.MORNING, "☕", earned = true, seconds = morning)
+        val morningEarned = morning >= 5 * 3600
+        summary.shows.firstOrNull { it.id != ROTATION_SHOW_ID && !(morningEarned && it.id == MORNING_SHOW_ID) }
+            ?.takeIf { it.seconds >= 10 * 3600 && it.name != null }?.let {
+                badges += Badge("favourite", Kind.FAVOURITE, "🎧", earned = true, seconds = it.seconds, showName = it.name)
+            }
+        if (morningEarned) badges += Badge("morning", Kind.MORNING, "☕", earned = true, seconds = morning)
         val nightIds = nightShowIds(days)
         val night = summary.shows.filter { it.id in nightIds }.sumOf { it.seconds }
         if (night >= 3 * 3600) badges += Badge("night", Kind.NIGHT, "🌙", earned = true, seconds = night)

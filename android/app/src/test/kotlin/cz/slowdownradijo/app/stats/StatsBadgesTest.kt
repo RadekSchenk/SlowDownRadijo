@@ -26,6 +26,19 @@ class StatsBadgesTest {
         assertEquals(null, result.hint)
     }
 
+    @Test fun morningCoffeeFansGetTheirNextShowAsFavourite() {
+        val summary = StatsSummary(
+            totalSeconds = 60 * 3600,
+            shows = listOf(share("morning-coffee-s-dj-pufaz", 30, "Morning Coffee"), share("diggin-time-s-dj-magic", 15, "Diggin Time")),
+        )
+        val result = StatsBadges.compute(summary, days)
+        assertEquals(listOf("hours", "favourite", "morning"), result.badges.map { it.id })
+        assertEquals("Diggin Time", result.badges[1].showName)
+        // With nothing else above 10 hours, just "Ranní ptáče".
+        val onlyMorning = StatsBadges.compute(summary.copy(shows = summary.shows.take(1)), days)
+        assertEquals(listOf("hours", "morning"), onlyMorning.badges.map { it.id })
+    }
+
     @Test fun almostThereIsOneBadgeAtMost() {
         val streak = StatsBadges.compute(StatsSummary(totalSeconds = 9 * 3600, streakDays = 6), days)
         assertEquals(StatsBadges.Hint.StreakTomorrow, streak.hint)
