@@ -7,7 +7,7 @@ import SwiftUI
 /// the app loads, the handover can't be seen: the listener gets one launch
 /// screen that dissolves into the app, not two different ones in a row.
 ///
-/// `winter` (the first launch of a day in the winter season, Figma
+/// `winter` (every launch in the winter season, Figma
 /// "Advent ❄︎" S3): starting from that same picture, the sky darkens to
 /// night, snow starts to fall and the logo's sun is let down on a thread
 /// as a bauble; on 24–26 December a short wish appears at the bottom.

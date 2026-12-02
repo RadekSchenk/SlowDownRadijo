@@ -34,7 +34,7 @@ struct SlowDownRadijoApp: App {
 /// view is mounted from the start, so its services warm up underneath.
 private struct AppRootView: View {
     @State private var showSplash = true
-    /// Once a day in the winter season (`WinterSeason.takeSplash`).
+    /// Every launch in the winter season (`WinterSeason.takeSplash`).
     @State private var winterSplash = WinterSeason.takeSplash()
     private let christmas = WinterSeason.isChristmasNow()
 
