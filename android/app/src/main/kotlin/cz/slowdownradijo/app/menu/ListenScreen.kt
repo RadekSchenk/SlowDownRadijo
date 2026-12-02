@@ -2,9 +2,6 @@ package cz.slowdownradijo.app.menu
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -271,7 +268,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                 }
             }
             val current = DabTransmitter.ALL.firstOrNull { it.name == selected }
-            AnimatedVisibility(current != null, enter = fadeIn(), exit = fadeOut()) {
+            run {
                 if (current != null) {
                     val x = (maxWidth * current.x).coerceIn(70.dp, maxWidth - 70.dp) - 70.dp
                     val y = (maxHeight * current.y - 44.dp).coerceAtLeast(0.dp)
