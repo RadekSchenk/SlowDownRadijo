@@ -63,7 +63,7 @@ enum WinterSeason {
     }
 
     /// Whether this launch gets the winter splash: every launch while the
-    /// look is on (1.4.1; in 1.4 it was the first launch of each day only).
+    /// look is on (1.5; in 1.4 it was the first launch of each day only).
     static func takeSplash(_ date: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
         isOn(date, defaults: defaults)
     }

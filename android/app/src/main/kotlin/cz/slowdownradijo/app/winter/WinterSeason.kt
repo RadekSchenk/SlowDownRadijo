@@ -13,7 +13,7 @@ import java.time.temporal.TemporalAdjusters
  * header snows and the logo's sun hangs as a Christmas bauble. Dates are
  * Prague's. The listener can turn it off in Settings ([cz.slowdownradijo.app.AppSettings.winterLook]).
  *
- * iOS also shows a winter splash on every launch (1.4.1); Android has no splash of its own
+ * iOS also shows a winter splash on every launch (1.5); Android has no splash of its own
  * (the system's shows the launcher icon, which is the winter one in 1.4).
  */
 object WinterSeason {
