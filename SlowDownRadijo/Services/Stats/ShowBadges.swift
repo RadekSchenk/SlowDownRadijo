@@ -14,6 +14,7 @@ struct StatsBadge: Identifiable, Equatable {
 
 /// Which badges a listener has, from what Statistiky already knows. As
 /// `ShowBadges` on Android (`StatsBadges.kt`).
+@MainActor
 enum ShowBadges {
     /// The rotation between the shows: no one's favourite show.
     static let rotationShowID = "the-best-of-slow-down"
