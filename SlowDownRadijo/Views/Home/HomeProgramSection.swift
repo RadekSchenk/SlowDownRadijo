@@ -250,10 +250,13 @@ struct HomeProgramSection: View {
                                 .foregroundStyle(Theme.textPrimary)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opensShow { onOpen(show) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: 8)
+                    .opensShow { onOpen(show) }
             }
 
             if let summary = show.localizedSummary {
@@ -263,16 +266,23 @@ struct HomeProgramSection: View {
                     .manropeLineHeight(20, fontSize: 14)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .opensShow { onOpen(show) }
             }
         }
         .padding(.vertical, 16)
-        // The bell keeps its own tap; the rest of the row opens the show.
-        .contentShape(Rectangle())
-        .onTapGesture { onOpen(show) }
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(named: L10n.showOpenHint) { onOpen(show) }
     }
 
     private static let thumbnailSize: CGFloat = 80
 
+}
+
+private extension View {
+    /// 1.5: the title, photo and description open the show's page; the bell
+    /// beside the time keeps its own tap.
+    func opensShow(_ action: @escaping () -> Void) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture(perform: action)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(L10n.showOpenHint)
+    }
 }
