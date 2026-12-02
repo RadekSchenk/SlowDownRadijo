@@ -4798,4 +4798,249 @@ extension L10n {
         case .en: return "The contest has ended"
         }
     }
+    // MARK: - Chat reactions (1.5)
+
+    /// VoiceOver action on a message.
+    static var chatReact: String {
+        switch lang {
+        case .cs: return "Reagovat"
+        case .en: return "React"
+        }
+    }
+
+    static var chatReactionsTitle: String {
+        switch lang {
+        case .cs: return "Reakce"
+        case .en: return "Reactions"
+        }
+    }
+
+    static var chatReactionsFailed: String {
+        switch lang {
+        case .cs: return "Reakce se nepodařilo načíst"
+        case .en: return "Couldn't load the reactions"
+        }
+    }
+
+    /// A chip under a message, read out.
+    static func chatReactionCount(_ emoji: String, _ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(emoji) \(count)"
+        case .en: return "\(emoji) \(count)"
+        }
+    }
+
+    static var chatReactionMine: String {
+        switch lang {
+        case .cs: return "tvoje reakce"
+        case .en: return "your reaction"
+        }
+    }
+
+    // MARK: - Feedback e-mail (1.5)
+
+    static var settingsFeedbackEmailLabel: String {
+        switch lang {
+        case .cs: return "E-mail (nepovinné)"
+        case .en: return "Email (optional)"
+        }
+    }
+
+    static var settingsFeedbackEmailPlaceholder: String {
+        switch lang {
+        case .cs: return "tvuj@email.cz"
+        case .en: return "you@example.com"
+        }
+    }
+
+    static var settingsFeedbackEmailHint: String {
+        switch lang {
+        case .cs: return "Když nám necháš e-mail, můžeme se ti ozvat a doptat se na podrobnosti. Na nic jiného ho nepoužijeme."
+        case .en: return "Leave your email and we can get back to you with questions about the details. We won't use it for anything else."
+        }
+    }
+
+    static func settingsFeedbackEmailAccount(_ email: String) -> String {
+        switch lang {
+        case .cs: return "Kdybychom se chtěli na něco doptat, ozveme se ti na \(email), e-mail tvého účtu."
+        case .en: return "If we have questions, we'll get back to you at \(email), your account's email."
+        }
+    }
+
+    static var settingsFeedbackEmailInvalid: String {
+        switch lang {
+        case .cs: return "Tohle nevypadá jako e-mail"
+        case .en: return "That doesn't look like an email address"
+        }
+    }
+
+    // MARK: - How to listen (1.5)
+
+    static var hubListenRow: String {
+        switch lang {
+        case .cs: return "Jak nás pustit"
+        case .en: return "How to listen"
+        }
+    }
+
+    static var hubListenRowSubtitle: String {
+        switch lang {
+        case .cs: return "DAB+, v autě, doma i v dalších aplikacích"
+        case .en: return "DAB+, in the car, at home and in other apps"
+        }
+    }
+
+    static var listenTitle: String {
+        switch lang {
+        case .cs: return "Jak nás pustit"
+        case .en: return "How to listen"
+        }
+    }
+
+    static var listenIntro: String {
+        switch lang {
+        case .cs: return "Slow Down Rádijo hraje tady v appce, ale zdaleka nejen tady. Tohle jsou všechna místa, kde nás najdeš."
+        case .en: return "Slow Down Rádijo plays right here in the app, but not only here. These are all the places you can find us."
+        }
+    }
+
+    static var listenDabTitle: String {
+        switch lang {
+        case .cs: return "Rádio s DAB+"
+        case .en: return "DAB+ radio"
+        }
+    }
+
+    static var listenDabText: String {
+        switch lang {
+        case .cs: return "Vysíláme digitálně v DAB+ z jedenácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky."
+        case .en: return "We broadcast digitally on DAB+ from eleven transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it."
+        }
+    }
+
+    static var listenMapCaption: String {
+        switch lang {
+        case .cs: return "Pokrytí DAB+. Klepni na vysílač."
+        case .en: return "DAB+ coverage. Tap a transmitter."
+        }
+    }
+
+    static var listenMapGood: String {
+        switch lang {
+        case .cs: return "Dobrý příjem"
+        case .en: return "Good reception"
+        }
+    }
+
+    static var listenMapWeak: String {
+        switch lang {
+        case .cs: return "Slabší příjem"
+        case .en: return "Weaker reception"
+        }
+    }
+
+    static var listenMapA11y: String {
+        switch lang {
+        case .cs: return "Mapa pokrytí DAB+ v Česku"
+        case .en: return "Map of DAB+ coverage in Czechia"
+        }
+    }
+
+    static func listenTransmitterA11y(_ name: String) -> String {
+        switch lang {
+        case .cs: return "Vysílač \(name)"
+        case .en: return "Transmitter \(name)"
+        }
+    }
+
+    static var listenCarTitle: String {
+        switch lang {
+        case .cs: return "V autě"
+        case .en: return "In the car"
+        }
+    }
+
+    static var listenCarText: String {
+        switch lang {
+        case .cs: return "Když auto DAB+ nemá, propoj telefon přes Bluetooth nebo kabel a pusť nás tady v appce. V CarPlay nás najdeš rovnou mezi aplikacemi."
+        case .en: return "If your car doesn't have DAB+, connect your phone over Bluetooth or a cable and play us here in the app. In CarPlay you'll find us right among your apps."
+        }
+    }
+
+    static var listenHomeTitle: String {
+        switch lang {
+        case .cs: return "Doma a na dalších zařízeních"
+        case .en: return "At home and on other devices"
+        }
+    }
+
+    static var listenHomeText: String {
+        switch lang {
+        case .cs: return "Na chytré televizi, reproduktoru nebo v počítači nás najdeš v TuneIn, Apple Music (stačí vyhledat Slow Down Radio, funguje to i bez předplatného) a na Play.cz. Na Sonosu přes TuneIn. Přehrávač na webu slowdownradijo.cz hraje na telefonu i se zamčenou obrazovkou."
+        case .en: return "On a smart TV, a speaker or a computer you'll find us on TuneIn, Apple Music (just search for Slow Down Radio, no subscription needed) and Play.cz. On Sonos through TuneIn. The player on slowdownradijo.cz keeps playing on a phone with the screen locked."
+        }
+    }
+
+    static var listenLinksTitle: String {
+        switch lang {
+        case .cs: return "Kde dál nás poslouchat"
+        case .en: return "Where else to listen"
+        }
+    }
+
+    static var listenLinkWeb: String {
+        switch lang {
+        case .cs: return "Web"
+        case .en: return "Web"
+        }
+    }
+
+    static var listenLinkApp: String {
+        switch lang {
+        case .cs: return "Aplikace"
+        case .en: return "App"
+        }
+    }
+
+    static var listenLinkStation: String {
+        switch lang {
+        case .cs: return "Stanice"
+        case .en: return "Station"
+        }
+    }
+
+    static var listenStreamTitle: String {
+        switch lang {
+        case .cs: return "Adresa streamu"
+        case .en: return "Stream address"
+        }
+    }
+
+    static var listenStreamText: String {
+        switch lang {
+        case .cs: return "Pro vlastní přehrávač nebo internetové rádio."
+        case .en: return "For your own player or an internet radio."
+        }
+    }
+
+    static var listenCopy: String {
+        switch lang {
+        case .cs: return "Kopírovat"
+        case .en: return "Copy"
+        }
+    }
+
+    static var listenCopied: String {
+        switch lang {
+        case .cs: return "Adresa streamu je zkopírovaná"
+        case .en: return "Stream address copied"
+        }
+    }
+
+    static var listenTransmittersTitle: String {
+        switch lang {
+        case .cs: return "Vysílače"
+        case .en: return "Transmitters"
+        }
+    }
 }

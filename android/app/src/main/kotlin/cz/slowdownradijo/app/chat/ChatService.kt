@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
@@ -57,7 +58,15 @@ class ChatService(
         val lastSeenId: Long = 0,
         /** A message the chat should open on, highlighted (a reply to the listener tapped on the home page). */
         val focusMessageId: Long? = null,
+        /** Reactions (1.5, `031_chat_reactions.sql`): message id → user id → emoji. */
+        val reactions: Map<Long, Map<String, String>> = emptyMap(),
     ) {
+        /** The chips under a message, hidden listeners left out. */
+        fun reactionCounts(messageId: Long, viewer: String?): List<ReactionCount> =
+            ChatService.reactionCounts(reactions[messageId].orEmpty(), hidden, viewer)
+
+        fun myReaction(messageId: Long, viewer: String?): String? = viewer?.let { reactions[messageId]?.get(it) }
+
         val visibleMessages: List<ChatMessage> get() = messages.filter { it.userId == null || it.userId !in hidden }
     }
 
@@ -66,6 +75,7 @@ class ChatService(
 
     private var channel: RealtimeChannel? = null
     private var listenJob: Job? = null
+    private var reactionJob: Job? = null
     private var started = false
 
     fun start() {
@@ -88,6 +98,8 @@ class ChatService(
     fun pause() {
         listenJob?.cancel()
         listenJob = null
+        reactionJob?.cancel()
+        reactionJob = null
         val old = channel ?: return
         channel = null
         scope.launch { runCatching { old.unsubscribe(); supabase.realtime.removeChannel(old) } }
@@ -106,7 +118,17 @@ class ChatService(
                 order("pinned_at", Order.DESCENDING)
                 limit(1)
             }.decodeList<ChatMessage>()
+            val oldest = recent.lastOrNull()?.id
+            // A failure here leaves the messages without reactions rather than failing the load.
+            val reactionRows = if (oldest == null) emptyList() else runCatching {
+                supabase.postgrest.from("chat_reactions").select(io.github.jan.supabase.postgrest.query.Columns.list("message_id", "user_id", "emoji")) {
+                    filter { gte("message_id", oldest) }
+                    limit(2000)
+                }.decodeList<ReactionRow>()
+            }.getOrNull()
             _state.value = _state.value.copy(
+                reactions = reactionRows?.groupBy { it.messageId }?.mapValues { (_, rows) -> rows.associate { it.userId to it.emoji } }
+                    ?: _state.value.reactions,
                 messages = recent.reversed(),
                 pinned = pins.firstOrNull()?.takeUnless { it.isDeleted },
                 loaded = true,
@@ -125,12 +147,24 @@ class ChatService(
         val channel = supabase.channel("chat-messages")
         this.channel = channel
         val changes = channel.postgresChangeFlow<PostgresAction>(schema = "public") { table = "chat_messages" }
+        val reactionChanges = channel.postgresChangeFlow<PostgresAction>(schema = "public") { table = "chat_reactions" }
+        reactionJob = reactionChanges.onEach { action ->
+            when (action) {
+                is PostgresAction.Insert -> applyReaction(action.record, removed = false)
+                is PostgresAction.Update -> applyReaction(action.record, removed = false)
+                is PostgresAction.Delete -> applyReaction(action.oldRecord, removed = true)
+                else -> Unit
+            }
+        }.launchIn(scope)
         listenJob = changes.onEach { action ->
             when (action) {
                 is PostgresAction.Insert -> runCatching { action.decodeRecord<ChatMessage>() }.getOrNull()?.let(::upsert)
                 is PostgresAction.Update -> runCatching { action.decodeRecord<ChatMessage>() }.getOrNull()?.let(::upsert)
                 is PostgresAction.Delete -> action.oldRecord["id"]?.jsonPrimitive?.longOrNull?.let { id ->
-                    _state.value = _state.value.copy(messages = _state.value.messages.filterNot { it.id == id })
+                    _state.value = _state.value.copy(
+                        messages = _state.value.messages.filterNot { it.id == id },
+                        reactions = _state.value.reactions - id,
+                    )
                 }
                 else -> Unit
             }
@@ -138,6 +172,8 @@ class ChatService(
         runCatching { channel.subscribe() }.onFailure {
             listenJob?.cancel()
             listenJob = null
+            reactionJob?.cancel()
+            reactionJob = null
             this.channel = null
         }
     }
@@ -250,6 +286,62 @@ class ChatService(
             throw error
         }
     }
+
+    // Reactions (1.5)
+
+    private fun setReaction(messageId: Long, userId: String, emoji: String?) {
+        val all = _state.value.reactions
+        val forMessage = all[messageId].orEmpty().let { if (emoji == null) it - userId else it + (userId to emoji) }
+        _state.value = _state.value.copy(reactions = if (forMessage.isEmpty()) all - messageId else all + (messageId to forMessage))
+    }
+
+    private fun applyReaction(record: kotlinx.serialization.json.JsonObject, removed: Boolean) {
+        val id = record["message_id"]?.jsonPrimitive?.longOrNull ?: return
+        val user = record["user_id"]?.jsonPrimitive?.contentOrNull ?: return
+        val emoji = record["emoji"]?.jsonPrimitive?.contentOrNull
+        if (removed) {
+            // A swap arrives as an update; a delete only takes back the same emoji.
+            if (emoji != null && _state.value.reactions[id]?.get(user) != emoji) return
+            setReaction(id, user, null)
+        } else if (emoji != null) {
+            setReaction(id, user, emoji)
+        }
+    }
+
+    /**
+     * Picks [emoji] (or takes it back, when it's already the listener's). Shows the
+     * change at once and puts it back if the server says no.
+     */
+    suspend fun toggleReaction(emoji: String, message: ChatMessage) {
+        val viewer = account.me?.userId ?: throw AccountError.NotSignedIn
+        val before = _state.value.myReaction(message.id, viewer)
+        setReaction(message.id, viewer, if (before == emoji) null else emoji)
+        try {
+            val result = supabase.postgrest.rpc(
+                "toggle_chat_reaction",
+                buildJsonObject {
+                    put("p_message_id", message.id)
+                    put("p_emoji", emoji)
+                },
+            ).decodeAsOrNull<String>()
+            setReaction(message.id, viewer, result)
+        } catch (e: Exception) {
+            setReaction(message.id, viewer, before)
+            throw AccountError.from(e)
+        }
+    }
+
+    @kotlinx.serialization.Serializable
+    data class ReactionName(
+        @kotlinx.serialization.SerialName("user_id") val userId: String,
+        val name: String? = null,
+        val emoji: String,
+    )
+
+    /** Who reacted, for holding a chip (current names, newest first). */
+    suspend fun reactionNames(message: ChatMessage): List<ReactionName> =
+        call("chat_reaction_names", buildJsonObject { put("p_message_id", message.id) })
+            .decodeList<ReactionName>().filterNot { it.userId in _state.value.hidden }
 
     // Moderation and reports (phase 5)
 
@@ -399,7 +491,26 @@ class ChatService(
         _state.value = state
     }
 
+    /** One chip under a message: "🔥 3", highlighted when it's the listener's. */
+    data class ReactionCount(val emoji: String, val count: Int, val isMine: Boolean)
+
+    @kotlinx.serialization.Serializable
+    private data class ReactionRow(
+        @kotlinx.serialization.SerialName("message_id") val messageId: Long,
+        @kotlinx.serialization.SerialName("user_id") val userId: String,
+        val emoji: String,
+    )
+
     companion object {
+        /** The six reactions, in the order the apps show them. */
+        val REACTION_EMOJI = listOf("❤️", "🔥", "😂", "👏", "😮", "🙏")
+
+        fun reactionCounts(byUser: Map<String, String>, hidden: Set<String>, viewer: String?): List<ReactionCount> {
+            val counts = byUser.filterKeys { it !in hidden }.values.groupingBy { it }.eachCount()
+            val mine = viewer?.let { byUser[it] }
+            return REACTION_EMOJI.mapNotNull { emoji -> counts[emoji]?.takeIf { it > 0 }?.let { ReactionCount(emoji, it, mine == emoji) } }
+        }
+
         const val HISTORY_DAYS = 7L
         const val HISTORY_LIMIT = 300L
         private const val LAST_SEEN_KEY = "lastSeenId"

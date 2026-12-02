@@ -192,14 +192,15 @@ enum ChatTimeline {
     enum Row: Identifiable, Equatable {
         case divider(id: String, text: String)
         case message(ChatMessage)
-        case emoji(id: String, emoji: String, count: Int, names: [String])
+        /// `time`: when the last of the run was sent.
+        case emoji(id: String, emoji: String, count: Int, names: [String], time: Date)
         case outgoing(OutgoingChatMessage)
 
         var id: String {
             switch self {
             case .divider(let id, _): return "d-\(id)"
             case .message(let message): return "m-\(message.id)"
-            case .emoji(let id, _, _, _): return "e-\(id)"
+            case .emoji(let id, _, _, _, _): return "e-\(id)"
             case .outgoing(let message): return "o-\(message.id)"
             }
         }
@@ -233,7 +234,7 @@ enum ChatTimeline {
             if g.count == 1 {
                 rows.append(.message(g.first))
             } else {
-                rows.append(.emoji(id: "\(g.first.id)", emoji: g.emoji, count: g.count, names: g.names))
+                rows.append(.emoji(id: "\(g.first.id)", emoji: g.emoji, count: g.count, names: g.names, time: g.last.createdAt))
             }
             group = nil
         }
@@ -246,7 +247,7 @@ enum ChatTimeline {
             let dayChanged = lastKey?.day != day
             lastKey = (day, show)
             var parts: [String] = []
-            if dayChanged { parts.append(dayLabel(day, now: now, calendar: calendar)) }
+            if dayChanged { parts.append(dividerDayLabel(day, now: now, calendar: calendar)) }
             if let label = showLabel(showID, title, date) {
                 parts.append([label.start, label.title].compactMap { $0 }.joined(separator: " "))
             } else if showID == nil {
@@ -322,6 +323,35 @@ enum ChatTimeline {
         formatter.setLocalizedDateFormatFromTemplate(ChatTimeline.isCzech ? "EEEEEE d M" : "EEE d MMM")
         let text = formatter.string(from: day)
         return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    /// A day divider (1.5): today and yesterday carry their date too
+    /// ("Dnes, 2. 12.", "Včera, 1. 12."); older days are "Po 30. 11." already.
+    static func dividerDayLabel(_ day: Date, now: Date, calendar: Calendar) -> String {
+        let label = dayLabel(day, now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)
+        guard day == today || day == yesterday else { return label }
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        if ChatTimeline.isCzech {
+            formatter.dateFormat = "d. M."
+        } else {
+            formatter.locale = Locale(identifier: "en_GB")
+            formatter.dateFormat = "d MMM"
+        }
+        return label + ", " + formatter.string(from: day)
+    }
+
+    /// "12:45": the time next to a message's author (1.5), station time.
+    static func timeLabel(_ date: Date, calendar: Calendar = ScheduleStore.stationCalendar) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.dateFormat = "H:mm"
+        return formatter.string(from: date)
     }
 
     /// "nela, marty a 2 další"

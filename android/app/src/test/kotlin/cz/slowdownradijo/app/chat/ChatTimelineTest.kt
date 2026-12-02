@@ -31,18 +31,18 @@ class ChatTimelineTest {
             msg(3, "2026-11-17T21:41:00Z", "Noc", "nocni-linka", "Noční linka"),
             msg(4, "2026-11-18T06:10:00Z", "Dobré ráno"),
         ))
-        assertEquals(listOf("Včera · 20:00 Weekend Aftertaste", "22:00 Noční linka", "Dnes · 07:00 Morning Coffee"), dividers(r))
+        assertEquals(listOf("Včera, 17. 11. · 20:00 Weekend Aftertaste", "22:00 Noční linka", "Dnes, 18. 11. · 07:00 Morning Coffee"), dividers(r))
         assertEquals(7, r.size)
     }
 
     @Test fun emptyDaysAreSkipped() {
         val r = rows(listOf(msg(1, "2026-11-10T08:00:00Z", "Ahoj"), msg(2, "2026-11-18T06:10:00Z", "Ahoj")))
-        assertEquals(listOf("Út 10. 11. · 07:00 Morning Coffee", "Dnes · 07:00 Morning Coffee"), dividers(r))
+        assertEquals(listOf("Út 10. 11. · 07:00 Morning Coffee", "Dnes, 18. 11. · 07:00 Morning Coffee"), dividers(r))
     }
 
     @Test fun messageOutsideAnyShow() {
         val r = rows(listOf(msg(1, "2026-11-18T03:00:00Z", "Ahoj", show = null, title = null)))
-        assertEquals(listOf("Dnes · Hudba bez moderace"), dividers(r))
+        assertEquals(listOf("Dnes, 18. 11. · Hudba bez moderace"), dividers(r))
     }
 
     @Test fun sameEmojiWithinAMinuteMerges() {
@@ -80,8 +80,19 @@ class ChatTimelineTest {
             listOf(msg(1, "2026-11-17T19:10:00Z", "Večer", "weekend-aftertaste", "Weekend Aftertaste")),
             outgoing = listOf(OutgoingChatMessage(id = "x", body = "Dobré ráno 👋", createdAt = now)),
         )
-        assertEquals(listOf("Včera · 20:00 Weekend Aftertaste", "Dnes · 07:00 Morning Coffee"), dividers(r))
+        assertEquals(listOf("Včera, 17. 11. · 20:00 Weekend Aftertaste", "Dnes, 18. 11. · 07:00 Morning Coffee"), dividers(r))
         assertEquals("x", (r.last() as Row.Outgoing).message.id)
+    }
+
+    @Test fun messageTimeIsStationTime() {
+        assertEquals("7:10", ChatTimeline.timeLabel(Instant.parse("2026-11-18T06:10:00Z"), zone))
+        assertEquals("23:05", ChatTimeline.timeLabel(Instant.parse("2026-11-17T22:05:00Z"), zone))
+    }
+
+    @Test fun olderDaysKeepTheirLabel() {
+        assertEquals("Po 16. 11.", ChatTimeline.dividerDayLabel(java.time.LocalDate.of(2026, 11, 16), now, zone, words))
+        val en = words.copy(english = true)
+        assertEquals("Today, 18 Nov", ChatTimeline.dividerDayLabel(java.time.LocalDate.of(2026, 11, 18), now, zone, en.copy(today = "Today")))
     }
 
     @Test fun singleEmojiDetection() {

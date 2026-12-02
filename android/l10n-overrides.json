@@ -3,5 +3,9 @@
   "notificationsBlockedToast": {
     "cs": "Notifikace má appka v nastavení Androidu vypnuté.",
     "en": "Notifications are turned off for the app in Android settings."
+  },
+  "listenCarText": {
+    "cs": "Když auto DAB+ nemá, propoj telefon přes Bluetooth nebo kabel a pusť nás tady v appce. V Android Auto nás najdeš rovnou mezi aplikacemi.",
+    "en": "If your car doesn't have DAB+, connect your phone over Bluetooth or a cable and play us here in the app. In Android Auto you'll find us right among your apps."
   }
 }

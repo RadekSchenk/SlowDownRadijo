@@ -48,6 +48,8 @@ struct ChatHostTag: View {
 struct ChatAuthorLine: View {
     let name: String
     let role: ChatMessage.Role
+    /// When it was sent (1.5); `nil` while it's still on its way.
+    var time: Date? = nil
 
     var body: some View {
         HStack(spacing: 6) {
@@ -63,17 +65,28 @@ struct ChatAuthorLine: View {
             if role == .dj {
                 ChatHostTag()
             }
+            if let time {
+                Text(ChatTimeline.timeLabel(time))
+                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .foregroundStyle(Theme.subtleText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
         }
     }
 }
 
-/// One message in the chat sheet: the name above the text, no time (the
-/// dividers say when; the exact time is in the menu). A reply has its quote
-/// above the name (Figma "Chat/Zpráva s odpovědí").
+/// One message in the chat sheet: the name and the time (1.5) above the
+/// text. A reply has its quote above the name (Figma "Chat/Zpráva s
+/// odpovědí").
 struct ChatMessageRow: View {
     let message: ChatMessage
     var quote: ChatQuote.Display? = nil
     var onQuoteTap: (() -> Void)? = nil
+    /// The reactions under it (1.5).
+    var reactions: [ChatService.ReactionCount] = []
+    var onReact: ((String) -> Void)? = nil
+    var onReactionsHold: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -81,7 +94,7 @@ struct ChatMessageRow: View {
                 ChatQuoteLine(display: quote, onTap: onQuoteTap)
                     .padding(.bottom, -2)
             }
-            ChatAuthorLine(name: ChatStyle.name(message), role: message.role)
+            ChatAuthorLine(name: ChatStyle.name(message), role: message.role, time: message.createdAt)
             if message.isDeleted {
                 Text(L10n.chatDeletedByModerator)
                     .font(Theme.Typography.Copy.reading.italic())
@@ -92,6 +105,9 @@ struct ChatMessageRow: View {
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.disabled)
+                if !reactions.isEmpty {
+                    ChatReactionChips(counts: reactions, onTap: onReact, onHold: onReactionsHold)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,6 +188,7 @@ struct ChatEmojiGroupRow: View {
     let emoji: String
     let count: Int
     let names: [String]
+    var time: Date? = nil
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -184,6 +201,13 @@ struct ChatEmojiGroupRow: View {
                 .font(Theme.Typography.Copy.label)
                 .foregroundStyle(Theme.mutedText)
                 .lineLimit(1)
+            if let time {
+                Text(ChatTimeline.timeLabel(time))
+                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .foregroundStyle(Theme.subtleText)
+                    .monospacedDigit()
+                    .lineLimit(1)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -251,5 +275,129 @@ struct ChatOutgoingRow: View {
         }
         .opacity(message.status == .sending ? 0.6 : 1)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+// MARK: - Reactions (1.5)
+
+/// The chips under a message: "❤️ 2  🔥 5", the listener's own one tinted.
+/// Tapping a chip adds that reaction (or takes it back); holding one lists
+/// who reacted.
+struct ChatReactionChips: View {
+    let counts: [ChatService.ReactionCount]
+    var onTap: ((String) -> Void)? = nil
+    var onHold: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(counts) { reaction in
+                chip(reaction)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    private func chip(_ reaction: ChatService.ReactionCount) -> some View {
+        HStack(spacing: 4) {
+            Text(reaction.emoji)
+                .font(.system(size: 14))
+            Text("\(reaction.count)")
+                .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                .monospacedDigit()
+                .foregroundStyle(reaction.isMine ? Theme.textPrimary : Theme.mutedText)
+        }
+        .padding(.horizontal, 9)
+        .frame(height: 26)
+        .background(
+            reaction.isMine ? Theme.liveRed.opacity(0.22) : Theme.statsCardRaised,
+            in: Capsule()
+        )
+        .overlay(Capsule().strokeBorder(reaction.isMine ? Theme.liveRed.opacity(0.7) : .clear, lineWidth: 1))
+        .contentShape(Capsule())
+        .onTapGesture { onTap?(reaction.emoji) }
+        .onLongPressGesture(minimumDuration: 0.35) { onHold?() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.chatReactionCount(reaction.emoji, reaction.count)
+                            + (reaction.isMine ? ", " + L10n.chatReactionMine : ""))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(reaction.isMine ? .isSelected : [])
+        .accessibilityAction { onTap?(reaction.emoji) }
+        .accessibilityAction(named: L10n.chatReactionsTitle) { onHold?() }
+    }
+}
+
+/// The six reactions at the top of a message's menu; the listener's own one
+/// circled.
+struct ChatReactionStrip: View {
+    let mine: String?
+    let onPick: (String) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(ChatService.reactionEmoji, id: \.self) { emoji in
+                Button { onPick(emoji) } label: {
+                    Text(emoji)
+                        .font(.system(size: 26))
+                        .frame(width: 46, height: 46)
+                        .background(
+                            Circle().fill(mine == emoji ? Theme.liveRed.opacity(0.22) : Theme.statsCardRaised)
+                        )
+                        .overlay(Circle().strokeBorder(mine == emoji ? Theme.liveRed.opacity(0.7) : .clear, lineWidth: 1.5))
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(emoji)
+                .accessibilityAddTraits(mine == emoji ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Who reacted to a message (holding a chip): name and emoji, newest first.
+struct ChatReactionNamesSheet: View {
+    let message: ChatMessage
+
+    @ObservedObject private var chat = ChatService.shared
+    @ObservedObject private var loc = LocalizationManager.shared
+    @State private var names: [ChatService.ReactionName]?
+    @State private var failed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(L10n.chatReactionsTitle)
+                .font(Theme.Typography.Heading.section)
+                .foregroundStyle(Theme.textPrimary)
+            if let names {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(names) { entry in
+                            HStack(spacing: 12) {
+                                Text(entry.emoji).font(.system(size: 22))
+                                Text(entry.name ?? L10n.deletedAccount)
+                                    .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                                    .foregroundStyle(Theme.textPrimary)
+                                    .lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .frame(height: 44)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+            } else if failed {
+                Text(L10n.chatReactionsFailed)
+                    .font(Theme.Typography.Copy.body)
+                    .foregroundStyle(Theme.mutedText)
+            } else {
+                ProgressView().tint(.white).frame(maxWidth: .infinity)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task {
+            do { names = try await chat.reactionNames(for: message) } catch { failed = true }
+        }
     }
 }

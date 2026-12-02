@@ -60,12 +60,19 @@ struct ChatMessageMenu: View {
     let message: ChatMessage
     let actions: [ChatMenuAction]
     let status: ChatService.UserStatus?
+    /// The listener's reaction ("" for none); `nil` hides the strip (1.5).
+    var reactions: String? = nil
+    var onReact: (String) -> Void = { _ in }
     let onAction: (ChatMenuAction) -> Void
 
     @ObservedObject private var loc = LocalizationManager.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let reactions {
+                ChatReactionStrip(mine: reactions.isEmpty ? nil : reactions, onPick: onReact)
+                    .padding(.bottom, 18)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 ChatAuthorLine(name: ChatStyle.name(message), role: message.role)
                 if !message.isDeleted {
