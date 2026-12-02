@@ -5227,31 +5227,39 @@ extension L10n {
         }
     }
 
-    static var statsBadgesTapHint: String {
+    static func statsBadgesCount(_ earned: Int, _ total: Int) -> String {
         switch lang {
-        case .cs: return "Klepni na odznak a uvidíš, za co ho máš."
-        case .en: return "Tap a badge to see what it's for."
+        case .cs: return "\(earned) z \(total)"
+        case .en: return "\(earned) of \(total)"
         }
     }
 
-    static var statsBadgesEmpty: String {
+    static var statsBadgesTapHint: String {
         switch lang {
-        case .cs: return "První odznak dostaneš po 10 hodinách s rádiem."
-        case .en: return "You'll get your first badge after 10 hours with the radio."
+        case .cs: return "Klepni na odznak a uvidíš, za co je."
+        case .en: return "Tap a badge to see what it's for."
         }
     }
 
     static var statsBadgeFounder: String {
         switch lang {
-        case .cs: return "Od prvního měsíce"
-        case .en: return "Since the first month"
+        case .cs: return "U toho od začátku"
+        case .en: return "There from the start"
         }
     }
 
+    /// "1 hodina s námi" / "50 hodin s námi" (Android: `L10nLogic.statsBadgeHours`).
     static func statsBadgeHours(_ hours: Int) -> String {
         switch lang {
-        case .cs: return "\(hours) hodin s námi"
-        case .en: return "\(hours) hours with us"
+        case .cs: return hours == 1 ? "1 hodina s námi" : "\(hours) hodin s námi"
+        case .en: return hours == 1 ? "1 hour with us" : "\(hours) hours with us"
+        }
+    }
+
+    static var statsBadgeFavouriteLocked: String {
+        switch lang {
+        case .cs: return "Srdcovka"
+        case .en: return "Favourite"
         }
     }
 
@@ -5276,17 +5284,18 @@ extension L10n {
         }
     }
 
+    /// "3 dny v řadě" / "7 dní v řadě" (Android: `L10nLogic.statsBadgeStreak`).
     static func statsBadgeStreak(_ days: Int) -> String {
         switch lang {
-        case .cs: return "\(days) dní v řadě"
-        case .en: return "\(days) days in a row"
+        case .cs: return "\(days) \(slowrideDays(days)) v řadě"
+        case .en: return "\(days) \(slowrideDays(days)) in a row"
         }
     }
 
     static func statsBadgeFounderDetail(_ date: String) -> String {
         switch lang {
-        case .cs: return "Posloucháš nás od \(date), od prvního měsíce vysílání. Díky, že jsi s námi od začátku."
-        case .en: return "You've been listening since \(date), our first month on air. Thanks for being with us from the start."
+        case .cs: return "Posloucháš od \(date), z prvního měsíce aplikace. Díky, že jsi u toho od začátku."
+        case .en: return "You've been listening since \(date), in the app's first month. Thanks for being there from the start."
         }
     }
 
@@ -5318,31 +5327,104 @@ extension L10n {
         }
     }
 
-    static func statsBadgeStreakDetail(_ days: Int) -> String {
+    /// "Nejdelší série: 9 dní v řadě. Teď: 2 dny." (Android: `L10nLogic.statsBadgeStreakDetail`).
+    static func statsBadgeStreakDetail(_ best: Int, _ current: Int) -> String {
         switch lang {
-        case .cs: return "Posloucháš už \(days) dní v kuse."
-        case .en: return "You've listened \(days) days in a row."
+        case .cs:
+            let now = current > 0 ? " Teď: \(current) \(slowrideDays(current))." : ""
+            return "Nejdelší série: \(best) \(slowrideDays(best)) v řadě.\(now)"
+        case .en:
+            let now = current > 0 ? " Now: \(current) \(slowrideDays(current))." : ""
+            return "Longest run: \(best) \(slowrideDays(best)) in a row.\(now)"
         }
     }
 
-    static var statsBadgeHintStreakTomorrow: String {
+    static func statsBadgeHoursHow(_ goal: String, _ now: String) -> String {
         switch lang {
-        case .cs: return "Na dosah: zítra máš 7 dní v řadě. 🔥"
-        case .en: return "Almost there: 7 days in a row tomorrow. 🔥"
+        case .cs: return "Za \(goal) poslechu. Zatím máš \(now)."
+        case .en: return "For \(goal) of listening. So far: \(now)."
         }
     }
 
-    static func statsBadgeHintStreak(_ left: Int) -> String {
+    /// "Za 7 dní poslechu v řadě. Zatím nejvíc: 4 dny." (Android: `L10nLogic.statsBadgeStreakHow`).
+    static func statsBadgeStreakHow(_ days: Int, _ best: Int) -> String {
         switch lang {
-        case .cs: return "Na dosah: ještě \(left) dny a máš 7 dní v řadě. 🔥"
-        case .en: return "Almost there: \(left) more days and it's 7 in a row. 🔥"
+        case .cs:
+            let sofar = best > 0 ? " Zatím nejvíc: \(best) \(slowrideDays(best))." : ""
+            return "Za \(days) \(slowrideDays(days)) poslechu v řadě.\(sofar)"
+        case .en:
+            let sofar = best > 0 ? " Best so far: \(best) \(slowrideDays(best))." : ""
+            return "For listening \(days) \(slowrideDays(days)) in a row.\(sofar)"
         }
     }
 
-    static func statsBadgeHintHours(_ hours: Int, _ rest: String) -> String {
+    static func statsBadgeFavouriteHow(_ now: String, _ show: String) -> String {
         switch lang {
-        case .cs: return "Na dosah: \(hours) hodin s námi, chybí \(rest)."
-        case .en: return "Almost there: \(hours) hours with us, \(rest) to go."
+        case .cs: return "Za 5 h s jedním pořadem. Zatím nejvíc: \(now) s pořadem \(show)."
+        case .en: return "For 5 h with one show. Most so far: \(now) with \(show)."
+        }
+    }
+
+    static var statsBadgeFavouriteHowEmpty: String {
+        switch lang {
+        case .cs: return "Za 5 h s jedním pořadem."
+        case .en: return "For 5 h with one show."
+        }
+    }
+
+    static func statsBadgeMorningHow(_ now: String) -> String {
+        switch lang {
+        case .cs: return "Za 5 h s Morning Coffee. Zatím máš \(now)."
+        case .en: return "For 5 h with Morning Coffee. So far: \(now)."
+        }
+    }
+
+    static func statsBadgeNightHow(_ now: String) -> String {
+        switch lang {
+        case .cs: return "Za 5 h s večerními a nočními pořady (od 21:00). Zatím máš \(now)."
+        case .en: return "For 5 h of our evening and night shows (from 9 pm). So far: \(now)."
+        }
+    }
+
+    static func statsBadgeNext(_ title: String, _ rest: String) -> String {
+        switch lang {
+        case .cs: return "Další úroveň: \(title), chybí \(rest)."
+        case .en: return "Next: \(title), \(rest) to go."
+        }
+    }
+
+    static func statsBadgeNextStreak(_ title: String) -> String {
+        switch lang {
+        case .cs: return "Další úroveň: \(title)."
+        case .en: return "Next: \(title)."
+        }
+    }
+
+    static var statsBadgeTopLevel: String {
+        switch lang {
+        case .cs: return "Nejvyšší úroveň. Klobouk dolů!"
+        case .en: return "Top level. Hats off!"
+        }
+    }
+
+    static func statsBadgeHint(_ title: String, _ rest: String) -> String {
+        switch lang {
+        case .cs: return "Na dosah: \(title), chybí \(rest)."
+        case .en: return "Almost there: \(title), \(rest) to go."
+        }
+    }
+
+    static func statsBadgeHintStreakTomorrow(_ title: String) -> String {
+        switch lang {
+        case .cs: return "Na dosah: zítra máš \(title). 🔥"
+        case .en: return "Almost there: \(title) tomorrow. 🔥"
+        }
+    }
+
+    static func statsBadgeHintStreak(_ left: Int, _ title: String) -> String {
+        switch lang {
+        case .cs: return "Na dosah: ještě \(left) dny a máš \(title). 🔥"
+        case .en: return "Almost there: \(left) more days and it's \(title). 🔥"
         }
     }
 

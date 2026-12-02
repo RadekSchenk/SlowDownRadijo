@@ -40,6 +40,8 @@ data class StatsSummary(
     val favouriteShowName: String? = null,
     /** The first day with the radio (1.5), when the server knows it. */
     val firstDay: LocalDate? = null,
+    /** The longest run of days in a row, ever, this run included (1.5). */
+    val bestStreak: Int = 0,
 ) {
     fun period(period: StatsPeriod): PeriodStanding =
         periods[period] ?: PeriodStanding(seconds = if (period == StatsPeriod.ALL) totalSeconds else 0)
@@ -236,6 +238,7 @@ class ListeningStatsStore(
             favouriteWeekday = favouriteWeekday,
             favouriteShowName = favouriteShowName,
             firstDay = snapshot?.firstDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+            bestStreak = maxOf(snapshot?.bestStreak ?: 0, streak),
         )
     }
 

@@ -107,6 +107,37 @@ object L10nLogic {
         return (if (english) en else cs).getOrNull(weekday - 1) ?: "?"
     }
 
+    /** "1 hodina s námi" / "50 hodin s námi" (`L10n.statsBadgeHours`). */
+    fun statsBadgeHours(english: Boolean, hours: Int): String = if (english) {
+        if (hours == 1) "1 hour with us" else "$hours hours with us"
+    } else {
+        if (hours == 1) "1 hodina s námi" else "$hours hodin s námi"
+    }
+
+    /** "3 dny v řadě" / "7 dní v řadě" (`L10n.statsBadgeStreak`). */
+    fun statsBadgeStreak(english: Boolean, days: Int): String =
+        "$days ${slowrideDays(english, days)} " + if (english) "in a row" else "v řadě"
+
+    /** "Nejdelší série: 9 dní v řadě. Teď: 2 dny." (`L10n.statsBadgeStreakDetail`). */
+    fun statsBadgeStreakDetail(english: Boolean, best: Int, current: Int): String {
+        val day = { n: Int -> "$n ${slowrideDays(english, n)}" }
+        return if (english) {
+            "Longest run: ${day(best)} in a row." + if (current > 0) " Now: ${day(current)}." else ""
+        } else {
+            "Nejdelší série: ${day(best)} v řadě." + if (current > 0) " Teď: ${day(current)}." else ""
+        }
+    }
+
+    /** "Za 7 dní poslechu v řadě. Zatím nejvíc: 4 dny." (`L10n.statsBadgeStreakHow`). */
+    fun statsBadgeStreakHow(english: Boolean, days: Int, best: Int): String {
+        val day = { n: Int -> "$n ${slowrideDays(english, n)}" }
+        return if (english) {
+            "For listening ${day(days)} in a row." + if (best > 0) " Best so far: ${day(best)}." else ""
+        } else {
+            "Za ${day(days)} poslechu v řadě." + if (best > 0) " Zatím nejvíc: ${day(best)}." else ""
+        }
+    }
+
     /** "sobotu" / "Saturdays": the day in "Nejradši s námi trávíš …" (`L10n.statsDayAccusative`). */
     fun statsDayAccusative(english: Boolean, weekday: Int): String {
         val cs = listOf("neděli", "pondělí", "úterý", "středu", "čtvrtek", "pátek", "sobotu")

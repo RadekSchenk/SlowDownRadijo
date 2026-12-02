@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -576,19 +577,24 @@ private fun WeekComparison(summary: StatsSummary) {
 }
 
 @Composable
-private fun badgeTitle(badge: StatsBadges.Badge): String = when (badge.kind) {
-    StatsBadges.Kind.FOUNDER -> stringResource(R.string.statsBadgeFounder)
-    StatsBadges.Kind.HOURS -> stringResource(R.string.statsBadgeHours, badge.number)
-    StatsBadges.Kind.FAVOURITE -> stringResource(R.string.statsBadgeFavourite, badge.showName.orEmpty())
-    StatsBadges.Kind.MORNING -> stringResource(R.string.statsBadgeMorning)
-    StatsBadges.Kind.NIGHT -> stringResource(R.string.statsBadgeNight)
-    StatsBadges.Kind.STREAK -> stringResource(R.string.statsBadgeStreak, badge.number)
+private fun badgeTitle(badge: StatsBadges.Badge): String {
+    val english = LocalAppLanguage.current.isEnglish
+    return when (badge.kind) {
+        StatsBadges.Kind.FOUNDER -> stringResource(R.string.statsBadgeFounder)
+        StatsBadges.Kind.HOURS -> L10nLogic.statsBadgeHours(english, badge.number)
+        StatsBadges.Kind.STREAK -> L10nLogic.statsBadgeStreak(english, badge.number)
+        StatsBadges.Kind.FAVOURITE ->
+            if (badge.earned) stringResource(R.string.statsBadgeFavourite, badge.showName.orEmpty())
+            else stringResource(R.string.statsBadgeFavouriteLocked)
+        StatsBadges.Kind.MORNING -> stringResource(R.string.statsBadgeMorning)
+        StatsBadges.Kind.NIGHT -> stringResource(R.string.statsBadgeNight)
+    }
 }
 
+/** What a badge is for and how far along you are (`ShowBadges.compute` words it on iOS). */
 @Composable
 private fun badgeDetail(badge: StatsBadges.Badge): String {
     val english = LocalAppLanguage.current.isEnglish
-    if (!badge.earned) return stringResource(R.string.statsBadgeNotYet)
     val time = StatsFormat.duration(english, badge.seconds)
     return when (badge.kind) {
         StatsBadges.Kind.FOUNDER -> stringResource(
@@ -598,15 +604,32 @@ private fun badgeDetail(badge: StatsBadges.Badge): String {
                 else java.time.format.DateTimeFormatter.ofPattern("d. M. yyyy").format(it)
             }.orEmpty(),
         )
-        StatsBadges.Kind.HOURS -> stringResource(R.string.statsBadgeHoursDetail, time)
-        StatsBadges.Kind.FAVOURITE -> stringResource(R.string.statsBadgeFavouriteDetail, time, badge.showName.orEmpty())
-        StatsBadges.Kind.MORNING -> stringResource(R.string.statsBadgeMorningDetail, time)
-        StatsBadges.Kind.NIGHT -> stringResource(R.string.statsBadgeNightDetail, time)
-        StatsBadges.Kind.STREAK -> stringResource(R.string.statsBadgeStreakDetail, badge.seconds)
+        StatsBadges.Kind.HOURS -> if (badge.earned) {
+            val next = badge.next?.let {
+                stringResource(R.string.statsBadgeNext, L10nLogic.statsBadgeHours(english, it), StatsFormat.duration(english, it * 3600 - badge.seconds))
+            } ?: stringResource(R.string.statsBadgeTopLevel)
+            stringResource(R.string.statsBadgeHoursDetail, time) + " " + next
+        } else {
+            stringResource(R.string.statsBadgeHoursHow, "${badge.number} h", time)
+        }
+        StatsBadges.Kind.STREAK -> if (badge.earned) {
+            val next = badge.next?.let { stringResource(R.string.statsBadgeNextStreak, L10nLogic.statsBadgeStreak(english, it)) }
+                ?: stringResource(R.string.statsBadgeTopLevel)
+            L10nLogic.statsBadgeStreakDetail(english, badge.best, badge.current) + " " + next
+        } else {
+            L10nLogic.statsBadgeStreakHow(english, badge.number, badge.best)
+        }
+        StatsBadges.Kind.FAVOURITE -> when {
+            badge.earned -> stringResource(R.string.statsBadgeFavouriteDetail, time, badge.showName.orEmpty())
+            badge.showName != null -> stringResource(R.string.statsBadgeFavouriteHow, time, badge.showName)
+            else -> stringResource(R.string.statsBadgeFavouriteHowEmpty)
+        }
+        StatsBadges.Kind.MORNING -> stringResource(if (badge.earned) R.string.statsBadgeMorningDetail else R.string.statsBadgeMorningHow, time)
+        StatsBadges.Kind.NIGHT -> stringResource(if (badge.earned) R.string.statsBadgeNightDetail else R.string.statsBadgeNightHow, time)
     }
 }
 
-/** The listener's badges, tap one for its story (`badges(_:)` in StatsView.swift). */
+/** All the badges, earned ones in colour; tap one for what it's for (`badges(_:)` in StatsView.swift). */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun Badges(summary: StatsSummary, days: List<cz.slowdownradijo.app.data.ScheduleDay>) {
@@ -614,24 +637,37 @@ private fun Badges(summary: StatsSummary, days: List<cz.slowdownradijo.app.data.
     val result = StatsBadges.compute(summary, days)
     var open by androidx.compose.runtime.remember { mutableStateOf<StatsBadges.Badge?>(null) }
     StatsPanel(spacing = 16) {
-        Text(stringResource(R.string.statsBadgesTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
-        if (result.badges.isEmpty()) {
-            BodyText(stringResource(R.string.statsBadgesEmpty))
-        } else {
-            result.badges.chunked(3).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { badge -> Box(Modifier.weight(1f)) { BadgeItem(badge, badgeTitle(badge)) { open = badge } } }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-            val hint = when (val h = result.hint) {
-                StatsBadges.Hint.StreakTomorrow -> stringResource(R.string.statsBadgeHintStreakTomorrow)
-                is StatsBadges.Hint.Streak -> stringResource(R.string.statsBadgeHintStreak, h.left)
-                is StatsBadges.Hint.Hours -> stringResource(R.string.statsBadgeHintHours, h.hours, StatsFormat.duration(english, h.restSeconds))
-                null -> null
-            }
-            Text(hint ?: stringResource(R.string.statsBadgesTapHint), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = if (hint != null) GlowLabel else Theme.mutedText)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.statsBadgesTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            Text(stringResource(R.string.statsBadgesCount, result.earnedCount, result.badges.size), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText)
         }
+        result.badges.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { badge -> Box(Modifier.weight(1f)) { BadgeItem(badge, badgeTitle(badge)) { open = badge } } }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        val hint = when (val h = result.hint) {
+            is StatsBadges.Hint.StreakTomorrow -> stringResource(R.string.statsBadgeHintStreakTomorrow, L10nLogic.statsBadgeStreak(english, h.days))
+            is StatsBadges.Hint.Streak -> stringResource(R.string.statsBadgeHintStreak, h.left, L10nLogic.statsBadgeStreak(english, h.days))
+            is StatsBadges.Hint.Hours -> stringResource(R.string.statsBadgeHint, L10nLogic.statsBadgeHours(english, h.hours), StatsFormat.duration(english, h.restSeconds))
+            is StatsBadges.Hint.Show -> stringResource(
+                R.string.statsBadgeHint,
+                stringResource(
+                    when (h.kind) {
+                        StatsBadges.Kind.MORNING -> R.string.statsBadgeMorning
+                        StatsBadges.Kind.NIGHT -> R.string.statsBadgeNight
+                        else -> R.string.statsBadgeFavouriteLocked
+                    },
+                ),
+                StatsFormat.duration(english, h.restSeconds),
+            )
+            null -> null
+        }
+        Text(hint ?: stringResource(R.string.statsBadgesTapHint), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = if (hint != null) GlowLabel else Theme.mutedText)
     }
     open?.let { badge ->
         androidx.compose.material3.ModalBottomSheet(

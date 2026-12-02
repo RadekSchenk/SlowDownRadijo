@@ -33,6 +33,8 @@ struct StatsSnapshot: Codable, Equatable {
     var streakThrough: String?
     /// The first day with any listening (yyyy-MM-dd, 032, Statistiky 1.5).
     var firstDay: String?
+    /// The longest run of days in a row, ever (033): badges stay once earned.
+    var bestStreak: Int?
 
     struct Periods: Codable, Equatable {
         let week: PeriodRank?
@@ -125,6 +127,8 @@ struct ListeningStatsSummary {
     var favouriteShowName: String?
     /// The first day with the radio (1.5), when the server knows it.
     var firstDay: Date?
+    /// The longest run of days in a row, ever, this run included (1.5).
+    var bestStreak = 0
 
     func period(_ period: StatsPeriod) -> PeriodStanding {
         periods[period] ?? PeriodStanding(seconds: period == .all ? totalSeconds : 0)

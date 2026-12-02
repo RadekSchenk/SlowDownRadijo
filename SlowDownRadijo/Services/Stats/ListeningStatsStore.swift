@@ -279,7 +279,8 @@ final class ListeningStatsStore: ObservableObject {
             lastWeekRank: snapshot?.lastWeek?.rank,
             favouriteWeekday: favouriteWeekday,
             favouriteShowName: favouriteShowName,
-            firstDay: snapshot?.firstDay.flatMap(ListeningTracker.date(fromDayString:))
+            firstDay: snapshot?.firstDay.flatMap(ListeningTracker.date(fromDayString:)),
+            bestStreak: max(snapshot?.bestStreak ?? 0, streakDays)
         )
     }
 

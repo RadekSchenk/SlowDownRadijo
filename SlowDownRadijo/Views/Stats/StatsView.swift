@@ -131,32 +131,35 @@ struct StatsView: View {
         }
     }
 
-    /// Statistiky 1.5 (K1): the listener's badges, tap one for its story.
+    /// Statistiky 1.5: all the badges, earned ones in colour; tap one for
+    /// what it's for.
     private func badges(_ summary: ListeningStatsSummary) -> some View {
         let result = ShowBadges.compute(summary, days: stats.scheduleDays)
         return StatsPanel(spacing: 16) {
-            Text(L10n.statsBadgesTitle)
-                .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
-                .foregroundStyle(Theme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            if result.badges.isEmpty {
-                StatsBodyText(L10n.statsBadgesEmpty)
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3), spacing: 16) {
-                    ForEach(result.badges) { badge in
-                        Button { openBadge = badge } label: { BadgeView(badge: badge) }
-                            .buttonStyle(.plain)
-                    }
-                }
-                Text(result.hint ?? L10n.statsBadgesTapHint)
+            HStack(alignment: .firstTextBaseline) {
+                Text(L10n.statsBadgesTitle)
+                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                    .foregroundStyle(Theme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(L10n.statsBadgesCount(result.earnedCount, result.badges.count))
                     .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(result.hint != nil ? Color.glowLabel : Theme.mutedText)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(Theme.mutedText)
             }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3), spacing: 16) {
+                ForEach(result.badges) { badge in
+                    Button { openBadge = badge } label: { BadgeView(badge: badge) }
+                        .buttonStyle(.plain)
+                }
+            }
+            Text(result.hint ?? L10n.statsBadgesTapHint)
+                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                .foregroundStyle(result.hint != nil ? Color.glowLabel : Theme.mutedText)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .sheet(item: $openBadge) { badge in
             BadgeStorySheet(badge: badge)
-                .presentationDetents([.height(320)])
+                .presentationDetents([.height(360)])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Theme.statsCard)
                 .appTextSizeLimit()
