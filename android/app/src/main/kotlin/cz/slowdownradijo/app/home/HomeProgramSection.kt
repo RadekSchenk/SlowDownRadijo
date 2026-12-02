@@ -159,6 +159,7 @@ private fun PastShowsDisclosure(expanded: Boolean, count: Int, onClick: () -> Un
     Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
