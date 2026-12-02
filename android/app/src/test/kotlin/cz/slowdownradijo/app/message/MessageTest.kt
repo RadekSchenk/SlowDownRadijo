@@ -37,7 +37,7 @@ class MessageTest {
             server.enqueue(MockResponse())
             server.enqueue(MockResponse().setResponseCode(500))
             val results = mutableListOf<Boolean>()
-            val form = FeedbackForm(FeedbackService(OkHttpClient(), server.url("/send-feedback").toString())) { results += it }
+            val form = FeedbackForm(FeedbackService(OkHttpClient(), server.url("/send-feedback").toString())) { success, _ -> results += success }
             form.edit("  Super appka  ")
             val device = DeviceInfo("1.1", "1", "Android 17", "Google Pixel 9", "CS")
             form.submit(device)
@@ -52,6 +52,34 @@ class MessageTest {
             assertEquals(listOf(true, false), results)
             form.edit("ab")
             assertEquals(false, form.canSubmit)
+        }
+    }
+
+    @Test fun `feedback carries a typed email or the account's session`() = runTest {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse())
+            server.enqueue(MockResponse())
+            val kinds = mutableListOf<String>()
+            var account: FeedbackForm.Account? = null
+            val form = FeedbackForm(FeedbackService(OkHttpClient(), server.url("/send-feedback").toString()), { account }) { _, email -> kinds += email }
+            val device = DeviceInfo("1.5", "1", "Android 17", "Google Pixel 9", "CS")
+            form.edit("Chybí mi tu něco")
+            form.editEmail("posluchac@example")
+            assertEquals(false, form.canSubmit)
+            form.editEmail(" posluchac@example.com ")
+            form.submit(device)
+            val typed = server.takeRequest()
+            assertTrue(typed.body.readUtf8().contains("\"email\":\"posluchac@example.com\""))
+            assertEquals(null, typed.getHeader("Authorization"))
+
+            account = FeedbackForm.Account("radek@example.com") { "token-123" }
+            form.reset()
+            form.edit("A ještě tohle")
+            form.submit(device)
+            val signedIn = server.takeRequest()
+            assertEquals("Bearer token-123", signedIn.getHeader("Authorization"))
+            assertTrue(!signedIn.body.readUtf8().contains("posluchac@example.com"))
+            assertEquals(listOf("typed", "account"), kinds)
         }
     }
 }

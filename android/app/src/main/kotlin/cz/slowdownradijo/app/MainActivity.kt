@@ -596,16 +596,24 @@ private fun Menu(onClose: () -> Unit) {
                 )
             },
             newsDetail = { id, back -> NewsDetailScreen(app.news.post(id), back) },
+            listen = { back ->
+                androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.LISTEN) }
+                cz.slowdownradijo.app.menu.ListenScreen(back) { app.analytics.track(AnalyticsEvent.LinkOpened(it)) }
+            },
             feedback = { back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.FEEDBACK) }
                 val message by app.feedback.message.collectAsStateWithLifecycle()
                 val state by app.feedback.state.collectAsStateWithLifecycle()
+                val email by app.feedback.email.collectAsStateWithLifecycle()
+                val accountState by app.account.state.collectAsStateWithLifecycle()
                 val language = cz.slowdownradijo.app.l10n.LocalAppLanguage.current
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 FeedbackScreen(
                     message, state, app.feedback::edit,
                     onSubmit = { scope.launch { app.feedback.submit(DeviceInfo.current(language.code)) } },
                     onReset = app.feedback::reset, back = back,
+                    email = email, onEditEmail = app.feedback::editEmail,
+                    accountEmail = (accountState as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.email?.takeIf { it.isNotBlank() },
                 )
             },
         ),

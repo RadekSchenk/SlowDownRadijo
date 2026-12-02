@@ -127,7 +127,16 @@ class SlowDownApp : Application() {
     }
 
     val news by lazy { NewsStore(this, NewsService(http)) }
-    val feedback by lazy { FeedbackForm(FeedbackService(http)) { analytics.track(AnalyticsEvent.FeedbackSent(it)) } }
+    val feedback by lazy {
+        FeedbackForm(
+            FeedbackService(http),
+            account = {
+                (account.state.value as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.let { signedIn ->
+                    FeedbackForm.Account(signedIn.email) { sessions.accessToken(createAnonymous = false) }
+                }
+            },
+        ) { success, email -> analytics.track(AnalyticsEvent.FeedbackSent(success, email)) }
+    }
 
     val analytics by lazy { Analytics(this, PostHogSink(http), scope, language = { language.language.value.code }) }
     private val playbackAnalytics by lazy {

@@ -1,8 +1,14 @@
 // Receives an in-app feedback message from the Slow Down Rádijo app
-// (JSON: { message, device }) and relays it as an email via Resend to the
-// station's inbox. Mirrors send-voice-message's relay pattern — the app
+// (JSON: { message, device, email? }) and relays it as an email via Resend to
+// the station's inbox. Mirrors send-voice-message's relay pattern — the app
 // never talks to Resend directly; RESEND_API_KEY only ever lives in this
 // function's environment.
+//
+// A contact (1.5), so the station can ask about the details:
+// - a registered listener's app sends its session (Authorization: Bearer):
+//   the account's email, as Supabase Auth knows it, is used;
+// - anyone can type an email into the form (optional), sent as `email`.
+// Either becomes the email's Reply-To. Apps before 1.5 send neither.
 
 import { allowRelay } from "../_shared/rate-limit.ts";
 
@@ -12,6 +18,10 @@ const MAX_MESSAGE_LENGTH = 4000;
 // The apps send short values ("iPhone15,3", "iOS 18.1", "Android 17");
 // anything longer or not a string is dropped rather than relayed.
 const MAX_DEVICE_FIELD_LENGTH = 64;
+const MAX_EMAIL_LENGTH = 254;
+const EMAIL_PATTERN = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/;
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 
 interface DeviceInfo {
   appVersion?: string;
@@ -64,6 +74,30 @@ function deviceInfoLines(raw: DeviceInfo | undefined): string {
     .join("\n");
 }
 
+function typedEmail(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const email = value.trim();
+  if (!email || email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) return undefined;
+  return email;
+}
+
+/** The signed-in listener's account email, checked with Supabase Auth. */
+async function accountEmail(req: Request): Promise<string | undefined> {
+  const auth = req.headers.get("Authorization");
+  if (!auth?.startsWith("Bearer ") || !SUPABASE_URL || !SUPABASE_ANON_KEY) return undefined;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { Authorization: auth, apikey: SUPABASE_ANON_KEY },
+    });
+    if (!response.ok) return undefined;
+    const user = await response.json();
+    if (user?.is_anonymous) return undefined;
+    return typedEmail(user?.email);
+  } catch {
+    return undefined;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") {
     return jsonResponse({ error: "Method not allowed" }, 405);
@@ -74,7 +108,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Server misconfigured" }, 500);
   }
 
-  let payload: { message?: string; device?: DeviceInfo };
+  let payload: { message?: string; device?: DeviceInfo; email?: string };
   try {
     payload = await req.json();
   } catch {
@@ -93,7 +127,16 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Too many messages, try again later" }, 429);
   }
 
-  const deviceBlock = deviceInfoLines(payload.device);
+  const verified = await accountEmail(req);
+  const typed = typedEmail(payload.email);
+  const contact = verified ?? typed;
+  const contactLine = verified
+    ? `Kontakt: ${verified} (e-mail účtu)`
+    : typed
+    ? `Kontakt: ${typed} (zadaný ve formuláři, neověřený)`
+    : "Kontakt: nezadaný";
+
+  const deviceBlock = `${contactLine}\n${deviceInfoLines(payload.device)}`;
   const text = `${message}\n\n---\n${deviceBlock}`;
   const html = `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p><hr><pre>${escapeHtml(deviceBlock)}</pre>`;
 
@@ -109,6 +152,7 @@ Deno.serve(async (req) => {
       subject: "Zpětná vazba ze Slow Down Rádijo appky",
       text,
       html,
+      ...(contact ? { reply_to: contact } : {}),
     }),
   });
 
