@@ -78,5 +78,19 @@ class FeaturesScreenshotTest {
 
     @Test fun feedback() = capture("feedback_cs") { FeedbackScreen("Super appka, jen bych chtěl…", FeedbackForm.State.FAILED, {}, {}, {}, {}) }
 
+    @Test fun feedbackEmail() = capture("feedback_email_cs") {
+        FeedbackScreen("Super appka, jen bych chtěl…", FeedbackForm.State.IDLE, {}, {}, {}, {}, email = "posluchac@")
+    }
+
+    @Test fun feedbackAccount() = capture("feedback_account_cs") {
+        FeedbackScreen("Super appka, jen bych chtěl…", FeedbackForm.State.IDLE, {}, {}, {}, {}, accountEmail = "radek@example.com")
+    }
+
+    @Test fun listen() = capture("listen_cs") { cz.slowdownradijo.app.menu.ListenScreen({}) }
+
+    @Test fun listenMap() = capture("listen_map_cs") {
+        Box(Modifier.padding(20.dp)) { cz.slowdownradijo.app.menu.DabCoverageMap(initiallySelected = "Brno") }
+    }
+
     @Test fun consentCard() = capture("consent_card_cs") { Box(Modifier.padding(20.dp)) { AnalyticsConsentCard({}) } }
 }

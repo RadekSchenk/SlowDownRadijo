@@ -153,6 +153,22 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | Jak se na odpověď přichází | Trends `chat_reply_started`, breakdown `source` |
 | Dopíše se odpověď | Funnel `chat_reply_started` → `chat_message_sent` (`is_reply` = true) |
 
+#### 1.5: reakce, e-mail u zpětné vazby, Jak nás pustit (v obou appkách)
+
+| událost | kdy | vlastnosti |
+|---|---|---|
+| `chat_reaction` | posluchač dal reakci ke zprávě, vyměnil ji, nebo ji vzal zpět | `emoji` (jedna ze šesti), `added` (false = vzal zpět), `source`: `chip` (klepnutí na reakci pod zprávou) / `menu` (podržení zprávy) / `after_nickname` (po zvolení přezdívky), `account`. Nikdy která zpráva ani čí |
+| `feedback_sent` | nově i vlastnost `email` | `none` / `typed` (napsaný ve formuláři) / `account` (e-mail účtu). Samotný e-mail nikdy |
+| `screen_viewed` | Menu → Jak nás pustit | `screen`: `listen` |
+| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; `stream_copied` (zkopírovaná adresa streamu) |
+
+| otázka | jak |
+|---|---|
+| Reaguje se | Trends `chat_reaction` (added = true), breakdown `emoji` |
+| Reakce místo zpráv? | Trends `chat_reaction` a `chat_message_sent` vedle sebe |
+| Nechávají lidé kontakt | Trends `feedback_sent`, breakdown `email` |
+| Kde jinde nás poslouchají | Trends `link_opened` (screen Jak nás pustit), breakdown `target` |
+
 `show_id` je id pořadu ze `schedule.json`, `_` když žádný neběží.
 
 ### Doporučené přehledy v PostHogu

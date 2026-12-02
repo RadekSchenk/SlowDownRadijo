@@ -52,9 +52,12 @@ final class FeedbackViewModel: ObservableObject {
         Task {
             // Only a registered listener's session: the server reads the
             // account's e-mail from it.
-            let token = isSignedIn ? try? await SupabaseSession.accessToken(creatingAnonymous: false) : nil
+            var token: String?
+            if isSignedIn {
+                token = (try? await SupabaseSession.accessToken(creatingAnonymous: false)) ?? nil
+            }
             do {
-                try await FeedbackUploadService.send(message: text, email: typed.isEmpty ? nil : typed, accessToken: token ?? nil)
+                try await FeedbackUploadService.send(message: text, email: typed.isEmpty ? nil : typed, accessToken: token)
                 message = ""
                 state = .sent
                 Analytics.shared.track(.feedbackSent(success: true, email: emailKind))
