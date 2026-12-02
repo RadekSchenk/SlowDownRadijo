@@ -224,7 +224,7 @@ private fun ShowRow(ui: HomeUi, openShow: (cz.slowdownradijo.app.data.Show) -> U
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         NowPlayingCover(show, ui.playback == PlaybackState.Playing)
         Column(
-            Modifier.weight(1f).then(
+            Modifier.weight(1f).heightIn(min = 48.dp).then(
                 if (show != null) Modifier.clickable(onClickLabel = openLabel) { openShow(show) } else Modifier,
             ),
             verticalArrangement = Arrangement.spacedBy(6.dp),

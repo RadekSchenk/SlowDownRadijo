@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.outlined.Email
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.offset
@@ -207,13 +210,14 @@ fun FeedbackScreen(
             Column(Modifier.offset(x = shake.value.dp), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp, vertical = 16.dp)) {
-                        if (message.isEmpty()) Text(stringResource(R.string.settingsFeedbackPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
+                        val placeholder = stringResource(R.string.settingsFeedbackPlaceholder)
+                        if (message.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
                         BasicTextField(
                             message, onEdit,
                             enabled = state != FeedbackForm.State.SENDING,
                             textStyle = Theme.Typography.Copy.reading.copy(color = Theme.textPrimary),
                             cursorBrush = SolidColor(Theme.liveRed),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 128.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 128.dp).semantics { contentDescription = placeholder },
                         )
                     }
                     FeedbackEmail(email, onEditEmail, accountEmail, enabled = state != FeedbackForm.State.SENDING)
@@ -243,12 +247,12 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
     }
     val label = stringResource(R.string.settingsFeedbackEmailLabel)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
         Box(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (email.isEmpty()) Text(stringResource(R.string.settingsFeedbackEmailPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
+            if (email.isEmpty()) Text(stringResource(R.string.settingsFeedbackEmailPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
             BasicTextField(
                 email, onEdit,
                 enabled = enabled,
@@ -256,8 +260,8 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
                 textStyle = Theme.Typography.Copy.reading.copy(color = Theme.textPrimary),
                 cursorBrush = SolidColor(Theme.liveRed),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None),
-                // The label above names it; a description of its own would say it twice.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                // Named by its label (the visible one is hidden from TalkBack, so it's said once).
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label },
             )
         }
         if (FeedbackForm.isEmailValid(email)) {
