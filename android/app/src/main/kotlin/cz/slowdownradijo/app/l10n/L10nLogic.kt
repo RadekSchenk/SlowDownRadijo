@@ -107,6 +107,13 @@ object L10nLogic {
         return (if (english) en else cs).getOrNull(weekday - 1) ?: "?"
     }
 
+    /** "sobotu" / "Saturdays": the day in "Nejradši s námi trávíš …" (`L10n.statsDayAccusative`). */
+    fun statsDayAccusative(english: Boolean, weekday: Int): String {
+        val cs = listOf("neděli", "pondělí", "úterý", "středu", "čtvrtek", "pátek", "sobotu")
+        val en = listOf("Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays")
+        return (if (english) en else cs).getOrNull(weekday - 1) ?: ""
+    }
+
     /** Under an earlier song on the home screen: "před 6 min". */
     fun playedAgo(english: Boolean, minutes: Int): String {
         val m = maxOf(minutes, 1)

@@ -216,7 +216,7 @@
     <string name="statsEncouragement">Thanks for tuning in with us. This isn’t a race — it’s time spent together with music.</string>
     <string name="statsTimelineTitle">Your listening over time</string>
     <string name="statsWeekCaption">last 7 days</string>
-    <string name="statsShowsTitle">Time with each show</string>
+    <string name="statsShowsTitle">Your shows</string>
     <string name="statsShowsContext">All time · %1$s</string>
     <string name="statsTopShowKicker">MOST LISTENED</string>
     <string name="statsExplainTitle">What do the numbers mean?</string>
@@ -497,7 +497,7 @@
     <string name="memberKicker">SLOWRIDER</string>
     <string name="statsWeekTotal">Last 7 days %1$s</string>
     <string name="statsLiveBadge">LISTENING</string>
-    <string name="statsStripTotal">in total</string>
+    <string name="statsStripTotal">together</string>
     <string name="statsStripRank">on the leaderboard</string>
     <string name="statsStripDays">with the radio</string>
     <string name="statsTierTop">TOP %1$s</string>
@@ -706,4 +706,29 @@
     <string name="aboutPhone">Phone</string>
     <string name="aboutOperatorTitle">Operator</string>
     <string name="aboutPartnersTitle">Partners</string>
+    <string name="statsBetterThanLastWeek">▲ %1$s more than last week</string>
+    <string name="statsLastWeekPlain">Last week %1$s</string>
+    <string name="statsFavouriteLine">You spend %1$s with us the most, mostly with %2$s.</string>
+    <string name="statsFavouriteDayOnly">You spend %1$s with us the most.</string>
+    <string name="statsRankUp">▲ last week #%1$d</string>
+    <string name="statsThanks">Thanks for listening. No algorithm can do this. 💜</string>
+    <string name="statsBadgesTitle">Your badges</string>
+    <string name="statsBadgesTapHint">Tap a badge to see what it\'s for.</string>
+    <string name="statsBadgesEmpty">You\'ll get your first badge after 10 hours with the radio.</string>
+    <string name="statsBadgeFounder">Since the first month</string>
+    <string name="statsBadgeHours">%1$d hours with us</string>
+    <string name="statsBadgeFavourite">Favourite: %1$s</string>
+    <string name="statsBadgeMorning">Early bird</string>
+    <string name="statsBadgeNight">Night owl</string>
+    <string name="statsBadgeStreak">%1$d days in a row</string>
+    <string name="statsBadgeFounderDetail">You\'ve been listening since %1$s, our first month on air. Thanks for being with us from the start.</string>
+    <string name="statsBadgeHoursDetail">%1$s with the radio so far. Thanks for listening.</string>
+    <string name="statsBadgeFavouriteDetail">%1$s with %2$s so far.</string>
+    <string name="statsBadgeMorningDetail">%1$s with Morning Coffee so far. Good morning!</string>
+    <string name="statsBadgeNightDetail">%1$s with our evening and night shows so far.</string>
+    <string name="statsBadgeStreakDetail">You\'ve listened %1$d days in a row.</string>
+    <string name="statsBadgeHintStreakTomorrow">Almost there: 7 days in a row tomorrow. 🔥</string>
+    <string name="statsBadgeHintStreak">Almost there: %1$d more days and it\'s 7 in a row. 🔥</string>
+    <string name="statsBadgeHintHours">Almost there: %1$d hours with us, %2$s to go.</string>
+    <string name="statsBadgeNotYet">Not yet</string>
 </resources>

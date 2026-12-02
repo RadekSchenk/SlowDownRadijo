@@ -63,6 +63,8 @@ data class StatsUi(
     val measuring: Boolean,
     val communityUnlocked: Boolean,
     val loadFailed: Boolean,
+    /** The week's programme, for the badges (1.5). */
+    val scheduleDays: List<cz.slowdownradijo.app.data.ScheduleDay> = emptyList(),
 )
 
 /**
@@ -104,6 +106,14 @@ fun StatsContent(ui: StatsUi, onEnable: () -> Unit, onRetry: () -> Unit, onPerio
                 }
                 DurationText(summary.todaySeconds, numberSize = 56f, unitSize = 22f)
                 Text(stringResource(R.string.statsWeekTotal, StatsFormat.duration(english, summary.weekSeconds)), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                WeekComparison(summary)
+                summary.favouriteWeekday?.let { weekday ->
+                    val day = L10nLogic.statsDayAccusative(english, weekday)
+                    Text(
+                        summary.favouriteShowName?.let { stringResource(R.string.statsFavouriteLine, day, it) } ?: stringResource(R.string.statsFavouriteDayOnly, day),
+                        style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = GlowLabel,
+                    )
+                }
                 Box(Modifier.padding(top = 4.dp)) { WeekBars(summary.bars) }
             }
             val hours = summary.totalSeconds / 3600
@@ -113,9 +123,13 @@ fun StatsContent(ui: StatsUi, onEnable: () -> Unit, onRetry: () -> Unit, onPerio
                 listOf(
                     StripItem(if (hours > 0) "${StatsFormat.number(english, hours)} h" else StatsFormat.duration(english, summary.totalSeconds), stringResource(R.string.statsStripTotal)),
                     StripItem(rankText ?: "–", stringResource(R.string.statsPeriodWeekLabel), accent = rankText != null),
-                    StripItem("${summary.streakDays} ${L10nLogic.slowrideDays(english, summary.streakDays)}", stringResource(R.string.statsStripStreak)),
+                    StripItem(
+                        if (summary.streakDays > 0) "🔥 ${summary.streakDays}" else "0",
+                        "${L10nLogic.slowrideDays(english, summary.streakDays)} ${stringResource(R.string.statsStripStreak)}",
+                    ),
                 )
             )
+            Badges(summary, ui.scheduleDays)
             LastWeekCard(summary)
             Leaderboard(ui, onRetry, onPeriodChanged)
 
@@ -141,6 +155,9 @@ fun StatsContent(ui: StatsUi, onEnable: () -> Unit, onRetry: () -> Unit, onPerio
                     BodyText(stringResource(R.string.statsCommunityDescription))
                 }
             }
+        }
+        if (ui.enabled) {
+            Text(stringResource(R.string.statsThanks), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = GlowLabel)
         }
         ListDivider()
 
@@ -199,6 +216,11 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                                 stringResource(R.string.statsTierTop, tier), style = Theme.Typography.manrope(11f, FontWeight.Bold).copy(letterSpacing = 1.sp), color = GlowLabel,
                                 modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.18f), CircleShape).border(1.dp, Theme.liveRed.copy(alpha = 0.5f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
                             )
+                        }
+                        // 1.5 (K1): better than last week's place, only then.
+                        val lastWeekRank = summary.lastWeekRank
+                        if (period == StatsPeriod.WEEK && lastWeekRank != null && rank < lastWeekRank) {
+                            GreenPill(stringResource(R.string.statsRankUp, lastWeekRank))
                         }
                         if (rank == 1 || StatsTier.isLoyal(rank, standing.ranked)) {
                             Text(
@@ -522,3 +544,148 @@ private fun Heading(text: String) = Text(text, style = Theme.Typography.Heading.
 @Composable
 private fun BodyText(text: String, modifier: Modifier = Modifier, color: androidx.compose.ui.graphics.Color = Theme.mutedText) =
     Text(text, style = Theme.Typography.manrope(14f, FontWeight.Normal).copy(lineHeight = 20.sp), color = color, modifier = modifier)
+
+// Statistiky 1.5 (Figma "Statistiky 1.5", K1)
+
+private val PillGreen = Color(0xFF4ADE80)
+
+/** "▲ o 2 h víc než minulý týden": good news only, in green (`GreenPill`). */
+@Composable
+fun GreenPill(text: String) {
+    Text(
+        text, style = Theme.Typography.manrope(12f, FontWeight.Bold), color = PillGreen,
+        modifier = Modifier.background(Color(0xFF28C840).copy(alpha = 0.16f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+/** This week against last week, only to celebrate; a weaker week shows last week's time in grey, never red. */
+@Composable
+private fun WeekComparison(summary: StatsSummary) {
+    val english = LocalAppLanguage.current.isEnglish
+    val week = summary.period(StatsPeriod.WEEK)
+    val previous = week.previousSeconds ?: return
+    if (previous <= 0) return
+    val difference = week.seconds - previous
+    when {
+        difference >= 60 -> GreenPill(stringResource(R.string.statsBetterThanLastWeek, StatsFormat.duration(english, difference)))
+        difference <= -60 -> Text(
+            stringResource(R.string.statsLastWeekPlain, StatsFormat.duration(english, previous)),
+            style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.subtleText,
+        )
+    }
+}
+
+@Composable
+private fun badgeTitle(badge: StatsBadges.Badge): String = when (badge.kind) {
+    StatsBadges.Kind.FOUNDER -> stringResource(R.string.statsBadgeFounder)
+    StatsBadges.Kind.HOURS -> stringResource(R.string.statsBadgeHours, badge.number)
+    StatsBadges.Kind.FAVOURITE -> stringResource(R.string.statsBadgeFavourite, badge.showName.orEmpty())
+    StatsBadges.Kind.MORNING -> stringResource(R.string.statsBadgeMorning)
+    StatsBadges.Kind.NIGHT -> stringResource(R.string.statsBadgeNight)
+    StatsBadges.Kind.STREAK -> stringResource(R.string.statsBadgeStreak, badge.number)
+}
+
+@Composable
+private fun badgeDetail(badge: StatsBadges.Badge): String {
+    val english = LocalAppLanguage.current.isEnglish
+    if (!badge.earned) return stringResource(R.string.statsBadgeNotYet)
+    val time = StatsFormat.duration(english, badge.seconds)
+    return when (badge.kind) {
+        StatsBadges.Kind.FOUNDER -> stringResource(
+            R.string.statsBadgeFounderDetail,
+            badge.firstDay?.let {
+                if (english) java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.UK).format(it)
+                else java.time.format.DateTimeFormatter.ofPattern("d. M. yyyy").format(it)
+            }.orEmpty(),
+        )
+        StatsBadges.Kind.HOURS -> stringResource(R.string.statsBadgeHoursDetail, time)
+        StatsBadges.Kind.FAVOURITE -> stringResource(R.string.statsBadgeFavouriteDetail, time, badge.showName.orEmpty())
+        StatsBadges.Kind.MORNING -> stringResource(R.string.statsBadgeMorningDetail, time)
+        StatsBadges.Kind.NIGHT -> stringResource(R.string.statsBadgeNightDetail, time)
+        StatsBadges.Kind.STREAK -> stringResource(R.string.statsBadgeStreakDetail, badge.seconds)
+    }
+}
+
+/** The listener's badges, tap one for its story (`badges(_:)` in StatsView.swift). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun Badges(summary: StatsSummary, days: List<cz.slowdownradijo.app.data.ScheduleDay>) {
+    val english = LocalAppLanguage.current.isEnglish
+    val result = StatsBadges.compute(summary, days)
+    var open by androidx.compose.runtime.remember { mutableStateOf<StatsBadges.Badge?>(null) }
+    StatsPanel(spacing = 16) {
+        Text(stringResource(R.string.statsBadgesTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
+        if (result.badges.isEmpty()) {
+            BodyText(stringResource(R.string.statsBadgesEmpty))
+        } else {
+            result.badges.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { badge -> Box(Modifier.weight(1f)) { BadgeItem(badge, badgeTitle(badge)) { open = badge } } }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            val hint = when (val h = result.hint) {
+                StatsBadges.Hint.StreakTomorrow -> stringResource(R.string.statsBadgeHintStreakTomorrow)
+                is StatsBadges.Hint.Streak -> stringResource(R.string.statsBadgeHintStreak, h.left)
+                is StatsBadges.Hint.Hours -> stringResource(R.string.statsBadgeHintHours, h.hours, StatsFormat.duration(english, h.restSeconds))
+                null -> null
+            }
+            Text(hint ?: stringResource(R.string.statsBadgesTapHint), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = if (hint != null) GlowLabel else Theme.mutedText)
+        }
+    }
+    open?.let { badge ->
+        androidx.compose.material3.ModalBottomSheet(
+            onDismissRequest = { open = null },
+            containerColor = Theme.statsCard,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 28.dp).padding(top = 8.dp, bottom = 36.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                BadgeCircle(badge, 90.dp, 36f)
+                Text(badgeTitle(badge), style = Theme.Typography.Heading.section, color = Theme.textPrimary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(badgeDetail(badge), style = Theme.Typography.Copy.body, color = Theme.mutedText, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BadgeCircle(badge: StatsBadges.Badge, size: androidx.compose.ui.unit.Dp, emojiSize: Float) {
+    val shape = CircleShape
+    Box(
+        Modifier
+            .size(size)
+            .then(
+                if (badge.earned) Modifier
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF3A2A66), Color(0xFF5B2A5E))), shape)
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+                else Modifier
+                    .background(Color.White.copy(alpha = 0.05f), shape)
+                    .border(1.5.dp, Color.White.copy(alpha = 0.2f), shape)
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(badge.emoji, fontSize = emojiSize.sp, modifier = Modifier.alpha(if (badge.earned) 1f else 0.5f))
+    }
+}
+
+@Composable
+private fun BadgeItem(badge: StatsBadges.Badge, title: String, onClick: () -> Unit) {
+    val notYet = stringResource(R.string.statsBadgeNotYet)
+    Column(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).semantics(mergeDescendants = true) {
+            contentDescription = if (badge.earned) title else "$title, $notYet"
+        },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BadgeCircle(badge, 64.dp, 26f)
+        Text(
+            title, style = Theme.Typography.manrope(11f, FontWeight.SemiBold),
+            color = if (badge.earned) Theme.textPrimary.copy(alpha = 0.9f) else Theme.mutedText.copy(alpha = 0.7f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}

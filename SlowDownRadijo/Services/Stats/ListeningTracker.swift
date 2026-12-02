@@ -244,6 +244,17 @@ final class ListeningTracker {
         return formatter.string(from: date)
     }
 
+    /// The other way round: a `yyyy-MM-dd` day as midnight where the
+    /// listener is.
+    static func date(fromDayString day: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .current
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.date(from: day)
+    }
+
     // MARK: - Upload
 
     private func applicationDidEnterBackground() {

@@ -1637,8 +1637,8 @@ enum L10n {
 
     static var statsShowsTitle: String {
         switch lang {
-        case .cs: return "Čas s jednotlivými pořady"
-        case .en: return "Time with each show"
+        case .cs: return "Tvoje pořady"
+        case .en: return "Your shows"
         }
     }
 
@@ -3672,8 +3672,8 @@ extension L10n {
 
     static var statsStripTotal: String {
         switch lang {
-        case .cs: return "celkem"
-        case .en: return "in total"
+        case .cs: return "spolu"
+        case .en: return "together"
         }
     }
 
@@ -5172,5 +5172,199 @@ extension L10n {
         case .cs: return "Partneři"
         case .en: return "Partners"
         }
+    }
+    // MARK: - Statistiky 1.5 (Figma "Statistiky 1.5", K1)
+
+    /// Only when the week is going better; never in red.
+    static func statsBetterThanLastWeek(_ amount: String) -> String {
+        switch lang {
+        case .cs: return "▲ o \(amount) víc než minulý týden"
+        case .en: return "▲ \(amount) more than last week"
+        }
+    }
+
+    /// When this week is behind: just the fact, grey.
+    static func statsLastWeekPlain(_ amount: String) -> String {
+        switch lang {
+        case .cs: return "Minulý týden \(amount)"
+        case .en: return "Last week \(amount)"
+        }
+    }
+
+    static func statsFavouriteLine(_ day: String, _ show: String) -> String {
+        switch lang {
+        case .cs: return "Nejradši s námi trávíš \(day), nejčastěji s pořadem \(show)."
+        case .en: return "You spend \(day) with us the most, mostly with \(show)."
+        }
+    }
+
+    static func statsFavouriteDayOnly(_ day: String) -> String {
+        switch lang {
+        case .cs: return "Nejradši s námi trávíš \(day)."
+        case .en: return "You spend \(day) with us the most."
+        }
+    }
+
+    /// Under this week's place, only when it's better than last week's.
+    static func statsRankUp(_ place: Int) -> String {
+        switch lang {
+        case .cs: return "▲ minulý týden #\(place)"
+        case .en: return "▲ last week #\(place)"
+        }
+    }
+
+    static var statsThanks: String {
+        switch lang {
+        case .cs: return "Díky, že posloucháš. Tohle algoritmus neumí. 💜"
+        case .en: return "Thanks for listening. No algorithm can do this. 💜"
+        }
+    }
+
+    static var statsBadgesTitle: String {
+        switch lang {
+        case .cs: return "Tvoje odznaky"
+        case .en: return "Your badges"
+        }
+    }
+
+    static var statsBadgesTapHint: String {
+        switch lang {
+        case .cs: return "Klepni na odznak a uvidíš, za co ho máš."
+        case .en: return "Tap a badge to see what it's for."
+        }
+    }
+
+    static var statsBadgesEmpty: String {
+        switch lang {
+        case .cs: return "První odznak dostaneš po 10 hodinách s rádiem."
+        case .en: return "You'll get your first badge after 10 hours with the radio."
+        }
+    }
+
+    static var statsBadgeFounder: String {
+        switch lang {
+        case .cs: return "Od prvního měsíce"
+        case .en: return "Since the first month"
+        }
+    }
+
+    static func statsBadgeHours(_ hours: Int) -> String {
+        switch lang {
+        case .cs: return "\(hours) hodin s námi"
+        case .en: return "\(hours) hours with us"
+        }
+    }
+
+    static func statsBadgeFavourite(_ show: String) -> String {
+        switch lang {
+        case .cs: return "Srdcovka: \(show)"
+        case .en: return "Favourite: \(show)"
+        }
+    }
+
+    static var statsBadgeMorning: String {
+        switch lang {
+        case .cs: return "Ranní ptáče"
+        case .en: return "Early bird"
+        }
+    }
+
+    static var statsBadgeNight: String {
+        switch lang {
+        case .cs: return "Noční sova"
+        case .en: return "Night owl"
+        }
+    }
+
+    static func statsBadgeStreak(_ days: Int) -> String {
+        switch lang {
+        case .cs: return "\(days) dní v řadě"
+        case .en: return "\(days) days in a row"
+        }
+    }
+
+    static func statsBadgeFounderDetail(_ date: String) -> String {
+        switch lang {
+        case .cs: return "Posloucháš nás od \(date), od prvního měsíce vysílání. Díky, že jsi s námi od začátku."
+        case .en: return "You've been listening since \(date), our first month on air. Thanks for being with us from the start."
+        }
+    }
+
+    static func statsBadgeHoursDetail(_ total: String) -> String {
+        switch lang {
+        case .cs: return "S rádiem už \(total). Díky, že posloucháš."
+        case .en: return "\(total) with the radio so far. Thanks for listening."
+        }
+    }
+
+    static func statsBadgeFavouriteDetail(_ time: String, _ show: String) -> String {
+        switch lang {
+        case .cs: return "Už \(time) s pořadem \(show)."
+        case .en: return "\(time) with \(show) so far."
+        }
+    }
+
+    static func statsBadgeMorningDetail(_ time: String) -> String {
+        switch lang {
+        case .cs: return "Už \(time) s Morning Coffee. Dobré ráno!"
+        case .en: return "\(time) with Morning Coffee so far. Good morning!"
+        }
+    }
+
+    static func statsBadgeNightDetail(_ time: String) -> String {
+        switch lang {
+        case .cs: return "Už \(time) s večerními a nočními pořady."
+        case .en: return "\(time) with our evening and night shows so far."
+        }
+    }
+
+    static func statsBadgeStreakDetail(_ days: Int) -> String {
+        switch lang {
+        case .cs: return "Posloucháš už \(days) dní v kuse."
+        case .en: return "You've listened \(days) days in a row."
+        }
+    }
+
+    static var statsBadgeHintStreakTomorrow: String {
+        switch lang {
+        case .cs: return "Na dosah: zítra máš 7 dní v řadě. 🔥"
+        case .en: return "Almost there: 7 days in a row tomorrow. 🔥"
+        }
+    }
+
+    static func statsBadgeHintStreak(_ left: Int) -> String {
+        switch lang {
+        case .cs: return "Na dosah: ještě \(left) dny a máš 7 dní v řadě. 🔥"
+        case .en: return "Almost there: \(left) more days and it's 7 in a row. 🔥"
+        }
+    }
+
+    static func statsBadgeHintHours(_ hours: Int, _ rest: String) -> String {
+        switch lang {
+        case .cs: return "Na dosah: \(hours) hodin s námi, chybí \(rest)."
+        case .en: return "Almost there: \(hours) hours with us, \(rest) to go."
+        }
+    }
+
+    static var statsBadgeNotYet: String {
+        switch lang {
+        case .cs: return "Ještě ne"
+        case .en: return "Not yet"
+        }
+    }
+
+    /// "sobotu" / "Saturdays": the day in "Nejradši s námi trávíš …"
+    /// (Android: `L10nLogic.statsDayAccusative`).
+    static func statsDayAccusative(weekday: Int) -> String {
+        let table: [Int: [AppLanguage: String]] = [
+            1: [.cs: "neděli", .en: "Sundays"],
+            2: [.cs: "pondělí", .en: "Mondays"],
+            3: [.cs: "úterý", .en: "Tuesdays"],
+            4: [.cs: "středu", .en: "Wednesdays"],
+            5: [.cs: "čtvrtek", .en: "Thursdays"],
+            6: [.cs: "pátek", .en: "Fridays"],
+            7: [.cs: "sobotu", .en: "Saturdays"]
+        ]
+        return table[weekday]?[lang] ?? ""
     }
 }

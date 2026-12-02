@@ -216,7 +216,7 @@
     <string name="statsEncouragement">Díky, že ladíš s námi. Tady nejde o závod, ale o společný čas s hudbou.</string>
     <string name="statsTimelineTitle">Tvůj poslech v čase</string>
     <string name="statsWeekCaption">za 7 dní</string>
-    <string name="statsShowsTitle">Čas s jednotlivými pořady</string>
+    <string name="statsShowsTitle">Tvoje pořady</string>
     <string name="statsShowsContext">Za celou dobu · %1$s</string>
     <string name="statsTopShowKicker">NEJVÍC POSLECHU</string>
     <string name="statsExplainTitle">Co čísla znamenají?</string>
@@ -497,7 +497,7 @@
     <string name="memberKicker">SLOWRIDER</string>
     <string name="statsWeekTotal">Posledních 7 dní %1$s</string>
     <string name="statsLiveBadge">POSLOUCHÁŠ</string>
-    <string name="statsStripTotal">celkem</string>
+    <string name="statsStripTotal">spolu</string>
     <string name="statsStripRank">v žebříčku</string>
     <string name="statsStripDays">s rádiem</string>
     <string name="statsTierTop">TOP %1$s</string>
@@ -706,4 +706,29 @@
     <string name="aboutPhone">Telefon</string>
     <string name="aboutOperatorTitle">Provozovatel</string>
     <string name="aboutPartnersTitle">Partneři</string>
+    <string name="statsBetterThanLastWeek">▲ o %1$s víc než minulý týden</string>
+    <string name="statsLastWeekPlain">Minulý týden %1$s</string>
+    <string name="statsFavouriteLine">Nejradši s námi trávíš %1$s, nejčastěji s pořadem %2$s.</string>
+    <string name="statsFavouriteDayOnly">Nejradši s námi trávíš %1$s.</string>
+    <string name="statsRankUp">▲ minulý týden #%1$d</string>
+    <string name="statsThanks">Díky, že posloucháš. Tohle algoritmus neumí. 💜</string>
+    <string name="statsBadgesTitle">Tvoje odznaky</string>
+    <string name="statsBadgesTapHint">Klepni na odznak a uvidíš, za co ho máš.</string>
+    <string name="statsBadgesEmpty">První odznak dostaneš po 10 hodinách s rádiem.</string>
+    <string name="statsBadgeFounder">Od prvního měsíce</string>
+    <string name="statsBadgeHours">%1$d hodin s námi</string>
+    <string name="statsBadgeFavourite">Srdcovka: %1$s</string>
+    <string name="statsBadgeMorning">Ranní ptáče</string>
+    <string name="statsBadgeNight">Noční sova</string>
+    <string name="statsBadgeStreak">%1$d dní v řadě</string>
+    <string name="statsBadgeFounderDetail">Posloucháš nás od %1$s, od prvního měsíce vysílání. Díky, že jsi s námi od začátku.</string>
+    <string name="statsBadgeHoursDetail">S rádiem už %1$s. Díky, že posloucháš.</string>
+    <string name="statsBadgeFavouriteDetail">Už %1$s s pořadem %2$s.</string>
+    <string name="statsBadgeMorningDetail">Už %1$s s Morning Coffee. Dobré ráno!</string>
+    <string name="statsBadgeNightDetail">Už %1$s s večerními a nočními pořady.</string>
+    <string name="statsBadgeStreakDetail">Posloucháš už %1$d dní v kuse.</string>
+    <string name="statsBadgeHintStreakTomorrow">Na dosah: zítra máš 7 dní v řadě. 🔥</string>
+    <string name="statsBadgeHintStreak">Na dosah: ještě %1$d dny a máš 7 dní v řadě. 🔥</string>
+    <string name="statsBadgeHintHours">Na dosah: %1$d hodin s námi, chybí %2$s.</string>
+    <string name="statsBadgeNotYet">Ještě ne</string>
 </resources>

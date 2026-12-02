@@ -31,6 +31,8 @@ struct StatsSnapshot: Codable, Equatable {
     var streakDays: Int?
     /// The last day of the run (yyyy-MM-dd): today or yesterday.
     var streakThrough: String?
+    /// The first day with any listening (yyyy-MM-dd, 032, Statistiky 1.5).
+    var firstDay: String?
 
     struct Periods: Codable, Equatable {
         let week: PeriodRank?
@@ -117,6 +119,12 @@ struct ListeningStatsSummary {
     /// Last week, for the card on Monday and Tuesday.
     var lastWeekSeconds = 0
     var lastWeekRank: Int?
+    /// The day of the week (Sunday-first, 1…7) and the show heard most in
+    /// the last seven days, for "Nejradši s námi trávíš …" (1.5).
+    var favouriteWeekday: Int?
+    var favouriteShowName: String?
+    /// The first day with the radio (1.5), when the server knows it.
+    var firstDay: Date?
 
     func period(_ period: StatsPeriod) -> PeriodStanding {
         periods[period] ?? PeriodStanding(seconds: period == .all ? totalSeconds : 0)

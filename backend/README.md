@@ -388,6 +388,10 @@ listener's anonymous stats user, so their stats stay. Design and rules:
     (`SUPABASE_URL` and `SUPABASE_ANON_KEY` are set for Edge Functions by
     default). Either becomes the e-mail's Reply-To. Older apps send neither
     and get the same e-mail as before.
+22. **Run `supabase/sql/032_my_stats_first_day.sql`** (after 031) **before
+    1.5 goes out**: `get_my_stats` adds `first_day`, the listener's first
+    day with any listening, for the badge "Od prvního měsíce" on
+    Statistiky. Everything else as in 029; older apps ignore the key.
 9. **Invite links on slowdownradijo.cz.** Until these two files are on the
    web, the `https://slowdownradijo.cz/dj/<code>` link opens the website, not
    the app; `slowdownradijo://dj/<code>` works right away in both apps.

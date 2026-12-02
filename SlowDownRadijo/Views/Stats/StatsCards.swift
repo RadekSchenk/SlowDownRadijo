@@ -297,3 +297,82 @@ enum StatsTier {
         total > 0 && Double(rank) / Double(total) <= 0.10
     }
 }
+
+// MARK: - Statistiky 1.5 (K1)
+
+/// "▲ o 2 h víc než minulý týden": good news only, in green.
+struct GreenPill: View {
+    let text: String
+
+    static let green = Color(hex: 0x4ADE80)
+
+    var body: some View {
+        Text(text)
+            .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+            .foregroundStyle(Self.green)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color(hex: 0x28C840).opacity(0.16), in: Capsule())
+    }
+}
+
+/// A badge: its emoji in a circle and its name under it. Not earned yet:
+/// dashed and dim.
+struct BadgeView: View {
+    let badge: StatsBadge
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text(badge.emoji)
+                .font(.system(size: 26))
+                .opacity(badge.earned ? 1 : 0.5)
+                .frame(width: 64, height: 64)
+                .background {
+                    if badge.earned {
+                        Circle().fill(LinearGradient(colors: [Color(hex: 0x3A2A66), Color(hex: 0x5B2A5E)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .overlay(Circle().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+                    } else {
+                        Circle().fill(Color.white.opacity(0.05))
+                            .overlay(Circle().strokeBorder(Color.white.opacity(0.2), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
+                    }
+                }
+            Text(badge.title)
+                .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption2))
+                .foregroundStyle(badge.earned ? Theme.textPrimary.opacity(0.9) : Theme.mutedText.opacity(0.7))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(badge.earned ? badge.title : "\(badge.title), \(L10n.statsBadgeNotYet)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// What a badge is for, when tapped.
+struct BadgeStorySheet: View {
+    let badge: StatsBadge
+    @ObservedObject private var loc = LocalizationManager.shared
+
+    var body: some View {
+        VStack(spacing: 14) {
+            BadgeView(badge: StatsBadge(id: badge.id, emoji: badge.emoji, title: "", detail: "", earned: badge.earned))
+                .scaleEffect(1.4)
+                .frame(height: 96)
+            Text(badge.title)
+                .font(Theme.Typography.Heading.section)
+                .foregroundStyle(Theme.textPrimary)
+                .multilineTextAlignment(.center)
+            Text(badge.detail)
+                .font(Theme.Typography.Copy.body)
+                .foregroundStyle(Theme.mutedText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 28)
+        .padding(.top, 28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+}
