@@ -30,8 +30,8 @@ enum class AnalyticsScreen(val id: String) {
     HOME("home"), MESSAGE("message"), STATS("stats"), PROFILE("profile"), MENU("menu"), SETTINGS("settings"), SHOW_REMINDERS("show_reminders"), NEWS("news"),
     /** Sheets and pages added in 1.3 and 1.4. */
     CHAT("chat"), CONTEST("contest"), RADIO_ALARM("radio_alarm"), FEEDBACK("feedback"),
-    /** 1.5: Menu → Jak nás pustit. */
-    LISTEN("listen"),
+    /** 1.5: Menu → Jak nás pustit, Menu → O rádiu. */
+    LISTEN("listen"), ABOUT("about"),
 }
 
 /** The events, with the iOS names and properties (`AnalyticsEvent` in Analytics.swift). */
@@ -78,6 +78,9 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class ChatReaction(emoji: String, added: Boolean, source: String, account: String) : AnalyticsEvent(
         "chat_reaction", mapOf("emoji" to emoji, "added" to added, "source" to source, "account" to account),
     )
+    /** A show's page or a host's profile opened (1.5). */
+    class ShowOpened(showId: String) : AnalyticsEvent("show_opened", mapOf("show_id" to showId))
+    class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */
     class ChatNicknamePromptShown : AnalyticsEvent("chat_nickname_prompt_shown", emptyMap())
     /** [whenSet]: first_message, change. */

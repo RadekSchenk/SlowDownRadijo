@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Text
@@ -73,6 +74,8 @@ sealed interface MenuPage {
     data object Feedback : MenuPage
     /** 1.5: "Jak nás pustit". */
     data object Listen : MenuPage
+    /** 1.5: "O rádiu". */
+    data object About : MenuPage
 }
 
 /** What the menu's pages need from the app, so screenshot tests can stand them up alone. */
@@ -83,6 +86,7 @@ class MenuPages(
     val newsDetail: @Composable (id: Int, back: () -> Unit) -> Unit,
     val feedback: @Composable (back: () -> Unit) -> Unit,
     val listen: @Composable (back: () -> Unit) -> Unit = { back -> ListenScreen(back) },
+    val about: @Composable (back: () -> Unit) -> Unit = { back -> AboutScreen(back) },
 )
 
 /**
@@ -118,6 +122,7 @@ fun HubScreen(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, pages: Men
                 is MenuPage.NewsDetail -> pages.newsDetail(page.id, back)
                 MenuPage.Feedback -> pages.feedback(back)
                 MenuPage.Listen -> pages.listen(back)
+                MenuPage.About -> pages.about(back)
             }
         }
     }
@@ -162,6 +167,9 @@ fun HubRoot(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, open: (MenuP
             ListDivider()
             ListRow(stringResource(R.string.hubNewsRow), stringResource(R.string.hubNewsRowSubtitle), onClick = { open(MenuPage.News) },
                 leading = { ListRowIcon(Icons.Rounded.Newspaper) }) { ListRowChevron() }
+            ListDivider()
+            ListRow(stringResource(R.string.hubAboutRow), stringResource(R.string.hubAboutRowSubtitle), onClick = { open(MenuPage.About) },
+                leading = { ListRowIcon(Icons.Rounded.Info) }) { ListRowChevron() }
             ListDivider()
             ListRow(stringResource(R.string.hubFeedbackRow), stringResource(R.string.hubFeedbackRowSubtitle), onClick = { open(MenuPage.Feedback) },
                 leading = { ListRowIcon(Icons.Rounded.Email) }) { ListRowChevron() }

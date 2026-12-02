@@ -19,10 +19,13 @@ struct HomeProgramSection: View {
     /// a sliding active indicator).
     @Namespace private var dayPill
     @State private var isShowingPastShows = false
+    /// Tapping a show opens its page (1.5).
+    var onOpen: (Show) -> Void = { _ in }
 
-    init(scheduleStore: ScheduleStore, currentShow: Show?) {
+    init(scheduleStore: ScheduleStore, currentShow: Show?, onOpen: @escaping (Show) -> Void = { _ in }) {
         self.scheduleStore = scheduleStore
         self.currentShow = currentShow
+        self.onOpen = onOpen
         _selectedWeekday = State(initialValue: ScheduleStore.stationCalendar.component(.weekday, from: AppClock.now))
     }
 
@@ -263,6 +266,11 @@ struct HomeProgramSection: View {
             }
         }
         .padding(.vertical, 16)
+        // The bell keeps its own tap; the rest of the row opens the show.
+        .contentShape(Rectangle())
+        .onTapGesture { onOpen(show) }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: L10n.showOpenHint) { onOpen(show) }
     }
 
     private static let thumbnailSize: CGFloat = 80

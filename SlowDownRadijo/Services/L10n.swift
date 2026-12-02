@@ -5043,4 +5043,162 @@ extension L10n {
         case .en: return "Transmitters"
         }
     }
+    // MARK: - Show detail and host profile (1.5)
+
+    static var showWhenTitle: String {
+        switch lang {
+        case .cs: return "Kdy hraje"
+        case .en: return "When it's on"
+        }
+    }
+
+    static var showHostsTitle: String {
+        switch lang {
+        case .cs: return "Kdo ho dělá"
+        case .en: return "Who's behind it"
+        }
+    }
+
+    static var showOnAirNow: String {
+        switch lang {
+        case .cs: return "Právě hraje"
+        case .en: return "On air now"
+        }
+    }
+
+    /// "Příště dnes 20:00", "Příště St 7:00".
+    static func showNextAiring(_ when: String) -> String {
+        switch lang {
+        case .cs: return "Příště \(when)"
+        case .en: return "Next \(when)"
+        }
+    }
+
+    static var showToday: String {
+        switch lang {
+        case .cs: return "dnes"
+        case .en: return "today"
+        }
+    }
+
+    static var showTomorrow: String {
+        switch lang {
+        case .cs: return "zítra"
+        case .en: return "tomorrow"
+        }
+    }
+
+    static var showEveryDay: String {
+        switch lang {
+        case .cs: return "Každý den, mezi ostatními pořady"
+        case .en: return "Every day, between the other shows"
+        }
+    }
+
+    static var showOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře detail pořadu"
+        case .en: return "Opens the show's details"
+        }
+    }
+
+    static var hostShowsTitle: String {
+        switch lang {
+        case .cs: return "Pořady"
+        case .en: return "Shows"
+        }
+    }
+
+    static var hostLinksTitle: String {
+        switch lang {
+        case .cs: return "Na sítích"
+        case .en: return "Online"
+        }
+    }
+
+    static var hostOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře profil moderátora"
+        case .en: return "Opens the host's profile"
+        }
+    }
+
+    // MARK: - About the station (1.5)
+
+    static var hubAboutRow: String {
+        switch lang {
+        case .cs: return "O rádiu"
+        case .en: return "About us"
+        }
+    }
+
+    static var hubAboutRowSubtitle: String {
+        switch lang {
+        case .cs: return "Kdo jsme, kontakt a partneři"
+        case .en: return "Who we are, contact and partners"
+        }
+    }
+
+    static var aboutTitle: String {
+        switch lang {
+        case .cs: return "O rádiu"
+        case .en: return "About us"
+        }
+    }
+
+    static var aboutTagline: String {
+        switch lang {
+        case .cs: return "Tohle algoritmus neumí."
+        case .en: return "No algorithm can do this."
+        }
+    }
+
+    static var aboutText: String {
+        switch lang {
+        case .cs: return "Slow Down Rádijo je rádio pro ty, kdo chtějí víc než jen mainstream: pro hudební nadšence, kteří žijí objevováním nových zvuků. Naše DNA je black music, od hip hopu přes soul, funk a jazz po disco a elektroniku. Objevujeme, ale vždycky s respektem ke kořenům."
+        case .en: return "Slow Down Rádijo is radio for people who want more than the mainstream: music lovers who live for discovering new sounds. Our DNA is black music, from hip hop through soul, funk and jazz to disco and electronica. We explore, but always with respect for the roots."
+        }
+    }
+
+    static var aboutHistory: String {
+        switch lang {
+        case .cs: return "Vysíláme od 7. října 2024. Rádio založili DJ Pufaz a Jaro Cossiga a program dělá parta moderátorů a DJů, které najdeš u jednotlivých pořadů."
+        case .en: return "We've been on air since 7 October 2024. The station was founded by DJ Pufaz and Jaro Cossiga, and the programme is made by a crew of hosts and DJs you'll find with each show."
+        }
+    }
+
+    static var aboutContactTitle: String {
+        switch lang {
+        case .cs: return "Kontakt"
+        case .en: return "Contact"
+        }
+    }
+
+    static var aboutEmail: String {
+        switch lang {
+        case .cs: return "E-mail"
+        case .en: return "Email"
+        }
+    }
+
+    static var aboutPhone: String {
+        switch lang {
+        case .cs: return "Telefon"
+        case .en: return "Phone"
+        }
+    }
+
+    static var aboutOperatorTitle: String {
+        switch lang {
+        case .cs: return "Provozovatel"
+        case .en: return "Operator"
+        }
+    }
+
+    static var aboutPartnersTitle: String {
+        switch lang {
+        case .cs: return "Partneři"
+        case .en: return "Partners"
+        }
+    }
 }

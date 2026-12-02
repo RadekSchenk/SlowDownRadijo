@@ -88,6 +88,30 @@ class FeaturesScreenshotTest {
 
     @Test fun listen() = capture("listen_cs") { cz.slowdownradijo.app.menu.ListenScreen({}) }
 
+    @Test fun about() = capture("about_cs") { cz.slowdownradijo.app.menu.AboutScreen({}) }
+
+    private val days = cz.slowdownradijo.app.data.ScheduleStore.parse(File("../../SlowDownRadijo/Resources/schedule.json").readText())
+    private val showInfo = cz.slowdownradijo.app.data.ShowInfo.parse(File("../../SlowDownRadijo/Resources/hosts.json").readText())
+    private val wednesday = java.time.Instant.parse("2026-12-02T07:30:00Z")
+
+    @Test fun showPage() = capture("show_page_cs") {
+        val show = days.flatMap { it.shows }.first { it.id == "beat-brunch-s-jaro-cossiga" }
+        cz.slowdownradijo.app.shows.ShowDetailContent(show, showInfo, days, wednesday, isOnAir = false, isFollowing = true, onBell = {}, onHost = {})
+    }
+
+    @Test fun showPageTwoHostsEnglish() = capture("show_page_en", AppLanguage.EN) {
+        val show = days.flatMap { it.shows }.first { it.id == "grind-time" }
+        cz.slowdownradijo.app.shows.ShowDetailContent(show, showInfo, days, wednesday, isOnAir = true, isFollowing = false, onBell = {}, onHost = {})
+    }
+
+    @Test fun hostProfile() = capture("host_profile_cs") {
+        cz.slowdownradijo.app.shows.HostProfileContent(showInfo.host("dj-pufaz")!!, showInfo, days, {}, {}, {})
+    }
+
+    @Test fun hostProfileInitials() = capture("host_profile_initials_cs") {
+        cz.slowdownradijo.app.shows.HostProfileContent(showInfo.host("dj-magic")!!, showInfo, days, {}, {}, {})
+    }
+
     @Test fun listenMap() = capture("listen_map_cs") {
         Box(Modifier.padding(20.dp)) { cz.slowdownradijo.app.menu.DabCoverageMap(initiallySelected = "Brno") }
     }

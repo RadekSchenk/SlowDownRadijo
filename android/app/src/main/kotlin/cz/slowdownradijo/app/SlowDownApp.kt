@@ -64,6 +64,8 @@ class SlowDownApp : Application() {
     val radioAlarm by lazy { cz.slowdownradijo.app.alarm.RadioAlarm(this, scope) }
 
     val schedule by lazy { ScheduleStore(ScheduleStore.bundled(this), File(cacheDir, "schedule-web.json")) }
+    /** Texts for the show pages and host profiles (1.5, `hosts.json`). */
+    val showInfo by lazy { cz.slowdownradijo.app.data.ShowInfo.bundled(this) }
     private val webSchedule by lazy { WebScheduleService(http) }
     private val remoteHistory by lazy { RemoteHistoryService(http) }
 

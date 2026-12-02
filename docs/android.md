@@ -14,7 +14,7 @@ it. Decided 10 Nov 2026.
   PostHog project and event names (platform tells them apart), the same
   slowdownradijo.cz APIs for the programme and news.
 - **One source for shared data:** `SlowDownRadijo/Resources/schedule.json`
-  (the show catalogue), the show and host photos, the Manrope fonts and
+  (the show catalogue), `hosts.json` (the show pages' and host profiles' texts, 1.5), the show and host photos, the Manrope fonts and
   the colours. Strings come from `SlowDownRadijo/Services/L10n.swift`,
   converted to `strings.xml` (cs, en) by a script rather than kept by hand.
 - **Figma is the design source** for both apps.
@@ -228,3 +228,5 @@ android:required="false" />`.
 | Chat reactions (031_chat_reactions.sql): one of ❤️ 🔥 😂 👏 😮 🙏 per listener per message, from the strip at the top of the hold menu or by tapping a chip under the message ("🔥 3", the listener's own one tinted red); the same again takes it back, another swaps it; holding a chip lists who reacted; without a chat name the nickname comes first, then the reaction; Realtime keeps the counts live; hidden listeners aren't counted; `chat_reaction` | 1.5 (VoiceOver action "Reagovat" opens the menu) | 1.5 (TalkBack action "Reagovat") |
 | Feedback e-mail: an optional field "E-mail (nepovinné)" with why we ask; a registered listener with a known e-mail sees "ozveme se ti na …, e-mail tvého účtu" instead, and the app sends their session so `send-feedback` takes the e-mail from the account; the e-mail is the message's Reply-To; `feedback_sent` `email` | 1.5 | 1.5 |
 | Menu → Jak nás pustit (slowdownradijo.cz/jak-si-nas-pustit as a screen): DAB+ with the coverage map recoloured from the web's (`DabCoverage` imageset, `tools/listen/dab_coverage_map.py`), 11 transmitter pins and name chips (tap → its name on the map), legend; in the car, at home; links to Play.cz (web, app), TuneIn, Apple Music, Česká rádia online, Radiohub; the stream address to copy; no other app store or platform named | 1.5 (the car text names CarPlay) | 1.5 (the car text names Android Auto, `android/l10n-overrides.json`) |
+| Show page and host profile (`hosts.json`, shared: texts written for the apps from slowdownradijo.cz, the same length and tone for every show and host, Czech and English): tapping a show in the programme or the show on air opens its page (photo, title, host, "Právě hraje" or "Příště dnes 20:00", the reminder bell, what it's about, "Kdy hraje" from the week's programme with the same time on several days in one line, "Kdo ho dělá" with each host); a host's profile (photo or initials, role, bio, links, their shows); `show_opened`, `host_opened` | 1.5 (a sheet with its own navigation) | 1.5 (a full-height bottom sheet; back goes back through the pages) |
+| Menu → O rádiu: who we are (the web's "O nás" rewritten), contact (e-mail, phone), the operator, partners | 1.5 | 1.5 |

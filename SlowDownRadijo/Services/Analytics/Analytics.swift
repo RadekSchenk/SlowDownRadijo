@@ -148,8 +148,8 @@ enum AnalyticsScreen: String {
     case home, message, stats, support, profile, menu, settings, showReminders = "show_reminders", news
     /// Sheets and pages added in 1.3 and 1.4.
     case chat, contest, radioAlarm = "radio_alarm", feedback
-    /// 1.5: Menu → Jak nás pustit.
-    case listen
+    /// 1.5: Menu → Jak nás pustit, Menu → O rádiu.
+    case listen, about
 }
 
 /// Every event the app sends — names and properties in one place, the same
@@ -200,6 +200,9 @@ enum AnalyticsEvent {
     /// A reaction picked or taken back (1.5). `source`: "chip", "menu",
     /// "after_nickname". Never which message or whose.
     case chatReaction(emoji: String, added: Bool, source: String, account: String)
+    /// A show's page or a host's profile opened (1.5).
+    case showOpened(showID: String)
+    case hostOpened(hostID: String)
     /// "Tvoje přezdívka" before the first message.
     case chatNicknamePromptShown
     /// `when`: first_message, change.
@@ -270,6 +273,8 @@ enum AnalyticsEvent {
         case .chatMessageSent: return "chat_message_sent"
         case .chatReplyStarted: return "chat_reply_started"
         case .chatReaction: return "chat_reaction"
+        case .showOpened: return "show_opened"
+        case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
         case .chatNicknameSet: return "chat_nickname_set"
         case .registrationPromptShown: return "registration_prompt_shown"
@@ -355,6 +360,10 @@ enum AnalyticsEvent {
             return ["source": source]
         case .chatReaction(let emoji, let added, let source, let account):
             return ["emoji": emoji, "added": added, "source": source, "account": account]
+        case .showOpened(let showID):
+            return ["show_id": showID]
+        case .hostOpened(let hostID):
+            return ["host_id": hostID]
         case .chatNicknamePromptShown, .adminHostUnlinked:
             return [:]
         case .chatNicknameSet(let when):

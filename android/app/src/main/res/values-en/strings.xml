@@ -688,4 +688,26 @@
     <string name="listenCopy">Copy</string>
     <string name="listenCopied">Stream address copied</string>
     <string name="listenTransmittersTitle">Transmitters</string>
+    <string name="showWhenTitle">When it\'s on</string>
+    <string name="showHostsTitle">Who\'s behind it</string>
+    <string name="showOnAirNow">On air now</string>
+    <string name="showNextAiring">Next %1$s</string>
+    <string name="showToday">today</string>
+    <string name="showTomorrow">tomorrow</string>
+    <string name="showEveryDay">Every day, between the other shows</string>
+    <string name="showOpenHint">Opens the show\'s details</string>
+    <string name="hostShowsTitle">Shows</string>
+    <string name="hostLinksTitle">Online</string>
+    <string name="hostOpenHint">Opens the host\'s profile</string>
+    <string name="hubAboutRow">About us</string>
+    <string name="hubAboutRowSubtitle">Who we are, contact and partners</string>
+    <string name="aboutTitle">About us</string>
+    <string name="aboutTagline">No algorithm can do this.</string>
+    <string name="aboutText">Slow Down Rádijo is radio for people who want more than the mainstream: music lovers who live for discovering new sounds. Our DNA is black music, from hip hop through soul, funk and jazz to disco and electronica. We explore, but always with respect for the roots.</string>
+    <string name="aboutHistory">We\'ve been on air since 7 October 2024. The station was founded by DJ Pufaz and Jaro Cossiga, and the programme is made by a crew of hosts and DJs you\'ll find with each show.</string>
+    <string name="aboutContactTitle">Contact</string>
+    <string name="aboutEmail">Email</string>
+    <string name="aboutPhone">Phone</string>
+    <string name="aboutOperatorTitle">Operator</string>
+    <string name="aboutPartnersTitle">Partners</string>
 </resources>

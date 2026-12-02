@@ -688,4 +688,26 @@
     <string name="listenCopy">Kopírovat</string>
     <string name="listenCopied">Adresa streamu je zkopírovaná</string>
     <string name="listenTransmittersTitle">Vysílače</string>
+    <string name="showWhenTitle">Kdy hraje</string>
+    <string name="showHostsTitle">Kdo ho dělá</string>
+    <string name="showOnAirNow">Právě hraje</string>
+    <string name="showNextAiring">Příště %1$s</string>
+    <string name="showToday">dnes</string>
+    <string name="showTomorrow">zítra</string>
+    <string name="showEveryDay">Každý den, mezi ostatními pořady</string>
+    <string name="showOpenHint">Otevře detail pořadu</string>
+    <string name="hostShowsTitle">Pořady</string>
+    <string name="hostLinksTitle">Na sítích</string>
+    <string name="hostOpenHint">Otevře profil moderátora</string>
+    <string name="hubAboutRow">O rádiu</string>
+    <string name="hubAboutRowSubtitle">Kdo jsme, kontakt a partneři</string>
+    <string name="aboutTitle">O rádiu</string>
+    <string name="aboutTagline">Tohle algoritmus neumí.</string>
+    <string name="aboutText">Slow Down Rádijo je rádio pro ty, kdo chtějí víc než jen mainstream: pro hudební nadšence, kteří žijí objevováním nových zvuků. Naše DNA je black music, od hip hopu přes soul, funk a jazz po disco a elektroniku. Objevujeme, ale vždycky s respektem ke kořenům.</string>
+    <string name="aboutHistory">Vysíláme od 7. října 2024. Rádio založili DJ Pufaz a Jaro Cossiga a program dělá parta moderátorů a DJů, které najdeš u jednotlivých pořadů.</string>
+    <string name="aboutContactTitle">Kontakt</string>
+    <string name="aboutEmail">E-mail</string>
+    <string name="aboutPhone">Telefon</string>
+    <string name="aboutOperatorTitle">Provozovatel</string>
+    <string name="aboutPartnersTitle">Partneři</string>
 </resources>

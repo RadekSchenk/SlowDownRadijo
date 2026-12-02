@@ -153,14 +153,17 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | Jak se na odpověď přichází | Trends `chat_reply_started`, breakdown `source` |
 | Dopíše se odpověď | Funnel `chat_reply_started` → `chat_message_sent` (`is_reply` = true) |
 
-#### 1.5: reakce, e-mail u zpětné vazby, Jak nás pustit (v obou appkách)
+#### 1.5: reakce, e-mail u zpětné vazby, Jak nás pustit, stránky pořadů, O rádiu (v obou appkách)
 
 | událost | kdy | vlastnosti |
 |---|---|---|
 | `chat_reaction` | posluchač dal reakci ke zprávě, vyměnil ji, nebo ji vzal zpět | `emoji` (jedna ze šesti), `added` (false = vzal zpět), `source`: `chip` (klepnutí na reakci pod zprávou) / `menu` (podržení zprávy) / `after_nickname` (po zvolení přezdívky), `account`. Nikdy která zpráva ani čí |
 | `feedback_sent` | nově i vlastnost `email` | `none` / `typed` (napsaný ve formuláři) / `account` (e-mail účtu). Samotný e-mail nikdy |
 | `screen_viewed` | Menu → Jak nás pustit | `screen`: `listen` |
-| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; `stream_copied` (zkopírovaná adresa streamu) |
+| `show_opened` | otevřená stránka pořadu (z programu nebo z právě hrajícího pořadu) | `show_id` |
+| `host_opened` | otevřený profil moderátora | `host_id` |
+| `screen_viewed` | Menu → O rádiu | `screen`: `about` |
+| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; `stream_copied` (zkopírovaná adresa streamu); z profilu moderátora `host_instagram`, `host_youtube`, `host_mixcloud`, `host_soundcloud`; z O rádiu `about_email`, `about_phone`, `partner` |
 
 | otázka | jak |
 |---|---|
@@ -168,6 +171,7 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | Reakce místo zpráv? | Trends `chat_reaction` a `chat_message_sent` vedle sebe |
 | Nechávají lidé kontakt | Trends `feedback_sent`, breakdown `email` |
 | Kde jinde nás poslouchají | Trends `link_opened` (screen Jak nás pustit), breakdown `target` |
+| Které pořady lidi zajímají | Trends `show_opened`, breakdown `show_id` |
 
 `show_id` je id pořadu ze `schedule.json`, `_` když žádný neběží.
 

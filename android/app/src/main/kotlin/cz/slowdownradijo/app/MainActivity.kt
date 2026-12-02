@@ -343,6 +343,8 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     val alarmWokeAt by app.radioAlarm.wokeAt.collectAsStateWithLifecycle()
     val alarmSnoozedUntil by app.radioAlarm.snoozedUntil.collectAsStateWithLifecycle()
     var showingAlarm by rememberSaveable { mutableStateOf(false) }
+    /** The show whose page is open (1.5): from the programme or the show on air. */
+    var openedShow by remember { mutableStateOf<cz.slowdownradijo.app.data.Show?>(null) }
     HomeScreen(
         HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings),
         HomeActions(
@@ -356,6 +358,7 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 }
             },
             openMenu = onOpenMenu,
+            openShow = { openedShow = it },
             openOutputPicker = {
                 app.analytics.track(AnalyticsEvent.OutputPickerOpened(output.kind))
                 cz.slowdownradijo.app.player.AudioOutputs.openSwitcher(context)
@@ -470,7 +473,18 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 app.analytics.track(AnalyticsEvent.ShowReminderChanged(show.id, on, "bell"))
             },
             modifier = Modifier.padding(top = Theme.Spacing.xl),
+            onOpen = { openedShow = it },
         )
+    }
+    openedShow?.let { show ->
+        cz.slowdownradijo.app.shows.ShowSheet(
+            show, followed,
+            onBell = { s ->
+                val on = s.id !in followed
+                toggleReminder(s, on)
+                app.analytics.track(AnalyticsEvent.ShowReminderChanged(s.id, on, "bell"))
+            },
+        ) { openedShow = null }
     }
     if (showingAlarm) {
         val context = androidx.compose.ui.platform.LocalContext.current
@@ -599,6 +613,10 @@ private fun Menu(onClose: () -> Unit) {
             listen = { back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.LISTEN) }
                 cz.slowdownradijo.app.menu.ListenScreen(back) { app.analytics.track(AnalyticsEvent.LinkOpened(it)) }
+            },
+            about = { back ->
+                androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.ABOUT) }
+                cz.slowdownradijo.app.menu.AboutScreen(back) { app.analytics.track(AnalyticsEvent.LinkOpened(it)) }
             },
             feedback = { back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.FEEDBACK) }

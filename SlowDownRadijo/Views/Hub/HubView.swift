@@ -65,6 +65,15 @@ struct HubView: View {
                         }
                         .buttonStyle(.plain)
 
+                        // 1.5: who we are, contact and partners.
+                        ListDivider()
+                        NavigationLink {
+                            AboutView()
+                        } label: {
+                            row(icon: "info.circle.fill", title: L10n.hubAboutRow, subtitle: L10n.hubAboutRowSubtitle)
+                        }
+                        .buttonStyle(.plain)
+
                         // Always last among the menu rows, per explicit request.
                         ListDivider()
                         NavigationLink {
