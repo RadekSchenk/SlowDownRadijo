@@ -45,7 +45,7 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 - ⬜ **Zásady ochrany soukromí na web**: `PRIVACY_POLICY.md` má nově reakce
   v chatu a e‑mail u zpětné vazby – nahrát na slowdownradijo.cz.
-- ⬜ Kód do `main`: pull request z `claude/cool-darwin-sp4sbx` (řekni a založím ho).
+- ⬜ Kód do `main`: sloučit [#20](https://github.com/RadekSchenk/SlowDownRadijo/pull/20).
 
 ## 5. App Store Connect → iOS App → **+** → verze **1.5**
 
