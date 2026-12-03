@@ -201,8 +201,7 @@ private fun statsUi(): StatsUi {
     val failed by app.stats.loadFailed.collectAsStateWithLifecycle()
     // `version` changes whenever a second is counted or a refresh lands.
     val summary = remember(version, enabled) { app.stats.summary() }
-    val scheduleDays by app.schedule.days.collectAsStateWithLifecycle()
-    return StatsUi(summary, enabled, measuring, app.stats.communityUnlocked, failed, scheduleDays)
+    return StatsUi(summary, enabled, measuring, app.stats.communityUnlocked, failed)
 }
 
 @Composable

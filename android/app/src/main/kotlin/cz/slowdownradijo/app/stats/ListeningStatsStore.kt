@@ -35,13 +35,6 @@ data class StatsSummary(
     val streakDays: Int = 0,
     val lastWeekSeconds: Int = 0,
     val lastWeekRank: Int? = null,
-    /** The day of the week (Sunday-first, 1…7) and the show heard most in the last seven days (1.5). */
-    val favouriteWeekday: Int? = null,
-    val favouriteShowName: String? = null,
-    /** The first day with the radio (1.5), when the server knows it. */
-    val firstDay: LocalDate? = null,
-    /** The longest run of days in a row, ever, this run included (1.5). */
-    val bestStreak: Int = 0,
 ) {
     fun period(period: StatsPeriod): PeriodStanding =
         periods[period] ?: PeriodStanding(seconds = if (period == StatsPeriod.ALL) totalSeconds else 0)
@@ -178,14 +171,6 @@ class ListeningStatsStore(
         val bars = days.mapIndexed { i, date ->
             StatsSummary.DayBar(date.toString(), date.dayOfWeek.value % 7 + 1, daySeconds[i], i == peakIndex)
         }
-        // The favourite day and show of the last seven days (1.5), once there's half an hour to speak of.
-        val weekShows = mutableMapOf<String, Int>()
-        days.forEach { d -> perDay[d.toString()]?.forEach { (id, s) -> weekShows.merge(id, s, Int::plus) } }
-        val enough = daySeconds.sum() >= 1800
-        val favouriteWeekday = if (enough && peakIndex >= 0) bars[peakIndex].weekday else null
-        val favouriteShowName = if (enough) weekShows.filterKeys { it != StatsBadges.ROTATION_SHOW_ID }.entries
-            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
-            .firstOrNull()?.let { schedule.knownShow(it.key)?.displayTitle } else null
 
         // Shows over all time: the server's totals plus the unsent; without them, the snapshot's recent days.
         val allTime = mutableMapOf<String, Int>()
@@ -235,10 +220,6 @@ class ListeningStatsStore(
             streakDays = streak,
             lastWeekSeconds = snapshot?.lastWeek?.seconds ?: 0,
             lastWeekRank = snapshot?.lastWeek?.rank,
-            favouriteWeekday = favouriteWeekday,
-            favouriteShowName = favouriteShowName,
-            firstDay = snapshot?.firstDay?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
-            bestStreak = maxOf(snapshot?.bestStreak ?: 0, streak),
         )
     }
 

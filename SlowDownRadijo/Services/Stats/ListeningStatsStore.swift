@@ -30,9 +30,6 @@ final class ListeningStatsStore: ObservableObject {
     private static let minimumRefreshGap: TimeInterval = 20
 
     private let scheduleStore: ScheduleStore
-
-    /// The week's programme, for the badges (1.5).
-    var scheduleDays: [ScheduleDay] { scheduleStore.days }
     private var lastRefresh = Date.distantPast
     private var cancellables = Set<AnyCancellable>()
 
@@ -206,18 +203,6 @@ final class ListeningStatsStore: ObservableObject {
 
         let weekSeconds = daySeconds.reduce(0, +)
 
-        // The favourite day and show of the last seven days (1.5), once
-        // there's half an hour to speak of.
-        var weekShows: [String: Int] = [:]
-        for date in days {
-            for (id, seconds) in perDay[ListeningTracker.dayString(for: date)] ?? [:] { weekShows[id, default: 0] += seconds }
-        }
-        let favouriteWeekday = (weekSeconds >= 1800 ? peakIndex : nil).map { calendar.component(.weekday, from: days[$0]) }
-        let favouriteShowName = weekSeconds >= 1800
-            ? weekShows.filter { $0.key != ShowBadges.rotationShowID }.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }
-                .flatMap { scheduleStore.knownShow(id: $0.key)?.displayTitle }
-            : nil
-
         // Shows over all time: the server's totals plus what this phone
         // hasn't sent yet. Without them (an older server, an old cached
         // snapshot), the recent days the snapshot holds.
@@ -276,11 +261,7 @@ final class ListeningStatsStore: ObservableObject {
             periods: periods,
             streakDays: streakDays,
             lastWeekSeconds: snapshot?.lastWeek?.seconds ?? 0,
-            lastWeekRank: snapshot?.lastWeek?.rank,
-            favouriteWeekday: favouriteWeekday,
-            favouriteShowName: favouriteShowName,
-            firstDay: snapshot?.firstDay.flatMap(ListeningTracker.date(fromDayString:)),
-            bestStreak: max(snapshot?.bestStreak ?? 0, streakDays)
+            lastWeekRank: snapshot?.lastWeek?.rank
         )
     }
 

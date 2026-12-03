@@ -13,8 +13,6 @@ struct StatsView: View {
     @AppStorage(StatsConfig.enabledKey) private var statsEnabled = true
     /// The leaderboard's period: opens on this week every time.
     @State private var periodRaw = StatsPeriod.week.rawValue
-    /// The badge whose story is open (1.5).
-    @State private var openBadge: StatsBadge?
 
     var body: some View {
         let summary = stats.summary
@@ -30,7 +28,6 @@ struct StatsView: View {
                     if statsEnabled {
                         leaderboard(summary)
                         breakdown(summary)
-                        thanks
                     }
 
                     explanation
@@ -66,7 +63,6 @@ struct StatsView: View {
             if statsEnabled {
                 todayCard(summary)
                 StatStrip(items: stripItems(summary))
-                badges(summary)
                 lastWeekCard(summary)
             } else {
                 disabledCard
@@ -100,77 +96,10 @@ struct StatsView: View {
             Text(L10n.statsWeekTotal(StatsFormat.duration(seconds: summary.weekSeconds)))
                 .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                 .foregroundStyle(Theme.mutedText)
-            weekComparison(summary)
-            if let weekday = summary.favouriteWeekday {
-                let day = L10n.statsDayAccusative(weekday: weekday)
-                Text(summary.favouriteShowName.map { L10n.statsFavouriteLine(day, $0) } ?? L10n.statsFavouriteDayOnly(day))
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(Color.glowLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             WeekBars(bars: summary.bars)
                 .padding(.top, 4)
         }
         .animation(Motion.smoothOut(Motion.medium), value: stats.isMeasuring)
-    }
-
-    /// Statistiky 1.5 (K1): this week against last week, only to celebrate.
-    /// A weaker week shows last week's time in grey, never red.
-    @ViewBuilder
-    private func weekComparison(_ summary: ListeningStatsSummary) -> some View {
-        let week = summary.period(.week)
-        if let previous = week.previousSeconds, previous > 0 {
-            let difference = week.seconds - previous
-            if difference >= 60 {
-                GreenPill(text: L10n.statsBetterThanLastWeek(StatsFormat.duration(seconds: difference)))
-            } else if difference <= -60 {
-                Text(L10n.statsLastWeekPlain(StatsFormat.duration(seconds: previous)))
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Theme.subtleText)
-            }
-        }
-    }
-
-    /// Statistiky 1.5: all the badges, earned ones in colour; tap one for
-    /// what it's for.
-    private func badges(_ summary: ListeningStatsSummary) -> some View {
-        let result = ShowBadges.compute(summary, days: stats.scheduleDays)
-        return StatsPanel(spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(L10n.statsBadgesTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
-                    .foregroundStyle(Theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text(L10n.statsBadgesCount(result.earnedCount, result.badges.count))
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Theme.mutedText)
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3), spacing: 16) {
-                ForEach(result.badges) { badge in
-                    Button { openBadge = badge } label: { BadgeView(badge: badge) }
-                        .buttonStyle(.plain)
-                }
-            }
-            Text(result.hint ?? L10n.statsBadgesTapHint)
-                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                .foregroundStyle(result.hint != nil ? Color.glowLabel : Theme.mutedText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .sheet(item: $openBadge) { badge in
-            BadgeStorySheet(badge: badge)
-                .presentationDetents([.height(360)])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(Theme.statsCard)
-                .appTextSizeLimit()
-        }
-    }
-
-    private var thanks: some View {
-        Text(L10n.statsThanks)
-            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
-            .foregroundStyle(Color.glowLabel)
-            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func stripItems(_ summary: ListeningStatsSummary) -> [StatStrip.Item] {
@@ -182,8 +111,7 @@ struct StatsView: View {
         return [
             .init(value: total, label: L10n.statsStripTotal),
             .init(value: rank ?? "–", label: L10n.statsPeriodWeekLabel, accent: rank != nil),
-            .init(value: summary.streakDays > 0 ? "🔥 \(summary.streakDays)" : "0",
-                  label: "\(L10n.slowrideDays(summary.streakDays)) \(L10n.statsStripStreak)"),
+            .init(value: "\(summary.streakDays) \(L10n.slowrideDays(summary.streakDays))", label: L10n.statsStripStreak),
         ]
     }
 
@@ -231,10 +159,6 @@ struct StatsView: View {
 
                 if let rank = standing.rank {
                     rankRow(rank: rank, of: standing.ranked, period: period)
-                    // 1.5 (K1): better than last week's place, only then.
-                    if period == .week, let last = summary.lastWeekRank, rank < last {
-                        GreenPill(text: L10n.statsRankUp(last))
-                    }
                     if standing.aheadSeconds != nil || standing.behindSeconds != nil {
                         neighbours(standing, rank: rank, period: period)
                     }

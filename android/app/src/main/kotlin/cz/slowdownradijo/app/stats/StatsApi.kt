@@ -45,10 +45,6 @@ data class StatsSnapshot(
     @SerialName("last_week") val lastWeek: LastWeek? = null,
     @SerialName("streak_days") val streakDays: Int? = null,
     @SerialName("streak_through") val streakThrough: String? = null,
-    /** The first day with any listening (032, Statistiky 1.5). */
-    @SerialName("first_day") val firstDay: String? = null,
-    /** The longest run of days in a row, ever (033): badges stay once earned. */
-    @SerialName("best_streak") val bestStreak: Int? = null,
 ) {
     @Serializable
     data class Periods(val week: PeriodRank? = null, val month: PeriodRank? = null, val all: PeriodRank? = null)

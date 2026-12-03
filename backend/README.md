@@ -388,13 +388,14 @@ listener's anonymous stats user, so their stats stay. Design and rules:
     (`SUPABASE_URL` and `SUPABASE_ANON_KEY` are set for Edge Functions by
     default). Either becomes the e-mail's Reply-To. Older apps send neither
     and get the same e-mail as before.
-22. **Run `supabase/sql/032_my_stats_first_day.sql`** (after 031) **before
-    1.5 goes out**: `get_my_stats` adds `first_day`, the listener's first
+22. **`supabase/sql/032_my_stats_first_day.sql`** (after 031; on production,
+    not used by the apps yet: the new Statistiky were put off after 1.5, see
+    commit fa562e1 for them): `get_my_stats` adds `first_day`, the listener's first
     day with any listening, for the badge "U toho od začátku" on
     Statistiky. Everything else as in 029; older apps ignore the key.
     (Applied to production on 2 Dec 2026.)
-23. **Run `supabase/sql/033_my_stats_best_streak.sql`** (after 032) **before
-    1.5 goes out**: `get_my_stats` adds `best_streak`, the longest run of
+23. **`supabase/sql/033_my_stats_best_streak.sql`** (after 032; on
+    production, not used by the apps yet, as 032): `get_my_stats` adds `best_streak`, the longest run of
     days in a row ever, so the "N dní v řadě" badge stays once earned.
     Older apps ignore the key. (Applied to production on 2 Dec 2026.)
 9. **Invite links on slowdownradijo.cz.** Until these two files are on the
