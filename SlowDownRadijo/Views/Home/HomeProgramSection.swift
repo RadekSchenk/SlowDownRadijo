@@ -19,10 +19,13 @@ struct HomeProgramSection: View {
     /// a sliding active indicator).
     @Namespace private var dayPill
     @State private var isShowingPastShows = false
+    /// Tapping a show opens its page (1.5).
+    var onOpen: (Show) -> Void = { _ in }
 
-    init(scheduleStore: ScheduleStore, currentShow: Show?) {
+    init(scheduleStore: ScheduleStore, currentShow: Show?, onOpen: @escaping (Show) -> Void = { _ in }) {
         self.scheduleStore = scheduleStore
         self.currentShow = currentShow
+        self.onOpen = onOpen
         _selectedWeekday = State(initialValue: ScheduleStore.stationCalendar.component(.weekday, from: AppClock.now))
     }
 
@@ -247,10 +250,13 @@ struct HomeProgramSection: View {
                                 .foregroundStyle(Theme.textPrimary)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opensShow { onOpen(show) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: 8)
+                    .opensShow { onOpen(show) }
             }
 
             if let summary = show.localizedSummary {
@@ -260,6 +266,7 @@ struct HomeProgramSection: View {
                     .manropeLineHeight(20, fontSize: 14)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .opensShow { onOpen(show) }
             }
         }
         .padding(.vertical, 16)
@@ -267,4 +274,15 @@ struct HomeProgramSection: View {
 
     private static let thumbnailSize: CGFloat = 80
 
+}
+
+private extension View {
+    /// 1.5: the title, photo and description open the show's page; the bell
+    /// beside the time keeps its own tap.
+    func opensShow(_ action: @escaping () -> Void) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture(perform: action)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint(L10n.showOpenHint)
+    }
 }

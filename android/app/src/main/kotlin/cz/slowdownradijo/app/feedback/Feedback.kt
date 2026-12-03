@@ -9,7 +9,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -73,14 +81,20 @@ data class DeviceInfo(
     }
 }
 
-/** Sends the message to `send-feedback`, which emails it to the station. */
+/**
+ * Sends the message to `send-feedback`, which emails it to the station. [email]: typed in
+ * the form (optional); [accessToken]: a registered listener's session, so the server can
+ * use the account's email (1.5).
+ */
 class FeedbackService(private val client: OkHttpClient, private val endpoint: String = ENDPOINT) {
     @Serializable
-    private data class Payload(val message: String, val device: DeviceInfo)
+    private data class Payload(val message: String, val device: DeviceInfo, val email: String? = null)
 
-    suspend fun send(message: String, device: DeviceInfo) = withContext(Dispatchers.IO) {
-        val body = Json.encodeToString(Payload.serializer(), Payload(message, device)).toRequestBody("application/json".toMediaType())
-        client.newCall(Request.Builder().url(endpoint).post(body).build()).execute().use {
+    suspend fun send(message: String, device: DeviceInfo, email: String? = null, accessToken: String? = null) = withContext(Dispatchers.IO) {
+        val body = Json.encodeToString(Payload.serializer(), Payload(message, device, email)).toRequestBody("application/json".toMediaType())
+        val request = Request.Builder().url(endpoint).post(body)
+        if (accessToken != null) request.header("Authorization", "Bearer $accessToken")
+        client.newCall(request.build()).execute().use {
             if (!it.isSuccessful) throw IOException("send-feedback: ${it.code}")
         }
     }
@@ -90,8 +104,17 @@ class FeedbackService(private val client: OkHttpClient, private val endpoint: St
     }
 }
 
-/** The form's state (`FeedbackViewModel.swift`). */
-class FeedbackForm(private val service: FeedbackService, private val onSent: (Boolean) -> Unit = {}) {
+/**
+ * The form's state (`FeedbackViewModel.swift`). [account]: a registered listener's email
+ * and a way to their session, when signed in (1.5).
+ */
+class FeedbackForm(
+    private val service: FeedbackService,
+    private val account: () -> Account? = { null },
+    private val onSent: (success: Boolean, email: String) -> Unit = { _, _ -> },
+) {
+    data class Account(val email: String?, val accessToken: suspend () -> String?)
+
     enum class State { IDLE, SENDING, SENT, FAILED }
 
     private val _message = MutableStateFlow("")
@@ -99,22 +122,45 @@ class FeedbackForm(private val service: FeedbackService, private val onSent: (Bo
     private val _state = MutableStateFlow(State.IDLE)
     val state: StateFlow<State> = _state.asStateFlow()
 
-    fun edit(text: String) { _message.value = text }
+    /** Optional, so the station can ask about the details (1.5). */
+    private val _email = MutableStateFlow("")
+    val email: StateFlow<String> = _email.asStateFlow()
 
-    val canSubmit get() = _message.value.trim().length >= 3 && _state.value != State.SENDING
+    fun edit(text: String) { _message.value = text }
+    fun editEmail(text: String) { _email.value = text }
+
+    /** A registered listener's email, when the account has one: used instead of the field. */
+    val accountEmail: String? get() = account()?.email?.takeIf { it.isNotBlank() }
+
+    val canSubmit get() = _message.value.trim().length >= 3 && _state.value != State.SENDING && isEmailValid(_email.value)
 
     suspend fun submit(device: DeviceInfo) {
         if (!canSubmit) return
+        val signedIn = account()
+        val typed = if (accountEmail == null) _email.value.trim() else ""
+        val kind = when {
+            accountEmail != null -> "account"
+            typed.isEmpty() -> "none"
+            else -> "typed"
+        }
         _state.value = State.SENDING
         try {
-            service.send(_message.value.trim(), device)
+            val token = signedIn?.let { runCatching { it.accessToken() }.getOrNull() }
+            service.send(_message.value.trim(), device, typed.ifEmpty { null }, token)
             _message.value = ""
             _state.value = State.SENT
-            onSent(true)
+            onSent(true, kind)
         } catch (_: Exception) {
             _state.value = State.FAILED
-            onSent(false)
+            onSent(false, kind)
         }
+    }
+
+    companion object {
+        private val emailPattern = Regex("^[^\\s@<>\",;]+@[^\\s@<>\",;]+\\.[^\\s@<>\",;]{2,}$")
+
+        /** Empty, or something that looks like an email (as `FeedbackViewModel.looksLikeEmail`). */
+        fun isEmailValid(text: String): Boolean = text.trim().let { it.isEmpty() || (it.length <= 254 && emailPattern.matches(it)) }
     }
 
     fun reset() { _state.value = State.IDLE }
@@ -124,7 +170,18 @@ private val successGreen = Color(0xFF28C840)
 
 /** Zpětná vazba (`FeedbackView.swift`). */
 @Composable
-fun FeedbackScreen(message: String, state: FeedbackForm.State, onEdit: (String) -> Unit, onSubmit: () -> Unit, onReset: () -> Unit, back: () -> Unit) {
+fun FeedbackScreen(
+    message: String,
+    state: FeedbackForm.State,
+    onEdit: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onReset: () -> Unit,
+    back: () -> Unit,
+    email: String = "",
+    onEditEmail: (String) -> Unit = {},
+    /** A registered listener's email: shown instead of the field (1.5). */
+    accountEmail: String? = null,
+) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
@@ -153,18 +210,20 @@ fun FeedbackScreen(message: String, state: FeedbackForm.State, onEdit: (String) 
             Column(Modifier.offset(x = shake.value.dp), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp, vertical = 16.dp)) {
-                        if (message.isEmpty()) Text(stringResource(R.string.settingsFeedbackPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
+                        val placeholder = stringResource(R.string.settingsFeedbackPlaceholder)
+                        if (message.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
                         BasicTextField(
                             message, onEdit,
                             enabled = state != FeedbackForm.State.SENDING,
                             textStyle = Theme.Typography.Copy.reading.copy(color = Theme.textPrimary),
                             cursorBrush = SolidColor(Theme.liveRed),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 128.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 128.dp).semantics { contentDescription = placeholder },
                         )
                     }
+                    FeedbackEmail(email, onEditEmail, accountEmail, enabled = state != FeedbackForm.State.SENDING)
                     PrimaryActionButton(
                         stringResource(if (state == FeedbackForm.State.SENDING) R.string.settingsFeedbackSending else R.string.settingsFeedbackSend),
-                        enabled = message.trim().length >= 3 && state != FeedbackForm.State.SENDING,
+                        enabled = message.trim().length >= 3 && state != FeedbackForm.State.SENDING && FeedbackForm.isEmailValid(email),
                         icon = Icons.AutoMirrored.Rounded.Send, onClick = onSubmit,
                     )
                 }
@@ -172,6 +231,43 @@ fun FeedbackScreen(message: String, state: FeedbackForm.State, onEdit: (String) 
                     Text(stringResource(R.string.settingsFeedbackFailed), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.statusError)
                 }
             }
+        }
+    }
+}
+
+/** 1.5: an optional email so we can ask about the details; a registered listener's account email instead. */
+@Composable
+private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail: String?, enabled: Boolean) {
+    if (accountEmail != null) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Outlined.Email, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(16.dp).padding(top = 1.dp))
+            Text(stringResource(R.string.settingsFeedbackEmailAccount, accountEmail), style = Theme.Typography.Copy.label, color = Theme.mutedText)
+        }
+        return
+    }
+    val label = stringResource(R.string.settingsFeedbackEmailLabel)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (email.isEmpty()) Text(stringResource(R.string.settingsFeedbackEmailPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
+            BasicTextField(
+                email, onEdit,
+                enabled = enabled,
+                singleLine = true,
+                textStyle = Theme.Typography.Copy.reading.copy(color = Theme.textPrimary),
+                cursorBrush = SolidColor(Theme.liveRed),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None),
+                // Named by its label (the visible one is hidden from TalkBack, so it's said once).
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { contentDescription = label },
+            )
+        }
+        if (FeedbackForm.isEmailValid(email)) {
+            Text(stringResource(R.string.settingsFeedbackEmailHint), style = Theme.Typography.Copy.label, color = Theme.mutedText)
+        } else {
+            Text(stringResource(R.string.settingsFeedbackEmailInvalid), style = Theme.Typography.Copy.label, color = Theme.statusError)
         }
     }
 }

@@ -72,6 +72,8 @@ fun HomeProgramSection(
     modifier: Modifier = Modifier,
     /** The day picked at first (Sunday-first weekday); today when `null`. Store screenshots. */
     initialWeekday: Int? = null,
+    /** Tapping a show opens its page (1.5). */
+    onOpen: (Show) -> Unit = {},
 ) {
     val english = LocalAppLanguage.current.isEnglish
     val today = now.atZone(STATION_ZONE).toLocalDate()
@@ -119,7 +121,7 @@ fun HomeProgramSection(
             )
         } else {
             displayed.forEachIndexed { index, show ->
-                ShowRow(show, english, isFollowing = show.id in followed) { onBell(show) }
+                ShowRow(show, english, isFollowing = show.id in followed, onOpen = { onOpen(show) }) { onBell(show) }
                 if (index < displayed.size - 1) ListDivider()
             }
         }
@@ -157,6 +159,7 @@ private fun PastShowsDisclosure(expanded: Boolean, count: Int, onClick: () -> Un
     Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -171,8 +174,13 @@ private fun PastShowsDisclosure(expanded: Boolean, count: Int, onClick: () -> Un
 }
 
 @Composable
-private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onBell: () -> Unit) {
-    Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: () -> Unit = {}, onBell: () -> Unit) {
+    val openLabel = stringResource(R.string.showOpenHint)
+    // The bell keeps its own tap; the rest of the row opens the show (1.5).
+    Column(
+        Modifier.fillMaxWidth().clickable(onClickLabel = openLabel, onClick = onOpen).padding(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

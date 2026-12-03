@@ -26,6 +26,10 @@ struct ChatSheetView: View {
     /// Waiting for sign-in: the text to send once the listener has a name.
     @State private var pendingText: String?
     @State private var pendingKind = "text"
+    /// A reaction waiting for the nickname, as `pendingText` (1.5).
+    @State private var pendingReaction: (emoji: String, message: ChatMessage)?
+    /// Whose reactions are listed (holding a chip).
+    @State private var reactionNamesTarget: ChatMessage?
     @State private var menuMessage: ChatMessage?
     @State private var menuStatus: ChatService.UserStatus?
     @State private var muteTarget: ChatMessage?
@@ -72,7 +76,14 @@ struct ChatSheetView: View {
             chat.focusMessageID = nil
         }
         .onDisappear { chat.markSeen() }
-        .sheet(isPresented: $isShowingJoin, onDismiss: { pendingText = nil; pendingReply = nil }) {
+        .sheet(item: $reactionNamesTarget) { message in
+            ChatReactionNamesSheet(message: message)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Theme.statsCard)
+                .appTextSizeLimit()
+        }
+        .sheet(isPresented: $isShowingJoin, onDismiss: { pendingText = nil; pendingReply = nil; pendingReaction = nil }) {
             ChatJoinSheet(onReady: joined)
                 .appTextSizeLimit()
         }
@@ -84,7 +95,16 @@ struct ChatSheetView: View {
             afterMenu?()
             afterMenu = nil
         }) { message in
-            ChatMessageMenu(message: message, actions: menuActions(for: message), status: menuStatus) { action in
+            ChatMessageMenu(
+                message: message,
+                actions: menuActions(for: message),
+                status: menuStatus,
+                reactions: canReply(message) ? chat.myReaction(to: message.id, viewer: account.me?.userID) ?? "" : nil,
+                onReact: { emoji in
+                    afterMenu = { react(emoji, on: message, source: "menu") }
+                    menuMessage = nil
+                }
+            ) { action in
                 afterMenu = { perform(action, on: message) }
                 menuMessage = nil
             }
@@ -395,6 +415,19 @@ struct ChatSheetView: View {
             }
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
+            // `defaultScrollAnchor` alone can open the sheet scrolled past
+            // the last message, on an empty area (the lazy stack guesses the
+            // rows' heights): seen on an iPhone 16 Pro Max with 1.4. Settle
+            // on the newest message once the rows are laid out, unless the
+            // sheet opens on a reply (`focusMessageID`).
+            .onAppear {
+                for delay in [0.0, 0.15, 0.5] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                        guard jumpTarget == nil, !hasJumped else { return }
+                        proxy.scrollTo(Self.bottomID, anchor: .bottom)
+                    }
+                }
+            }
             .overlay(alignment: .bottom) {
                 if !isAtBottom, unseenCount > 0 || hasJumped {
                     Button {
@@ -441,9 +474,14 @@ struct ChatSheetView: View {
         case .divider(_, let text):
             ChatDividerRow(text: text)
         case .message(let message):
-            ChatMessageRow(message: message, quote: quote(for: message)) {
-                if let id = message.replyTo?.id { jumpTarget = id }
-            }
+            ChatMessageRow(
+                message: message,
+                quote: quote(for: message),
+                onQuoteTap: { if let id = message.replyTo?.id { jumpTarget = id } },
+                reactions: chat.reactionCounts(for: message.id, viewer: account.me?.userID),
+                onReact: { emoji in react(emoji, on: message, source: "chip") },
+                onReactionsHold: { reactionNamesTarget = message }
+            )
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(Color.white.opacity(highlightedID == message.id ? 0.07 : 0))
@@ -454,9 +492,10 @@ struct ChatSheetView: View {
             .onLongPressGesture(minimumDuration: 0.35) { openMenu(message) }
             .accessibilityAction(named: L10n.chatMenuReply) { startReply(to: message, source: "accessibility") }
             .accessibilityAction(named: L10n.chatMenuCopy) { UIPasteboard.general.string = message.body }
+            .accessibilityAction(named: L10n.chatReact) { openMenu(message) }
             .accessibilityAction { openMenu(message) }
-        case .emoji(_, let emoji, let count, let names):
-            ChatEmojiGroupRow(emoji: emoji, count: count, names: names)
+        case .emoji(_, let emoji, let count, let names, let time):
+            ChatEmojiGroupRow(emoji: emoji, count: count, names: names, time: time)
         case .outgoing(let message):
             ChatOutgoingRow(
                 message: message,
@@ -753,8 +792,44 @@ struct ChatSheetView: View {
         }
     }
 
+    // MARK: - Reactions (1.5)
+
+    /// Picks a reaction, or takes it back. Without a chat name yet, the
+    /// nickname comes first (as with the first message), then the reaction.
+    private func react(_ emoji: String, on message: ChatMessage, source: String) {
+        guard canReply(message) else { return }
+        guard account.canWriteInChat else {
+            Analytics.shared.track(.chatNicknamePromptShown)
+            pendingReaction = (emoji, message)
+            isComposerFocused = false
+            isShowingJoin = true
+            return
+        }
+        let added = chat.myReaction(to: message.id, viewer: account.me?.userID) != emoji
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Task {
+            do {
+                try await chat.toggleReaction(emoji, on: message)
+                Analytics.shared.track(.chatReaction(emoji: emoji, added: added, source: source, account: account.analyticsAccount))
+            } catch AccountError.nicknameRequired {
+                pendingReaction = (emoji, message)
+                isShowingJoin = true
+            } catch let error as AccountError {
+                if case .offline = error {
+                    ToastCenter.shared.show(.init(systemImage: "wifi.slash", message: error.userMessage))
+                    return
+                }
+                ToastCenter.shared.show(.init(systemImage: "exclamationmark.circle", message: error.userMessage))
+            } catch {}
+        }
+    }
+
     private func joined() {
         isShowingJoin = false
+        if let reaction = pendingReaction {
+            pendingReaction = nil
+            react(reaction.emoji, on: reaction.message, source: "after_nickname")
+        }
         guard let text = pendingText else { return }
         pendingText = nil
         let reply = pendingReply

@@ -14,16 +14,22 @@ enum FeedbackUploadError: LocalizedError {
 
 /// Sends an in-app feedback message to the `send-feedback` Supabase Edge
 /// Function, which relays it as an email via Resend — mirrors
-/// `VoiceMessageUploadService`. No credentials here: deployed with
-/// `--no-verify-jwt`, Resend key stays server-side.
+/// `VoiceMessageUploadService`. Deployed with `--no-verify-jwt`, the Resend
+/// key stays server-side; a registered listener's session goes along only
+/// so the server can reply to the account's e-mail.
 enum FeedbackUploadService {
     static let endpoint = URL(string: "https://toqoqrshyutyezoyxvlj.supabase.co/functions/v1/send-feedback")!
 
-    static func send(message: String) async throws {
+    /// `email`: typed in the form (optional). `accessToken`: a registered
+    /// listener's session, so the server can use the account's e-mail (1.5).
+    static func send(message: String, email: String? = nil, accessToken: String? = nil) async throws {
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(Payload(message: message, device: .current()))
+        if let accessToken {
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try JSONEncoder().encode(Payload(message: message, device: .current(), email: email))
 
         let data: Data
         let response: URLResponse
@@ -42,6 +48,7 @@ enum FeedbackUploadService {
     private struct Payload: Encodable {
         let message: String
         let device: DeviceInfo
+        let email: String?
     }
 
     private struct ErrorBody: Decodable {

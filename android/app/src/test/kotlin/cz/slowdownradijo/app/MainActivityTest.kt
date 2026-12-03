@@ -24,11 +24,16 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class MainActivityTest {
-    /** Before the activity starts: no autoplay, and no binding to the playback service (Robolectric can't). */
+    /**
+     * Before the activity starts: no autoplay, no winter look (the snow is an
+     * endless animation, so in Advent Compose would never be idle), and no
+     * binding to the playback service (Robolectric can't).
+     */
     private val setup = object : ExternalResource() {
         override fun before() {
             val app = ApplicationProvider.getApplicationContext<SlowDownApp>()
             app.settings.setAutoplay(false)
+            app.settings.setWinterLook(false)
             app.language.set(cz.slowdownradijo.app.l10n.AppLanguage.CS)
             shadowOf(app).declareComponentUnbindable(ComponentName(app, PlaybackService::class.java))
         }

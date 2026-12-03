@@ -25,9 +25,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CellTower
 import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Text
@@ -70,6 +72,10 @@ sealed interface MenuPage {
     data object News : MenuPage
     data class NewsDetail(val id: Int) : MenuPage
     data object Feedback : MenuPage
+    /** 1.5: "Jak nás pustit". */
+    data object Listen : MenuPage
+    /** 1.5: "O rádiu". */
+    data object About : MenuPage
 }
 
 /** What the menu's pages need from the app, so screenshot tests can stand them up alone. */
@@ -79,11 +85,13 @@ class MenuPages(
     val news: @Composable (open: (MenuPage) -> Unit, back: () -> Unit) -> Unit,
     val newsDetail: @Composable (id: Int, back: () -> Unit) -> Unit,
     val feedback: @Composable (back: () -> Unit) -> Unit,
+    val listen: @Composable (back: () -> Unit) -> Unit = { back -> ListenScreen(back) },
+    val about: @Composable (back: () -> Unit) -> Unit = { back -> AboutScreen(back) },
 )
 
 /**
- * The menu (`HubView.swift`): the language switch, WhatsApp, Settings,
- * News and Feedback, and the station's social links. Its pages open over
+ * The menu (`HubView.swift`): the language switch, WhatsApp, how to listen (1.5),
+ * Settings, News and Feedback, and the station's social links. Its pages open over
  * it, and back goes back through them.
  */
 @Composable
@@ -113,6 +121,8 @@ fun HubScreen(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, pages: Men
                 MenuPage.News -> pages.news(open, back)
                 is MenuPage.NewsDetail -> pages.newsDetail(page.id, back)
                 MenuPage.Feedback -> pages.feedback(back)
+                MenuPage.Listen -> pages.listen(back)
+                MenuPage.About -> pages.about(back)
             }
         }
     }
@@ -147,12 +157,19 @@ fun HubRoot(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, open: (MenuP
             ListRow(stringResource(R.string.hubWhatsAppRow), stringResource(R.string.hubWhatsAppRowSubtitle), onClick = {
                 onLinkOpened("whatsapp"); openUrl(WHATSAPP)
             }, leading = { ListRowIcon(Icons.Rounded.Chat) }) { ListRowChevron() }
+            // 1.5: the web page "Jak si nás pustit" as a screen.
+            ListDivider()
+            ListRow(stringResource(R.string.hubListenRow), stringResource(R.string.hubListenRowSubtitle), onClick = { open(MenuPage.Listen) },
+                leading = { ListRowIcon(Icons.Rounded.CellTower) }) { ListRowChevron() }
             ListDivider()
             ListRow(stringResource(R.string.hubSettingsRow), stringResource(R.string.hubSettingsRowSubtitle), onClick = { open(MenuPage.Settings) },
                 leading = { ListRowIcon(Icons.Rounded.Settings) }) { ListRowChevron() }
             ListDivider()
             ListRow(stringResource(R.string.hubNewsRow), stringResource(R.string.hubNewsRowSubtitle), onClick = { open(MenuPage.News) },
                 leading = { ListRowIcon(Icons.Rounded.Newspaper) }) { ListRowChevron() }
+            ListDivider()
+            ListRow(stringResource(R.string.hubAboutRow), stringResource(R.string.hubAboutRowSubtitle), onClick = { open(MenuPage.About) },
+                leading = { ListRowIcon(Icons.Rounded.Info) }) { ListRowChevron() }
             ListDivider()
             ListRow(stringResource(R.string.hubFeedbackRow), stringResource(R.string.hubFeedbackRowSubtitle), onClick = { open(MenuPage.Feedback) },
                 leading = { ListRowIcon(Icons.Rounded.Email) }) { ListRowChevron() }

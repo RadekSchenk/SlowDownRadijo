@@ -91,6 +91,8 @@ class HomeActions(
     val openMenu: () -> Unit = {},
     val openOutputPicker: () -> Unit = {},
     val openAlarm: () -> Unit = {},
+    /** The show on air's page (1.5). */
+    val openShow: (cz.slowdownradijo.app.data.Show) -> Unit = {},
 )
 
 /**
@@ -152,7 +154,7 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
         }
         Spacer(Modifier.height(22.dp + 67.dp + 10.dp - 66.dp))
 
-        ShowRow(ui)
+        ShowRow(ui, actions.openShow)
 
         AnimatedVisibility(
             visible = ui.onAir.verifiedTrack != null,
@@ -215,12 +217,18 @@ private fun remainingLabel(end: Instant?, now: Instant): String {
 
 /** The cover with its equalizer, 14, then the show's own title and host. */
 @Composable
-private fun ShowRow(ui: HomeUi) {
+private fun ShowRow(ui: HomeUi, openShow: (cz.slowdownradijo.app.data.Show) -> Unit = {}) {
     val show = ui.onAir.show
     val english = LocalAppLanguage.current.isEnglish
+    val openLabel = stringResource(R.string.showOpenHint)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         NowPlayingCover(show, ui.playback == PlaybackState.Playing)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(
+            Modifier.weight(1f).heightIn(min = 48.dp).then(
+                if (show != null) Modifier.clickable(onClickLabel = openLabel) { openShow(show) } else Modifier,
+            ),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Text(
                 show?.displayTitle ?: show?.localizedName(english) ?: NowPlayingModel.STATION,
                 style = Theme.Typography.Heading.hero.copy(lineHeight = 25.2.sp),

@@ -29,6 +29,8 @@ struct HomeView: View {
     /// The chat sheet, opened from the home page section — with the
     /// keyboard up when the listener tapped the field.
     @State private var chatOpening: ChatOpening?
+    /// The show whose page is open (1.5): from the programme or the show on air.
+    @State private var detailShow: Show?
     /// The running contest: its card under the player and its page.
     @ObservedObject private var contests = ContestService.shared
     @State private var openContest: ContestService.Contest?
@@ -99,7 +101,7 @@ struct HomeView: View {
                     .transition(.reveal)
                 }
 
-                HomeProgramSection(scheduleStore: scheduleStore, currentShow: nowPlaying.currentShow)
+                HomeProgramSection(scheduleStore: scheduleStore, currentShow: nowPlaying.currentShow) { detailShow = $0 }
                     .padding(.top, Theme.Spacing.xl)
 
                 if FeatureFlags.nowPlayingHistoryAndFavorites {
@@ -151,6 +153,16 @@ struct HomeView: View {
         .onReceive(ChatService.shared.$openRequestID.compactMap { $0 }) { _ in
             Analytics.shared.track(.chatOpened(source: "invite", account: AccountService.shared.analyticsAccount))
             chatOpening = ChatOpening(withKeyboard: false)
+        }
+        .sheet(item: $detailShow) { show in
+            NavigationStack {
+                ShowDetailView(show: show, scheduleStore: scheduleStore)
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(24)
+            .presentationBackground(Theme.background)
+            .appTextSizeLimit()
         }
         .sheet(item: $chatOpening) { opening in
             ChatSheetView(nowPlaying: nowPlaying, scheduleStore: scheduleStore, focusComposer: opening.withKeyboard)
@@ -315,6 +327,13 @@ struct HomeView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // 1.5: the show's page.
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if let show = nowPlaying.currentShow { detailShow = show }
+            }
+            .accessibilityAddTraits(nowPlaying.currentShow != nil ? .isButton : [])
+            .accessibilityHint(nowPlaying.currentShow != nil ? L10n.showOpenHint : "")
         }
         // The equalizer's outer bars sit on the page's content edge.
         .frame(maxWidth: .infinity, alignment: .leading)

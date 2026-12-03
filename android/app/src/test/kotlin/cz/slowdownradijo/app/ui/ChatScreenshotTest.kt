@@ -97,6 +97,25 @@ class ChatScreenshotTest {
         msg(15, 1, "jana", "S tímhle nesouhlasím 🙂").withQuote(ChatQuote(99, "u-x", "x", "listener", null)),
     )
 
+    // Reactions (1.5): chips under messages, the listener's own one tinted; the hold menu's strip.
+
+    private val reactions = mapOf(
+        4L to mapOf("u-nela" to "❤️", "u-marty" to "❤️", "u-vinylovy_tom" to "🔥"),
+        5L to mapOf("u-nela" to "🙏", "u-jana" to "🙏", "u-tom" to "🙏", "u-marty" to "👏"),
+        10L to mapOf("u-vinylovy_tom" to "🔥", "u-jana" to "🔥"),
+    )
+
+    @Test fun sheetReactions() = capture("chat_sheet_reactions_cs") {
+        sheet(ChatService.State(messages = yesterday + today, pinned = pinned, loaded = true, reactions = reactions), listener)
+    }
+
+    @Test fun menuReactions() = capture("chat_menu_reactions_cs") {
+        cz.slowdownradijo.app.chat.ChatMessageMenu(
+            today[1], listOf(cz.slowdownradijo.app.chat.ChatMenuAction.REPLY, cz.slowdownradijo.app.chat.ChatMenuAction.COPY),
+            null, now, myReaction = "🔥", onReact = {},
+        ) {}
+    }
+
     @Test fun sheetReplying() = capture("chat_sheet_replying_cs") {
         sheet(ChatService.State(messages = yesterday + today, pinned = pinned, loaded = true), listener, draft = "Ty jo, přeju hodně štěstí 🌱", replyTarget = today[1])
     }

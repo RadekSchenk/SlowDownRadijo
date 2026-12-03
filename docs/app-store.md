@@ -208,6 +208,32 @@ Version" (cs and en). Version 1.0 had none.
 • Slow Down Rádijo on iPad too, in portrait and landscape.
 ```
 
+**1.5 — Czech**
+
+```
+• Reakce v chatu: zprávu podrž a dej jí ❤️ 🔥 😂 👏 😮 nebo 🙏. Klepnutím na reakce uvidíš, kdo reagoval.
+• U zpráv v chatu je čas a mezi dny datum.
+• Pořady a moderátoři: klepni na pořad v programu a uvidíš, o čem je, kdy se vysílá a kdo ho dělá. Každý moderátor a DJ má vlastní profil.
+• Jak nás pustit: v autě, přes DAB+ s mapou pokrytí, doma na reproduktorech a v dalších aplikacích. Najdeš v Menu.
+• O rádiu: kdo jsme, kontakt a partneři. Taky v Menu.
+• Ke zpětné vazbě můžeš připojit e‑mail, abychom ti mohli odpovědět.
+• Zimní úvodní obrazovka při každém spuštění.
+• Opravili jsme chat, který se u nového pořadu mohl otevřít prázdný, a zdvojenou zprávu na úvodní obrazovce.
+```
+
+**1.5 — English**
+
+```
+• Reactions in the chat: press and hold a message and give it ❤️ 🔥 😂 👏 😮 or 🙏. Tap the reactions to see who reacted.
+• Chat messages show their time, with the date between days.
+• Shows and hosts: tap a show in the schedule to see what it's about, when it's on and who makes it. Every host and DJ has a profile.
+• How to listen: in the car, on DAB+ with a coverage map, on speakers at home and in other apps. In the Menu.
+• About the station: who we are, contact and partners. Also in the Menu.
+• Add your e-mail to feedback so we can reply.
+• The winter splash screen on every launch.
+• Fixed: the chat could open empty for a new show, and the home screen could show the last message twice.
+```
+
 Release 1.4 manually on 29 Nov 2026, and the version that brings the normal
 icon back on 7 Jan 2027 (`docs/winter.md`).
 
@@ -232,7 +258,7 @@ Tracking → No for every type.
 
 | Data type | What it is | Purposes | Linked to the user |
 |---|---|---|---|
-| Contact Info → Email Address | The account's e-mail (1.3: optional account, only to write in the chat) | App Functionality | Yes |
+| Contact Info → Email Address | The account's e-mail (1.3: optional account, only to write in the chat); 1.5: an e-mail the listener may add to feedback, for the reply | App Functionality | Yes |
 | Contact Info → Phone Number | 1.3: the phone number a Slowrider leaves when entering a contest, to contact the winner; deleted 30 days after the draw | App Functionality | Yes |
 | Identifiers → User ID | The random anonymous ID behind the listening stats, which becomes the account when the listener signs in; the chat nickname | App Functionality | Yes |
 | Identifiers → Device ID | PostHog's random analytics ID, only with consent | Analytics | No |
@@ -375,6 +401,52 @@ When a contest runs, a card appears on the Rádio tab, with the rules (slowdownr
 - Radio alarm (iOS 26+, AlarmKit): Rádio tab > "Budit se rádiem" under the sleep timer; pick a time and days, allow alarms. While an alarm is set within the next 12 hours and the app is still running, it keeps a silent, mixable audio session so that at the alarm time it can play the live stream the listener chose to wake up to, with a fade-in. Otherwise the system alarm rings and its "Pustit rádio" button opens the app and starts the stream.
 - Chat replies: swipe a message right or press and hold > Odpovědět; tap the quote to jump to the original.
 - Winter look: 29 Nov to 6 Jan it snows in the header (can be turned off in Menu > Nastavení). Before 29 Nov only the winter icon shows.
+```
+
+**Notes for 1.5** (the whole field; replaces the 1.4 notes; 9 is new, 1.4's news moved to 3):
+
+```
+1. SCREEN RECORDING
+A screen recording of the whole app (live stream, what is on air, schedule, chat, contest, Profil, stats, voice message, menu) was attached to the 1.3 review; it still applies. New in 1.5: see 9.
+
+2. PURPOSE AND AUDIENCE
+Slow Down Rádijo is the official app of Slow Down Radio s.r.o., an internet radio station in Prague playing hip hop, soul, funk, jazz, Afrobeat and electronica hand-picked by its DJs. For listeners on iPhone, iPad and CarPlay: one tap to play live, what is on air, the weekly schedule, a sleep timer, a radio alarm, listening stats, voice messages to the studio and a listeners' chat.
+
+3. HOW TO USE IT
+Open the app; the live stream starts (or tap Play).
+- Rádio: show, host and song on air (tap the song for Spotify, swipe for earlier songs); moon: sleep timer; "Budit se rádiem": radio alarm (iOS 26+, AlarmKit; while an alarm is set within 12 hours and the app runs, it keeps a silent, mixable audio session to start the stream the listener chose to wake up to; otherwise the system alarm's "Pustit rádio" opens the app and plays); the Chat section; the schedule with reminders.
+- Statistiky: own listening time, weekly and monthly anonymous leaderboards.
+- Vzkaz: record a voice message (microphone permission) and send it.
+- Profil: optional account (see 7).
+- Menu (top left): news, Jak nás pustit, O rádiu, settings, feedback.
+Czech and English.
+
+4. EXTERNAL SERVICES
+- Live audio: play.cz Icecast servers (the station's provider).
+- Supabase (UK): stats, songs played, optional account (Sign in with Apple, Google, e-mail codes), chat, voice messages and feedback.
+- Resend: e-mail for voice messages, feedback and sign-in codes.
+- slowdownradijo.cz: news and programme.
+- iTunes Search API: artwork. PostHog (EU): analytics only after opt-in. Spotify: a search link, no SDK.
+No payments or AI.
+
+5. REGIONAL DIFFERENCES
+None.
+
+6. THIRD-PARTY MATERIAL
+Only the station's own live broadcast, as at slowdownradijo.cz. Licences from OSA and INTERGRAM. Photos and logos belong to the station.
+
+7. ACCOUNT AND CHAT (GUIDELINE 1.2)
+Anyone can read and write; the first message asks for a nickname. An optional account changes the nickname and keeps the profile on a new phone; delete it in Profil > Smazat účet. Rules in Profil > Pravidla chatu; press and hold a message to report it or hide its author; hosts and admins moderate (delete, mute, block); anti-spam limits; reports are reviewed; info@slowdownradijo.cz.
+
+8. CONTESTS (GUIDELINE 5.3)
+When a contest runs, a card appears on the Rádio tab, with the rules (slowdownradijo.cz/pravidla-soutezi/), the prize and a question. Entering needs a free account and a phone number to contact the winner. Free, no purchase; sponsor Slow Down Radio s.r.o., not Apple or Google. Winners drawn at random. No contest during review = no card.
+
+9. NEW IN 1.5
+- Chat: press and hold a message to react with one of six emoji; tap the reactions to see who reacted. Messages show their time.
+- Show and host pages: tap a show's title, photo or description in the schedule.
+- Menu > Jak nás pustit: ways to listen (car, DAB+ with a coverage map, speakers) and links to the station's stream on its own website and on third-party radio directories (play.cz, TuneIn, Apple Music). Information only, nothing to buy.
+- Menu > O rádiu: about the station, contact, the operating company and partners (links to their websites).
+- Feedback: an optional e-mail field so the station can reply; for a signed-in listener the account's e-mail is used.
 ```
 
 Keep it in step with the app: a new external service, account,

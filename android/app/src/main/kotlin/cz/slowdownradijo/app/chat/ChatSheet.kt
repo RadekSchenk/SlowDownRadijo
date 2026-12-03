@@ -174,6 +174,10 @@ fun ChatContent(
     onCancelReply: () -> Unit = {},
     /** Open on this message, highlighted (a reply to the listener tapped on the home page). */
     initialFocusId: Long? = null,
+    /** A reaction picked from a chip under a message (1.5). */
+    onReact: (emoji: String, message: ChatMessage) -> Unit = { _, _ -> },
+    /** Holding a chip: who reacted. */
+    onReactionNames: (ChatMessage) -> Unit = {},
 ) {
     val words = chatWords()
     val rows = ChatTimeline.rows(state.messages, words, state.outgoing, state.outgoingShow, state.hidden, now, STATION_ZONE, showLabel)
@@ -263,11 +267,15 @@ fun ChatContent(
                         is ChatTimeline.Row.Message -> {
                             val message = row.message
                             val replyLabel = stringResource(R.string.chatMenuReply)
+                            val reactLabel = stringResource(R.string.chatReact)
                             SwipeToReply(enabled = writer.canWrite && !message.isDeleted, onReply = { onReply(message, "swipe") }) {
                                 Box(
                                     Modifier.semantics {
                                         if (writer.canWrite && !message.isDeleted) {
-                                            customActions = listOf(CustomAccessibilityAction(replyLabel) { onReply(message, "accessibility"); true })
+                                            customActions = listOf(
+                                                CustomAccessibilityAction(replyLabel) { onReply(message, "accessibility"); true },
+                                                CustomAccessibilityAction(reactLabel) { onLongPress(message); true },
+                                            )
                                         }
                                     },
                                 ) {
@@ -276,11 +284,14 @@ fun ChatContent(
                                         quote = quote(message),
                                         onQuoteTap = message.replyToId?.let { id -> { jump(id) } },
                                         highlighted = highlighted == message.id,
+                                        reactions = state.reactionCounts(message.id, viewerId),
+                                        onReact = { emoji -> onReact(emoji, message) },
+                                        onReactionsHold = { onReactionNames(message) },
                                     )
                                 }
                             }
                         }
-                        is ChatTimeline.Row.Emoji -> ChatEmojiRow(row.emoji, row.count, row.names)
+                        is ChatTimeline.Row.Emoji -> ChatEmojiRow(row.emoji, row.count, row.names, row.time)
                         is ChatTimeline.Row.Outgoing -> ChatOutgoingRow(
                             row.message, writer.name.orEmpty(), writer.role, row.message.replyTo?.display(viewerId, state.hidden),
                         ) { onRetry(row.message.id) }
@@ -484,6 +495,9 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
     var menuStatus by remember { mutableStateOf<ChatService.UserStatus?>(null) }
     var muteTarget by remember { mutableStateOf<ChatMessage?>(null) }
     var blockTarget by remember { mutableStateOf<ChatMessage?>(null) }
+    /** A reaction waiting for the nickname, as [pending] (1.5). */
+    var pendingReaction by remember { mutableStateOf<Pair<String, ChatMessage>?>(null) }
+    var reactionNamesTarget by remember { mutableStateOf<ChatMessage?>(null) }
     val me = when (val a = accountState) {
         is AccountService.State.SignedIn -> a.me
         is AccountService.State.Anonymous -> a.me
@@ -587,6 +601,32 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         }
     }
 
+    /** Picks a reaction, or takes it back. Without a chat name yet, the nickname comes first. */
+    fun react(emoji: String, message: ChatMessage, source: String) {
+        if (!writer.canWrite || message.isDeleted) return
+        if (!writer.hasName) {
+            track(AnalyticsEvent.ChatNicknamePromptShown())
+            pendingReaction = emoji to message
+            joining = true
+            return
+        }
+        val added = state.myReaction(message.id, me?.userId) != emoji
+        haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+        scope.launch {
+            try {
+                chat.toggleReaction(emoji, message)
+                track(AnalyticsEvent.ChatReaction(emoji, added, source, app.account.analyticsAccount))
+            } catch (e: AccountError) {
+                if (e == AccountError.NicknameRequired) {
+                    pendingReaction = emoji to message
+                    joining = true
+                } else {
+                    ToastCenter.show(ToastCenter.Toast(Icons.Rounded.ErrorOutline, context.getString(e.messageRes)))
+                }
+            }
+        }
+    }
+
     fun send(text: String, announce: Boolean, kind: String, replyTo: ChatMessage? = null) {
         val first = (me?.chatMessagesCount ?: 0) == 0 && state.messages.none { it.userId != null && it.userId == me?.userId }
         val accountKind = app.account.analyticsAccount
@@ -680,6 +720,8 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
             onReply = ::startReply,
             onCancelReply = { replyTarget = null },
             initialFocusId = initialFocusId,
+            onReact = { emoji, message -> react(emoji, message, "chip") },
+            onReactionNames = { reactionNamesTarget = it },
         ) }
     }
 
@@ -696,10 +738,24 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
                     canReply = writer.canWrite && !message.isDeleted,
                 ),
                 menuStatus, Instant.now(),
+                myReaction = if (writer.canWrite && !message.isDeleted) state.myReaction(message.id, me?.userId).orEmpty() else null,
+                onReact = { emoji ->
+                    menuMessage = null
+                    react(emoji, message, "menu")
+                },
             ) { action ->
                 menuMessage = null
                 perform(action, message)
             }
+        }
+    }
+    reactionNamesTarget?.let { message ->
+        ModalBottomSheet(
+            onDismissRequest = { reactionNamesTarget = null },
+            containerColor = Theme.statsCard,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        ) {
+            ChatReactionNames(message)
         }
     }
     muteTarget?.let { message ->
@@ -745,6 +801,10 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         ChatJoinSheet(
             onReady = {
                 joining = false
+                pendingReaction?.let { (emoji, message) ->
+                    pendingReaction = null
+                    react(emoji, message, "after_nickname")
+                }
                 val text = pending ?: return@ChatJoinSheet
                 pending = null
                 val reply = pendingReply
@@ -757,6 +817,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
                 joining = false
                 pending = null
                 pendingReply = null
+                pendingReaction = null
             },
             onRules = { rules = true },
         )

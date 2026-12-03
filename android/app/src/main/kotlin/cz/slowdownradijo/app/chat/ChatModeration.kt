@@ -115,11 +115,18 @@ fun ChatMessageMenu(
     actions: List<ChatMenuAction>,
     status: ChatService.UserStatus?,
     now: Instant,
+    /** The listener's reaction ("" for none); null hides the strip (1.5). */
+    myReaction: String? = null,
+    onReact: (String) -> Unit = {},
     onAction: (ChatMenuAction) -> Unit,
 ) {
     val words = chatWords()
     val name = message.authorName ?: stringResource(R.string.deletedAccount)
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding()) {
+    // Scrolls, so a moderator's long menu never pushes the reactions off the top.
+    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding()) {
+        if (myReaction != null) {
+            ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = 18.dp))
+        }
         Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ChatAuthorLine(name, message.role)
             if (!message.isDeleted) Text(message.body.orEmpty(), style = Theme.Typography.Copy.reading, color = Theme.textPrimary, maxLines = 3)

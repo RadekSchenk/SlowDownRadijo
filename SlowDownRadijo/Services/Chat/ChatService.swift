@@ -21,6 +21,8 @@ final class ChatService: ObservableObject {
     @Published private(set) var outgoingShow: (id: String?, title: String?) = (nil, nil)
     @Published fileprivate(set) var pinned: ChatMessage?
     @Published fileprivate(set) var hiddenUserIDs: Set<UUID> = []
+    /// Reactions (1.5, `031_chat_reactions.sql`): message → listener → emoji.
+    @Published fileprivate(set) var reactions: [Int64: [UUID: String]] = [:]
     @Published private(set) var isLoaded = false
     @Published private(set) var loadFailed = false
     /// The newest message the listener has seen on the home page or in the
@@ -41,6 +43,7 @@ final class ChatService: ObservableObject {
     private var client: SupabaseClient { AppSupabase.client }
     private var channel: RealtimeChannelV2?
     private var listenTask: Task<Void, Never>?
+    private var reactionTask: Task<Void, Never>?
     private var started = false
     private var observers: [NSObjectProtocol] = []
     private var accountObserver: AnyCancellable?
@@ -90,6 +93,8 @@ final class ChatService: ObservableObject {
     private func pause() {
         listenTask?.cancel()
         listenTask = nil
+        reactionTask?.cancel()
+        reactionTask = nil
         if let channel {
             self.channel = nil
             Task { await channel.unsubscribe() }
@@ -113,6 +118,8 @@ final class ChatService: ObservableObject {
                 .limit(1)
                 .execute()
                 .value
+            // Messages and "loaded" in one go, before anything else is
+            // awaited: the home page's ticker starts when it sees both.
             messages = recent.reversed()
             pinned = pins.first.flatMap { $0.isDeleted ? nil : $0 }
             isLoaded = true
@@ -121,8 +128,25 @@ final class ChatService: ObservableObject {
                 // First time: nothing is "new" yet, no ticker to play.
                 setLastSeen(newest.id)
             }
+            await reloadReactions()
         } catch {
             if !isLoaded { loadFailed = true }
+        }
+    }
+
+    /// The reactions to the loaded messages (1.5). A failure leaves them as
+    /// they were rather than failing the load.
+    private func reloadReactions() async {
+        guard let oldest = messages.first?.id else { return }
+        if let rows: [ChatReactionRow] = try? await client.from("chat_reactions")
+            .select("message_id,user_id,emoji")
+            .gte("message_id", value: Int(oldest))
+            .limit(2000)
+            .execute()
+            .value {
+            var map: [Int64: [UUID: String]] = [:]
+            for row in rows { map[row.messageID, default: [:]][row.userID] = row.emoji }
+            reactions = map
         }
     }
 
@@ -131,11 +155,25 @@ final class ChatService: ObservableObject {
         let channel = client.channel("chat-messages")
         self.channel = channel
         let changes = channel.postgresChange(AnyAction.self, schema: "public", table: "chat_messages")
+        let reactionChanges = channel.postgresChange(AnyAction.self, schema: "public", table: "chat_reactions")
         do {
             try await channel.subscribeWithError()
         } catch {
             self.channel = nil
             return
+        }
+        reactionTask = Task { [weak self] in
+            for await change in reactionChanges {
+                guard let self else { return }
+                switch change {
+                case .insert(let action):
+                    self.applyReaction(action.record, removed: false)
+                case .update(let action):
+                    self.applyReaction(action.record, removed: false)
+                case .delete(let action):
+                    self.applyReaction(action.oldRecord, removed: true)
+                }
+            }
         }
         listenTask = Task { [weak self] in
             let decoder = JSONDecoder()
@@ -153,6 +191,7 @@ final class ChatService: ObservableObject {
                 case .delete(let action):
                     if case .integer(let id)? = action.oldRecord["id"] {
                         self.messages.removeAll { $0.id == Int64(id) }
+                        self.reactions[Int64(id)] = nil
                     }
                 }
             }
@@ -265,6 +304,103 @@ final class ChatService: ObservableObject {
     }
 }
 
+// MARK: - Reactions (1.5)
+
+/// A row of `chat_reactions` as PostgREST sends it.
+struct ChatReactionRow: Decodable {
+    let messageID: Int64
+    let userID: UUID
+    let emoji: String
+
+    enum CodingKeys: String, CodingKey { case messageID = "message_id", userID = "user_id", emoji }
+}
+
+extension ChatService {
+    /// The six reactions, in the order the apps show them.
+    static let reactionEmoji = ["❤️", "🔥", "😂", "👏", "😮", "🙏"]
+
+    /// One chip under a message: "🔥 3", highlighted when it's the listener's.
+    struct ReactionCount: Equatable, Identifiable {
+        let emoji: String
+        let count: Int
+        let isMine: Bool
+        var id: String { emoji }
+    }
+
+    /// The chips under a message, hidden listeners left out.
+    func reactionCounts(for messageID: Int64, viewer: UUID?) -> [ReactionCount] {
+        ChatService.reactionCounts(reactions[messageID] ?? [:], hidden: hiddenUserIDs, viewer: viewer)
+    }
+
+    static func reactionCounts(_ byUser: [UUID: String], hidden: Set<UUID>, viewer: UUID?) -> [ReactionCount] {
+        var counts: [String: Int] = [:]
+        for (user, emoji) in byUser where !hidden.contains(user) { counts[emoji, default: 0] += 1 }
+        let mine = viewer.flatMap { byUser[$0] }
+        return reactionEmoji.compactMap { emoji in
+            guard let count = counts[emoji], count > 0 else { return nil }
+            return ReactionCount(emoji: emoji, count: count, isMine: mine == emoji)
+        }
+    }
+
+    /// The listener's own reaction, if any.
+    func myReaction(to messageID: Int64, viewer: UUID?) -> String? {
+        viewer.flatMap { reactions[messageID]?[$0] }
+    }
+
+    private struct ReactionParams: Encodable { let p_message_id: Int64; let p_emoji: String }
+
+    /// Picks `emoji` (or takes it back, when it's already the listener's).
+    /// Shows the change at once and puts it back if the server says no.
+    func toggleReaction(_ emoji: String, on message: ChatMessage) async throws {
+        guard let viewer = AccountService.shared.me?.userID else { throw AccountError.notSignedIn }
+        let before = reactions[message.id]?[viewer]
+        reactions[message.id, default: [:]][viewer] = before == emoji ? nil : emoji
+        do {
+            let result: String? = try await AppSupabase.client
+                .rpc("toggle_chat_reaction", params: ReactionParams(p_message_id: message.id, p_emoji: emoji))
+                .execute().value
+            reactions[message.id, default: [:]][viewer] = result
+        } catch {
+            reactions[message.id, default: [:]][viewer] = before
+            throw AccountError.from(error)
+        }
+    }
+
+    /// Who reacted, for holding a chip (current names, newest first).
+    struct ReactionName: Decodable, Identifiable {
+        let userID: UUID
+        let name: String?
+        let emoji: String
+        var id: UUID { userID }
+
+        enum CodingKeys: String, CodingKey { case userID = "user_id", name, emoji }
+    }
+
+    func reactionNames(for message: ChatMessage) async throws -> [ReactionName] {
+        do {
+            let names: [ReactionName] = try await AppSupabase.client
+                .rpc("chat_reaction_names", params: MessageParam(p_message_id: message.id))
+                .execute().value
+            return names.filter { !hiddenUserIDs.contains($0.userID) }
+        } catch {
+            throw AccountError.from(error)
+        }
+    }
+
+    fileprivate func applyReaction(_ record: [String: AnyJSON], removed: Bool) {
+        guard case .integer(let rawID)? = record["message_id"],
+              case .string(let userText)? = record["user_id"], let user = UUID(uuidString: userText) else { return }
+        let id = Int64(rawID)
+        if removed {
+            // A swap arrives as an update; a delete only takes back the same emoji.
+            if case .string(let emoji)? = record["emoji"], reactions[id]?[user] != emoji { return }
+            reactions[id]?[user] = nil
+        } else if case .string(let emoji)? = record["emoji"] {
+            reactions[id, default: [:]][user] = emoji
+        }
+    }
+}
+
 // MARK: - Moderation and reports (phase 5)
 
 extension ChatService {
@@ -314,7 +450,7 @@ extension ChatService {
         }
     }
 
-    private struct MessageParam: Encodable { let p_message_id: Int64 }
+    fileprivate struct MessageParam: Encodable { let p_message_id: Int64 }
     private struct UserParam: Encodable { let p_user: UUID }
     private struct MuteParams: Encodable { let p_user: UUID; let p_minutes: Int; let p_message_id: Int64? }
     private struct BlockParams: Encodable { let p_user: UUID; let p_message_id: Int64? }

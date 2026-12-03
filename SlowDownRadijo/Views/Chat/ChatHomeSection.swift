@@ -77,6 +77,7 @@ struct ChatHomeSection: View {
         }
         .onAppear(perform: sync)
         .onChange(of: chat.messages) { _, _ in sync() }
+        .onChange(of: chat.isLoaded) { _, _ in sync() }
         .onChange(of: chat.hiddenUserIDs) { _, _ in sync() }
         .onChange(of: chat.lastSeenID) { _, _ in sync() }
     }
@@ -190,7 +191,16 @@ struct ChatHomeSection: View {
         if let newestSeen = seen.last, newestSeen.id > (shown.last?.id ?? 0) {
             shown = Array(seen.suffix(Self.lineCount))
         }
+        // Each message once, whatever happened in between.
+        var ids = Set<Int64>()
+        shown = shown.filter { ids.insert($0.id).inserted }
         play()
+    }
+
+    /// What the ticker still has to play: newer than the last line on screen.
+    private var pendingLines: [ChatTimeline.HomeLine] {
+        let after = shown.last?.id ?? chat.lastSeenID
+        return candidates.filter { $0.id > after }
     }
 
     private func play() {
@@ -200,13 +210,17 @@ struct ChatHomeSection: View {
             defer { isPlaying = false }
             var first = true
             while true {
-                let all = candidates
-                let after = shown.last?.id ?? chat.lastSeenID
-                let pending = all.filter { $0.id > after }
-                guard !pending.isEmpty else { break }
+                guard !pendingLines.isEmpty else { break }
 
                 try? await Task.sleep(for: .milliseconds(first ? 600 : 1200))
                 first = false
+
+                // Again after the pause: closing the chat meanwhile may
+                // already have put the newest messages on screen (they
+                // came twice).
+                let all = candidates
+                let pending = pendingLines
+                guard !pending.isEmpty else { break }
 
                 if pending.count > Self.lineCount || reduceMotion {
                     // One change for a big batch.

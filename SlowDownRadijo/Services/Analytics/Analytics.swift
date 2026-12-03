@@ -148,6 +148,8 @@ enum AnalyticsScreen: String {
     case home, message, stats, support, profile, menu, settings, showReminders = "show_reminders", news
     /// Sheets and pages added in 1.3 and 1.4.
     case chat, contest, radioAlarm = "radio_alarm", feedback
+    /// 1.5: Menu → Jak nás pustit, Menu → O rádiu.
+    case listen, about
 }
 
 /// Every event the app sends — names and properties in one place, the same
@@ -184,7 +186,8 @@ enum AnalyticsEvent {
     case statsOpened(communityUnlocked: Bool)
     case supportLinkOpened(platform: String)
     case messageSent(success: Bool, seconds: Int)
-    case feedbackSent(success: Bool)
+    /// `email` (1.5): "none", "typed" (written in the form) or "account".
+    case feedbackSent(success: Bool, email: String = "none")
     // Chat (1.3). Never the text, the names or who wrote what.
     // `account`: none, anonymous, registered (`AccountService.analyticsAccount`).
     /// `source`: home_section, home_field, invite.
@@ -194,6 +197,12 @@ enum AnalyticsEvent {
     case chatMessageSent(kind: String, success: Bool, first: Bool, account: String, isReply: Bool = false)
     /// Started answering a message (1.4). `source`: swipe, menu, accessibility.
     case chatReplyStarted(source: String)
+    /// A reaction picked or taken back (1.5). `source`: "chip", "menu",
+    /// "after_nickname". Never which message or whose.
+    case chatReaction(emoji: String, added: Bool, source: String, account: String)
+    /// A show's page or a host's profile opened (1.5).
+    case showOpened(showID: String)
+    case hostOpened(hostID: String)
     /// "Tvoje přezdívka" before the first message.
     case chatNicknamePromptShown
     /// `when`: first_message, change.
@@ -263,6 +272,9 @@ enum AnalyticsEvent {
         case .chatOpened: return "chat_opened"
         case .chatMessageSent: return "chat_message_sent"
         case .chatReplyStarted: return "chat_reply_started"
+        case .chatReaction: return "chat_reaction"
+        case .showOpened: return "show_opened"
+        case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
         case .chatNicknameSet: return "chat_nickname_set"
         case .registrationPromptShown: return "registration_prompt_shown"
@@ -338,14 +350,20 @@ enum AnalyticsEvent {
             return ["platform": platform]
         case .messageSent(let success, let seconds):
             return ["success": success, "duration_s": Self.rounded(seconds, to: 5)]
-        case .feedbackSent(let success):
-            return ["success": success]
+        case .feedbackSent(let success, let email):
+            return ["success": success, "email": email]
         case .chatOpened(let source, let account):
             return ["source": source, "account": account]
         case .chatMessageSent(let kind, let success, let first, let account, let isReply):
             return ["kind": kind, "success": success, "first": first, "account": account, "is_reply": isReply]
         case .chatReplyStarted(let source):
             return ["source": source]
+        case .chatReaction(let emoji, let added, let source, let account):
+            return ["emoji": emoji, "added": added, "source": source, "account": account]
+        case .showOpened(let showID):
+            return ["show_id": showID]
+        case .hostOpened(let hostID):
+            return ["host_id": hostID]
         case .chatNicknamePromptShown, .adminHostUnlinked:
             return [:]
         case .chatNicknameSet(let when):

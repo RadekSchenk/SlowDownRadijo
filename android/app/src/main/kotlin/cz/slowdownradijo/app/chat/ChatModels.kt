@@ -145,7 +145,8 @@ object ChatTimeline {
         val key: String
         data class Divider(val id: String, val text: String) : Row { override val key get() = "d-$id" }
         data class Message(val message: ChatMessage) : Row { override val key get() = "m-${message.id}" }
-        data class Emoji(val id: String, val emoji: String, val count: Int, val names: List<String>) : Row { override val key get() = "e-$id" }
+        /** [time]: when the last of the run was sent. */
+        data class Emoji(val id: String, val emoji: String, val count: Int, val names: List<String>, val time: Instant) : Row { override val key get() = "e-$id" }
         data class Outgoing(val message: OutgoingChatMessage) : Row { override val key get() = "o-${message.id}" }
     }
 
@@ -183,7 +184,7 @@ object ChatTimeline {
 
         fun flush() {
             val g = group ?: return
-            rows += if (g.count == 1) Row.Message(g.first) else Row.Emoji(g.first.id.toString(), g.emoji, g.count, g.names.toList())
+            rows += if (g.count == 1) Row.Message(g.first) else Row.Emoji(g.first.id.toString(), g.emoji, g.count, g.names.toList(), g.last.createdAt)
             group = null
         }
 
@@ -197,7 +198,7 @@ object ChatTimeline {
             lastDay = day
             lastShow = show
             val parts = mutableListOf<String>()
-            if (dayChanged) parts += dayLabel(day, now, zone, words)
+            if (dayChanged) parts += dividerDayLabel(day, now, zone, words)
             val label = showLabel(showId, title, at)
             if (label != null) parts += listOfNotNull(label.start, label.title).joinToString(" ")
             else if (showId == null) parts += words.noShow
@@ -273,6 +274,23 @@ object ChatTimeline {
             }
         }
     }
+
+    /**
+     * A day divider (1.5): today and yesterday carry their date too ("Dnes, 2. 12.",
+     * "Včera, 1. 12."); older days are "Po 30. 11." already. As `dividerDayLabel` on iOS.
+     */
+    fun dividerDayLabel(day: LocalDate, now: Instant, zone: ZoneId, words: Words): String {
+        val label = dayLabel(day, now, zone, words)
+        val today = now.atZone(zone).toLocalDate()
+        if (day != today && day != today.minusDays(1)) return label
+        val date = if (words.english) DateTimeFormatter.ofPattern("d MMM", Locale.UK).format(day)
+        else DateTimeFormatter.ofPattern("d. M.").format(day)
+        return "$label, $date"
+    }
+
+    /** "12:45": the time next to a message's author (1.5), station time. */
+    fun timeLabel(at: Instant, zone: ZoneId = STATION_ZONE): String =
+        DateTimeFormatter.ofPattern("H:mm").format(at.atZone(zone))
 
     /** "Včera 23:41 · Noční linka": the time line in a message's menu. */
     fun timeLine(message: ChatMessage, now: Instant, zone: ZoneId, words: Words): String {

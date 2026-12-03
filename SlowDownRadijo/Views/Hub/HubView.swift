@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The hamburger menu opened from `AppHeaderView` — everything that
-/// doesn't belong on a primary tab: WhatsApp, settings, the station's own
-/// "Novinky" feed (which also holds its notification toggle), and feedback
+/// doesn't belong on a primary tab: WhatsApp, how to listen (1.5),
+/// settings, the station's own "Novinky" feed (which also holds its notification toggle), and feedback
 /// (always last). Presented as the sheet's root `NavigationStack`, so each
 /// row pushes on top of it rather than opening as its own sheet.
 ///
@@ -40,6 +40,15 @@ struct HubView: View {
                         }
                         .buttonStyle(.plain)
 
+                        // 1.5: the web page "Jak si nás pustit" as a screen.
+                        ListDivider()
+                        NavigationLink {
+                            ListenView()
+                        } label: {
+                            row(icon: "dot.radiowaves.left.and.right", title: L10n.hubListenRow, subtitle: L10n.hubListenRowSubtitle)
+                        }
+                        .buttonStyle(.plain)
+
                         ListDivider()
                         NavigationLink {
                             SettingsView()
@@ -53,6 +62,15 @@ struct HubView: View {
                             NewsListView()
                         } label: {
                             row(icon: "newspaper.fill", title: L10n.hubNewsRow, subtitle: L10n.hubNewsRowSubtitle)
+                        }
+                        .buttonStyle(.plain)
+
+                        // 1.5: who we are, contact and partners.
+                        ListDivider()
+                        NavigationLink {
+                            AboutView()
+                        } label: {
+                            row(icon: "info.circle.fill", title: L10n.hubAboutRow, subtitle: L10n.hubAboutRowSubtitle)
                         }
                         .buttonStyle(.plain)
 

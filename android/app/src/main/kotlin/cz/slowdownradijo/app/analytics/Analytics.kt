@@ -30,6 +30,8 @@ enum class AnalyticsScreen(val id: String) {
     HOME("home"), MESSAGE("message"), STATS("stats"), PROFILE("profile"), MENU("menu"), SETTINGS("settings"), SHOW_REMINDERS("show_reminders"), NEWS("news"),
     /** Sheets and pages added in 1.3 and 1.4. */
     CHAT("chat"), CONTEST("contest"), RADIO_ALARM("radio_alarm"), FEEDBACK("feedback"),
+    /** 1.5: Menu → Jak nás pustit, Menu → O rádiu. */
+    LISTEN("listen"), ABOUT("about"),
 }
 
 /** The events, with the iOS names and properties (`AnalyticsEvent` in Analytics.swift). */
@@ -60,7 +62,8 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class LinkOpened(target: String) : AnalyticsEvent("link_opened", mapOf("target" to target))
     class StatsOpened(communityUnlocked: Boolean) : AnalyticsEvent("stats_opened", mapOf("community_unlocked" to communityUnlocked))
     class MessageSent(success: Boolean, seconds: Int) : AnalyticsEvent("message_sent", mapOf("success" to success, "duration_s" to rounded(seconds, 5)))
-    class FeedbackSent(success: Boolean) : AnalyticsEvent("feedback_sent", mapOf("success" to success))
+    /** [email] (1.5): none, typed (written in the form), account. */
+    class FeedbackSent(success: Boolean, email: String = "none") : AnalyticsEvent("feedback_sent", mapOf("success" to success, "email" to email))
     // Chat (1.3). Never the text, the names or who wrote what.
     // [account]: none, anonymous, registered (`AccountService.analyticsAccount`).
     /** [source]: home_section, home_field, invite. */
@@ -71,6 +74,13 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     )
     /** Started answering a message (1.4). [source]: swipe, menu, accessibility. */
     class ChatReplyStarted(source: String) : AnalyticsEvent("chat_reply_started", mapOf("source" to source))
+    /** A reaction picked or taken back (1.5). [source]: chip, menu, after_nickname. Never which message or whose. */
+    class ChatReaction(emoji: String, added: Boolean, source: String, account: String) : AnalyticsEvent(
+        "chat_reaction", mapOf("emoji" to emoji, "added" to added, "source" to source, "account" to account),
+    )
+    /** A show's page or a host's profile opened (1.5). */
+    class ShowOpened(showId: String) : AnalyticsEvent("show_opened", mapOf("show_id" to showId))
+    class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */
     class ChatNicknamePromptShown : AnalyticsEvent("chat_nickname_prompt_shown", emptyMap())
     /** [whenSet]: first_message, change. */

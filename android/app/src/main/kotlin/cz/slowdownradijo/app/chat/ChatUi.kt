@@ -23,6 +23,16 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.IntOffset
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
+import cz.slowdownradijo.app.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -287,12 +297,24 @@ fun ChatHomeSection(
 // Chat sheet rows
 
 @Composable
-fun ChatAuthorLine(name: String, role: String) {
+fun ChatAuthorLine(name: String, role: String, time: java.time.Instant? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = chatNameColor(role), maxLines = 1)
         if (role == "supporter") Text("★", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.gold)
         if (role == "dj") cz.slowdownradijo.app.profile.DjTag()
+        // When it was sent (1.5); none while it's still on its way.
+        if (time != null) ChatTimeText(time)
     }
+}
+
+@Composable
+fun ChatTimeText(time: java.time.Instant) {
+    Text(
+        ChatTimeline.timeLabel(time),
+        style = Theme.Typography.manrope(12f, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
+        color = Theme.subtleText,
+        maxLines = 1,
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -305,6 +327,10 @@ fun ChatMessageRow(
     onQuoteTap: (() -> Unit)? = null,
     /** Briefly tinted after jumping to it from a quote (R6). */
     highlighted: Boolean = false,
+    /** The reactions under it (1.5). */
+    reactions: List<ChatService.ReactionCount> = emptyList(),
+    onReact: ((String) -> Unit)? = null,
+    onReactionsHold: (() -> Unit)? = null,
 ) {
     val tint by animateFloatAsState(if (highlighted) 0.07f else 0f, tween(if (highlighted) 200 else 450), label = "highlight")
     Column(
@@ -324,11 +350,117 @@ fun ChatMessageRow(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (quote != null) ChatQuoteLine(quote, onQuoteTap, Modifier.padding(bottom = 0.dp).offset(y = 2.dp))
-        ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role)
+        ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt)
         if (message.isDeleted) {
             Text(stringResource(R.string.chatDeletedByModerator), style = Theme.Typography.Copy.reading.copy(fontStyle = FontStyle.Italic), color = Theme.subtleText)
         } else {
             Text(message.body.orEmpty(), style = Theme.Typography.Copy.reading, color = Theme.textPrimary)
+            if (reactions.isNotEmpty()) ChatReactionChips(reactions, onReact, onReactionsHold)
+        }
+    }
+}
+
+// Reactions (1.5)
+
+/**
+ * The chips under a message: "❤️ 2  🔥 5", the listener's own one tinted. Tapping a chip
+ * adds that reaction (or takes it back); holding one lists who reacted. As `ChatReactionChips`
+ * on iOS.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) -> Unit)?, onHold: (() -> Unit)?) {
+    val mineLabel = stringResource(R.string.chatReactionMine)
+    val namesLabel = stringResource(R.string.chatReactionsTitle)
+    Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        counts.forEach { reaction ->
+            val label = stringResource(R.string.chatReactionCount, reaction.emoji, reaction.count) +
+                if (reaction.isMine) ", $mineLabel" else ""
+            Row(
+                Modifier
+                    .height(26.dp)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(if (reaction.isMine) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCardRaised)
+                    .then(
+                        if (reaction.isMine) Modifier.border(1.dp, Theme.liveRed.copy(alpha = 0.7f), RoundedCornerShape(13.dp))
+                        else Modifier,
+                    )
+                    .combinedClickable(onClick = { onTap?.invoke(reaction.emoji) }, onLongClick = { onHold?.invoke() })
+                    .semantics {
+                        contentDescription = label
+                        selected = reaction.isMine
+                        customActions = listOf(CustomAccessibilityAction(namesLabel) { onHold?.invoke(); true })
+                    }
+                    .padding(horizontal = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(reaction.emoji, fontSize = 14.sp)
+                Text(
+                    reaction.count.toString(),
+                    style = Theme.Typography.manrope(12f, FontWeight.ExtraBold).copy(fontFeatureSettings = "tnum"),
+                    color = if (reaction.isMine) Theme.textPrimary else Theme.mutedText,
+                )
+            }
+        }
+    }
+}
+
+/** The six reactions at the top of a message's menu; the listener's own one circled. */
+@Composable
+fun ChatReactionStrip(mine: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth()) {
+        ChatService.REACTION_EMOJI.forEach { emoji ->
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(if (mine == emoji) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCardRaised)
+                        .then(if (mine == emoji) Modifier.border(1.5.dp, Theme.liveRed.copy(alpha = 0.7f), CircleShape) else Modifier)
+                        .clickable { onPick(emoji) }
+                        .semantics { selected = mine == emoji },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(emoji, fontSize = 24.sp)
+                }
+            }
+        }
+    }
+}
+
+/** Who reacted to a message (holding a chip): name and emoji, newest first. */
+@Composable
+fun ChatReactionNames(message: ChatMessage) {
+    val chat = LocalContext.current.app.chat
+    var names by remember(message.id) { mutableStateOf<List<ChatService.ReactionName>?>(null) }
+    var failed by remember(message.id) { mutableStateOf(false) }
+    LaunchedEffect(message.id) {
+        runCatching { chat.reactionNames(message) }.onSuccess { names = it }.onFailure { failed = true }
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding()) {
+        Text(stringResource(R.string.chatReactionsTitle), style = Theme.Typography.Heading.section, color = Theme.textPrimary)
+        Spacer(Modifier.height(14.dp))
+        val list = names
+        when {
+            list != null -> list.forEach { entry ->
+                Row(
+                    Modifier.fillMaxWidth().height(44.dp).semantics(mergeDescendants = true) {},
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(entry.emoji, fontSize = 22.sp)
+                    Text(
+                        entry.name ?: stringResource(R.string.deletedAccount),
+                        style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            failed -> Text(stringResource(R.string.chatReactionsFailed), style = Theme.Typography.Copy.body, color = Theme.mutedText)
+            else -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Theme.textPrimary, strokeWidth = 2.dp, modifier = Modifier.size(24.dp))
+            }
         }
     }
 }
@@ -455,11 +587,12 @@ fun SwipeToReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () 
 }
 
 @Composable
-fun ChatEmojiRow(emoji: String, count: Int, names: List<String>) {
+fun ChatEmojiRow(emoji: String, count: Int, names: List<String>, time: java.time.Instant? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(emoji, fontSize = 20.sp)
         Text("×$count", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary)
-        Text(chatNames(names), style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(chatNames(names), style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        if (time != null) ChatTimeText(time)
     }
 }
 

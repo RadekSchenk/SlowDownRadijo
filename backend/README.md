@@ -8,6 +8,8 @@ stats, has its own section further down):
 2. `send-feedback` — receives an in-app feedback message (Menu ▸ Zpětná
    vazba) and relays it as a plain email via Resend, same pattern as
    `send-voice-message` above, sharing the same `RESEND_API_KEY` secret.
+   From 1.5 with a contact: a typed e-mail or a registered listener's
+   account e-mail, as the Reply-To.
 3. Radio-wide stats (`played_tracks` table + `collect-now-playing` +
    `get-stats`) — a scheduled function polls the live stream's ICY metadata
    independently of whether the app is open, logs every track change (plus
@@ -372,6 +374,30 @@ listener's anonymous stats user, so their stats stay. Design and rules:
     clean-up). `send_chat_message` takes `p_reply_to` (default null, so the
     1.3 apps keep working); a deleted original is refused with
     `reply_unavailable`. On production since 27. 11. 2026.
+20. **Run `supabase/sql/031_chat_reactions.sql`** (after 030) **before 1.5
+    goes out**: chat reactions. `chat_reactions` (one of ❤️ 🔥 😂 👏 😮 🙏
+    per listener per message, readable by everyone, in Realtime with replica
+    identity full), `toggle_chat_reaction(p_message_id, p_emoji)` (signed in
+    with a chat name, not muted, the message not deleted; returns the
+    listener's reaction afterwards or null) and `chat_reaction_names` (who
+    reacted, for holding a chip). Nothing changes for 1.4 and older.
+21. **Deploy `send-feedback` again before 1.5 goes out**
+    (`supabase functions deploy send-feedback --no-verify-jwt`): it takes an
+    optional `email` from the form and, with a registered listener's
+    session in `Authorization`, the account's e-mail from Supabase Auth
+    (`SUPABASE_URL` and `SUPABASE_ANON_KEY` are set for Edge Functions by
+    default). Either becomes the e-mail's Reply-To. Older apps send neither
+    and get the same e-mail as before.
+22. **`supabase/sql/032_my_stats_first_day.sql`** (after 031; on production,
+    not used by the apps yet: the new Statistiky were put off after 1.5, see
+    commit fa562e1 for them): `get_my_stats` adds `first_day`, the listener's first
+    day with any listening, for the badge "U toho od začátku" on
+    Statistiky. Everything else as in 029; older apps ignore the key.
+    (Applied to production on 2 Dec 2026.)
+23. **`supabase/sql/033_my_stats_best_streak.sql`** (after 032; on
+    production, not used by the apps yet, as 032): `get_my_stats` adds `best_streak`, the longest run of
+    days in a row ever, so the "N dní v řadě" badge stays once earned.
+    Older apps ignore the key. (Applied to production on 2 Dec 2026.)
 9. **Invite links on slowdownradijo.cz.** Until these two files are on the
    web, the `https://slowdownradijo.cz/dj/<code>` link opens the website, not
    the app; `slowdownradijo://dj/<code>` works right away in both apps.
