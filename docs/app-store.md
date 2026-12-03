@@ -211,7 +211,7 @@ Version" (cs and en). Version 1.0 had none.
 **1.5 — Czech**
 
 ```
-• Reakce v chatu: zprávu podrž a dej jí ❤️ 🔥 😂 👏 😮 nebo 🙏. Klepnutím na reakce uvidíš, kdo reagoval.
+• Reakce v chatu: zprávu podrž a dej jí ❤️ 🔥 😂 👏 😮 nebo 🙏. Když podržíš reakci, uvidíš, kdo reagoval.
 • U zpráv v chatu je čas a mezi dny datum.
 • Pořady a moderátoři: klepni na pořad v programu a uvidíš, o čem je, kdy se vysílá a kdo ho dělá. Každý moderátor a DJ má vlastní profil.
 • Jak nás pustit: v autě, přes DAB+ s mapou pokrytí, doma na reproduktorech a v dalších aplikacích. Najdeš v Menu.
@@ -224,7 +224,7 @@ Version" (cs and en). Version 1.0 had none.
 **1.5 — English**
 
 ```
-• Reactions in the chat: press and hold a message and give it ❤️ 🔥 😂 👏 😮 or 🙏. Tap the reactions to see who reacted.
+• Reactions in the chat: press and hold a message and give it ❤️ 🔥 😂 👏 😮 or 🙏. Press and hold a reaction to see who reacted.
 • Chat messages show their time, with the date between days.
 • Shows and hosts: tap a show in the schedule to see what it's about, when it's on and who makes it. Every host and DJ has a profile.
 • How to listen: in the car, on DAB+ with a coverage map, on speakers at home and in other apps. In the Menu.
@@ -442,7 +442,7 @@ Anyone can read and write; the first message asks for a nickname. An optional ac
 When a contest runs, a card appears on the Rádio tab, with the rules (slowdownradijo.cz/pravidla-soutezi/), the prize and a question. Entering needs a free account and a phone number to contact the winner. Free, no purchase; sponsor Slow Down Radio s.r.o., not Apple or Google. Winners drawn at random. No contest during review = no card.
 
 9. NEW IN 1.5
-- Chat: press and hold a message to react with one of six emoji; tap the reactions to see who reacted. Messages show their time.
+- Chat: press and hold a message to react with one of six emoji; tap a reaction under a message to add or remove your own, press and hold it to see who reacted. Messages show their time.
 - Show and host pages: tap a show's title, photo or description in the schedule.
 - Menu > Jak nás pustit: ways to listen (car, DAB+ with a coverage map, speakers) and links to the station's stream on its own website and on third-party radio directories (play.cz, TuneIn, Apple Music). Information only, nothing to buy.
 - Menu > O rádiu: about the station, contact, the operating company and partners (links to their websites).

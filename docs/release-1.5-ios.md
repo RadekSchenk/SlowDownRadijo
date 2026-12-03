@@ -33,7 +33,7 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 - ✅ TestFlight **2612030943** (3. 12. 2026, commit 8a9f731).
 - ⬜ Na iPhonu projít:
-  - chat: podržet zprávu → reakce, klepnout na reakce → kdo reagoval; časy a data;
+  - chat: podržet zprávu → reakce, klepnout na reakci → přidat/vzít zpět, podržet reakci → kdo reagoval; časy a data;
     otevřít a zavřít chat, na úvodní obrazovce žádná zpráva dvakrát,
   - program: klepnout na název/fotku pořadu → stránka pořadu → profil moderátora;
     zvonek dál nastavuje připomínku,
@@ -45,7 +45,7 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 - ⬜ **Zásady ochrany soukromí na web**: `PRIVACY_POLICY.md` má nově reakce
   v chatu a e‑mail u zpětné vazby – nahrát na slowdownradijo.cz.
-- ⬜ Kód do `main`: sloučit [#20](https://github.com/RadekSchenk/SlowDownRadijo/pull/20).
+- ✅ Kód v `main`: [#20](https://github.com/RadekSchenk/SlowDownRadijo/pull/20) sloučený 3. 12. 2026.
 
 ## 5. App Store Connect → iOS App → **+** → verze **1.5**
 
