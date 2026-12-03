@@ -33,7 +33,7 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 - ✅ TestFlight **2612030943** (3. 12. 2026, commit 8a9f731).
 - ⬜ Na iPhonu projít:
-  - chat: podržet zprávu → reakce, klepnout na reakce → kdo reagoval; časy a data;
+  - chat: podržet zprávu → reakce, klepnout na reakci → přidat/vzít zpět, podržet reakci → kdo reagoval; časy a data;
     otevřít a zavřít chat, na úvodní obrazovce žádná zpráva dvakrát,
   - program: klepnout na název/fotku pořadu → stránka pořadu → profil moderátora;
     zvonek dál nastavuje připomínku,
