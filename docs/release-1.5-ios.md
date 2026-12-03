@@ -43,21 +43,21 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 ## 4. Před odesláním
 
-- ⬜ **Zásady ochrany soukromí na web**: `PRIVACY_POLICY.md` má nově reakce
+- ✅ **Zásady ochrany soukromí na web**: `PRIVACY_POLICY.md` má nově reakce
   v chatu a e‑mail u zpětné vazby – nahrát na slowdownradijo.cz.
 - ✅ Kód v `main`: [#20](https://github.com/RadekSchenk/SlowDownRadijo/pull/20) sloučený 3. 12. 2026.
 
 ## 5. App Store Connect → iOS App → **+** → verze **1.5**
 
-- ✅ Verze 1.5 založená (3. 12. 2026), vydání **ručně**.
+- ✅ Verze 1.5 založená (3. 12. 2026).
 - ✅ **Co je nového ve verzi 1.5** (cs, en-GB) – `docs/app-store.md` (bez emoji, ASC je nebere).
 - ✅ **Build**: **2612030943**.
 - ✅ **App Review Information → Notes**: celý blok „Notes for 1.5“ (~3 500 znaků).
 - ⬜ **App Privacy**: beze změny – „Contact Info → Email Address“ už ve štítku je
   (App Functionality, linked). Jen zkontrolovat.
 - ✅ Popis, klíčová slova, snímky: převzaté z 1.4.
-- ✅ **Version Release**: ručně (po schválení vydá Radek).
-- ⬜ Add for Review → Submit.
+- ✅ **Version Release**: automaticky po schválení.
+- ✅ Odesláno ke kontrole 3. 12. 2026 (Waiting for Review).
 
 ⚠️ Apple má 23.–27. 12. omezený provoz – poslat ke kontrole nejpozději kolem 18. 12.
 
