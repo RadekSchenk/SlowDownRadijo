@@ -49,13 +49,14 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 ## 5. App Store Connect → iOS App → **+** → verze **1.5**
 
-- ⬜ **Co je nového ve verzi 1.5** (cs, en) – `docs/app-store.md`.
-- ⬜ **Build**: **2612030943**.
-- ⬜ **App Review Information → Notes**: celý blok „Notes for 1.5“ (~3 500 znaků).
+- ✅ Verze 1.5 založená (3. 12. 2026), vydání **ručně**.
+- ✅ **Co je nového ve verzi 1.5** (cs, en-GB) – `docs/app-store.md` (bez emoji, ASC je nebere).
+- ✅ **Build**: **2612030943**.
+- ✅ **App Review Information → Notes**: celý blok „Notes for 1.5“ (~3 500 znaků).
 - ⬜ **App Privacy**: beze změny – „Contact Info → Email Address“ už ve štítku je
   (App Functionality, linked). Jen zkontrolovat.
-- ⬜ Popis, propagační text, klíčová slova, snímky: můžou zůstat z 1.4.
-- ⬜ **Version Release**: ručně, nebo automaticky (rozhodne Radek).
+- ✅ Popis, klíčová slova, snímky: převzaté z 1.4.
+- ✅ **Version Release**: ručně (po schválení vydá Radek).
 - ⬜ Add for Review → Submit.
 
 ⚠️ Apple má 23.–27. 12. omezený provoz – poslat ke kontrole nejpozději kolem 18. 12.

@@ -208,15 +208,15 @@ Version" (cs and en). Version 1.0 had none.
 • Slow Down Rádijo on iPad too, in portrait and landscape.
 ```
 
-**1.5 — Czech**
+**1.5 — Czech** (App Store Connect refuses emoji in What's New)
 
 ```
-• Reakce v chatu: zprávu podrž a dej jí ❤️ 🔥 😂 👏 😮 nebo 🙏. Když podržíš reakci, uvidíš, kdo reagoval.
+• Reakce v chatu: zprávu podrž a vyber jednu ze šesti reakcí. Když podržíš reakci, uvidíš, kdo reagoval.
 • U zpráv v chatu je čas a mezi dny datum.
 • Pořady a moderátoři: klepni na pořad v programu a uvidíš, o čem je, kdy se vysílá a kdo ho dělá. Každý moderátor a DJ má vlastní profil.
 • Jak nás pustit: v autě, přes DAB+ s mapou pokrytí, doma na reproduktorech a v dalších aplikacích. Najdeš v Menu.
 • O rádiu: kdo jsme, kontakt a partneři. Taky v Menu.
-• Ke zpětné vazbě můžeš připojit e‑mail, abychom ti mohli odpovědět.
+• Ke zpětné vazbě můžeš připojit e-mail, abychom ti mohli odpovědět.
 • Zimní úvodní obrazovka při každém spuštění.
 • Opravili jsme chat, který se u nového pořadu mohl otevřít prázdný, a zdvojenou zprávu na úvodní obrazovce.
 ```
@@ -224,7 +224,7 @@ Version" (cs and en). Version 1.0 had none.
 **1.5 — English**
 
 ```
-• Reactions in the chat: press and hold a message and give it ❤️ 🔥 😂 👏 😮 or 🙏. Press and hold a reaction to see who reacted.
+• Reactions in the chat: press and hold a message and pick one of six reactions. Press and hold a reaction to see who reacted.
 • Chat messages show their time, with the date between days.
 • Shows and hosts: tap a show in the schedule to see what it's about, when it's on and who makes it. Every host and DJ has a profile.
 • How to listen: in the car, on DAB+ with a coverage map, on speakers at home and in other apps. In the Menu.
