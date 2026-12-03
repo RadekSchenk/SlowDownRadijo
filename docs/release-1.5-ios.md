@@ -45,7 +45,7 @@ Migrace 032 a 033 jsou na produkci a appkám nevadí.
 
 - ⬜ **Zásady ochrany soukromí na web**: `PRIVACY_POLICY.md` má nově reakce
   v chatu a e‑mail u zpětné vazby – nahrát na slowdownradijo.cz.
-- ⬜ Kód do `main`: sloučit [#20](https://github.com/RadekSchenk/SlowDownRadijo/pull/20).
+- ✅ Kód v `main`: [#20](https://github.com/RadekSchenk/SlowDownRadijo/pull/20) sloučený 3. 12. 2026.
 
 ## 5. App Store Connect → iOS App → **+** → verze **1.5**
 
