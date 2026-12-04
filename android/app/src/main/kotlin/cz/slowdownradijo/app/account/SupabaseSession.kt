@@ -10,13 +10,16 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.status.SessionStatus
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -42,6 +45,12 @@ fun createAppSupabase(context: Context): SupabaseClient {
             flowType = FlowType.PKCE
             sessionManager = SettingsSessionManager(settings)
             codeVerifierCache = SettingsCodeVerifierCache(settings)
+            // Off: with it on, supabase-kt sets the status to Initializing whenever the app
+            // goes to the background, so currentSessionOrNull() is null while the radio
+            // plays there. The stats upload then made a new anonymous user that replaced the
+            // signed-in one (signed out, stats from zero; 1.3 on Android). The radio plays
+            // in the background, so the session keeps refreshing there too.
+            enableLifecycleCallbacks = false
         }
         install(Postgrest)
         // The chat's live updates (new, deleted, pinned messages).
@@ -120,6 +129,12 @@ class SupabaseSessionProvider(
                 auth.clearSession()
             }
         }
+        // A session the SDK keeps in storage but doesn't show now (still loading, or put
+        // aside): use it. A new anonymous user would replace it and sign the listener out.
+        if (auth.sessionManager.loadSessionOrNull() != null) {
+            if (auth.loadFromStorage()) return accessTokenOfLoadedSession()
+            throw SessionException.Transport()
+        }
         if (!createAnonymous) return null
         return try {
             auth.signInAnonymously()
@@ -130,6 +145,12 @@ class SupabaseSessionProvider(
             throw if (isTransport(e)) SessionException.Transport(e) else SessionException.AuthFailed(e)
         }
     }
+
+    /** After [Auth.loadFromStorage]: the token at once, or once an expired session is refreshed. */
+    private suspend fun accessTokenOfLoadedSession(): String =
+        withTimeoutOrNull(15.seconds) { auth.sessionStatus.first { it is SessionStatus.Authenticated } }
+            ?.let { (it as SessionStatus.Authenticated).session.accessToken }
+            ?: throw SessionException.Transport()
 
     override suspend fun refreshedAccessToken(): String = try {
         auth.refreshCurrentSession()
