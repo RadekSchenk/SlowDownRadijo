@@ -1,5 +1,5 @@
 import Foundation
-#if canImport(AlarmKit)
+#if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
 import AlarmKit
 
 /// The radio alarm's AlarmKit metadata — nothing beyond the presentation.

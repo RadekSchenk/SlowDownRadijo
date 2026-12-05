@@ -325,6 +325,8 @@ final class ListeningTracker {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "?"
         let build = info?["CFBundleVersion"] as? String ?? "?"
-        return "\(version) (\(build))"
+        // The Mac app says so, as Android's ends in "android"
+        // (backend/supabase/sql/034_mac_platform.sql).
+        return Platform.isMac ? "\(version) (\(build)) mac" : "\(version) (\(build))"
     }
 }

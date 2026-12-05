@@ -68,7 +68,36 @@ final class ListeningStatsStore: ObservableObject {
             }
             .store(in: &cancellables)
 
+        // Signing in to an existing account (a second phone, the Mac)
+        // switches this device to another user: the cached numbers are the
+        // old user's, so they go and the new user's are loaded at once.
+        AccountService.shared.$state
+            .map { $0.statsUserID }
+            .removeDuplicates()
+            .sink { [weak self] userID in
+                self?.accountChanged(to: userID)
+            }
+            .store(in: &cancellables)
+
         Task { await refreshAll() }
+    }
+
+    /// The user whose numbers `snapshot` holds (`stats.snapshotUser`).
+    private static let snapshotUserKey = "stats.snapshotUser"
+
+    /// See `init`. `nil` (not known yet, or no account) changes nothing.
+    private func accountChanged(to userID: UUID?) {
+        guard let userID else { return }
+        let previous = UserDefaults.standard.string(forKey: Self.snapshotUserKey)
+        guard previous != userID.uuidString else { return }
+        UserDefaults.standard.set(userID.uuidString, forKey: Self.snapshotUserKey)
+        if previous != nil {
+            recordDebug("account changed: cached snapshot dropped")
+            snapshot = nil
+            UserDefaults.standard.removeObject(forKey: Self.snapshotKey)
+        }
+        lastRefresh = .distantPast
+        Task { await refresh(force: true) }
     }
 
     // MARK: - Loading
@@ -147,6 +176,7 @@ final class ListeningStatsStore: ObservableObject {
     private func clearLocalCache() {
         snapshot = nil
         UserDefaults.standard.removeObject(forKey: Self.snapshotKey)
+        UserDefaults.standard.removeObject(forKey: Self.snapshotUserKey)
         lastRefresh = .distantPast
         Task { await refreshPublic() }
     }
@@ -368,5 +398,17 @@ final class ListeningStatsStore: ObservableObject {
     private static func loadCached<T: Decodable>(_ type: T.Type, key: String) -> T? {
         guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
         return decode(type, from: data)
+    }
+}
+
+private extension AccountService.State {
+    /// The account's user once `chat_me()` answered; `nil` before that and
+    /// without an account.
+    var statsUserID: UUID? {
+        switch self {
+        case .signedIn(_, _, let me): return me?.userID
+        case .anonymous(let me): return me.userID
+        default: return nil
+        }
     }
 }

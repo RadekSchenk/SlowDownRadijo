@@ -163,6 +163,7 @@ struct HomeView: View {
             .presentationCornerRadius(24)
             .presentationBackground(Theme.background)
             .appTextSizeLimit()
+            .macLargeSheet()
         }
         .sheet(item: $chatOpening) { opening in
             ChatSheetView(nowPlaying: nowPlaying, scheduleStore: scheduleStore, focusComposer: opening.withKeyboard)
@@ -173,6 +174,7 @@ struct HomeView: View {
                 .presentationBackground(Theme.statsCard)
                 .presentationContentInteraction(.scrolls)
                 .appTextSizeLimit()
+                .macLargeSheet()
         }
         .sheet(item: $openContest) { contest in
             ContestSheetView(snapshot: contest)
@@ -182,6 +184,7 @@ struct HomeView: View {
                 .presentationCornerRadius(24)
                 .presentationBackground(Theme.background)
                 .appTextSizeLimit()
+                .macLargeSheet()
         }
         // H2: closing the card for good asks first.
         .confirmationDialog(

@@ -79,15 +79,33 @@ struct RootTabView: View {
         //
         // The pages and the bar are stacked, not overlapped: nothing of a
         // page may reach under the bar, or it takes the bar's taps.
-        VStack(spacing: 0) {
-            pages
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .toastOverlay()
+        //
+        // On the Mac the tabs are a sidebar on the left instead (docs/mac.md).
+        Group {
+            if Platform.isMac {
+                HStack(spacing: 0) {
+                    MacSidebar(
+                        selectedTab: selectedTab,
+                        nowPlaying: nowPlayingViewModel,
+                        player: player,
+                        select: select
+                    )
+                    pages
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .toastOverlay()
+                }
+            } else {
+                VStack(spacing: 0) {
+                    pages
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .toastOverlay()
 
-            bottomNav
+                    bottomNav
+                }
+                // The bar reaches the screen's bottom edge itself (see `bottomNav`).
+                .ignoresSafeArea(.container, edges: .bottom)
+            }
         }
-        // The bar reaches the screen's bottom edge itself (see `bottomNav`).
-        .ignoresSafeArea(.container, edges: .bottom)
         .tint(Theme.liveRed)
         .environmentObject(favoriteTrackStore)
         .environmentObject(previewPlayer)
@@ -148,6 +166,10 @@ struct RootTabView: View {
             if request.listen, player.state != .playing {
                 player.play(trigger: .notification)
             }
+        }
+        // The Mac's menu bar: Zobrazení → Rádio, Statistiky, … (⌘1–⌘4).
+        .onReceive(AppNavigator.shared.pageRequests) { page in
+            selectedTab = page.rawValue
         }
         .onChange(of: selectedTab) { _, tab in
             let isFirstVisit = visitedTabs.insert(tab).inserted
@@ -289,14 +311,19 @@ struct RootTabView: View {
         }
     }
 
+    /// A tap on a tab: shows its page, or scrolls the shown page to the top.
+    private func select(_ tag: Int) {
+        if selectedTab == tag {
+            reselectCounts[tag, default: 0] += 1
+        } else {
+            selectedTab = tag
+        }
+    }
+
     private func tabBarButton(tag: Int, title: String, image: String) -> some View {
         let isSelected = selectedTab == tag
         return Button {
-            if isSelected {
-                reselectCounts[tag, default: 0] += 1
-            } else {
-                selectedTab = tag
-            }
+            select(tag)
         } label: {
             // 22pt icons, 11pt Bold labels 4pt below: a step under the
             // page's 13pt labels, so the bar frames the page instead of

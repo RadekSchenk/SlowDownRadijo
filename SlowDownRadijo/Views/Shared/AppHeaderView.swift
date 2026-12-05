@@ -39,6 +39,7 @@ struct AppHeaderView: View {
         .sheet(isPresented: $isShowingHub) {
             HubView()
                 .appTextSizeLimit()
+                .macLargeSheet()
         }
     }
 

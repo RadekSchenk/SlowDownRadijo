@@ -115,7 +115,18 @@ class SlowDownApp : Application() {
         )
     }
     val stats by lazy {
-        ListeningStatsStore(statsApi, tracker, schedule, getSharedPreferences("stats", MODE_PRIVATE), scope, isEnabled = { settings.statsEnabled.value })
+        ListeningStatsStore(
+            statsApi, tracker, schedule, getSharedPreferences("stats", MODE_PRIVATE), scope,
+            isEnabled = { settings.statsEnabled.value },
+            // A sign-in that switches to another account reloads the numbers.
+            accountUserId = account.state.map { state ->
+                when (state) {
+                    is AccountService.State.SignedIn -> state.me?.userId
+                    is AccountService.State.Anonymous -> state.me.userId
+                    else -> null
+                }
+            },
+        )
     }
 
     val voiceMessage by lazy {

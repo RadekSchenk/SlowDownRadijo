@@ -2,7 +2,7 @@ import AppIntents
 import Combine
 import Foundation
 import SwiftUI
-#if canImport(AlarmKit)
+#if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
 import AlarmKit
 #endif
 
@@ -76,7 +76,12 @@ final class RadioAlarmStore: ObservableObject {
     private static let snoozeIDKey = "radioAlarm.snoozeID"
 
     static var isSupported: Bool {
+        #if targetEnvironment(macCatalyst)
+        // No AlarmKit on the Mac: the alarm stays a phone feature.
+        return false
+        #else
         if #available(iOS 26.0, *) { return true }
+        #endif
         return false
     }
 
@@ -301,7 +306,7 @@ final class RadioAlarmStore: ObservableObject {
     // MARK: - AlarmKit
 
     private var isScheduled: Bool {
-        #if canImport(AlarmKit)
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *), let id = Self.storedID(Self.alarmIDKey) {
             return (try? AlarmManager.shared.alarms.contains { $0.id == id }) ?? false
         }
@@ -310,7 +315,7 @@ final class RadioAlarmStore: ObservableObject {
     }
 
     private func refreshAuthorization() {
-        #if canImport(AlarmKit)
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *) {
             switch AlarmManager.shared.authorizationState {
             case .authorized: authorization = .authorized
@@ -322,7 +327,7 @@ final class RadioAlarmStore: ObservableObject {
     }
 
     private func authorize() async -> Bool {
-        #if canImport(AlarmKit)
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *) {
             let state = (try? await AlarmManager.shared.requestAuthorization()) ?? AlarmManager.shared.authorizationState
             refreshAuthorization()
@@ -334,7 +339,7 @@ final class RadioAlarmStore: ObservableObject {
 
     private func schedule() async {
         cancel(idKey: Self.alarmIDKey)
-        #if canImport(AlarmKit)
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         guard #available(iOS 26.0, *), settings.isOn, authorization == .authorized else { return }
         let when: Alarm.Schedule
         if settings.weekdays.isEmpty {
@@ -350,13 +355,13 @@ final class RadioAlarmStore: ObservableObject {
 
     private func scheduleOnce(at date: Date, idKey: String) async {
         cancel(idKey: idKey)
-        #if canImport(AlarmKit)
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         guard #available(iOS 26.0, *) else { return }
         await schedule(.fixed(date), idKey: idKey)
         #endif
     }
 
-    #if canImport(AlarmKit)
+    #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
     @available(iOS 26.0, *)
     private func schedule(_ schedule: Alarm.Schedule, idKey: String) async {
         let id = UUID()
@@ -393,7 +398,7 @@ final class RadioAlarmStore: ObservableObject {
     #endif
 
     private func cancel(idKey: String) {
-        #if canImport(AlarmKit)
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *), let id = Self.storedID(idKey) {
             try? AlarmManager.shared.cancel(id: id)
         }
