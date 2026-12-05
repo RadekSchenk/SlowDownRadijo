@@ -3,6 +3,8 @@
 Two apps for the same radio, kept the same:
 
 - **iOS**: `SlowDownRadijo/` (SwiftUI), tests in `SlowDownRadijoTests/` and `SlowDownRadijoUITests/`.
+  The same target is also the **Mac app** (Mac Catalyst): `docs/mac.md`. A change
+  to the iOS app must still build for "My Mac (Mac Catalyst)".
 - **Android**: `android/` (Kotlin, Jetpack Compose, Media3). Plan, status and the
   parity table: `docs/android.md`.
 - **Backend** shared by both: `backend/` (Supabase: stats, voice messages, feedback).

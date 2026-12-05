@@ -139,7 +139,8 @@ enum Theme {
     /// margins); the background and the tab bar still run edge to edge.
     /// On a phone the column is simply the whole screen.
     enum Layout {
-        static let contentColumnWidth: CGFloat = 640
+        /// The Mac (larger text, a wider window): a little wider.
+        static let contentColumnWidth: CGFloat = Platform.isMac ? 720 : 640
     }
 
     enum Radius {
@@ -162,26 +163,31 @@ enum Theme {
         /// rendering each file — Regular/Medium/SemiBold/Bold are visually
         /// distinct — so this isn't a case of four copies of one weight.
         enum Manrope {
+            /// The Mac app (docs/mac.md) sets every text 15 % larger: it is
+            /// read from a desk, not held in the hand, and the Mac has no
+            /// Dynamic Type setting to make it larger. 1 on iPhone and iPad.
+            static let scale: CGFloat = Platform.isMac ? 1.15 : 1
+
             /// Static wght-300 instance cut from Google Fonts' `Manrope[wght].ttf`
             /// (same naming scheme as the other weights) — for Figma's big
             /// thin numerals: programme times, day-picker dates.
             static func light(size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-                .custom("ManropeExtraLight-Light", size: size, relativeTo: style)
+                .custom("ManropeExtraLight-Light", size: size * scale, relativeTo: style)
             }
             static func regular(size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-                .custom("ManropeExtraLight-Regular", size: size, relativeTo: style)
+                .custom("ManropeExtraLight-Regular", size: size * scale, relativeTo: style)
             }
             static func medium(size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-                .custom("ManropeExtraLight-Medium", size: size, relativeTo: style)
+                .custom("ManropeExtraLight-Medium", size: size * scale, relativeTo: style)
             }
             static func semibold(size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-                .custom("ManropeExtraLight-SemiBold", size: size, relativeTo: style)
+                .custom("ManropeExtraLight-SemiBold", size: size * scale, relativeTo: style)
             }
             static func bold(size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-                .custom("ManropeExtraLight-Bold", size: size, relativeTo: style)
+                .custom("ManropeExtraLight-Bold", size: size * scale, relativeTo: style)
             }
             static func extraBold(size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-                .custom("ManropeExtraLight-ExtraBold", size: size, relativeTo: style)
+                .custom("ManropeExtraLight-ExtraBold", size: size * scale, relativeTo: style)
             }
 
             /// UIKit bridge for the few chrome surfaces that predate
@@ -193,7 +199,7 @@ enum Theme {
             /// this chrome never silently goes unstyled if the TTF can't be
             /// found by name.
             static func uiFont(weight: String, size: CGFloat) -> UIFont {
-                UIFont(name: "ManropeExtraLight-\(weight)", size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+                UIFont(name: "ManropeExtraLight-\(weight)", size: size * scale) ?? .systemFont(ofSize: size * scale, weight: .semibold)
             }
         }
 
@@ -253,6 +259,17 @@ extension View {
     func contentColumn() -> some View {
         frame(maxWidth: Theme.Layout.contentColumnWidth)
             .frame(maxWidth: .infinity)
+    }
+}
+
+/// The Mac app (Mac Catalyst) or iPhone/iPad — docs/mac.md.
+enum Platform {
+    static var isMac: Bool {
+        #if targetEnvironment(macCatalyst)
+        return true
+        #else
+        return false
+        #endif
     }
 }
 

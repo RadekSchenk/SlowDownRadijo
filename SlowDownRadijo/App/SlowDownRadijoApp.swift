@@ -24,7 +24,10 @@ struct SlowDownRadijoApp: App {
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     if let url = activity.webpageURL { _ = ChatService.shared.handleInvite(url) }
                 }
+                .macWindowStyle()
         }
+        // The Mac's menu bar (Rádio, the pages under Zobrazení).
+        .commands { MacCommands() }
     }
 }
 

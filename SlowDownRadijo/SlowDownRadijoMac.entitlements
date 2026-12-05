@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Mac app (Mac Catalyst). The Mac App Store requires the sandbox. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The stream, Supabase, PostHog, the web schedule. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<!-- Hlasový vzkaz (voice message). -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<!-- Pokračovat s Apple. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+	<!-- DJ invite links https://slowdownradijo.cz/dj/<code>. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:slowdownradijo.cz</string>
+	</array>
+</dict>
+</plist>
