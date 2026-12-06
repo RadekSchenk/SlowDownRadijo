@@ -121,6 +121,11 @@ class RadioEngine(
         cancelReconnect()
         connectTimeoutJob?.cancel()
         player.pause()
+        // Close the connection too: a paused player kept the stream open, which
+        // used data and counted as a listener on play.cz. Play starts a fresh
+        // connection anyway; the notification stays (Media3 shows it for a
+        // player stopped after it was prepared).
+        player.stop()
         _state.value = PlaybackState.Paused
     }
 
