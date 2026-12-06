@@ -203,7 +203,10 @@ final class RadioPlayerService: NSObject, ObservableObject {
         cancelReconnect()
         connectTimeoutTimer?.invalidate()
         connectTimeoutTimer = nil
-        player?.pause()
+        // Close the connection too, not only pause: a paused player kept the
+        // stream open, which used data and counted as a listener on play.cz.
+        // Play starts a fresh connection to the live edge anyway.
+        teardownPlayer()
         endVolumeRamp()
         state = .paused
         updateNowPlayingPlaybackRate(0)
