@@ -6,10 +6,14 @@ import SwiftUI
 struct BackHeaderView: View {
     let title: String
     let onBack: () -> Void
+    /// A Mac page opened from the sidebar has nothing to go back to.
+    @Environment(\.isMacRootPage) private var isMacRootPage
 
     var body: some View {
         HStack(spacing: Theme.Spacing.md) {
-            HeaderIconButton(systemName: "chevron.left", action: onBack)
+            if !isMacRootPage {
+                HeaderIconButton(systemName: "chevron.left", action: onBack)
+            }
 
             Text(title)
                 .font(Theme.Typography.Heading.page)

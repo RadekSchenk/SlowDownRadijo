@@ -13,6 +13,8 @@ struct ChatSheetView: View {
     @ObservedObject var nowPlaying: NowPlayingViewModel
     @ObservedObject var scheduleStore: ScheduleStore
     var focusComposer = false
+    /// The Mac's chat panel closes itself (it isn't a sheet).
+    var onClose: (() -> Void)? = nil
 
     @ObservedObject private var chat = ChatService.shared
     @ObservedObject private var account = AccountService.shared
@@ -316,7 +318,7 @@ struct ChatSheetView: View {
                 }
             }
             Spacer()
-            Button { dismiss() } label: {
+            Button { (onClose ?? { dismiss() })() } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)

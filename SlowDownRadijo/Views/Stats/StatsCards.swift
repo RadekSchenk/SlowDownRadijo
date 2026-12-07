@@ -55,10 +55,11 @@ struct StatsPanel<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
+        // The Mac's Statistiky is open, without boxes (docs/mac.md).
         VStack(alignment: .leading, spacing: spacing) { content }
-            .padding(padding)
+            .padding(Platform.isMac ? 0 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -143,9 +144,19 @@ struct StatStrip: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, Platform.isMac ? 22 : 16)
         .padding(.horizontal, 6)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        // On the Mac between two hairlines instead of on a card.
+        .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay {
+            if Platform.isMac {
+                VStack {
+                    Rectangle().fill(Theme.hairline(0.08)).frame(height: 1)
+                    Spacer()
+                    Rectangle().fill(Theme.hairline(0.08)).frame(height: 1)
+                }
+            }
+        }
     }
 }
 

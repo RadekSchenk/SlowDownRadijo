@@ -180,6 +180,13 @@ final class ShowReminderStore: ObservableObject {
         return L10n.nextAiring(day: day, time: show.start)
     }
 
+    /// Each followed show once, with its next start, soonest first — the
+    /// Mac sidebar's "Připomenu ti".
+    func nextStarts(now: Date = Date()) -> [(show: Show, start: Date)] {
+        var seen = Set<String>()
+        return upcomingStarts(for: followedIDs, from: now).filter { seen.insert($0.show.id).inserted }
+    }
+
     // MARK: - Scheduling
 
     func reschedule() {

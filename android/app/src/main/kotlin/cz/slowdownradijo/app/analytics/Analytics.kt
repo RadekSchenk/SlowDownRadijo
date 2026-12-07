@@ -32,6 +32,8 @@ enum class AnalyticsScreen(val id: String) {
     CHAT("chat"), CONTEST("contest"), RADIO_ALARM("radio_alarm"), FEEDBACK("feedback"),
     /** 1.5: Menu → Jak nás pustit, Menu → O rádiu. */
     LISTEN("listen"), ABOUT("about"),
+    /** The Mac app's Program page (docs/mac.md); not used on Android, which shows the programme on home. */
+    PROGRAM("program"),
 }
 
 /** The events, with the iOS names and properties (`AnalyticsEvent` in Analytics.swift). */

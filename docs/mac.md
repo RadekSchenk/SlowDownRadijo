@@ -17,20 +17,55 @@ not tiny.
 
 ## What is different on the Mac
 
+The Mac is a desktop channel of its own, like a music app's desktop version
+next to its phone app, not the phone screen stretched. The design is in Figma
+(page "Mac app", section "Mac app · návrh 3"; components in "Mac app ·
+komponenty").
+
+The window (`Views/Mac/MacShell.swift`):
+
+* **Sidebar** on the left (`MacSidebar`): the logo; Živě, Program,
+  Statistiky, Vzkaz, then Novinky (⌘1–⌘5); "Připomenu ti" with the shows
+  that have the bell on and their next start (`ShowReminderStore.nextStarts`);
+  at the bottom the listener ("Můj profil" opens Profil) and the gear
+  (Nastavení, also ⌘,).
+* **Player bar** across the bottom (`MacPlayerBar`): the song with its cover
+  and the show; play/pause with the sleep timer and the output (AirPlay) over
+  the show's progress; the app's volume (`RadioPlayerService.appVolume`) and
+  the Chat button.
+* **Chat** as a panel on the right (`ChatSheetView` with `onClose`), opened
+  and closed with the Chat button or ⌘J; it stays open from page to page and
+  between launches.
+
+The pages:
+
+| Page | Mac | Phone counterpart |
+|---|---|---|
+| Živě (`MacLiveView`) | the show on air as an open hero (photo, title, host, about; no buttons: the bar plays), "Dál dnes" as cards, "Tvůj týden" with the week's chart (`MacWeekChart`); the contest card and the analytics question when they apply | Rádio |
+| Program (`MacProgramView`) | the week's days, the day's shows on the left, the chosen show's page on the right | Pořady on the home page, the show sheet |
+| Statistiky | `StatsView`'s Mac branch: open, without cards; today beside the chart, the numbers between two lines (plus the number of shows heard), the leaderboard beside the shows | Statistiky |
+| Vzkaz, Novinky | the phone's pages, in a column | the same |
+| Nastavení | `SettingsView`'s Mac branch: grouped cards in two columns (Přehrávání, Upozornění, Vzhled a jazyk; Soukromí, Ostatní with Zpětná vazba, Jak nás pustit, O rádiu) | Menu ▸ Nastavení |
+| Profil | `ProfileView` in two columns: who you are on the left, the settings on the right | Profil |
+
+Elsewhere:
+
 | | iPhone / iPad | Mac |
 |---|---|---|
-| Navigation | bottom tab bar | sidebar on the left (`Views/Mac/MacSidebar.swift`): Rádio, Statistiky, Vzkaz, Profil; at the bottom the show on air with play/pause, so the radio can be stopped from any page |
 | Text | Dynamic Type, capped at XXXL | every Manrope text 15 % larger (`Theme.Typography.Manrope.scale`): the Mac has no Dynamic Type setting |
-| Content column | 640 | 720 (`Theme.Layout.contentColumnWidth`) |
-| Large sheets (Menu, chat, show page, contest) | sheet / form sheet | page-sized sheet (`.macLargeSheet()`) |
-| Menu bar | — | **Rádio → Pustit / Pozastavit rádio** (⌘P); **Zobrazení → Rádio, Statistiky, Vzkaz, Profil** (⌘1–⌘4); no New / Print (`MacCommands` in `App/MacApp.swift`) |
-| Window | — | no title text, at least 860 × 640 (`.macWindowStyle()`) |
+| Menu pill / ON-AIR header (`AppHeaderView`) | on every tab | not shown: the sidebar and the menu bar do its work |
+| Menu bar | — | **Rádio → Pustit / Pozastavit rádio** (⌘P); **Zobrazení → Živě, Program, Statistiky, Vzkaz, Novinky** (⌘1–⌘5) and **Chat** (⌘J); **Nápověda → Jak nás pustit, O rádiu, Zpětná vazba**; no New / Print (`MacCommands` in `App/MacApp.swift`) |
+| Window | — | no title text, at least 1040 × 700 (`.macWindowStyle()`) |
+| Show reminders | notification "Právě začíná" with "Poslouchat" | the same, as a macOS notification |
 | Budík s rádiem | iOS 26+ (AlarmKit) | not offered: AlarmKit doesn't exist on the Mac (`RadioAlarmStore.isSupported` is false) |
 | Home Screen widget, CarPlay | yes | no (the widget extension is iOS only: `platformFilter: iOS`) |
 | Media keys, Control Center's Now Playing | lock screen | yes, the same `MPRemoteCommandCenter` |
 
 Code that differs uses `Platform.isMac` (Theme.swift) or
-`#if targetEnvironment(macCatalyst)`.
+`#if targetEnvironment(macCatalyst)`. Analytics: the same events; the page
+views are the same screens (Živě counts as `home`, Program as `program`), the
+chat panel sends `chat_opened` with the source `mac_player_bar`,
+`mac_shortcut` or `invite`.
 
 ## Signing in and stats across devices
 

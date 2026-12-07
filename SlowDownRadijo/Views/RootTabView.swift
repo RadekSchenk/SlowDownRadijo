@@ -33,6 +33,8 @@ struct RootTabView: View {
     @State private var bottomSafeInset: CGFloat = 0
 
     @State private var selectedTab = 0
+    /// The Mac's page (`MacShell`), in place of the tabs.
+    @State private var macPage: MacPage = .live
     /// Pages built so far (see `tabPage`).
     @State private var visitedTabs: Set<Int> = [0]
     /// Taps on the already selected tab, per tab: each one scrolls that
@@ -83,17 +85,13 @@ struct RootTabView: View {
         // On the Mac the tabs are a sidebar on the left instead (docs/mac.md).
         Group {
             if Platform.isMac {
-                HStack(spacing: 0) {
-                    MacSidebar(
-                        selectedTab: selectedTab,
-                        nowPlaying: nowPlayingViewModel,
-                        player: player,
-                        select: select
-                    )
-                    pages
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .toastOverlay()
-                }
+                MacShell(
+                    page: $macPage,
+                    scheduleStore: scheduleStore,
+                    nowPlaying: nowPlayingViewModel,
+                    player: player,
+                    voiceMessages: voiceMessageViewModel
+                )
             } else {
                 VStack(spacing: 0) {
                     pages
@@ -151,6 +149,7 @@ struct RootTabView: View {
         .sheet(item: $chat.pendingInvite) { invite in
             HostInviteSheet(code: invite.code) {
                 selectedTab = 0
+                macPage = .live
                 chat.requestOpen()
             }
             .appTextSizeLimit()
@@ -162,14 +161,15 @@ struct RootTabView: View {
             guard request.id != handledOpenRequestID else { return }
             handledOpenRequestID = request.id
             selectedTab = 0
+            macPage = .live
             Analytics.shared.track(.showNotificationOpened(showID: request.showID, listen: request.listen))
             if request.listen, player.state != .playing {
                 player.play(trigger: .notification)
             }
         }
-        // The Mac's menu bar: Zobrazení → Rádio, Statistiky, … (⌘1–⌘4).
+        // The Mac's menu bar: Zobrazení → Živě, Program, … (⌘1–⌘5), ⌘, …
         .onReceive(AppNavigator.shared.pageRequests) { page in
-            selectedTab = page.rawValue
+            macPage = page
         }
         .onChange(of: selectedTab) { _, tab in
             let isFirstVisit = visitedTabs.insert(tab).inserted

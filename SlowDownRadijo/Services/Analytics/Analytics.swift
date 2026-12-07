@@ -150,6 +150,9 @@ enum AnalyticsScreen: String {
     case chat, contest, radioAlarm = "radio_alarm", feedback
     /// 1.5: Menu → Jak nás pustit, Menu → O rádiu.
     case listen, about
+    /// The Mac app's Program page (docs/mac.md); phones show the programme
+    /// on home.
+    case program
 }
 
 /// Every event the app sends — names and properties in one place, the same

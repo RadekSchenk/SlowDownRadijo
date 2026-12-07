@@ -71,6 +71,7 @@ struct NewsListView: View {
                         }
                         NavigationLink {
                             NewsDetailView(post: post)
+                                .environment(\.isMacRootPage, false)
                         } label: {
                             NewsRowView(post: post)
                         }

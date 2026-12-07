@@ -91,6 +91,14 @@ final class RadioPlayerService: NSObject, ObservableObject {
     /// When set, playback will automatically pause at this moment — the
     /// "sleep timer" feature. `nil` means no timer is scheduled.
     @Published private(set) var sleepTimerFireDate: Date?
+    /// The app's own volume, 0–1: the Mac's player bar has a slider (the
+    /// phone uses its buttons and stays at 1).
+    @Published var appVolume: Float = Float(UserDefaults.standard.object(forKey: "player.appVolume") as? Double ?? 1) {
+        didSet {
+            UserDefaults.standard.set(Double(appVolume), forKey: "player.appVolume")
+            player?.volume = outputVolume
+        }
+    }
 
     private var player: AVPlayer?
     private var playerItem: AVPlayerItem?
@@ -216,14 +224,16 @@ final class RadioPlayerService: NSObject, ObservableObject {
     func rampVolume(over seconds: TimeInterval) {
         rampStart = Date()
         rampDuration = seconds
-        player?.volume = rampVolume
+        player?.volume = outputVolume
         rampTimer?.invalidate()
         rampTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             guard let self else { return }
-            self.player?.volume = self.rampVolume
+            self.player?.volume = self.outputVolume
             if self.rampVolume >= 1 { self.endVolumeRamp() }
         }
     }
+
+    private var outputVolume: Float { rampVolume * appVolume }
 
     private var rampVolume: Float {
         guard let rampStart else { return 1 }
@@ -234,7 +244,7 @@ final class RadioPlayerService: NSObject, ObservableObject {
         rampTimer?.invalidate()
         rampTimer = nil
         rampStart = nil
-        player?.volume = 1
+        player?.volume = outputVolume
     }
 
     /// Called by the view model whenever the parsed now-playing metadata or
@@ -325,7 +335,7 @@ final class RadioPlayerService: NSObject, ObservableObject {
         let item = AVPlayerItem(url: stream.url)
         let newPlayer = AVPlayer(playerItem: item)
         newPlayer.automaticallyWaitsToMinimizeStalling = true
-        newPlayer.volume = rampVolume
+        newPlayer.volume = outputVolume
         player = newPlayer
         playerItem = item
 

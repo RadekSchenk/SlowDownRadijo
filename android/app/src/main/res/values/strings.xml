@@ -706,4 +706,22 @@
     <string name="aboutPhone">Telefon</string>
     <string name="aboutOperatorTitle">Provozovatel</string>
     <string name="aboutPartnersTitle">Partneři</string>
+    <string name="macLive">Živě</string>
+    <string name="macOnAirNow">Právě vysíláme</string>
+    <string name="macUpNext">Dál dnes</string>
+    <string name="macNothingMoreToday">Dnešní program je u konce. Zítřek najdeš v Programu.</string>
+    <string name="macFullSchedule">Celý program</string>
+    <string name="macYourWeek">Tvůj týden</string>
+    <string name="macLastSevenDays">za posledních 7 dní</string>
+    <string name="macAmongListeners">mezi posluchači tento týden</string>
+    <string name="macAverage">průměr %1$s</string>
+    <string name="macShowsHeard">pořady, které jsi slyšel</string>
+    <string name="macRemindersTitle">Připomenu ti</string>
+    <string name="macRemindersHint">Zvonečkem u pořadu si nastavíš upozornění na jeho začátek.</string>
+    <string name="macMyProfile">Můj profil</string>
+    <string name="macSettingsPlayback">Přehrávání</string>
+    <string name="macSettingsNotifications">Upozornění</string>
+    <string name="macSettingsLook">Vzhled a jazyk</string>
+    <string name="macSettingsPrivacy">Soukromí</string>
+    <string name="macToggleChat">Zobrazit nebo skrýt chat</string>
 </resources>

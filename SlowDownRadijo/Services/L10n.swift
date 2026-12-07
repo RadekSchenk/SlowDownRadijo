@@ -5173,4 +5173,142 @@ extension L10n {
         case .en: return "Partners"
         }
     }
+
+    // MARK: - Mac app (docs/mac.md)
+
+    /// The Mac's home page: what's on air.
+    static var macLive: String {
+        switch lang {
+        case .cs: return "Živě"
+        case .en: return "Live"
+        }
+    }
+
+    /// The label over the show on air on the Mac's Živě page.
+    static var macOnAirNow: String {
+        switch lang {
+        case .cs: return "Právě vysíláme"
+        case .en: return "On air now"
+        }
+    }
+
+    /// The row of the day's next shows under the show on air.
+    static var macUpNext: String {
+        switch lang {
+        case .cs: return "Dál dnes"
+        case .en: return "Later today"
+        }
+    }
+
+    static var macNothingMoreToday: String {
+        switch lang {
+        case .cs: return "Dnešní program je u konce. Zítřek najdeš v Programu."
+        case .en: return "That's all for today. Tomorrow is in the Schedule."
+        }
+    }
+
+    /// The link from "Dál dnes" to the Program page.
+    static var macFullSchedule: String {
+        switch lang {
+        case .cs: return "Celý program"
+        case .en: return "Full schedule"
+        }
+    }
+
+    /// The listening block on the Mac's Živě page.
+    static var macYourWeek: String {
+        switch lang {
+        case .cs: return "Tvůj týden"
+        case .en: return "Your week"
+        }
+    }
+
+    static var macLastSevenDays: String {
+        switch lang {
+        case .cs: return "za posledních 7 dní"
+        case .en: return "in the last 7 days"
+        }
+    }
+
+    static var macAmongListeners: String {
+        switch lang {
+        case .cs: return "mezi posluchači tento týden"
+        case .en: return "among listeners this week"
+        }
+    }
+
+    /// "průměr 1 h 43 min" — the dashed line in the week's chart.
+    static func macAverage(_ duration: String) -> String {
+        switch lang {
+        case .cs: return "průměr \(duration)"
+        case .en: return "average \(duration)"
+        }
+    }
+
+    /// Under the number of different shows heard, on the Mac's Statistiky.
+    static var macShowsHeard: String {
+        switch lang {
+        case .cs: return "pořady, které jsi slyšel"
+        case .en: return "shows you've heard"
+        }
+    }
+
+    /// The sidebar's list of shows with the bell on.
+    static var macRemindersTitle: String {
+        switch lang {
+        case .cs: return "Připomenu ti"
+        case .en: return "Reminders"
+        }
+    }
+
+    static var macRemindersHint: String {
+        switch lang {
+        case .cs: return "Zvonečkem u pořadu si nastavíš upozornění na jeho začátek."
+        case .en: return "Ring the bell by a show to be told when it starts."
+        }
+    }
+
+    /// Under the listener's name at the bottom of the sidebar.
+    static var macMyProfile: String {
+        switch lang {
+        case .cs: return "Můj profil"
+        case .en: return "My profile"
+        }
+    }
+
+    static var macSettingsPlayback: String {
+        switch lang {
+        case .cs: return "Přehrávání"
+        case .en: return "Playback"
+        }
+    }
+
+    static var macSettingsNotifications: String {
+        switch lang {
+        case .cs: return "Upozornění"
+        case .en: return "Notifications"
+        }
+    }
+
+    static var macSettingsLook: String {
+        switch lang {
+        case .cs: return "Vzhled a jazyk"
+        case .en: return "Look and language"
+        }
+    }
+
+    static var macSettingsPrivacy: String {
+        switch lang {
+        case .cs: return "Soukromí"
+        case .en: return "Privacy"
+        }
+    }
+
+    /// The player bar's button that shows or hides the chat panel.
+    static var macToggleChat: String {
+        switch lang {
+        case .cs: return "Zobrazit nebo skrýt chat"
+        case .en: return "Show or hide the chat"
+        }
+    }
 }

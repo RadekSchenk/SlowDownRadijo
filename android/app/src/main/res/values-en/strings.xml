@@ -706,4 +706,22 @@
     <string name="aboutPhone">Phone</string>
     <string name="aboutOperatorTitle">Operator</string>
     <string name="aboutPartnersTitle">Partners</string>
+    <string name="macLive">Live</string>
+    <string name="macOnAirNow">On air now</string>
+    <string name="macUpNext">Later today</string>
+    <string name="macNothingMoreToday">That\'s all for today. Tomorrow is in the Schedule.</string>
+    <string name="macFullSchedule">Full schedule</string>
+    <string name="macYourWeek">Your week</string>
+    <string name="macLastSevenDays">in the last 7 days</string>
+    <string name="macAmongListeners">among listeners this week</string>
+    <string name="macAverage">average %1$s</string>
+    <string name="macShowsHeard">shows you\'ve heard</string>
+    <string name="macRemindersTitle">Reminders</string>
+    <string name="macRemindersHint">Ring the bell by a show to be told when it starts.</string>
+    <string name="macMyProfile">My profile</string>
+    <string name="macSettingsPlayback">Playback</string>
+    <string name="macSettingsNotifications">Notifications</string>
+    <string name="macSettingsLook">Look and language</string>
+    <string name="macSettingsPrivacy">Privacy</string>
+    <string name="macToggleChat">Show or hide the chat</string>
 </resources>

@@ -1,33 +1,52 @@
 import SwiftUI
 
-/// The Mac's navigation (docs/mac.md): the iPhone's bottom tab bar turned
-/// into a sidebar — the logo, the four pages (⌘1–⌘4 in the menu bar) and,
-/// at the bottom, what's on air with play/pause, so the radio can be
-/// stopped from any page.
+/// The Mac's sidebar (Figma "Mac/Sidebar", 12629:11): the logo, the pages
+/// (⌘1–⌘5), the shows with the bell on ("Připomenu ti") and, at the
+/// bottom, the listener with their profile and the settings. The chat
+/// isn't here: it's the panel on the right (⌘J). How to listen, About and
+/// Feedback are in Nastavení ▸ Ostatní and the Help menu.
 struct MacSidebar: View {
-    let selectedTab: Int
-    @ObservedObject var nowPlaying: NowPlayingViewModel
-    @ObservedObject var player: RadioPlayerService
-    let select: (Int) -> Void
+    let page: MacPage
+    let select: (MacPage) -> Void
 
-    static let width: CGFloat = 248
+    @ObservedObject private var reminders = ShowReminderStore.shared
+    @ObservedObject private var account = AccountService.shared
+    @ObservedObject private var loc = LocalizationManager.shared
+
+    static let width: CGFloat = 240
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // No logo here: every page's header has it. Room for the
-            // window's buttons, which sit over the sidebar.
-            VStack(spacing: 4) {
-                ForEach(AppPage.ordered, id: \.self) { page in
-                    item(page)
-                }
+            Image("BrandLogo")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 44)
+                .padding(.leading, 20)
+                // Room for the window's buttons above it.
+                .padding(.top, 48)
+                .padding(.bottom, 24)
+                .accessibilityLabel("Slow Down Rádijo")
+
+            VStack(spacing: 2) {
+                item(.live)
+                item(.program)
+                item(.stats)
+                item(.message)
+                Rectangle()
+                    .fill(Theme.hairline(0.08))
+                    .frame(height: 1)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 10)
+                item(.news)
             }
             .padding(.horizontal, 12)
-            .padding(.top, 52)
 
-            Spacer(minLength: 24)
+            remindersSection
+                .padding(.top, 28)
 
-            nowPlayingCard
-                .padding(12)
+            Spacer(minLength: 16)
+
+            footer
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
@@ -39,114 +58,141 @@ struct MacSidebar: View {
         }
     }
 
-    private func item(_ page: AppPage) -> some View {
-        let isSelected = selectedTab == page.rawValue
+    // MARK: Pages
+
+    private func item(_ target: MacPage) -> some View {
+        let isSelected = page == target
         return Button {
-            select(page.rawValue)
+            select(target)
         } label: {
-            HStack(spacing: 14) {
-                Image(page.icon)
-                    .renderingMode(.template)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 22, height: 22)
-                Text(page.title)
-                    .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .headline))
+            HStack(spacing: 12) {
+                Image(systemName: target.symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .frame(width: 22)
+                    .foregroundStyle(isSelected ? Theme.liveRed : Theme.mutedText)
+                Text(target.title)
+                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .headline))
+                    .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(isSelected ? Theme.textPrimary : Theme.tabBarUnselected)
-            .padding(.horizontal, 14)
-            .frame(height: 46)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isSelected ? Theme.liveRed : Color.clear)
-            }
+            .padding(.horizontal, 10)
+            .frame(height: 38)
             .contentShape(Rectangle())
         }
-        .buttonStyle(MacSidebarButtonStyle(isSelected: isSelected))
+        .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("tab.\(page.rawValue)")
+        .accessibilityIdentifier("mac.page.\(target.rawValue)")
     }
 
-    /// What's on air, with play/pause.
-    private var nowPlayingCard: some View {
-        HStack(spacing: 12) {
-            Group {
-                if let artwork = nowPlaying.showArtwork {
-                    Image(uiImage: artwork).resizable().scaledToFill()
-                } else {
-                    Image("BrandLogo").resizable().scaledToFit().padding(8)
-                        .background(Theme.brandPurple)
-                }
-            }
-            .frame(width: 48, height: 48)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .accessibilityHidden(true)
+    // MARK: Připomenu ti
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(nowPlaying.showName)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                Text(nowPlaying.displayTitle)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+    private var remindersSection: some View {
+        let starts = Array(reminders.nextStarts().prefix(5))
+        return VStack(alignment: .leading, spacing: 10) {
+            MacKicker(text: L10n.macRemindersTitle)
+                .padding(.horizontal, 22)
+
+            if starts.isEmpty {
+                Text(L10n.macRemindersHint)
+                    .font(Theme.Typography.Manrope.medium(size: 12, relativeTo: .caption))
+                    .foregroundStyle(Theme.lavender)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 22)
+            } else {
+                VStack(spacing: 2) {
+                    ForEach(starts, id: \.show.id) { item in
+                        Button {
+                            select(.program)
+                        } label: {
+                            HStack(spacing: 10) {
+                                MacShowImage(show: item.show, cornerRadius: 7)
+                                    .frame(width: 32, height: 32)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(item.show.localizedName)
+                                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .subheadline))
+                                        .foregroundStyle(Theme.textPrimary)
+                                        .lineLimit(1)
+                                    Text(MacFormat.dayAndTime(item.start))
+                                        .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                                        .foregroundStyle(Theme.lavender)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(MacCardButtonStyle(cornerRadius: 10))
+                    }
+                }
+                .padding(.horizontal, 12)
+            }
+        }
+    }
+
+    // MARK: The listener
+
+    private var footer: some View {
+        VStack(spacing: 0) {
+            Rectangle()
+                .fill(Theme.hairline(0.08))
+                .frame(height: 1)
+
+            HStack(spacing: 6) {
+                Button {
+                    select(.profile)
+                } label: {
+                    HStack(spacing: 10) {
+                        avatar
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(account.me?.nickname ?? L10n.tabProfile)
+                                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
+                                .foregroundStyle(Theme.textPrimary)
+                                .lineLimit(1)
+                            Text(L10n.macMyProfile)
+                                .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                                .foregroundStyle(Theme.lavender)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: page == .profile))
+                .accessibilityIdentifier("mac.page.profile")
+
+                Button {
+                    select(.settings)
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(page == .settings ? Theme.textPrimary : Theme.mutedText)
+                        .frame(width: 40, height: 40)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: page == .settings))
+                .accessibilityLabel(L10n.hubSettingsRow)
+                .accessibilityIdentifier("mac.page.settings")
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
+        }
+    }
+
+    private var avatar: some View {
+        ZStack {
+            Circle().fill(Theme.brandPurple)
+            if let initial = account.me?.nickname?.first {
+                Text(String(initial).uppercased())
+                    .font(Theme.Typography.Manrope.extraBold(size: 14))
+                    .foregroundStyle(.white)
+            } else {
+                Image(systemName: "person.fill")
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.mutedText)
-                    .lineLimit(1)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button {
-                player.togglePlayPause()
-            } label: {
-                ZStack {
-                    Circle().fill(Theme.liveRed)
-                    if player.state == .connecting {
-                        ProgressView().tint(.white).controlSize(.small)
-                    } else {
-                        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(.white)
-                            .offset(x: isPlaying ? 0 : 1)
-                    }
-                }
-                .frame(width: 40, height: 40)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isPlaying ? L10n.pauseRadio : L10n.playRadio)
         }
-        .padding(12)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Theme.statsCardRaised)
-        }
-    }
-
-    private var isPlaying: Bool { player.state == .playing }
-}
-
-/// The sidebar row's hover highlight (a pointer, not a finger).
-private struct MacSidebarButtonStyle: ButtonStyle {
-    let isSelected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        Row(label: configuration.label, isPressed: configuration.isPressed, isSelected: isSelected)
-    }
-
-    private struct Row: View {
-        let label: Configuration.Label
-        let isPressed: Bool
-        let isSelected: Bool
-        @State private var isHovered = false
-
-        var body: some View {
-            label
-                .background {
-                    if !isSelected && (isHovered || isPressed) {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Theme.hairline(isPressed ? 0.10 : 0.06))
-                    }
-                }
-                .onHover { isHovered = $0 }
-        }
+        .frame(width: 34, height: 34)
+        .accessibilityHidden(true)
     }
 }
