@@ -43,16 +43,12 @@ struct RootTabView: View {
     /// `init()` isn't a safe place for the autoplay side effect — SwiftUI
     /// re-invokes it (e.g. when `AppRootView` re-renders as the splash
     /// dismisses), which previously spun up a second `RadioPlayerService`
-    /// and started a second, overlapping stream. `.onAppear` fires once for
-    /// this view's actual lifetime in the hierarchy, and this flag guards
-    /// against it firing more than once regardless.
-    @State private var hasAutoplayed = false
+    /// and started a second, overlapping stream. The guard lives in
+    /// `AppServices` (once per launch): a view's own state starts again
+    /// with every new Mac window.
     /// Toggle lives in `SettingsView` — off means the user has to tap Play
     /// themselves instead of the stream starting the instant the app opens.
     @AppStorage("autoplayEnabled") private var autoplayEnabled = true
-    /// Guards the once-per-launch "Novinky" notification check the same
-    /// way `hasAutoplayed` guards autoplay — see `NewsNotificationManager`.
-    @State private var hasCheckedNewsNotifications = false
     /// The last notification tap acted on (see `ShowReminderStore.OpenRequest`).
     @State private var handledOpenRequestID: UUID?
     @ObservedObject private var chat = ChatService.shared
@@ -117,9 +113,10 @@ struct RootTabView: View {
             configureNavigationBarAppearance()
             // Autoplay: a radio app should start making sound as soon as it
             // opens, not wait for a tap — unless the user turned it off.
-            if !hasAutoplayed {
-                hasAutoplayed = true
-                if autoplayEnabled {
+            let services = AppServices.shared
+            if !services.hasAutoplayed {
+                services.hasAutoplayed = true
+                if autoplayEnabled, player.state != .playing, player.state != .connecting {
                     // Once the launch cover has faded: starting the stream
                     // activates the audio session, which can hold up the
                     // main thread — and with it the first frames — for a
@@ -131,8 +128,9 @@ struct RootTabView: View {
                     }
                 }
             }
-            if !hasCheckedNewsNotifications {
-                hasCheckedNewsNotifications = true
+            // Once per launch, like autoplay — see `NewsNotificationManager`.
+            if !services.hasCheckedNewsNotifications {
+                services.hasCheckedNewsNotifications = true
                 Task { await NewsNotificationManager.checkForNewPost() }
             }
             ShowReminderStore.shared.reschedule()

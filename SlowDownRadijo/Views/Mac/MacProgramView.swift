@@ -11,6 +11,16 @@ struct MacProgramView: View {
     @ObservedObject private var loc = LocalizationManager.shared
     /// Days from today: 0 today … 6.
     @State private var dayOffset = 0
+    /// The page's width. Beside the wide chat a narrow page shows the list
+    /// or the chosen show, one at a time ("‹ Program" goes back).
+    @State private var pageWidth: CGFloat = 1000
+    @State private var showsNarrowDetail = false
+    /// The first selection is the page's own default, not a show opened.
+    @State private var selectingDefault = false
+    private var isNarrow: Bool { pageWidth < 760 }
+    /// The list's width beside the show's page: up to 520, leaving the
+    /// page at least 360.
+    private var listWidth: CGFloat { min(520, max(380, pageWidth - 360)) }
 
     private var calendar: Calendar { ScheduleStore.stationCalendar }
 
@@ -23,29 +33,58 @@ struct MacProgramView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 20) {
-                MacPageTitle(title: L10n.tabProgram)
-                dayPicker
-                list
+        Group {
+            if isNarrow {
+                if showsNarrowDetail, selection != nil {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button {
+                            showsNarrowDetail = false
+                        } label: {
+                            Label(L10n.tabProgram, systemImage: "chevron.left")
+                                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .headline))
+                                .foregroundStyle(Theme.mutedText)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(MacHoverStyle())
+                        .keyboardShortcut(.cancelAction)
+                        .padding(.top, 40)
+                        .padding(.leading, 32)
+                        detail
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                } else {
+                    listColumn
+                        .frame(maxWidth: 560, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                HStack(alignment: .top, spacing: 0) {
+                    listColumn
+                        // The list keeps its width and the show's page gives
+                        // way: a squeezed list cut names to "Show podle Ma…"
+                        // while the page beside it had room to spare.
+                        .frame(width: listWidth)
+
+                    Rectangle()
+                        .fill(Theme.hairline(0.08))
+                        .frame(width: 1)
+
+                    detail
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
-            .padding(.top, 56)
-            .padding(.leading, 40)
-            .padding(.trailing, 24)
-            // Narrows with the window before the detail does.
-            .frame(minWidth: 400, idealWidth: 480, maxWidth: 480)
-
-            Rectangle()
-                .fill(Theme.hairline(0.08))
-                .frame(width: 1)
-
-            detail
-                .frame(minWidth: 260, maxWidth: .infinity, maxHeight: .infinity)
-                .layoutPriority(1)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .background(Theme.background)
         .onAppear(perform: selectDefault)
         .onChange(of: selection) { _, show in
+            // A show opened from Živě or the sidebar shows its page.
+            if selectingDefault {
+                selectingDefault = false
+            } else if show != nil {
+                showsNarrowDetail = true
+            }
             // Opened from elsewhere: the show's next day in the list.
             guard let show, !shows(for: dayOffset).contains(show) else { return }
             if let offset = (0..<7).first(where: { shows(for: $0).contains(show) }) {
@@ -54,8 +93,20 @@ struct MacProgramView: View {
         }
     }
 
+    private var listColumn: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            MacPageTitle(title: L10n.tabProgram)
+            dayPicker
+            list
+        }
+        .padding(.top, 56)
+        .padding(.leading, 32)
+        .padding(.trailing, 20)
+    }
+
     private func selectDefault() {
         if selection == nil {
+            selectingDefault = true
             selection = nowPlaying.currentShow ?? shows(for: 0).first
         }
     }
@@ -79,7 +130,7 @@ struct MacProgramView: View {
                             .opacity(0.75)
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
-                    .frame(minWidth: 44, maxWidth: 52, minHeight: 46, maxHeight: 46)
+                    .frame(minWidth: 40, maxWidth: 52, minHeight: 46, maxHeight: 46)
                     .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .contentShape(Rectangle())
                 }
@@ -115,30 +166,39 @@ struct MacProgramView: View {
         let isOnAir = dayOffset == 0 && nowPlaying.currentShow?.id == show.id && nowPlaying.currentShow?.start == show.start
         let isPast = dayOffset == 0 && !isOnAir && hasEnded(show)
         let isSelected = selection == show
-        return HStack(spacing: 14) {
+        return HStack(spacing: 10) {
             Button {
                 selection = show
+                showsNarrowDetail = true
             } label: {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     Text(show.start)
                         .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
                         .foregroundStyle(isOnAir ? Theme.liveRed : Theme.mutedText)
+                        .lineLimit(1)
+                        .fixedSize()
                         .frame(width: 46, alignment: .leading)
                     MacShowImage(show: show, cornerRadius: 8)
                         .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 8) {
-                            Text(show.localizedName)
-                                .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
-                                .foregroundStyle(Theme.textPrimary)
-                                .lineLimit(1)
-                            if isOnAir { MacLivePill() }
-                        }
-                        if let host = show.hostName {
-                            Text(host)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
-                                .foregroundStyle(Theme.lavender)
-                                .lineLimit(1)
+                        Text(show.localizedName)
+                            .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                            .foregroundStyle(Theme.textPrimary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        // The pill sits on the second line, beside the
+                        // host: next to the name it left a narrow list
+                        // only "The…".
+                        if isOnAir || show.hostName != nil {
+                            HStack(spacing: 6) {
+                                if isOnAir { MacLivePill() }
+                                if let host = show.hostName {
+                                    Text(host)
+                                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                        .foregroundStyle(Theme.lavender)
+                                        .lineLimit(1)
+                                }
+                            }
                         }
                     }
                     Spacer(minLength: 0)

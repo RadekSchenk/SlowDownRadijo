@@ -49,6 +49,12 @@ struct HubView: View {
                         }
                         .buttonStyle(.plain)
 
+                        // 1.6: the Mac app, sent to oneself.
+                        if !Platform.isMac {
+                            ListDivider()
+                            MacAppShareRow()
+                        }
+
                         ListDivider()
                         NavigationLink {
                             SettingsView()

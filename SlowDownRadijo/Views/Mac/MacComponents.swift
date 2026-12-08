@@ -112,6 +112,9 @@ struct MacLivePill: View {
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background(Theme.liveRed, in: Capsule())
+            .lineLimit(1)
+            // Never squeezed into two lines by a long name beside it.
+            .fixedSize()
     }
 }
 

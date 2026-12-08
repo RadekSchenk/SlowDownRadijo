@@ -66,7 +66,9 @@ struct ChatSheetView: View {
         }
         .background(Theme.statsCard.ignoresSafeArea())
         // Over the sheet, where the tab view's toasts can't be seen.
-        .toastOverlay()
+        // On the Mac the chat is a column of the window, which already
+        // shows toasts; a second overlay here would draw each one twice.
+        .toastOverlay(isEnabled: !Platform.isMac)
         .onAppear {
             chat.markSeen()
             bottomSeenID = chat.messages.last?.id ?? 0

@@ -43,12 +43,13 @@ final class ToastCenter: ObservableObject {
 /// Library P22 — toast open / close: rises from its bottom edge out of a
 /// 2px blur (`.reveal`) on the 350ms smooth-out curve.
 private struct ToastOverlay: ViewModifier {
+    var isEnabled = true
     @ObservedObject private var center = ToastCenter.shared
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
             ZStack {
-                if let toast = center.current {
+                if isEnabled, let toast = center.current {
                     ToastView(toast: toast)
                         .padding(.horizontal, 20)
                         .padding(.bottom, 12)
@@ -61,8 +62,8 @@ private struct ToastOverlay: ViewModifier {
 }
 
 extension View {
-    func toastOverlay() -> some View {
-        modifier(ToastOverlay())
+    func toastOverlay(isEnabled: Bool = true) -> some View {
+        modifier(ToastOverlay(isEnabled: isEnabled))
     }
 }
 

@@ -389,6 +389,10 @@ struct HomeView: View {
             }
 
             statusLabel
+
+            // Another of the listener's devices plays (1.6).
+            PlayingElsewhereView(player: nowPlaying.player)
+                .animation(Motion.smoothOut(Motion.fast), value: ListeningDevicesService.shared.otherPlaying)
         }
     }
 

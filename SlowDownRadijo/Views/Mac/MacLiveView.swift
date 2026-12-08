@@ -17,10 +17,22 @@ struct MacLiveView: View {
     @AppStorage(StatsConfig.enabledKey) private var statsEnabled = true
     @State private var openContest: ContestService.Contest?
     @State private var contestToDismiss: ContestService.Contest?
+    /// Živě's card about the phone apps was closed or opened: not again.
+    @AppStorage("promo.phoneCardDone") private var phoneCardDone = false
+    @State private var showsPhoneApps = false
+
+    /// Store screenshots leave the card out.
+    private var isStoreDemo: Bool {
+        #if DEBUG
+        StoreDemo.isOn
+        #else
+        false
+        #endif
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 56) {
+            VStack(alignment: .leading, spacing: 44) {
                 hero
 
                 if let contest = contests.infoboxContest {
@@ -42,6 +54,25 @@ struct MacLiveView: View {
                     yourWeek
                 }
 
+                // 1.6: the phone apps, once.
+                if !phoneCardDone, !isStoreDemo {
+                    PhoneAppsCard(
+                        onOpen: {
+                            Analytics.shared.track(.crossAppPromo(action: "opened", target: "phone", placement: "live_card"))
+                            phoneCardDone = true
+                            showsPhoneApps = true
+                        },
+                        onClose: {
+                            Analytics.shared.track(.crossAppPromo(action: "dismissed", target: "phone", placement: "live_card"))
+                            withAnimation(Motion.cardResize) { phoneCardDone = true }
+                        }
+                    )
+                    .frame(maxWidth: 720, alignment: .leading)
+                    .onAppear {
+                        Analytics.shared.track(.crossAppPromo(action: "shown", target: "phone", placement: "live_card"))
+                    }
+                }
+
                 if analytics.shouldAskForConsent {
                     AnalyticsConsentCard { granted in
                         withAnimation(Motion.cardResize) {
@@ -51,13 +82,25 @@ struct MacLiveView: View {
                     .frame(maxWidth: 720, alignment: .leading)
                 }
             }
-            .padding(.top, 56)
+            .padding(.top, 64)
             .padding(.bottom, 48)
+            // At least the window's height, so the week's chart grows into
+            // what would be empty space under it.
+            .frame(minHeight: pageHeight, alignment: .top)
             .macPageColumn()
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: {
+            pageWidth = $0.width
+            pageHeight = $0.height
+        }
+        // No darker band under the window's top edge: the page is one plane.
+        .macHidesTopScrollEdge()
         .background(Theme.background)
         .task { await contests.refresh() }
         .task { await stats.refreshAll() }
+        .sheet(isPresented: $showsPhoneApps) {
+            PhoneAppsSheet()
+        }
         .sheet(item: $openContest) { contest in
             ContestSheetView(snapshot: contest)
                 .onAppear { Analytics.shared.screen(.contest) }
@@ -79,51 +122,87 @@ struct MacLiveView: View {
 
     // MARK: Hero
 
+    /// The page's width. Beside the wide chat the page is often narrow:
+    /// then the stage's picture is smaller.
+    @State private var pageWidth: CGFloat = 1000
+    @State private var pageHeight: CGFloat = 0
+    private var isCompact: Bool { pageWidth < 900 }
+
+    /// The show on air as a stage: its own picture, blurred, as the light
+    /// behind it; the picture, the name, the host, a line about it. Play
+    /// and the show's progress are in the player bar only.
     @ViewBuilder
     private var hero: some View {
         if let show = nowPlaying.currentShow {
-            HStack(alignment: .center, spacing: 40) {
+            let imageSize: CGFloat = isCompact ? 168 : 200
+            HStack(alignment: .center, spacing: isCompact ? 24 : 32) {
                 Button { openShow(show) } label: {
                     MacShowImage(show: show, cornerRadius: 18)
-                        .frame(width: 260, height: 260)
-                        .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
+                        .frame(width: imageSize, height: imageSize)
+                        .shadow(color: .black.opacity(0.45), radius: 24, y: 14)
                 }
                 .buttonStyle(MacHoverStyle())
 
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 10) {
-                        MacLivePill(text: L10n.macOnAirNow)
-                        Text("\(show.start)–\(show.end) · \(L10n.showEndsIn(MacFormat.minutes(nowPlaying.showRemainingMinutes)).lowercasedFirst)")
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .subheadline))
-                            .foregroundStyle(Theme.mutedText)
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    MacLivePill(text: L10n.macOnAirNow)
+                        .padding(.bottom, 14)
 
-                    Text(show.localizedName)
-                        .font(Theme.Typography.Manrope.extraBold(size: 48, relativeTo: .largeTitle))
-                        .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                    Button { openShow(show) } label: {
+                        Text(show.localizedName)
+                            .font(Theme.Typography.Manrope.extraBold(size: isCompact ? 30 : 36, relativeTo: .largeTitle))
+                            .foregroundStyle(Theme.textPrimary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .buttonStyle(.plain)
 
                     if let host = show.hostName {
                         Text("\(L10n.hostedByKicker) \(host)")
-                            .font(Theme.Typography.Manrope.bold(size: 16, relativeTo: .headline))
-                            .foregroundStyle(Theme.textPrimary.opacity(0.9))
+                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .foregroundStyle(Theme.textPrimary.opacity(0.75))
+                            .padding(.top, 6)
                     }
 
                     if let about = ShowInfo.shared.about(for: show) ?? show.localizedSummary {
                         Text(about)
-                            .font(Theme.Typography.Manrope.regular(size: 15, relativeTo: .body))
-                            .foregroundStyle(Theme.mutedText)
-                            .lineSpacing(3)
-                            .lineLimit(4)
-                            .frame(maxWidth: 560, alignment: .leading)
+                            .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .body))
+                            .foregroundStyle(Theme.textPrimary.opacity(0.6))
+                            .lineSpacing(2)
+                            .lineLimit(2)
+                            .frame(maxWidth: 520, alignment: .leading)
+                            .padding(.top, 10)
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(isCompact ? 24 : 32)
+            .background { stageLight(show) }
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Theme.hairline(0.08))
             }
         } else {
             MacPageTitle(title: "Slow Down Rádijo")
         }
+    }
+
+    /// The show's own colours, out of focus, fading into the page.
+    private func stageLight(_ show: Show) -> some View {
+        ZStack {
+            Theme.statsCard
+            MacShowImage(show: show, cornerRadius: 0)
+                .scaleEffect(1.6)
+                .blur(radius: 70)
+                .opacity(0.55)
+            LinearGradient(
+                colors: [Theme.background.opacity(0.1), Theme.background.opacity(0.75)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
+        .accessibilityHidden(true)
     }
 
     // MARK: Dál dnes
@@ -140,71 +219,83 @@ struct MacLiveView: View {
         }
     }
 
+    /// "Dál dnes" as a short timeline: the next three shows side by side
+    /// along one line, each with its time on a dot.
     private var upNext: some View {
         VStack(alignment: .leading, spacing: 18) {
             MacSectionHeader(title: L10n.macUpNext, link: L10n.macFullSchedule) {
                 openPage(.program)
             }
 
-            let shows = Array(laterToday.prefix(4))
+            let shows = Array(laterToday.prefix(3))
             if shows.isEmpty {
                 Text(L10n.macNothingMoreToday)
                     .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                     .foregroundStyle(Theme.mutedText)
             } else {
-                // As many cards as the page has room for.
-                ViewThatFits(in: .horizontal) {
-                    ForEach((1...shows.count).reversed(), id: \.self) { count in
-                        HStack(alignment: .top, spacing: 20) {
-                            ForEach(shows.prefix(count), id: \.self) { show in
-                                card(show)
-                            }
-                        }
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(shows.enumerated()), id: \.element) { index, show in
+                        timelineItem(show, isLast: index == shows.count - 1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // Fewer than three: keep each one its third.
+                    ForEach(0..<(3 - shows.count), id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
 
-    private func card(_ show: Show) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button { openShow(show) } label: {
-                MacShowImage(show: show, cornerRadius: 12)
-                    .frame(width: 180, height: 150)
-            }
-            .buttonStyle(MacHoverStyle())
-
+    private func timelineItem(_ show: Show, isLast: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // The time on the line, its bell beside it.
             HStack(spacing: 6) {
                 Text(show.start)
-                    .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption).monospacedDigit())
-                    .foregroundStyle(Theme.liveRed)
-                Spacer(minLength: 0)
-                ReminderBellButton(show: show, glyphSize: 14)
+                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
+                    .foregroundStyle(Theme.lavender)
+                    .fixedSize()
+                ReminderBellButton(show: show, glyphSize: 12)
+                    .frame(width: 22, height: 20)
+                Rectangle()
+                    .fill(isLast ? Color.clear : Theme.hairline(0.1))
+                    .frame(height: 1)
+                    .padding(.trailing, 12)
             }
 
             Button { openShow(show) } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(show.localizedName)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
-                        .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    if let host = show.hostName {
-                        Text(host)
-                            .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
-                            .foregroundStyle(Theme.lavender)
-                            .lineLimit(1)
+                HStack(alignment: .center, spacing: 12) {
+                    MacShowImage(show: show, cornerRadius: 12)
+                        .frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(show.localizedName)
+                            .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
+                            .foregroundStyle(Theme.textPrimary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let host = show.hostName {
+                            Text(host)
+                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                .foregroundStyle(Theme.mutedText)
+                                .lineLimit(1)
+                        }
                     }
+                    Spacer(minLength: 0)
                 }
+                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(MacHoverStyle())
+            .padding(.trailing, 16)
         }
-        .frame(width: 180, alignment: .leading)
     }
 
     // MARK: Tvůj týden
 
+    /// The week the way a training log shows it: the seven days' total
+    /// large, how it compares with the week before, then today, the run of
+    /// days and the place as three small figures; beside it the days as
+    /// bars on an hour grid. The bars take the height left in the window.
     private var yourWeek: some View {
         let summary = stats.summary
         return VStack(alignment: .leading, spacing: 22) {
@@ -212,42 +303,118 @@ struct MacLiveView: View {
                 openPage(.stats)
             }
 
-            HStack(alignment: .bottom, spacing: 64) {
-                VStack(alignment: .leading, spacing: 22) {
-                    metric(label: L10n.today, seconds: summary.todaySeconds, isLive: stats.isMeasuring)
-                    metric(label: L10n.macLastSevenDays, seconds: summary.weekSeconds)
-                    if stats.communityUnlocked, let rank = summary.period(.week).rank {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("#\(rank)")
-                                .font(Theme.Typography.Manrope.extraBold(size: 28, relativeTo: .title))
-                                .foregroundStyle(Theme.textPrimary)
-                            Text(L10n.macAmongListeners)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
-                                .foregroundStyle(Theme.lavender)
-                        }
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 56) {
+                    weekNumbers(summary, spread: true)
+                        .frame(width: 310, alignment: .leading)
+                    weekChart(summary)
                 }
-                .frame(width: 200, alignment: .leading)
-
-                MacWeekChart(bars: summary.bars, height: 170)
-                    .frame(maxWidth: 640)
+                // As tall as the chart: the small figures end level with its day names.
+                .frame(minHeight: 200, maxHeight: 260)
+                VStack(alignment: .leading, spacing: 28) {
+                    weekNumbers(summary, spread: false)
+                    weekChart(summary)
+                }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .animation(Motion.smoothOut(Motion.medium), value: stats.isMeasuring)
+    }
+
+    private func weekChart(_ summary: ListeningStatsSummary) -> some View {
+        MacWeekChart(bars: summary.bars, height: nil, compact: true)
+            .frame(minHeight: 170, maxHeight: 260)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// The week's total and its comparison at the top; today, the run and
+    /// the place at the bottom, level with the bars' baseline when `spread`.
+    private func weekNumbers(_ summary: ListeningStatsSummary, spread: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 6) {
+                MacKicker(text: L10n.macLastSevenDaysTitle)
+                DurationText(seconds: summary.weekSeconds, numberSize: 56, unitSize: 22, lineHeight: 62, hidesZeroHours: true)
+                weekComparison(summary)
+            }
+
+            if spread { Spacer(minLength: 0) }
+
+            HStack(alignment: .top, spacing: 0) {
+                figure(
+                    value: Text(StatsFormat.duration(seconds: summary.todaySeconds)),
+                    label: L10n.today,
+                    live: stats.isMeasuring
+                )
+                if summary.streakDays > 1 {
+                    figureDivider
+                    figure(
+                        value: Text("\(summary.streakDays) \(L10n.slowrideDays(summary.streakDays))"),
+                        label: L10n.statsStripStreak
+                    )
+                }
+                if stats.communityUnlocked, let rank = summary.period(.week).rank {
+                    figureDivider
+                    figure(
+                        value: Text("#\(rank)").foregroundColor(Theme.liveRed),
+                        label: L10n.macThisWeekRank
+                    )
+                }
+            }
+            // Level with the day names under the bars.
+            .padding(.bottom, spread ? 4 : 0)
         }
     }
 
-    private func metric(label: String, seconds: Int, isLive: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            DurationText(seconds: seconds, numberSize: 28, unitSize: 16, lineHeight: 34)
+    /// "↗ o 2 h 10 m víc než týden předtím", only with a week before to
+    /// compare with.
+    @ViewBuilder
+    private func weekComparison(_ summary: ListeningStatsSummary) -> some View {
+        if let previous = summary.previousWeekSeconds, previous > 0 {
+            let delta = summary.weekSeconds - previous
+            let isSame = abs(delta) < 5 * 60
             HStack(spacing: 6) {
-                Text(label)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
-                    .foregroundStyle(Theme.lavender)
-                if isLive {
-                    ListeningDot()
-                }
+                Image(systemName: isSame ? "equal" : (delta > 0 ? "arrow.up.right" : "arrow.down.right"))
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(delta > 0 && !isSame ? Theme.purpleAccent : Theme.lavender)
+                Text(
+                    isSame ? L10n.macWeekSame
+                        : delta > 0 ? L10n.macWeekMore(StatsFormat.duration(seconds: delta))
+                        : L10n.macWeekLess(StatsFormat.duration(seconds: -delta))
+                )
+                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .subheadline))
+                .foregroundStyle(Theme.textPrimary.opacity(0.75))
+                .lineLimit(1)
+                .fixedSize()
             }
         }
     }
+
+    private func figure(value: Text, label: String, live: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                value
+                    .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .title3).monospacedDigit())
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                    .fixedSize()
+                if live { ListeningDot() }
+            }
+            Text(label)
+                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                .foregroundStyle(Theme.lavender)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+
+    private var figureDivider: some View {
+        Rectangle()
+            .fill(Theme.hairline(0.12))
+            .frame(width: 1, height: 36)
+            .padding(.horizontal, 18)
+    }
+
 }
 
 private extension String {

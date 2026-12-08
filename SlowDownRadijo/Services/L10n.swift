@@ -94,6 +94,64 @@ enum L10n {
         }
     }
 
+    // MARK: Hraje na jiném zařízení (1.6)
+
+    static var listeningOnIPhone: String {
+        switch lang {
+        case .cs: return "Hraje na tvém iPhonu"
+        case .en: return "Playing on your iPhone"
+        }
+    }
+
+    static var listeningOnIPad: String {
+        switch lang {
+        case .cs: return "Hraje na tvém iPadu"
+        case .en: return "Playing on your iPad"
+        }
+    }
+
+    static var listeningOnMac: String {
+        switch lang {
+        case .cs: return "Hraje na tvém Macu"
+        case .en: return "Playing on your Mac"
+        }
+    }
+
+    static var listeningOnAndroidPhone: String {
+        switch lang {
+        case .cs: return "Hraje na tvém telefonu"
+        case .en: return "Playing on your phone"
+        }
+    }
+
+    static var listeningOnAndroidTablet: String {
+        switch lang {
+        case .cs: return "Hraje na tvém tabletu"
+        case .en: return "Playing on your tablet"
+        }
+    }
+
+    static var listeningOnOtherDevice: String {
+        switch lang {
+        case .cs: return "Hraje na jiném zařízení"
+        case .en: return "Playing on another device"
+        }
+    }
+
+    static var listenHere: String {
+        switch lang {
+        case .cs: return "Pustit tady"
+        case .en: return "Play here"
+        }
+    }
+
+    static var listenHereHint: String {
+        switch lang {
+        case .cs: return "Rádio se přesune sem, na druhém zařízení ztichne"
+        case .en: return "The radio moves here and stops on the other device"
+        }
+    }
+
     /// VoiceOver labels for the play/pause button.
     static var playRadio: String {
         switch lang {
@@ -365,6 +423,13 @@ enum L10n {
         switch lang {
         case .cs: return "Notifikace má appka v nastavení iOS vypnuté."
         case .en: return "Notifications are turned off for the app in iOS settings."
+        }
+    }
+
+    static var notificationsBlockedToastMac: String {
+        switch lang {
+        case .cs: return "Notifikace má appka v Nastavení systému vypnuté."
+        case .en: return "Notifications are turned off for the app in System Settings."
         }
     }
 
@@ -5234,6 +5299,120 @@ extension L10n {
         switch lang {
         case .cs: return "mezi posluchači tento týden"
         case .en: return "among listeners this week"
+        }
+    }
+
+    /// Over the week's total on the Mac's Živě page.
+    static var macLastSevenDaysTitle: String {
+        switch lang {
+        case .cs: return "Posledních 7 dní"
+        case .en: return "Last 7 days"
+        }
+    }
+
+    /// Under the week's total: "o 2 h 10 m víc než týden předtím".
+    static func macWeekMore(_ duration: String) -> String {
+        switch lang {
+        case .cs: return "o \(duration) víc než týden předtím"
+        case .en: return "\(duration) more than the week before"
+        }
+    }
+
+    static func macWeekLess(_ duration: String) -> String {
+        switch lang {
+        case .cs: return "o \(duration) míň než týden předtím"
+        case .en: return "\(duration) less than the week before"
+        }
+    }
+
+    static var macWeekSame: String {
+        switch lang {
+        case .cs: return "stejně jako týden předtím"
+        case .en: return "the same as the week before"
+        }
+    }
+
+    /// The small figures under the week: "#21" over "tento týden".
+    static var macThisWeekRank: String {
+        switch lang {
+        case .cs: return "pořadí v týdnu"
+        case .en: return "rank this week"
+        }
+    }
+
+    // MARK: The other app (1.6): the Mac app on phones, the phone app on the Mac
+
+    /// The phone's Menu: the Mac app, sent to oneself.
+    static var promoMacRowTitle: String {
+        switch lang {
+        case .cs: return "Slow Down na Macu"
+        case .en: return "Slow Down on your Mac"
+        }
+    }
+
+    static var promoMacRowSubtitle: String {
+        switch lang {
+        case .cs: return "Pošli si odkaz na appku pro počítač"
+        case .en: return "Send yourself the link to the desktop app"
+        }
+    }
+
+    /// The message that goes with the link (AirDrop, Messages, e-mail).
+    static var promoMacShareText: String {
+        switch lang {
+        case .cs: return "Slow Down Rádijo pro Mac"
+        case .en: return "Slow Down Rádijo for Mac"
+        }
+    }
+
+    /// The Mac's Nastavení: the phone apps as QR codes.
+    static var promoPhoneRowTitle: String {
+        switch lang {
+        case .cs: return "Appka do mobilu"
+        case .en: return "The app for your phone"
+        }
+    }
+
+    static var promoPhoneRowSubtitle: String {
+        switch lang {
+        case .cs: return "Naskenuj QR kód telefonem"
+        case .en: return "Scan the QR code with your phone"
+        }
+    }
+
+    static var promoPhoneSheetTitle: String {
+        switch lang {
+        case .cs: return "Slow Down v mobilu"
+        case .en: return "Slow Down on your phone"
+        }
+    }
+
+    static var promoPhoneSheetBody: String {
+        switch lang {
+        case .cs: return "Namiř foťák telefonu na kód. Přihlas se stejným účtem: poslech se ti sečte a rádio přepneš mezi Macem a mobilem jedním klepnutím."
+        case .en: return "Point your phone's camera at the code. Sign in with the same account: your listening adds up, and one tap moves the radio between your Mac and your phone."
+        }
+    }
+
+    /// The one-time card on the Mac's Živě page.
+    static var promoPhoneCardTitle: String {
+        switch lang {
+        case .cs: return "Poslouchej i v mobilu"
+        case .en: return "Listen on your phone too"
+        }
+    }
+
+    static var promoPhoneCardBody: String {
+        switch lang {
+        case .cs: return "Appka pro iPhone i Android. Se stejným účtem se ti poslech sčítá."
+        case .en: return "The app for iPhone and Android. With the same account, your listening adds up."
+        }
+    }
+
+    static var promoPhoneCardButton: String {
+        switch lang {
+        case .cs: return "Ukázat QR kód"
+        case .en: return "Show the QR code"
         }
     }
 

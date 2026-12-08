@@ -98,7 +98,9 @@ class MainActivity : ComponentActivity() {
         val app = app
         app.startNowPlaying()
         // A radio app makes sound as soon as it opens, unless the listener turned that off.
-        if (savedInstanceState == null && app.settings.autoplay.value && !intent.isReminder()) {
+        // Not when it is still playing: back out of the app with the radio on, open it
+        // again, and the stream must go on, not start over.
+        if (savedInstanceState == null && app.settings.autoplay.value && !intent.isReminder() && !app.radio.wantsToPlay) {
             app.radio.play(PlayTrigger.AUTOPLAY)
         }
         handleReminder(intent)
@@ -180,10 +182,12 @@ class MainActivity : ComponentActivity() {
         controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
         app.reminders.reschedule()
         app.chat.resume()
+        app.listeningDevices.setForeground(true)
     }
 
     override fun onStop() {
         app.chat.pause()
+        app.listeningDevices.setForeground(false)
         app.tracker.onBackground()
         app.analytics.onBackground()
         controller?.let(MediaController::releaseFuture)
@@ -345,10 +349,13 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     var showingAlarm by rememberSaveable { mutableStateOf(false) }
     /** The show whose page is open (1.5): from the programme or the show on air. */
     var openedShow by remember { mutableStateOf<cz.slowdownradijo.app.data.Show?>(null) }
+    val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
-        HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings),
+        HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
+            playingElsewhere = playingElsewhere?.kind),
         HomeActions(
             togglePlay = { app.radio.togglePlayPause() },
+            listenHere = { app.radio.play(PlayTrigger.HANDOFF) },
             openSleepTimer = { showingSleepTimer = true },
             openAlarm = { showingAlarm = true },
             openSong = { track ->
@@ -547,6 +554,7 @@ private fun Menu(onClose: () -> Unit) {
         onLanguage = { app.language.set(it) },
         onClose = onClose,
         onLinkOpened = { app.analytics.track(AnalyticsEvent.LinkOpened(it)) },
+        onMacAppShared = { app.analytics.track(AnalyticsEvent.CrossAppPromo("shared", "mac", "menu")) },
         pages = MenuPages(
             settings = { open, back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.SETTINGS) }

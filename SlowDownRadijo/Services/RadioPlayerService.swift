@@ -80,11 +80,21 @@ final class RadioPlayerService: NSObject, ObservableObject {
     /// `PlaybackAnalytics` when the state changes.
     enum PlayTrigger: String {
         case user, autoplay, lockScreen = "lock_screen", notification, resume, preview, carPlay = "carplay", alarm
+        /// "Pustit tady" while another device of the account plays.
+        case handoff
     }
 
     enum StopReason: String {
         case user, sleepTimer = "sleep_timer", interruption, headphones, voiceMessage = "voice_message", preview
+        /// Another device of the same account started the radio.
+        case otherDevice = "other_device"
     }
+
+    /// Every start asked for (`play(trigger:)`), not the reconnects:
+    /// `ListeningDevicesService` tells the account's other devices.
+    let playRequests = PassthroughSubject<PlayTrigger, Never>()
+    /// Set by `ListeningDevicesService`.
+    var isPlayingElsewhere: () -> Bool = { false }
 
     private(set) var lastPlayTrigger: PlayTrigger = .user
     private(set) var lastStopReason: StopReason = .user
@@ -196,10 +206,18 @@ final class RadioPlayerService: NSObject, ObservableObject {
     }
 
     func play(trigger: PlayTrigger = .user) {
+        // Coming back after a phone call while another device of the
+        // account took over in the meantime: stay quiet.
+        if trigger == .resume, isPlayingElsewhere() {
+            lastStopReason = .otherDevice
+            wasPlayingBeforeInterruption = false
+            return
+        }
         lastPlayTrigger = trigger
         wasPlayingBeforeInterruption = false
         cancelReconnect()
         reconnectAttempt = 0
+        playRequests.send(trigger)
         startPlayback()
     }
 
@@ -330,19 +348,28 @@ final class RadioPlayerService: NSObject, ObservableObject {
     private var startAttempt = 0
 
     private func startPlayback() {
-        // The button changes first: activating the audio session can block
-        // the main thread for a noticeable moment (on the Mac especially),
-        // so it runs on the next turn, after the UI has drawn "connecting".
         enterConnecting()
         startAttempt += 1
+        #if targetEnvironment(macCatalyst)
+        // The Mac: the button changes first. Activating the audio session
+        // blocks the main thread for a noticeable moment there, so it runs
+        // a moment later, after the UI has drawn "connecting". A short
+        // delay, not just the next turn: the screen is drawn at the end of
+        // a run-loop turn, after queued blocks have run.
         let attempt = startAttempt
-        // A short delay, not just the next turn: the screen is drawn at the
-        // end of a run-loop turn, after queued blocks have run.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
             guard let self, self.startAttempt == attempt, self.state == .connecting else { return }
             self.configureAudioSession(activate: true)
             self.createPlayer()
         }
+        #else
+        // iPhone and iPad: at once, as before 1.6. A start from the lock
+        // screen, CarPlay, the radio alarm or after a call often runs in the
+        // background, where a deferred block could come after the system
+        // has suspended the app, and the radio would never start.
+        configureAudioSession(activate: true)
+        createPlayer()
+        #endif
     }
 
     private func createPlayer() {

@@ -104,6 +104,9 @@ struct ListeningStatsSummary {
     /// The last seven days, oldest first, today last.
     var bars: [DayBar] = []
     var weekSeconds = 0
+    /// The seven days before those in `bars` (the Mac's "Tvůj týden"
+    /// compares the two); `nil` without a snapshot from the server.
+    var previousWeekSeconds: Int?
     var weekRangeLabel = ""
     /// Shows over all time, most listened first — not tied to the week in
     /// the chart.

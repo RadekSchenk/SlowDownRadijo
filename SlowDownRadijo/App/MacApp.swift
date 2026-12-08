@@ -125,12 +125,69 @@ struct MacCommands: Commands {
         // Nothing to make, open or print.
         CommandGroup(replacing: .newItem) {}
         CommandGroup(replacing: .printItem) {}
+        #if DEBUG && targetEnvironment(macCatalyst)
+        // Mac App Store screenshots (with `-storeDemo YES`): the window at
+        // 1440 × 900, saved at 2880 × 1800. Debug builds only.
+        CommandMenu("Store") {
+            Button("Okno 1440 × 900") { MacStoreSnapshot.resizeWindow() }
+            Button("Uložit snímek okna") { MacStoreSnapshot.save() }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+        }
+        #endif
     }
 }
+
+#if DEBUG && targetEnvironment(macCatalyst)
+/// Saves the window as a PNG, by default into the app container's
+/// Documents/Store.
+@MainActor
+enum MacStoreSnapshot {
+    private static var keyWindow: UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)
+    }
+
+    static func resizeWindow() {
+        guard let scene = keyWindow?.windowScene else { return }
+        let frame = scene.effectiveGeometry.systemFrame
+        scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: frame.origin, size: CGSize(width: 1440, height: 900))))
+    }
+
+    static func save() {
+        guard let window = keyWindow else { return }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        // `-storeSnapshotDir <path>` (an unsigned, unsandboxed build) or
+        // the container's Documents/Store.
+        let folder = UserDefaults.standard.string(forKey: "storeSnapshotDir").map { URL(fileURLWithPath: $0, isDirectory: true) }
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Store", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let stamp = Int(Date().timeIntervalSince1970 * 1000)
+        try? image.pngData()?.write(to: folder.appendingPathComponent("mac-\(stamp).png"))
+    }
+}
+#endif
 
 extension View {
     /// A Mac page's content: up to 1100pt wide, centred, with the window's
     /// margins (`MacShell`).
+    /// macOS 26 shades a scroll view's top under the window's buttons;
+    /// the Mac pages have no toolbar there, so it reads as a stray band.
+    @ViewBuilder
+    func macHidesTopScrollEdge() -> some View {
+        if #available(iOS 26.0, macCatalyst 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            self
+        }
+    }
+
     func macPageColumn() -> some View {
         frame(maxWidth: 1100, alignment: .leading)
             .padding(.horizontal, 48)
@@ -181,8 +238,11 @@ extension EnvironmentValues {
 
 #if targetEnvironment(macCatalyst)
 private struct MacWindowConfigurator: UIViewRepresentable {
-    /// The sidebar (240), a page and the chat (340) side by side.
+    /// The sidebar (240), a page and the chat (400+) side by side.
     static let minimumSize = CGSize(width: 1280, height: 760)
+    /// What a window opened at the minimum grows to: most of the screen,
+    /// up to this.
+    static let preferredSize = CGSize(width: 1600, height: 1000)
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
@@ -199,6 +259,23 @@ private struct MacWindowConfigurator: UIViewRepresentable {
             titlebar.toolbar = nil
         }
         scene.sizeRestrictions?.minimumSize = Self.minimumSize
+        growIfSmall(scene)
+    }
+
+    /// The system opens a new window at the minimum size, which feels
+    /// cramped: it opens at about 85 % of the screen instead, centred. A
+    /// window the listener sized themselves keeps its size.
+    private func growIfSmall(_ scene: UIWindowScene) {
+        let frame = scene.effectiveGeometry.systemFrame
+        guard frame.width <= Self.minimumSize.width + 8,
+              frame.height <= Self.minimumSize.height + 16 else { return }
+        let screen = scene.screen.bounds
+        let size = CGSize(
+            width: max(Self.minimumSize.width, min(Self.preferredSize.width, (screen.width * 0.85).rounded())),
+            height: max(Self.minimumSize.height, min(Self.preferredSize.height, (screen.height * 0.85).rounded()))
+        )
+        let origin = CGPoint(x: ((screen.width - size.width) / 2).rounded(), y: ((screen.height - size.height) / 2).rounded())
+        scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: origin, size: size)))
     }
 }
 #endif

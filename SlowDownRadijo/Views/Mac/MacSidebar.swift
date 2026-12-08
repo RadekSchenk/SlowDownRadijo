@@ -17,12 +17,9 @@ struct MacSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Image("BrandLogo")
-                .resizable()
-                .interpolation(.high)
-                .antialiased(true)
-                .scaledToFit()
-                .frame(height: 64)
+            // Made at exactly this size (64 pt tall, 1x–3x): scaling the
+            // big wordmark down at run time left it soft.
+            Image("SidebarLogo")
                 .padding(.leading, 26)
                 // Room for the window's buttons above it.
                 .padding(.top, 44)

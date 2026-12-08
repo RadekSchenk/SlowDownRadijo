@@ -17,9 +17,20 @@ struct MacShell: View {
     /// The show the Program page opens.
     @State private var programSelection: Show?
 
-    static let chatWidth: CGFloat = 340
+    /// The chat is where listeners do things (the page beside it mostly
+    /// shows): it takes about 40 % of what the sidebar leaves, 400–560 pt.
+    static func chatWidth(window: CGFloat) -> CGFloat {
+        min(560, max(400, ((window - MacSidebar.width) * 0.4).rounded()))
+    }
 
     var body: some View {
+        GeometryReader { proxy in
+            content(chatWidth: Self.chatWidth(window: proxy.size.width))
+        }
+        .ignoresSafeArea()
+    }
+
+    private func content(chatWidth: CGFloat) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 MacSidebar(page: page, select: select)
@@ -34,7 +45,7 @@ struct MacShell: View {
                 // Always there: the station's conversation runs beside
                 // whatever the listener is looking at.
                 ChatSheetView(nowPlaying: nowPlaying, scheduleStore: scheduleStore, isPanel: true)
-                    .frame(width: Self.chatWidth)
+                    .frame(width: chatWidth)
                     .frame(maxHeight: .infinity)
                     .background(Theme.statsCard)
                     .overlay(alignment: .leading) {

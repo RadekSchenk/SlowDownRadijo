@@ -171,6 +171,9 @@ struct MacPlayerBar: View {
 
     private var volume: some View {
         HStack(spacing: 10) {
+            // Another of the listener's devices plays (1.6).
+            PlayingElsewhereView(player: player, compact: true)
+                .padding(.trailing, 12)
             Button {
                 player.appVolume = player.appVolume == 0 ? 1 : 0
             } label: {
