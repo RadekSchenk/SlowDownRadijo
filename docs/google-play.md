@@ -103,6 +103,28 @@ No music. No life.
 
 Limit 500 znaků na jazyk (kratší než v App Store).
 
+**1.6 – čeština** (8. 12. 2026, versionCode 93; 1.5 do produkce nešla, proto obsahuje i její novinky)
+
+```
+• Hraje jen na jednom zařízení: když jsi přihlášený a pustíš rádio na Macu nebo jiném telefonu, tady se samo ztlumí. „Pustit tady“ ho vrátí.
+• Slow Down Rádijo je nově i na Macu, odkaz najdeš v Menu.
+• Reakce v chatu, u zpráv čas a mezi dny datum.
+• Stránky pořadů a moderátorů: klepni na pořad v programu.
+• Jak nás pustit (DAB+ s mapou pokrytí) a O rádiu v Menu.
+• Ke zpětné vazbě můžeš připojit e‑mail.
+```
+
+**1.6 – English**
+
+```
+• Plays on one device at a time: when you're signed in and start the radio on your Mac or another phone, it pauses here by itself. "Play here" brings it back.
+• Slow Down Rádijo is now on the Mac too – find the link in the Menu.
+• Reactions in the chat, with times on messages and dates between days.
+• Show and host pages: tap a show in the schedule.
+• How to listen (DAB+ with a coverage map) and About the station in the Menu.
+• Add your e-mail to feedback so we can reply.
+```
+
 **1.4 – čeština**
 
 ```
@@ -220,3 +242,5 @@ se nezjišťuje ani přibližná poloha.
 1. **Interní testování**: `app-release.aab` z běhu „Android“ v GitHub Actions (artefakt `slowdownradijo-release`). Testeři přes odkaz pro připojení.
 2. **Produkce**: vyplnit vše výše, pak Produkce → Vytvořit novou verzi → stejný `.aab` → Zahájit zavádění. Účet organizace nemusí projít 14denním uzavřeným testem s 12 testery.
 3. **Další verze**: každý build v CI má vyšší versionCode (číslo běhu), takže stačí nahrát nový `.aab`.
+   Do pole poznámek Play předvyplní šablonu `<cs-CZ>…</cs-CZ><en-US>…</en-US>`: celé ji nahraď, jinak hlásí chybějící značku.
+4. **Před vydáním**: ověřit, že je v `main` oprava z 1.4.1 (`SupabaseSession.kt`: `enableLifecycleCallbacks = false`, statistiky nezakládají anonymního uživatele, když je uložená relace) a že prochází `SupabaseSessionTest`.
