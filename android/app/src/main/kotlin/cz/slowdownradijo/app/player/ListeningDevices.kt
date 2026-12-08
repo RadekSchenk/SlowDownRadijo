@@ -1,6 +1,7 @@
 package cz.slowdownradijo.app.player
 
 import android.content.SharedPreferences
+import android.util.Log
 import cz.slowdownradijo.app.account.AccountService
 import cz.slowdownradijo.app.analytics.AnalyticsEvent
 import io.github.jan.supabase.SupabaseClient
@@ -13,6 +14,8 @@ import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -41,6 +44,10 @@ import java.util.UUID
  *
  * Joined while the app is in front or the radio plays (the playback service
  * keeps the process alive); signed-in accounts only.
+ *
+ * The channel has to stay joined for hours while the radio plays in the
+ * background, so when it drops (no network, an expired access token) it joins
+ * again with a fresh session. `adb logcat -s Listening` shows what happens.
  */
 class ListeningDevices(
     private val supabase: SupabaseClient,
@@ -79,6 +86,8 @@ class ListeningDevices(
     private var playingSince: Double? = null
     private var inForeground = false
     private var started = false
+    private var statusJob: Job? = null
+    private var retryJob: Job? = null
 
     fun start() {
         if (started) return
@@ -96,6 +105,12 @@ class ListeningDevices(
     fun setForeground(foreground: Boolean) {
         inForeground = foreground
         update()
+        // Back in front with a channel that dropped meanwhile.
+        val channel = channel
+        if (foreground && channel != null && joined && channel.status.value != RealtimeChannel.Status.SUBSCRIBED) {
+            Log.i(TAG, "channel ${channel.status.value} on return, joining again")
+            channelDropped(channel)
+        }
     }
 
     private val isPlayingHere: Boolean
@@ -118,6 +133,7 @@ class ListeningDevices(
         if (!isOn && !radio.wantsToPlay) playingSince = null
         // Reconnects don't go through play: still the same start.
         if (isOn && playingSince == null) playingSince = now()
+        Log.i(TAG, "radio here ${if (isOn) "on" else "off"} since $playingSince")
         update()
         sendPresence()
     }
@@ -148,6 +164,7 @@ class ListeningDevices(
             presence { key = deviceId }
         }
         this.channel = channel
+        Log.i(TAG, "joining as $kind $deviceId")
         presenceJob = scope.launch {
             channel.presenceChangeFlow().collect { apply(it) }
         }
@@ -161,24 +178,51 @@ class ListeningDevices(
             }
         }
         scope.launch {
+            // A fresh session first: an expired access token can't join a private channel.
+            runCatching { supabase.auth.currentSessionOrNull()?.let { if (it.expiresAt.epochSeconds < now() + 60) supabase.auth.refreshCurrentSession() } }
             runCatching { channel.subscribe(blockUntilSubscribed = true) }
                 .onSuccess {
                     if (this@ListeningDevices.channel === channel) {
+                        Log.i(TAG, "joined")
                         joined = true
                         sendPresence()
+                        watchStatus(channel)
                     }
                 }
-                .onFailure {
+                .onFailure { error ->
                     if (this@ListeningDevices.channel === channel) {
-                        this@ListeningDevices.channel = null
-                        channelUserId = null
-                        presenceJob?.cancel()
+                        Log.w(TAG, "join failed: $error")
+                        channelDropped(channel)
                     }
                 }
         }
     }
 
+    /** A joined channel that leaves on its own (the server closed it, the socket dropped) is joined again. */
+    private fun watchStatus(channel: RealtimeChannel) {
+        statusJob?.cancel()
+        statusJob = scope.launch {
+            channel.status.first { it == RealtimeChannel.Status.UNSUBSCRIBED }
+            if (this@ListeningDevices.channel === channel) {
+                Log.w(TAG, "channel dropped")
+                channelDropped(channel)
+            }
+        }
+    }
+
+    /** Forget the channel and, after a pause, join again if still wanted. */
+    private fun channelDropped(channel: RealtimeChannel) {
+        if (this.channel !== channel) return
+        disconnect()
+        retryJob?.cancel()
+        retryJob = scope.launch {
+            delay(3_000)
+            update()
+        }
+    }
+
     private fun takeOverReceived(id: String, since: Double) {
+        Log.i(TAG, "take_over from $id since $since, mine $playingSince")
         val mine = playingSince ?: return
         if (id != deviceId && (isPlayingHere || radio.wantsToPlay) && since > mine) radio.pause(StopReason.OTHER_DEVICE)
     }
@@ -189,6 +233,8 @@ class ListeningDevices(
         announcedSince = null
         presenceJob?.cancel()
         presenceJob = null
+        statusJob?.cancel()
+        statusJob = null
         others.clear()
         _otherPlaying.value = null
         channelUserId = null
@@ -208,8 +254,10 @@ class ListeningDevices(
             put("playing_since", since?.let { JsonPrimitive(it) } ?: JsonNull)
         }
         scope.launch { runCatching { channel.track(state) } }
+        Log.i(TAG, "tracking since $since")
         if (since != null && since != announcedSince) {
             announcedSince = since
+            Log.i(TAG, "announcing take_over")
             val message = buildJsonObject {
                 put("device_id", JsonPrimitive(deviceId))
                 put("playing_since", JsonPrimitive(since))
@@ -237,11 +285,13 @@ class ListeningDevices(
         val mine = playingSince
         val since = latest?.playingSince
         if (since != null && mine != null && since > mine && (isPlayingHere || radio.wantsToPlay)) {
+            Log.i(TAG, "pausing: ${latest.kind} started later")
             radio.pause(StopReason.OTHER_DEVICE)
         }
     }
 
     private companion object {
         const val KEY = "deviceId"
+        const val TAG = "Listening"
     }
 }

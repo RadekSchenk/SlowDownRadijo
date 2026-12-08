@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import OSLog
 import Supabase
 import UIKit
 
@@ -17,6 +18,13 @@ import UIKit
 /// Joined while the app is in front or the radio plays (a playing app keeps
 /// running in the background); signed-in accounts only: an anonymous user
 /// is one device anyway.
+///
+/// The channel has to stay joined for hours on a phone that plays in the
+/// background, so: when it drops (no network, or the access token ran out:
+/// the SDK refreshes the session only while the app is in front) it joins
+/// again with a fresh session, and while the radio plays in the background
+/// the session keeps refreshing. `log stream --predicate 'category ==
+/// "listening"'` shows what happens.
 @MainActor
 final class ListeningDevicesService: ObservableObject {
     static let shared = ListeningDevicesService()
@@ -58,6 +66,9 @@ final class ListeningDevicesService: ObservableObject {
     private var isActive = true
     private var cancellables: Set<AnyCancellable> = []
     private var connectTask: Task<Void, Never>?
+    private var statusTask: Task<Void, Never>?
+    private var retryTask: Task<Void, Never>?
+    private let log = Logger(subsystem: Bundle.main.bundleIdentifier ?? "SlowDownRadijo", category: "listening")
 
     private init() {
         let key = "listening.deviceID"
@@ -89,10 +100,17 @@ final class ListeningDevicesService: ObservableObject {
         player.$state
             .map { $0 == .playing || $0 == .connecting }
             .removeDuplicates()
+            // After the new state is stored (`@Published` sends it before),
+            // so what this device tells the others is already the new one.
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] isOn in self?.playingChanged(isOn) }
             .store(in: &cancellables)
+        // `@Published` sends the new value before storing it: look at the
+        // account once it is stored, or a device that signs in at launch
+        // (while the radio already plays) never joins.
         AccountService.shared.$state
             .map { _ in () }
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.update() }
             .store(in: &cancellables)
 
@@ -101,7 +119,12 @@ final class ListeningDevicesService: ObservableObject {
             .sink { [weak self] _ in self?.isActive = true; self?.update() }
             .store(in: &cancellables)
         center.publisher(for: UIApplication.didEnterBackgroundNotification)
-            .sink { [weak self] _ in self?.isActive = false; self?.update() }
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.isActive = false
+                self.update()
+                self.keepSessionFresh()
+            }
             .store(in: &cancellables)
         update()
     }
@@ -128,8 +151,18 @@ final class ListeningDevicesService: ObservableObject {
         if !isOn { playingSince = nil }
         // Reconnects don't go through `play`: still the same start.
         if isOn, playingSince == nil { playingSince = Date().timeIntervalSince1970 }
+        log.info("radio here \(isOn ? "on" : "off", privacy: .public) since \(self.playingSince ?? 0, privacy: .public)")
         update()
         track()
+        keepSessionFresh()
+    }
+
+    /// The SDK refreshes the session only while the app is in front; a phone
+    /// that plays with the screen locked would lose the channel when the
+    /// access token runs out (an hour). While it plays, keep refreshing.
+    private func keepSessionFresh() {
+        guard !isActive, isPlayingHere, Self.signedInUserID != nil else { return }
+        Task { await AppSupabase.client.auth.startAutoRefresh() }
     }
 
     // MARK: - The channel
@@ -138,7 +171,13 @@ final class ListeningDevicesService: ObservableObject {
         let userID = Self.signedInUserID
         let wanted = userID != nil && (isActive || isPlayingHere)
         if wanted, let userID {
-            if channelUserID != userID { connect(userID: userID) }
+            if channelUserID != userID {
+                connect(userID: userID)
+            } else if isActive, let channel, connectTask == nil, channel.status != .subscribed {
+                // Back in front with a channel that dropped meanwhile.
+                log.info("channel \(String(describing: channel.status), privacy: .public) on return, joining again")
+                connect(userID: userID)
+            }
         } else if channel != nil || connectTask != nil {
             disconnect()
         }
@@ -163,19 +202,25 @@ final class ListeningDevicesService: ObservableObject {
         self.channel = channel
         let changes = channel.presenceChange()
         let takeOvers = channel.broadcastStream(event: "take_over")
+        log.info("joining as \(self.kind, privacy: .public) \(deviceID, privacy: .public)")
         connectTask = Task { [weak self] in
+            // A fresh session first: an expired access token can't join a
+            // private channel (the SDK refreshes it here if it ran out).
+            _ = try? await AppSupabase.client.auth.session
             do {
                 try await channel.subscribeWithError()
             } catch {
                 guard let self, self.channel === channel else { return }
-                self.channel = nil
-                self.channelUserID = nil
+                self.log.error("join failed: \(String(describing: error), privacy: .public)")
                 self.connectTask = nil
+                self.channelDropped(channel)
                 return
             }
             guard let self, self.channel === channel else { return }
+            self.log.info("joined")
             self.connectTask = nil
             self.track()
+            self.watchStatus(of: channel)
         }
         presenceTask = Task { [weak self] in
             for await action in changes {
@@ -194,8 +239,37 @@ final class ListeningDevicesService: ObservableObject {
         }
     }
 
+    /// A joined channel that leaves on its own (the server closed it, the
+    /// socket dropped and could not rejoin) is joined again.
+    private func watchStatus(of channel: RealtimeChannelV2) {
+        statusTask?.cancel()
+        let changes = channel.statusChange
+        statusTask = Task { [weak self] in
+            for await status in changes where status == .unsubscribed {
+                guard let self, self.channel === channel else { return }
+                self.log.error("channel dropped")
+                self.channelDropped(channel)
+                return
+            }
+        }
+    }
+
+    /// Forget the channel and, after a pause, join again if still wanted.
+    private func channelDropped(_ channel: RealtimeChannelV2) {
+        guard self.channel === channel else { return }
+        disconnect()
+        retryTask?.cancel()
+        retryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            self?.update()
+        }
+    }
+
     private func takeOverReceived(from id: String, since: Double) {
+        log.info("take_over from \(id, privacy: .public) since \(since, privacy: .public), mine \(self.playingSince ?? 0, privacy: .public)")
         guard id != deviceID, isPlayingHere, let mine = playingSince, since > mine else { return }
+        log.info("pausing: another device started later")
         player?.pause(reason: .otherDevice)
     }
 
@@ -205,6 +279,8 @@ final class ListeningDevicesService: ObservableObject {
         announcedSince = nil
         connectTask?.cancel()
         connectTask = nil
+        statusTask?.cancel()
+        statusTask = nil
         presenceTask?.cancel()
         presenceTask = nil
         others = [:]
@@ -221,8 +297,10 @@ final class ListeningDevicesService: ObservableObject {
         let since = isPlayingHere ? playingSince : nil
         let me = Device(deviceID: deviceID, kind: kind, playingSince: since)
         Task { try? await channel.track(me) }
+        log.info("tracking since \(since ?? 0, privacy: .public)")
         if let since, since != announcedSince {
             announcedSince = since
+            log.info("announcing take_over")
             let message: JSONObject = ["device_id": .string(deviceID), "playing_since": .double(since)]
             Task { await channel.broadcast(event: "take_over", message: message) }
         }
@@ -237,6 +315,9 @@ final class ListeningDevicesService: ObservableObject {
                 others[key] = (presence.ref, device)
             }
         }
+        for (key, value) in others {
+            log.info("other \(key, privacy: .public) \(value.device.kind, privacy: .public) since \(value.device.playingSince ?? 0, privacy: .public)")
+        }
         let latest = others.values
             .map(\.device)
             .filter { $0.playingSince != nil }
@@ -246,6 +327,7 @@ final class ListeningDevicesService: ObservableObject {
         // One account, one device: whoever started last plays.
         if let latest, let since = latest.playingSince, isPlayingHere,
            let mine = playingSince, since > mine {
+            log.info("pausing: \(latest.kind, privacy: .public) started later")
             player?.pause(reason: .otherDevice)
         }
     }
