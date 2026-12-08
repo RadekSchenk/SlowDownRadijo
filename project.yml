@@ -70,6 +70,8 @@ targets:
           - en
         # HTTPS only (exempt) — answers App Store Connect's export question.
         ITSAppUsesNonExemptEncryption: false
+        # The Mac App Store refuses a Mac build without a category.
+        LSApplicationCategoryType: "public.app-category.music"
         UILaunchScreen:
           UIColorName: "LaunchBackground"
           UIImageName: "LaunchLogo"

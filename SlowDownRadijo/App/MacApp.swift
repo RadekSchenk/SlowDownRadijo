@@ -125,8 +125,54 @@ struct MacCommands: Commands {
         // Nothing to make, open or print.
         CommandGroup(replacing: .newItem) {}
         CommandGroup(replacing: .printItem) {}
+        #if DEBUG && targetEnvironment(macCatalyst)
+        // Mac App Store screenshots (with `-storeDemo YES`): the window at
+        // 1440 × 900, saved at 2880 × 1800. Debug builds only.
+        CommandMenu("Store") {
+            Button("Okno 1440 × 900") { MacStoreSnapshot.resizeWindow() }
+            Button("Uložit snímek okna") { MacStoreSnapshot.save() }
+                .keyboardShortcut("s", modifiers: [.command, .shift])
+        }
+        #endif
     }
 }
+
+#if DEBUG && targetEnvironment(macCatalyst)
+/// Saves the window as a PNG, by default into the app container's
+/// Documents/Store.
+@MainActor
+enum MacStoreSnapshot {
+    private static var keyWindow: UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow)
+    }
+
+    static func resizeWindow() {
+        guard let scene = keyWindow?.windowScene else { return }
+        let frame = scene.effectiveGeometry.systemFrame
+        scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: frame.origin, size: CGSize(width: 1440, height: 900))))
+    }
+
+    static func save() {
+        guard let window = keyWindow else { return }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        // `-storeSnapshotDir <path>` (an unsigned, unsandboxed build) or
+        // the container's Documents/Store.
+        let folder = UserDefaults.standard.string(forKey: "storeSnapshotDir").map { URL(fileURLWithPath: $0, isDirectory: true) }
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Store", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let stamp = Int(Date().timeIntervalSince1970 * 1000)
+        try? image.pngData()?.write(to: folder.appendingPathComponent("mac-\(stamp).png"))
+    }
+}
+#endif
 
 extension View {
     /// A Mac page's content: up to 1100pt wide, centred, with the window's

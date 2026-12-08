@@ -48,6 +48,8 @@
 	<string>$(GOOGLE_IOS_CLIENT_ID)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.music</string>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Ráno tě vzbudí živé vysílání. Budík zazvoní i v tichém režimu.</string>
 	<key>NSAppTransportSecurity</key>
