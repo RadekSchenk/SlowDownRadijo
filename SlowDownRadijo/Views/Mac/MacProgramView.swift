@@ -175,18 +175,24 @@ struct MacProgramView: View {
                     MacShowImage(show: show, cornerRadius: 8)
                         .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 8) {
-                            Text(show.localizedName)
-                                .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
-                                .foregroundStyle(Theme.textPrimary)
-                                .lineLimit(1)
-                            if isOnAir { MacLivePill() }
-                        }
-                        if let host = show.hostName {
-                            Text(host)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
-                                .foregroundStyle(Theme.lavender)
-                                .lineLimit(1)
+                        Text(show.localizedName)
+                            .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                            .foregroundStyle(Theme.textPrimary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        // The pill sits on the second line, beside the
+                        // host: next to the name it left a narrow list
+                        // only "The…".
+                        if isOnAir || show.hostName != nil {
+                            HStack(spacing: 6) {
+                                if isOnAir { MacLivePill() }
+                                if let host = show.hostName {
+                                    Text(host)
+                                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                        .foregroundStyle(Theme.lavender)
+                                        .lineLimit(1)
+                                }
+                            }
                         }
                     }
                     Spacer(minLength: 0)

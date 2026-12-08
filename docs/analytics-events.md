@@ -67,7 +67,7 @@ nástroj za ním se dá vyměnit nebo doplnit (Google Analytics) beze změny vol
 | `screen_viewed` | zobrazení obrazovky | `screen`: `home`, `message`, `support`, `stats`, `profile`, `menu`, `settings`, `show_reminders`, `news` |
 | `language_changed` | přepnutí CZ/EN v hlavičce | `to`: `cs` / `en` |
 | `playback_started` | stream opravdu začal hrát | `trigger`: `user`, `autoplay`, `lock_screen`, `notification`, `resume`, `preview`; `show_id`; `connect_ms`; `stream`: `mp3` / `aac` (co opravdu hraje); `quality`: nastavení `auto` / `high` / `low` (od 1.3) |
-| `playback_stopped` | konec souvislého poslechu | `seconds_listened`, `end_reason`: `user`, `sleep_timer`, `interruption`, `headphones`, `voice_message`, `preview`; `show_id`; `reconnects` |
+| `playback_stopped` | konec souvislého poslechu | `seconds_listened`, `end_reason`: `user`, `sleep_timer`, `interruption`, `headphones`, `voice_message`, `preview`, `other_device` (od 1.6: rádio převzalo jiné zařízení téhož účtu); `show_id`; `reconnects` |
 | `playback_failed` | stream se nespustil / spadl (jednou za sérii pokusů) | `stage`: `connecting` / `interrupted`; `show_id` |
 | `sleep_timer_set` | nastavení časovače | `option`: `5m`, `10m`, `15m`, `30m`, `45m`, `60m`, `end_of_show` |
 | `show_reminder_changed` | zapnutí/vypnutí upozornění na pořad | `show_id`, `on`, `source`: `bell` / `settings` |
@@ -174,6 +174,20 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | Které pořady lidi zajímají | Trends `show_opened`, breakdown `show_id` |
 
 `show_id` je id pořadu ze `schedule.json`, `_` když žádný neběží.
+
+#### 1.6: které zařízení hraje, Mac appka (v obou appkách)
+
+| událost | kdy | vlastnosti |
+|---|---|---|
+| `playback_handoff` | rádio se pustilo na tomhle zařízení, zatímco hrálo na jiném zařízení téhož účtu (posílá zařízení, které začíná hrát) | `from` / `to`: `iphone`, `ipad`, `mac`, `android_phone`, `android_tablet`; `source`: `banner` (Pustit tady) / `play` (obyčejné Play) |
+| `playback_stopped` | na zařízení, které rádio předalo | `end_reason`: `other_device` |
+
+Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`. V dashboardu „Slow Down Rádijo – appka“ má vlastní záložku Desktop aplikace (Mac). Poslech v Supabase (záložka Všichni) zatím Mac od iPhonu neodliší.
+
+| otázka | jak |
+|---|---|
+| Přepínají lidé mezi zařízeními | Trends `playback_handoff`, breakdown `from`, `to` |
+| Kolik poslechu jde přes Mac | Trends `playback_stopped` sum `seconds_listened`, breakdown `$os` |
 
 ### Doporučené přehledy v PostHogu
 
