@@ -451,3 +451,88 @@ When a contest runs, a card appears on the Rádio tab, with the rules (slowdownr
 
 Keep it in step with the app: a new external service, account,
 user-generated content or paid feature means updating these notes.
+
+## 1.6 (iOS and the first Mac release)
+
+**1.6 — What's New, Czech** (iOS and Mac)
+
+```
+• Slow Down Rádijo i na Macu: velké okno s programem, statistikami a chatem vedle sebe. Stáhneš ho tady v App Storu.
+• Hraje jen na jednom zařízení: když jsi přihlášený a pustíš rádio na Macu, v mobilu se samo ztlumí. A naopak – klepni na „Pustit tady“.
+• Odkaz na Mac appku najdeš v Menu, QR kód na mobilní appku v Nastavení na Macu.
+• Po přihlášení na novém zařízení se hned načtou tvoje statistiky.
+```
+
+**1.6 — What's New, English**
+
+```
+• Slow Down Rádijo on the Mac: a big window with the schedule, stats and chat side by side. Get it here on the App Store.
+• Plays on one device at a time: when you're signed in and start the radio on your Mac, your phone pauses by itself. And the other way round – tap "Play here".
+• Find a link to the Mac app in the Menu, and a QR code for the phone app in Settings on the Mac.
+• Your stats load straight away after signing in on a new device.
+```
+
+**Mac — Promotional text** (cs / en)
+
+```
+Rádio, kde hudbu vybírají lidi, ne algoritmy – teď i na Macu. Program, statistiky a chat posluchačů vedle sebe v jednom okně.
+```
+
+```
+Radio where people pick the music, not algorithms – now on the Mac. The schedule, your stats and the listeners' chat side by side in one window.
+```
+
+**Mac — Description, Czech**
+
+```
+Slow Down Rádijo na Macu. Živé vysílání rádia, které hraje hip hop, soul, funk, jazz, afrobeat i elektroniku – a hlavně věci, které jinde neuslyšíš. Ruční kurátorský výběr hudby namísto automatických algoritmů.
+
+CO APPKA UMÍ
+• Živé vysílání na jedno klepnutí, s ovládáním z klávesnice a z ovladače médií
+• Chat posluchačů vždy po ruce vedle vysílání: piš si s ostatními i s moderátory a odpovídej na konkrétní zprávy – stačí přezdívka
+• Co se právě vysílá: pořad, moderátor a skladba
+• Program na celý týden se stránkami pořadů a moderátorů a připomínkou, když začíná tvůj oblíbený
+• Tvoje statistiky poslechu: týden v grafu, dny v řadě, oblíbené pořady a místo v žebříčku posluchačů
+• Hraje jen na jednom zařízení: s účtem pustíš rádio na Macu a mobil se sám ztlumí
+• Hlasový vzkaz do rádia
+• Česky i anglicky
+
+BEZ REKLAM, ÚČET JEN KDYŽ CHCEŠ
+Appku používáš bez reklam a bez registrace. Účet Slowridera je dobrovolný. Statistiky poslechu jsou anonymní a můžeš je kdykoli vypnout i smazat. Měření používání appky se zapne jen s tvým souhlasem.
+
+Zpomal se Slow Down Rádijem.
+No music. No life.
+```
+
+**Mac — Description, English**
+
+```
+Slow Down Rádijo on the Mac. The live stream of a radio station playing hip hop, soul, funk, jazz, Afrobeat and electronica – and above all, music you won't hear anywhere else. Hand-picked by people, not by algorithms.
+
+WHAT IT DOES
+• The live stream in one click, with keyboard shortcuts and the media keys
+• The listeners' chat always beside the broadcast: talk with other listeners and the hosts and reply to a particular message – just pick a nickname
+• What's on air: the show, the host and the song
+• The whole week's schedule with show and host pages and a reminder when your favourite starts
+• Your listening stats: the week in a chart, days in a row, favourite shows and your place in the listener leaderboard
+• Plays on one device at a time: signed in, start the radio on your Mac and your phone pauses by itself
+• Voice messages to the station
+• In Czech and English
+
+NO ADS, AN ACCOUNT ONLY IF YOU WANT ONE
+No ads and no sign-up. A Slowrider account is optional. Listening stats are anonymous, and you can turn them off and delete them at any time. Usage measurement only starts with your consent.
+
+Slow down with Slow Down Rádijo.
+No music. No life.
+```
+
+Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
+
+**Notes for 1.6** (the 1.5 notes with 9 replaced):
+
+```
+9. NEW IN 1.6
+- The app now also runs on the Mac (Mac Catalyst, the same app and account): a sidebar, the player bar at the bottom, the chat as a panel on the right. No CarPlay, alarm or widget on the Mac.
+- One device plays at a time: a signed-in listener's devices see each other through Supabase Realtime presence (only the device kind and whether it plays, within the listener's own account). Starting the radio on one pauses it on the other; "Pustit tady" / "Play here" under the player takes over. Without an account nothing changes.
+- Menu > "Slow Down na Macu" shares a link to the app's App Store page. On the Mac, a card on Živě and Settings > "Appka do mobilu" show QR codes for the App Store and Google Play. Links only, nothing to buy.
+```
