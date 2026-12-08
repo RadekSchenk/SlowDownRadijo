@@ -150,6 +150,9 @@ enum AnalyticsScreen: String {
     case chat, contest, radioAlarm = "radio_alarm", feedback
     /// 1.5: Menu → Jak nás pustit, Menu → O rádiu.
     case listen, about
+    /// The Mac app's Program page (docs/mac.md); phones show the programme
+    /// on home.
+    case program
 }
 
 /// Every event the app sends — names and properties in one place, the same
@@ -200,6 +203,16 @@ enum AnalyticsEvent {
     /// A reaction picked or taken back (1.5). `source`: "chip", "menu",
     /// "after_nickname". Never which message or whose.
     case chatReaction(emoji: String, added: Bool, source: String, account: String)
+    /// The radio moved to this device while another one of the same
+    /// account played (`ListeningDevicesService`). `from` / `to`: iphone,
+    /// ipad, mac, android_phone, android_tablet; `source`: "banner"
+    /// ("Pustit tady") or "play" (the play button, the lock screen…).
+    case playbackHandoff(from: String, to: String, source: String)
+    /// The other app offered (1.6): the Mac app on phones, the phone apps on
+    /// the Mac. `target`: mac, phone; `placement`: menu, settings, live_card;
+    /// `action`: shown, opened (the QR codes), shared (the link sent),
+    /// dismissed (the card closed).
+    case crossAppPromo(action: String, target: String, placement: String)
     /// A show's page or a host's profile opened (1.5).
     case showOpened(showID: String)
     case hostOpened(hostID: String)
@@ -273,6 +286,8 @@ enum AnalyticsEvent {
         case .chatMessageSent: return "chat_message_sent"
         case .chatReplyStarted: return "chat_reply_started"
         case .chatReaction: return "chat_reaction"
+        case .playbackHandoff: return "playback_handoff"
+        case .crossAppPromo: return "cross_app_promo"
         case .showOpened: return "show_opened"
         case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
@@ -360,6 +375,10 @@ enum AnalyticsEvent {
             return ["source": source]
         case .chatReaction(let emoji, let added, let source, let account):
             return ["emoji": emoji, "added": added, "source": source, "account": account]
+        case .playbackHandoff(let from, let to, let source):
+            return ["from": from, "to": to, "source": source]
+        case .crossAppPromo(let action, let target, let placement):
+            return ["action": action, "target": target, "placement": placement]
         case .showOpened(let showID):
             return ["show_id": showID]
         case .hostOpened(let hostID):

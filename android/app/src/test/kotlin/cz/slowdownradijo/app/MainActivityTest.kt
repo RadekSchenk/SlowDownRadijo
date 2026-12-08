@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
 import android.content.ComponentName
@@ -51,7 +52,8 @@ class MainActivityTest {
         compose.onNodeWithText("Pošli nám vzkaz").assertExists()
         compose.onNodeWithText("Rádio").performClick()
         compose.onNodeWithText("MENU").performClick()
-        compose.onNodeWithText("Nastavení").performClick()
+        // 1.6's "Slow Down na Macu" row put it below the fold.
+        compose.onNodeWithText("Nastavení").performScrollTo().performClick()
         compose.onNodeWithText("Automatické přehrávání").assertExists()
     }
 

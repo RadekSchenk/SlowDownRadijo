@@ -104,6 +104,14 @@ class HomeScreenshotTest {
         }
     }
 
+    /** "Hraje na tvém Macu · Pustit tady" (1.6). */
+    @Test fun playingOnMac() {
+        val (onAir, now) = onAir("2026-11-09T09:30:00Z")
+        capture("home_playing_elsewhere_cs", AppLanguage.CS) {
+            HomeScreen(HomeUi(onAir, PlaybackState.Paused, null, now, playingElsewhere = "mac"), HomeActions())
+        }
+    }
+
     /** Beat Brunch, connecting. */
     @Test fun connecting() {
         val (onAir, now) = onAir("2026-11-09T09:15:00Z")

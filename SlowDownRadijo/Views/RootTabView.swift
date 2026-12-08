@@ -33,6 +33,8 @@ struct RootTabView: View {
     @State private var bottomSafeInset: CGFloat = 0
 
     @State private var selectedTab = 0
+    /// The Mac's page (`MacShell`), in place of the tabs.
+    @State private var macPage: MacPage = .live
     /// Pages built so far (see `tabPage`).
     @State private var visitedTabs: Set<Int> = [0]
     /// Taps on the already selected tab, per tab: each one scrolls that
@@ -41,16 +43,12 @@ struct RootTabView: View {
     /// `init()` isn't a safe place for the autoplay side effect — SwiftUI
     /// re-invokes it (e.g. when `AppRootView` re-renders as the splash
     /// dismisses), which previously spun up a second `RadioPlayerService`
-    /// and started a second, overlapping stream. `.onAppear` fires once for
-    /// this view's actual lifetime in the hierarchy, and this flag guards
-    /// against it firing more than once regardless.
-    @State private var hasAutoplayed = false
+    /// and started a second, overlapping stream. The guard lives in
+    /// `AppServices` (once per launch): a view's own state starts again
+    /// with every new Mac window.
     /// Toggle lives in `SettingsView` — off means the user has to tap Play
     /// themselves instead of the stream starting the instant the app opens.
     @AppStorage("autoplayEnabled") private var autoplayEnabled = true
-    /// Guards the once-per-launch "Novinky" notification check the same
-    /// way `hasAutoplayed` guards autoplay — see `NewsNotificationManager`.
-    @State private var hasCheckedNewsNotifications = false
     /// The last notification tap acted on (see `ShowReminderStore.OpenRequest`).
     @State private var handledOpenRequestID: UUID?
     @ObservedObject private var chat = ChatService.shared
@@ -79,15 +77,29 @@ struct RootTabView: View {
         //
         // The pages and the bar are stacked, not overlapped: nothing of a
         // page may reach under the bar, or it takes the bar's taps.
-        VStack(spacing: 0) {
-            pages
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .toastOverlay()
+        //
+        // On the Mac the tabs are a sidebar on the left instead (docs/mac.md).
+        Group {
+            if Platform.isMac {
+                MacShell(
+                    page: $macPage,
+                    scheduleStore: scheduleStore,
+                    nowPlaying: nowPlayingViewModel,
+                    player: player,
+                    voiceMessages: voiceMessageViewModel
+                )
+            } else {
+                VStack(spacing: 0) {
+                    pages
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .toastOverlay()
 
-            bottomNav
+                    bottomNav
+                }
+                // The bar reaches the screen's bottom edge itself (see `bottomNav`).
+                .ignoresSafeArea(.container, edges: .bottom)
+            }
         }
-        // The bar reaches the screen's bottom edge itself (see `bottomNav`).
-        .ignoresSafeArea(.container, edges: .bottom)
         .tint(Theme.liveRed)
         .environmentObject(favoriteTrackStore)
         .environmentObject(previewPlayer)
@@ -101,9 +113,10 @@ struct RootTabView: View {
             configureNavigationBarAppearance()
             // Autoplay: a radio app should start making sound as soon as it
             // opens, not wait for a tap — unless the user turned it off.
-            if !hasAutoplayed {
-                hasAutoplayed = true
-                if autoplayEnabled {
+            let services = AppServices.shared
+            if !services.hasAutoplayed {
+                services.hasAutoplayed = true
+                if autoplayEnabled, player.state != .playing, player.state != .connecting {
                     // Once the launch cover has faded: starting the stream
                     // activates the audio session, which can hold up the
                     // main thread — and with it the first frames — for a
@@ -115,8 +128,9 @@ struct RootTabView: View {
                     }
                 }
             }
-            if !hasCheckedNewsNotifications {
-                hasCheckedNewsNotifications = true
+            // Once per launch, like autoplay — see `NewsNotificationManager`.
+            if !services.hasCheckedNewsNotifications {
+                services.hasCheckedNewsNotifications = true
                 Task { await NewsNotificationManager.checkForNewPost() }
             }
             ShowReminderStore.shared.reschedule()
@@ -133,6 +147,7 @@ struct RootTabView: View {
         .sheet(item: $chat.pendingInvite) { invite in
             HostInviteSheet(code: invite.code) {
                 selectedTab = 0
+                macPage = .live
                 chat.requestOpen()
             }
             .appTextSizeLimit()
@@ -144,10 +159,15 @@ struct RootTabView: View {
             guard request.id != handledOpenRequestID else { return }
             handledOpenRequestID = request.id
             selectedTab = 0
+            macPage = .live
             Analytics.shared.track(.showNotificationOpened(showID: request.showID, listen: request.listen))
             if request.listen, player.state != .playing {
                 player.play(trigger: .notification)
             }
+        }
+        // The Mac's menu bar: Zobrazení → Živě, Program, … (⌘1–⌘5), ⌘, …
+        .onReceive(AppNavigator.shared.pageRequests) { page in
+            macPage = page
         }
         .onChange(of: selectedTab) { _, tab in
             let isFirstVisit = visitedTabs.insert(tab).inserted
@@ -289,14 +309,19 @@ struct RootTabView: View {
         }
     }
 
+    /// A tap on a tab: shows its page, or scrolls the shown page to the top.
+    private func select(_ tag: Int) {
+        if selectedTab == tag {
+            reselectCounts[tag, default: 0] += 1
+        } else {
+            selectedTab = tag
+        }
+    }
+
     private func tabBarButton(tag: Int, title: String, image: String) -> some View {
         let isSelected = selectedTab == tag
         return Button {
-            if isSelected {
-                reselectCounts[tag, default: 0] += 1
-            } else {
-                selectedTab = tag
-            }
+            select(tag)
         } label: {
             // 22pt icons, 11pt Bold labels 4pt below: a step under the
             // page's 13pt labels, so the bar frames the page instead of

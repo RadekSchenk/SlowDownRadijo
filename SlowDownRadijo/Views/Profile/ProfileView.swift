@@ -46,12 +46,11 @@ struct ProfileView: View {
                         .padding(.top, AppHeaderView.topInset)
 
                     content
-                        .padding(.top, Theme.Spacing.md)
+                        .padding(.top, Platform.isMac ? 16 : Theme.Spacing.md)
                         .padding(.bottom, 36)
                         .animation(Motion.smoothOut(Motion.medium), value: stateKey)
                 }
-                .padding(.horizontal, 20)
-                .contentColumn()
+                .modifier(ProfileColumn())
                 .scrollsToTopOnTabReselect()
             }
             .ignoresSafeArea(edges: .top)
@@ -134,15 +133,14 @@ struct ProfileView: View {
     // MARK: - M2
 
     private var signedOut: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+        columns {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                Text(L10n.profileTitle)
-                    .font(Theme.Typography.Heading.page)
-                    .foregroundStyle(Theme.textPrimary)
+                pageTitle
                 ProfileHeading(title: L10n.slowriderTitle, bodyText: L10n.slowriderBenefitsIntro, titleFont: Theme.Typography.Heading.hero)
                 SlowriderBenefits()
                 SignInButtons(onEmail: { path.append(.email) })
             }
+        } right: {
             ProfileSection(title: L10n.profileOtherSection) {
                 rulesRow
                 ListDivider()
@@ -155,17 +153,16 @@ struct ProfileView: View {
     // MARK: - M7
 
     private func anonymous(_ me: AccountService.Me) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+        columns {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                Text(L10n.profileTitle)
-                    .font(Theme.Typography.Heading.page)
-                    .foregroundStyle(Theme.textPrimary)
+                pageTitle
                 identity(name: me.nickname ?? "", subtitle: L10n.profileWritingWithoutAccount, isHost: false)
                 if me.blocked || me.mutedUntil.map({ $0 > Date() }) == true {
                     MutedBanner(mutedUntil: me.mutedUntil, blocked: me.blocked)
                 }
                 SlowriderCard(nickname: me.nickname ?? "") { registerReason = .init(id: "profile_card") }
             }
+        } right: {
             ProfileSection(title: L10n.profileChatSection) {
                 Button { registerReason = .init(id: "nickname_change") } label: {
                     HStack(spacing: Theme.Spacing.sm) {
@@ -210,11 +207,9 @@ struct ProfileView: View {
     // MARK: - M1 / M3 / M4 / M10 / M11
 
     private func signedIn(method: AccountService.SignInMethod?, email: String?, me: AccountService.Me?) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+        columns {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                Text(L10n.profileTitle)
-                    .font(Theme.Typography.Heading.page)
-                    .foregroundStyle(Theme.textPrimary)
+                pageTitle
                 if me == nil {
                     identity(
                         name: email ?? "",
@@ -230,6 +225,7 @@ struct ProfileView: View {
             if let me {
                 SlowrideDashboard(me: me, onOpenStats: onOpenStats)
             }
+        } right: {
 
             // Figma "Soutěže" P1/P2: contests for admins and the superadmin,
             // moderators and admins for the superadmin only.
@@ -289,6 +285,38 @@ struct ProfileView: View {
                     ProfileRow(title: L10n.profileDeleteAccount, showsChevron: false, isDestructive: true)
                 }
                 .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// "Profil": the phone's heading, the Mac's page title.
+    @ViewBuilder
+    private var pageTitle: some View {
+        if Platform.isMac {
+            MacPageTitle(title: L10n.profileTitle)
+        } else {
+            Text(L10n.profileTitle)
+                .font(Theme.Typography.Heading.page)
+                .foregroundStyle(Theme.textPrimary)
+        }
+    }
+
+    /// One column on the phone; on the Mac (Figma 12639:756) who the
+    /// listener is on the left, the settings on the right.
+    @ViewBuilder
+    private func columns<Left: View, Right: View>(@ViewBuilder _ left: () -> Left, @ViewBuilder right: () -> Right) -> some View {
+        if Platform.isMac {
+            HStack(alignment: .top, spacing: 56) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xl) { left() }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: Theme.Spacing.xl) { right() }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .padding(.top, 72)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
+                left()
+                right()
             }
         }
     }
@@ -360,6 +388,22 @@ struct ProfileView: View {
             } catch let error as AccountError {
                 ToastCenter.shared.show(.init(systemImage: "exclamationmark.circle", message: error.userMessage))
             } catch {}
+        }
+    }
+}
+
+/// Profil's column: the phone's (and tablet's) 20pt margins and centred
+/// column; the Mac's wider page.
+private struct ProfileColumn: ViewModifier {
+    func body(content: Content) -> some View {
+        if Platform.isMac {
+            content
+                .padding(.top, 32)
+                .macPageColumn()
+        } else {
+            content
+                .padding(.horizontal, 20)
+                .contentColumn()
         }
     }
 }

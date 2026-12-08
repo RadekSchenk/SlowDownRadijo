@@ -16,11 +16,15 @@ enum class PlayTrigger(val analyticsName: String) {
     ANDROID_AUTO("android_auto"),
     /** "Budík s rádiem" ([cz.slowdownradijo.app.alarm.RadioAlarm]). */
     ALARM("alarm"),
+    /** "Pustit tady" while another device of the account plays ([ListeningDevices]). */
+    HANDOFF("handoff"),
 }
 
 /** What last stopped it, as `RadioPlayerService.StopReason`. */
 enum class StopReason(val analyticsName: String) {
     USER("user"), SLEEP_TIMER("sleep_timer"), INTERRUPTION("interruption"), HEADPHONES("headphones"), VOICE_MESSAGE("voice_message"), PREVIEW("preview"),
+    /** Another device of the same account started the radio ([ListeningDevices]). */
+    OTHER_DEVICE("other_device"),
 }
 
 /** Back-off between reconnects: 2, 4, 8, 16, then 30 s. */

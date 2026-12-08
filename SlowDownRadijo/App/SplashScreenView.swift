@@ -21,7 +21,10 @@ struct SplashScreenView: View {
     /// Where the white wordmark sits inside `LaunchLogo` (240 × 222, the
     /// wordmark on a purple slab): 155.3 wide, centred. `BrandLogo` drawn
     /// at that width covers it exactly, without the slab.
-    private static let wordmarkWidth: CGFloat = 155.33
+    /// The Mac has no system launch screen to match, and the slab looks
+    /// like a smudge on a desktop window: it shows the bare wordmark,
+    /// larger.
+    private static let wordmarkWidth: CGFloat = Platform.isMac ? 220 : 155.33
     private static let wordmark = CGSize(width: wordmarkWidth, height: wordmarkWidth * 1015 / 1225)
 
     var body: some View {
@@ -29,7 +32,14 @@ struct SplashScreenView: View {
             Color("LaunchBackground")
             // No resizing: iOS draws the launch image at its point size,
             // centred on the whole screen.
-            Image("LaunchLogo")
+            if Platform.isMac {
+                Image("BrandLogo")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: Self.wordmark.width, height: Self.wordmark.height)
+            } else {
+                Image("LaunchLogo")
+            }
 
             if winter {
                 Group {
@@ -41,6 +51,7 @@ struct SplashScreenView: View {
                     Snowfall(count: 46, fadesDown: false)
                     Image("BrandLogo")
                         .resizable()
+                        .interpolation(.high)
                         .frame(width: Self.wordmark.width, height: Self.wordmark.height)
                 }
                 .opacity(Double(min(1, progress * 1.6)))

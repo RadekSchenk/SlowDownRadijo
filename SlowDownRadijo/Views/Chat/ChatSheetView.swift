@@ -13,6 +13,8 @@ struct ChatSheetView: View {
     @ObservedObject var nowPlaying: NowPlayingViewModel
     @ObservedObject var scheduleStore: ScheduleStore
     var focusComposer = false
+    /// The Mac's chat, always beside the page: no close button.
+    var isPanel = false
 
     @ObservedObject private var chat = ChatService.shared
     @ObservedObject private var account = AccountService.shared
@@ -64,7 +66,9 @@ struct ChatSheetView: View {
         }
         .background(Theme.statsCard.ignoresSafeArea())
         // Over the sheet, where the tab view's toasts can't be seen.
-        .toastOverlay()
+        // On the Mac the chat is a column of the window, which already
+        // shows toasts; a second overlay here would draw each one twice.
+        .toastOverlay(isEnabled: !Platform.isMac)
         .onAppear {
             chat.markSeen()
             bottomSeenID = chat.messages.last?.id ?? 0
@@ -316,15 +320,17 @@ struct ChatSheetView: View {
                 }
             }
             Spacer()
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .frame(width: 32, height: 32)
-                    .background(Theme.statsCardRaised, in: Circle())
+            if !isPanel {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .frame(width: 32, height: 32)
+                        .background(Theme.statsCardRaised, in: Circle())
+                }
+                .accessibilityLabel(L10n.chatClose)
+                .accessibilityIdentifier("chat.close")
             }
-            .accessibilityLabel(L10n.chatClose)
-            .accessibilityIdentifier("chat.close")
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)

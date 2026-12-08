@@ -20,7 +20,9 @@ struct DeviceInfo: Encodable {
         return DeviceInfo(
             appVersion: bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?",
             buildNumber: bundle.infoDictionary?["CFBundleVersion"] as? String ?? "?",
-            osVersion: "iOS \(UIDevice.current.systemVersion)",
+            osVersion: Platform.isMac
+                ? "macOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
+                : "iOS \(UIDevice.current.systemVersion)",
             deviceModel: Self.hardwareIdentifier(),
             appLanguage: LocalizationManager.shared.language.displayCode
         )

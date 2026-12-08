@@ -40,6 +40,10 @@ targets:
         excludes:
           - "Info.plist"
     # CarPlay Audio, granted to the team by Apple and enabled on the App ID.
+    # The Mac app (Mac Catalyst, "Optimize for Mac") is this same target:
+    # one bundle id, so the App Store sells it as one app (universal
+    # purchase). Its own entitlements: App Sandbox, no CarPlay — see
+    # SlowDownRadijo/SlowDownRadijoMac.entitlements and docs/mac.md.
     entitlements:
       path: SlowDownRadijo/SlowDownRadijo.entitlements
       properties:
@@ -66,6 +70,8 @@ targets:
           - en
         # HTTPS only (exempt) — answers App Store Connect's export question.
         ITSAppUsesNonExemptEncryption: false
+        # The Mac App Store refuses a Mac build without a category.
+        LSApplicationCategoryType: "public.app-category.music"
         UILaunchScreen:
           UIColorName: "LaunchBackground"
           UIImageName: "LaunchLogo"
@@ -125,12 +131,23 @@ targets:
         # XcodeGen's preset for an iOS app target says iPhone + iPad, which
         # overrode the base, and App Store Connect then refused the upload
         # (an iPad app must support every orientation).
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # 1 iPhone, 2 iPad, 6 Mac (Mac Catalyst at the Mac's own scale:
+        # "Optimize for Mac", so the text is not shrunk to 77 % as in the
+        # iPad-scaled mode). docs/mac.md.
+        TARGETED_DEVICE_FAMILY: "1,2,6"
+        SUPPORTS_MACCATALYST: "YES"
+        # The real Mac app replaces the iPad app on Apple silicon Macs.
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
+        # Same bundle id on the Mac (universal purchase, one App ID with
+        # Sign in with Apple), not Xcode's "maccatalyst." prefix.
+        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO"
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": SlowDownRadijo/SlowDownRadijoMac.entitlements
+        ENABLE_HARDENED_RUNTIME: "YES"
         # The winter icon for the season's release (1.4, docs/winter.md);
         # the first release after Epiphany sets this back to AppIcon.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIconWinter
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        MARKETING_VERSION: "1.5"
+        MARKETING_VERSION: "1.6"
         CURRENT_PROJECT_VERSION: "5"
         # Google Cloud → APIs & Services → Credentials → the iOS OAuth client:
         # its client id, and the "iOS URL scheme" (the id reversed). Until
@@ -138,8 +155,10 @@ targets:
         GOOGLE_IOS_CLIENT_ID: "234753697587-svd5687t2ruucnc4oh5a80i654bni44h.apps.googleusercontent.com"
         GOOGLE_IOS_URL_SCHEME: "com.googleusercontent.apps.234753697587-svd5687t2ruucnc4oh5a80i654bni44h"
     dependencies:
+      # Home Screen widget: iPhone and iPad only.
       - target: SlowDownRadijoWidgetExtension
         embed: true
+        platformFilter: iOS
       - package: PostHog
       - package: Supabase
         product: Supabase
@@ -202,7 +221,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cz.slowdownradijo.app.Widget
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        MARKETING_VERSION: "1.5"
+        MARKETING_VERSION: "1.6"
         CURRENT_PROJECT_VERSION: "5"
         SKIP_INSTALL: "YES"
         TARGETED_DEVICE_FAMILY: "1,2"

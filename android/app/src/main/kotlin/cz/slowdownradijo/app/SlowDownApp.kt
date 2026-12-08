@@ -97,6 +97,14 @@ class SlowDownApp : Application() {
     }
     /** Profil ▸ Správa ▸ Soutěže for admins and the superadmin. */
     val contestAdmin by lazy { cz.slowdownradijo.app.contests.ContestAdmin(supabase, contests) { analytics } }
+    /** "Hraje na tvém Macu · Pustit tady" (1.6): the account's other devices. */
+    val listeningDevices by lazy {
+        cz.slowdownradijo.app.player.ListeningDevices(
+            supabase, account, radio, getSharedPreferences("listening", MODE_PRIVATE),
+            kind = if (resources.configuration.smallestScreenWidthDp >= 600) "android_tablet" else "android_phone",
+            track = { analytics.track(it) }, scope = scope,
+        )
+    }
     /** The listeners' chat; follows new messages while the app is in front. */
     val chat by lazy { cz.slowdownradijo.app.chat.ChatService(supabase, account, getSharedPreferences("chat", MODE_PRIVATE), scope) }
 
@@ -115,7 +123,18 @@ class SlowDownApp : Application() {
         )
     }
     val stats by lazy {
-        ListeningStatsStore(statsApi, tracker, schedule, getSharedPreferences("stats", MODE_PRIVATE), scope, isEnabled = { settings.statsEnabled.value })
+        ListeningStatsStore(
+            statsApi, tracker, schedule, getSharedPreferences("stats", MODE_PRIVATE), scope,
+            isEnabled = { settings.statsEnabled.value },
+            // A sign-in that switches to another account reloads the numbers.
+            accountUserId = account.state.map { state ->
+                when (state) {
+                    is AccountService.State.SignedIn -> state.me?.userId
+                    is AccountService.State.Anonymous -> state.me.userId
+                    else -> null
+                }
+            },
+        )
     }
 
     val voiceMessage by lazy {
@@ -177,6 +196,7 @@ class SlowDownApp : Application() {
         }.launchIn(scope)
         analytics.start()
         playbackAnalytics.start(scope)
+        listeningDevices.start()
         scope.launch {
             while (true) {
                 kotlinx.coroutines.delay(60_000)

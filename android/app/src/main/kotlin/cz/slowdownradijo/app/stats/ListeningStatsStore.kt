@@ -4,7 +4,10 @@ import android.content.SharedPreferences
 import cz.slowdownradijo.app.data.ScheduleStore
 import cz.slowdownradijo.app.l10n.L10nLogic
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -79,6 +82,8 @@ class ListeningStatsStore(
     private val isEnabled: () -> Boolean,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val now: () -> Instant = Instant::now,
+    /** The account's user id once known (`chat_me`), null before and without an account. */
+    accountUserId: Flow<String?> = emptyFlow(),
 ) {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
@@ -106,6 +111,27 @@ class ListeningStatsStore(
                 }
             }
         }
+        // Signing in to an existing account (a second phone) switches this
+        // phone to another user: the cached numbers are the old user's, so
+        // they go and the new user's are loaded at once.
+        scope.launch {
+            accountUserId.distinctUntilChanged().collect { accountChanged(it) }
+        }
+    }
+
+    /** See `init`. Null (not known yet, or no account) changes nothing. */
+    private suspend fun accountChanged(userId: String?) {
+        if (userId == null) return
+        val previous = prefs.getString(SNAPSHOT_USER, null)
+        if (previous == userId) return
+        prefs.edit().putString(SNAPSHOT_USER, userId).apply()
+        if (previous != null) {
+            _snapshot.value = null
+            prefs.edit().remove(SNAPSHOT).apply()
+            _version.value++
+        }
+        lastRefresh = Instant.EPOCH
+        refresh(force = true)
     }
 
     val communityUnlocked: Boolean get() = _public.value?.available ?: _snapshot.value?.available ?: false
@@ -148,7 +174,7 @@ class ListeningStatsStore(
 
     private fun clearLocal() {
         _snapshot.value = null
-        prefs.edit().remove(SNAPSHOT).apply()
+        prefs.edit().remove(SNAPSHOT).remove(SNAPSHOT_USER).apply()
         lastRefresh = Instant.EPOCH
         _version.value++
         scope.launch { refreshPublic() }
@@ -273,6 +299,8 @@ class ListeningStatsStore(
         val PRAGUE: ZoneId = ZoneId.of("Europe/Prague")
         const val SNAPSHOT = "stats.snapshot"
         const val PUBLIC = "stats.publicStats"
+        /** The user whose numbers [SNAPSHOT] holds. */
+        const val SNAPSHOT_USER = "stats.snapshotUser"
         const val MIN_REFRESH_GAP = 20L
     }
 }

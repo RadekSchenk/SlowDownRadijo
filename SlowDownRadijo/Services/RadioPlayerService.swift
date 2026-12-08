@@ -80,17 +80,35 @@ final class RadioPlayerService: NSObject, ObservableObject {
     /// `PlaybackAnalytics` when the state changes.
     enum PlayTrigger: String {
         case user, autoplay, lockScreen = "lock_screen", notification, resume, preview, carPlay = "carplay", alarm
+        /// "Pustit tady" while another device of the account plays.
+        case handoff
     }
 
     enum StopReason: String {
         case user, sleepTimer = "sleep_timer", interruption, headphones, voiceMessage = "voice_message", preview
+        /// Another device of the same account started the radio.
+        case otherDevice = "other_device"
     }
+
+    /// Every start asked for (`play(trigger:)`), not the reconnects:
+    /// `ListeningDevicesService` tells the account's other devices.
+    let playRequests = PassthroughSubject<PlayTrigger, Never>()
+    /// Set by `ListeningDevicesService`.
+    var isPlayingElsewhere: () -> Bool = { false }
 
     private(set) var lastPlayTrigger: PlayTrigger = .user
     private(set) var lastStopReason: StopReason = .user
     /// When set, playback will automatically pause at this moment — the
     /// "sleep timer" feature. `nil` means no timer is scheduled.
     @Published private(set) var sleepTimerFireDate: Date?
+    /// The app's own volume, 0–1: the Mac's player bar has a slider (the
+    /// phone uses its buttons and stays at 1).
+    @Published var appVolume: Float = Float(UserDefaults.standard.object(forKey: "player.appVolume") as? Double ?? 1) {
+        didSet {
+            UserDefaults.standard.set(Double(appVolume), forKey: "player.appVolume")
+            player?.volume = outputVolume
+        }
+    }
 
     private var player: AVPlayer?
     private var playerItem: AVPlayerItem?
@@ -188,10 +206,18 @@ final class RadioPlayerService: NSObject, ObservableObject {
     }
 
     func play(trigger: PlayTrigger = .user) {
+        // Coming back after a phone call while another device of the
+        // account took over in the meantime: stay quiet.
+        if trigger == .resume, isPlayingElsewhere() {
+            lastStopReason = .otherDevice
+            wasPlayingBeforeInterruption = false
+            return
+        }
         lastPlayTrigger = trigger
         wasPlayingBeforeInterruption = false
         cancelReconnect()
         reconnectAttempt = 0
+        playRequests.send(trigger)
         startPlayback()
     }
 
@@ -216,14 +242,16 @@ final class RadioPlayerService: NSObject, ObservableObject {
     func rampVolume(over seconds: TimeInterval) {
         rampStart = Date()
         rampDuration = seconds
-        player?.volume = rampVolume
+        player?.volume = outputVolume
         rampTimer?.invalidate()
         rampTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             guard let self else { return }
-            self.player?.volume = self.rampVolume
+            self.player?.volume = self.outputVolume
             if self.rampVolume >= 1 { self.endVolumeRamp() }
         }
     }
+
+    private var outputVolume: Float { rampVolume * appVolume }
 
     private var rampVolume: Float {
         guard let rampStart else { return 1 }
@@ -234,7 +262,7 @@ final class RadioPlayerService: NSObject, ObservableObject {
         rampTimer?.invalidate()
         rampTimer = nil
         rampStart = nil
-        player?.volume = 1
+        player?.volume = outputVolume
     }
 
     /// Called by the view model whenever the parsed now-playing metadata or
@@ -315,9 +343,36 @@ final class RadioPlayerService: NSObject, ObservableObject {
 
     // MARK: - Playback lifecycle
 
+    /// Bumped by every start, so a start that was overtaken (paused, or
+    /// started again) before its deferred part ran does nothing.
+    private var startAttempt = 0
+
     private func startPlayback() {
-        configureAudioSession(activate: true)
         enterConnecting()
+        startAttempt += 1
+        #if targetEnvironment(macCatalyst)
+        // The Mac: the button changes first. Activating the audio session
+        // blocks the main thread for a noticeable moment there, so it runs
+        // a moment later, after the UI has drawn "connecting". A short
+        // delay, not just the next turn: the screen is drawn at the end of
+        // a run-loop turn, after queued blocks have run.
+        let attempt = startAttempt
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
+            guard let self, self.startAttempt == attempt, self.state == .connecting else { return }
+            self.configureAudioSession(activate: true)
+            self.createPlayer()
+        }
+        #else
+        // iPhone and iPad: at once, as before 1.6. A start from the lock
+        // screen, CarPlay, the radio alarm or after a call often runs in the
+        // background, where a deferred block could come after the system
+        // has suspended the app, and the radio would never start.
+        configureAudioSession(activate: true)
+        createPlayer()
+        #endif
+    }
+
+    private func createPlayer() {
         teardownPlayer()
 
         let stream = streamForThisAttempt
@@ -325,7 +380,7 @@ final class RadioPlayerService: NSObject, ObservableObject {
         let item = AVPlayerItem(url: stream.url)
         let newPlayer = AVPlayer(playerItem: item)
         newPlayer.automaticallyWaitsToMinimizeStalling = true
-        newPlayer.volume = rampVolume
+        newPlayer.volume = outputVolume
         player = newPlayer
         playerItem = item
 

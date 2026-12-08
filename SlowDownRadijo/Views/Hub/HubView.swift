@@ -25,7 +25,7 @@ struct HubView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                     VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                         header
-                        languageSwitch
+                        LanguageSwitch()
                     }
 
                     VStack(spacing: 0) {
@@ -48,6 +48,12 @@ struct HubView: View {
                             row(icon: "dot.radiowaves.left.and.right", title: L10n.hubListenRow, subtitle: L10n.hubListenRowSubtitle)
                         }
                         .buttonStyle(.plain)
+
+                        // 1.6: the Mac app, sent to oneself.
+                        if !Platform.isMac {
+                            ListDivider()
+                            MacAppShareRow()
+                        }
 
                         ListDivider()
                         NavigationLink {
@@ -110,7 +116,30 @@ struct HubView: View {
         }
     }
 
-    private var languageSwitch: some View {
+    private func row(icon: String, title: String, subtitle: String) -> some View {
+        ListRow(title: title, subtitle: subtitle) {
+            ListRowIcon(systemName: icon)
+        } trailing: {
+            ListRowChevron()
+        }
+    }
+
+    private var socialSection: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
+            Text(L10n.hubSocialTitle)
+                .font(Theme.Typography.Heading.section)
+                .foregroundStyle(Theme.textPrimary)
+
+            SocialLinksRow()
+        }
+    }
+}
+
+/// Čeština / English, side by side: the Menu on the phone, Nastavení on the Mac.
+struct LanguageSwitch: View {
+    @ObservedObject private var loc = LocalizationManager.shared
+
+    var body: some View {
         HStack(spacing: 2) {
             ForEach(AppLanguage.allCases) { language in
                 languageOption(language)
@@ -147,23 +176,5 @@ struct HubView: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("language.\(language.rawValue)")
         .animation(Motion.smoothOut(Motion.fast), value: isSelected)
-    }
-
-    private func row(icon: String, title: String, subtitle: String) -> some View {
-        ListRow(title: title, subtitle: subtitle) {
-            ListRowIcon(systemName: icon)
-        } trailing: {
-            ListRowChevron()
-        }
-    }
-
-    private var socialSection: some View {
-        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-            Text(L10n.hubSocialTitle)
-                .font(Theme.Typography.Heading.section)
-                .foregroundStyle(Theme.textPrimary)
-
-            SocialLinksRow()
-        }
     }
 }

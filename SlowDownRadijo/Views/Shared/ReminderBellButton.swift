@@ -81,18 +81,36 @@ struct ReminderBellButton: View {
 }
 
 extension ToastCenter.Toast {
-    /// Notifications are off for the app in iOS: say so, offer the way there.
+    /// Notifications are off for the app in iOS (or, on the Mac, in System
+    /// Settings): say so, offer the way there.
     @MainActor
     static var notificationsBlocked: ToastCenter.Toast {
         .init(
             systemImage: "bell.slash",
-            message: L10n.notificationsBlockedToast,
+            message: notificationsBlockedMessage,
             actionTitle: L10n.openSettingsAction,
             action: {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
+                openNotificationSettings()
             }
         )
+    }
+}
+
+/// "Notifications are off" in the words of the platform the app runs on.
+@MainActor
+var notificationsBlockedMessage: String {
+    Platform.isMac ? L10n.notificationsBlockedToastMac : L10n.notificationsBlockedToast
+}
+
+/// The app's notification settings: its page in iOS Settings, on the Mac its
+/// entry under Notifications in System Settings (iOS's link opens nothing
+/// there).
+@MainActor
+func openNotificationSettings() {
+    let link = Platform.isMac
+        ? "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(Bundle.main.bundleIdentifier ?? "")"
+        : UIApplication.openNotificationSettingsURLString
+    if let url = URL(string: link) {
+        UIApplication.shared.open(url)
     }
 }

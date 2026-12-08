@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LaptopMac
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Text
@@ -95,7 +96,13 @@ class MenuPages(
  * it, and back goes back through them.
  */
 @Composable
-fun HubScreen(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, pages: MenuPages, onLinkOpened: (String) -> Unit = {}) {
+fun HubScreen(
+    onLanguage: (AppLanguage) -> Unit,
+    onClose: () -> Unit,
+    pages: MenuPages,
+    onLinkOpened: (String) -> Unit = {},
+    onMacAppShared: () -> Unit = {},
+) {
     val stack = remember { mutableStateListOf<MenuPage>() }
     val back: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) else onClose() }
     val open: (MenuPage) -> Unit = { stack.add(it) }
@@ -115,7 +122,7 @@ fun HubScreen(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, pages: Men
     ) { page ->
         Box(Modifier.fillMaxSize().background(Theme.background).safeDrawingPadding()) {
             when (page) {
-                null -> HubRoot(onLanguage, onClose, open, onLinkOpened)
+                null -> HubRoot(onLanguage, onClose, open, onLinkOpened, onMacAppShared)
                 MenuPage.Settings -> pages.settings(open, back)
                 MenuPage.ShowReminders -> pages.showReminders(back)
                 MenuPage.News -> pages.news(open, back)
@@ -130,10 +137,29 @@ fun HubScreen(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, pages: Men
 
 private const val WHATSAPP = "https://wa.me/420720600811"
 
+/** The App Store page; on a Mac it opens the Mac App Store (`StoreLinks.appStore` on iOS). */
+private const val MAC_APP = "https://apps.apple.com/app/id6830666156"
+
 @Composable
-fun HubRoot(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, open: (MenuPage) -> Unit, onLinkOpened: (String) -> Unit = {}) {
+fun HubRoot(
+    onLanguage: (AppLanguage) -> Unit,
+    onClose: () -> Unit,
+    open: (MenuPage) -> Unit,
+    onLinkOpened: (String) -> Unit = {},
+    onMacAppShared: () -> Unit = {},
+) {
     val context = LocalContext.current
     fun openUrl(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    val macShareText = stringResource(R.string.promoMacShareText)
+    // A phone can't install a Mac app: the link goes to the listener's Mac
+    // (e-mail, a chat, Quick Share), as on iOS (`MacAppShareRow`).
+    fun shareMacApp() = runCatching {
+        val send = Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, macShareText)
+            .putExtra(Intent.EXTRA_TEXT, "$macShareText: $MAC_APP")
+        context.startActivity(Intent.createChooser(send, macShareText))
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -161,6 +187,11 @@ fun HubRoot(onLanguage: (AppLanguage) -> Unit, onClose: () -> Unit, open: (MenuP
             ListDivider()
             ListRow(stringResource(R.string.hubListenRow), stringResource(R.string.hubListenRowSubtitle), onClick = { open(MenuPage.Listen) },
                 leading = { ListRowIcon(Icons.Rounded.CellTower) }) { ListRowChevron() }
+            // 1.6: the Mac app, sent to oneself.
+            ListDivider()
+            ListRow(stringResource(R.string.promoMacRowTitle), stringResource(R.string.promoMacRowSubtitle), onClick = {
+                onMacAppShared(); shareMacApp()
+            }, leading = { ListRowIcon(Icons.Rounded.LaptopMac) }) { ListRowChevron() }
             ListDivider()
             ListRow(stringResource(R.string.hubSettingsRow), stringResource(R.string.hubSettingsRowSubtitle), onClick = { open(MenuPage.Settings) },
                 leading = { ListRowIcon(Icons.Rounded.Settings) }) { ListRowChevron() }

@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var isShowingPrivacyPolicy = false
     @State private var isConfirmingStatsDeletion = false
     @State private var statsAlert: StatsAlert?
+    @State private var isShowingPhoneApps = false
 
     private struct StatsAlert {
         let title: String
@@ -27,119 +28,20 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                BackHeaderView(title: L10n.settingsTitle, onBack: { dismiss() })
-
-                VStack(spacing: 0) {
-                    ListDivider()
-                    ListRow(title: L10n.settingsAutoplayTitle, subtitle: L10n.settingsAutoplayDescription) {
-                        Toggle("", isOn: $autoplayEnabled)
-                            .labelsHidden()
-                            .tint(Theme.liveRed)
-                    }
-
-                    // Only while it's winter: out of season the switch
-                    // would have nothing to do. The choice stays.
-                    if WinterSeason.isWinter() {
-                        ListDivider()
-                        ListRow(title: L10n.winterLookTitle, subtitle: L10n.winterLookDescription) {
-                            Toggle("", isOn: $winterLookEnabled)
-                                .labelsHidden()
-                                .tint(Theme.liveRed)
-                        }
-                    }
-
-                    ListDivider()
-                    Menu {
-                        Picker(L10n.streamQualityTitle, selection: $streamQuality) {
-                            ForEach(StreamQuality.allCases) { quality in
-                                Text(quality.title).tag(quality)
-                            }
-                        }
-                    } label: {
-                        ListRow(title: L10n.streamQualityTitle, subtitle: L10n.streamQualityDescription) {
-                            HStack(spacing: 4) {
-                                Text(streamQuality.title)
-                                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
-                                Image(systemName: "chevron.up.chevron.down")
-                                    .font(.footnote.weight(.semibold))
-                            }
-                            .foregroundStyle(Theme.textPrimary)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(streamQuality.title)
-
-                    ListDivider()
-                    NavigationLink {
-                        ShowRemindersView()
-                    } label: {
-                        ListRow(
-                            title: L10n.showRemindersTitle,
-                            subtitle: L10n.showRemindersSummary(count: reminders.followedIDs.count)
-                        ) {
-                            ListRowChevron()
-                        }
-                    }
-                    .buttonStyle(.plain)
-
-                    ListDivider()
-                    ListRow(title: L10n.settingsStatsTitle, subtitle: L10n.settingsStatsDescription) {
-                        Toggle("", isOn: $statsEnabled)
-                            .labelsHidden()
-                            .tint(Theme.liveRed)
-                    }
-
-                    ListDivider()
-                    ListRow(title: L10n.settingsAnalyticsTitle, subtitle: L10n.settingsAnalyticsDescription) {
-                        Toggle("", isOn: Binding(
-                            get: { analytics.isEnabled },
-                            set: { analytics.setConsent($0) }
-                        ))
-                        .labelsHidden()
-                        .tint(Theme.liveRed)
-                    }
-
-                    ListDivider()
-                    Button {
-                        isConfirmingStatsDeletion = true
-                    } label: {
-                        ListRow(title: L10n.settingsStatsDeleteTitle, subtitle: L10n.settingsStatsDeleteDescription) {
-                            EmptyView()
-                        }
-                    }
-                    .buttonStyle(.plain)
-
-                    ListDivider()
-                    Button {
-                        isShowingPrivacyPolicy = true
-                    } label: {
-                        ListRow(title: L10n.settingsPrivacyPolicy) {
-                            ListRowChevron()
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    ListDivider()
-                }
-
-                aboutFooter
-
-                #if DEBUG
-                Text("DEBUG · \(UserDefaults.standard.string(forKey: ListeningStatsStore.debugKey) ?? "no stats line yet")")
-                    .font(Theme.Typography.Manrope.regular(size: 11, relativeTo: .caption2))
-                    .foregroundStyle(Theme.subtleText)
-                #endif
+            if Platform.isMac {
+                macContent
+            } else {
+                phoneContent
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, Theme.Spacing.xl)
         }
         .background(Theme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { Analytics.shared.screen(.settings) }
         .sheet(isPresented: $isShowingPrivacyPolicy) {
             SafariView(url: Self.privacyPolicyURL)
+        }
+        .sheet(isPresented: $isShowingPhoneApps) {
+            PhoneAppsSheet()
         }
         .onChange(of: statsEnabled) { _, _ in
             ListeningTracker.shared.enabledPreferenceChanged()
@@ -181,11 +83,331 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Layouts
+
+    /// The phone: one list, pushed from the Menu.
+    private var phoneContent: some View {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
+            BackHeaderView(title: L10n.settingsTitle, onBack: { dismiss() })
+
+            VStack(spacing: 0) {
+                ListDivider()
+                autoplayRow
+                if WinterSeason.isWinter() {
+                    ListDivider()
+                    winterRow
+                }
+                ListDivider()
+                qualityRow
+                ListDivider()
+                remindersRow
+                ListDivider()
+                statsRow
+                ListDivider()
+                analyticsRow
+                ListDivider()
+                deleteStatsRow
+                ListDivider()
+                privacyPolicyRow
+                ListDivider()
+            }
+
+            aboutFooter
+            debugLine
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 20)
+        .padding(.bottom, Theme.Spacing.xl)
+    }
+
+    /// The Mac: one column of grouped cards, the way macOS's own settings
+    /// read: a short title and a line under it on the left, the control
+    /// on the right, every row the same rhythm. Then what the sidebar
+    /// leaves out (Ostatní), the socials and the version.
+    private var macContent: some View {
+        VStack(alignment: .leading, spacing: 36) {
+            MacPageTitle(title: L10n.settingsTitle)
+
+            VStack(alignment: .leading, spacing: 28) {
+                group(L10n.macSettingsPlayback) {
+                    autoplayRow
+                    MacCardDivider()
+                    qualityRow
+                }
+                group(L10n.macSettingsNotifications) {
+                    remindersRow
+                }
+                group(L10n.macSettingsLook) {
+                    macRow(L10n.settingsLanguageTitle) {
+                        LanguageSwitch()
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(Theme.hairline(0.1))
+                            }
+                            .frame(width: 220)
+                    }
+                    if WinterSeason.isWinter() {
+                        MacCardDivider()
+                        winterRow
+                    }
+                }
+                group(L10n.macSettingsPrivacy) {
+                    statsRow
+                    MacCardDivider()
+                    analyticsRow
+                    MacCardDivider()
+                    privacyPolicyRow
+                    MacCardDivider()
+                    deleteStatsRow
+                }
+                group(L10n.profileOtherSection) {
+                    // 1.6: the phone apps as QR codes.
+                    Button {
+                        Analytics.shared.track(.crossAppPromo(action: "opened", target: "phone", placement: "settings"))
+                        isShowingPhoneApps = true
+                    } label: {
+                        macRow(L10n.promoPhoneRowTitle, L10n.promoPhoneRowSubtitle) {
+                            Image(systemName: "qrcode")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Theme.lavender)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    MacCardDivider()
+                    pageLink(L10n.hubFeedbackRow) { FeedbackView() }
+                    MacCardDivider()
+                    pageLink(L10n.hubListenRow) { ListenView() }
+                    MacCardDivider()
+                    pageLink(L10n.hubAboutRow) { AboutView() }
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    SocialLinksRow()
+                    aboutFooter
+                    debugLine
+                }
+                .padding(.top, 4)
+            }
+            .frame(maxWidth: 680, alignment: .leading)
+        }
+        .padding(.top, 56)
+        .padding(.bottom, 48)
+        .macPageColumn()
+    }
+
+    /// A Mac settings group: a small heading over a rounded card of rows.
+    private func group<Content: View>(_ title: String, @ViewBuilder rows: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MacKicker(text: title)
+                .padding(.leading, 4)
+            VStack(alignment: .leading, spacing: 0) {
+                rows()
+            }
+            .padding(.horizontal, 20)
+            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Theme.hairline(0.05))
+            }
+        }
+    }
+
+    /// One Mac settings row: the title and a quiet line under it, the
+    /// control centred on the right.
+    private func macRow<Trailing: View>(
+        _ title: String,
+        _ subtitle: String? = nil,
+        titleColor: Color = Theme.textPrimary,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        HStack(alignment: .center, spacing: 24) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(titleColor)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption))
+                        .foregroundStyle(Theme.subtleText)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            trailing()
+        }
+        .padding(.vertical, subtitle == nil ? 14 : 13)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
+    }
+
+    /// A row in the phone's list or the Mac's card.
+    @ViewBuilder
+    private func row<Trailing: View>(
+        _ title: String,
+        _ subtitle: String? = nil,
+        titleColor: Color = Theme.textPrimary,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        if Platform.isMac {
+            macRow(title, subtitle, titleColor: titleColor, trailing: trailing)
+        } else {
+            ListRow(title: title, subtitle: subtitle, trailing: trailing)
+        }
+    }
+
+    /// The Mac's chevron is smaller and quieter than the phone's.
+    @ViewBuilder
+    private var chevron: some View {
+        if Platform.isMac {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.lavender)
+        } else {
+            ListRowChevron()
+        }
+    }
+
+    private func pageLink<Destination: View>(_ title: String, @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        NavigationLink {
+            destination()
+                .environment(\.isMacRootPage, false)
+        } label: {
+            row(title) {
+                chevron
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var debugLine: some View {
+        #if DEBUG
+        Text("DEBUG · \(UserDefaults.standard.string(forKey: ListeningStatsStore.debugKey) ?? "no stats line yet")")
+            .font(Theme.Typography.Manrope.regular(size: 11, relativeTo: .caption2))
+            .foregroundStyle(Theme.subtleText)
+        #endif
+    }
+
+    // MARK: - Rows
+
+    private var autoplayRow: some View {
+        row(L10n.settingsAutoplayTitle, L10n.settingsAutoplayDescription) {
+            Toggle("", isOn: $autoplayEnabled)
+                .labelsHidden()
+                .tint(Theme.liveRed)
+        }
+    }
+
+    /// Only while it's winter: out of season the switch would have nothing
+    /// to do. The choice stays.
+    private var winterRow: some View {
+        row(L10n.winterLookTitle, L10n.winterLookDescription) {
+            Toggle("", isOn: $winterLookEnabled)
+                .labelsHidden()
+                .tint(Theme.liveRed)
+        }
+    }
+
+    private var qualityRow: some View {
+        Menu {
+            Picker(L10n.streamQualityTitle, selection: $streamQuality) {
+                ForEach(StreamQuality.allCases) { quality in
+                    Text(quality.title).tag(quality)
+                }
+            }
+        } label: {
+            row(L10n.streamQualityTitle, L10n.streamQualityDescription) {
+                HStack(spacing: 4) {
+                    Text(streamQuality.title)
+                        .font(Theme.Typography.Manrope.semibold(size: Platform.isMac ? 13 : 15, relativeTo: .subheadline))
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.footnote.weight(.semibold))
+                }
+                .foregroundStyle(Theme.textPrimary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(streamQuality.title)
+    }
+
+    private var remindersRow: some View {
+        NavigationLink {
+            ShowRemindersView()
+                .environment(\.isMacRootPage, false)
+        } label: {
+            row(L10n.showRemindersTitle, L10n.showRemindersSummary(count: reminders.followedIDs.count)) {
+                chevron
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var statsRow: some View {
+        row(L10n.settingsStatsTitle, L10n.settingsStatsDescription) {
+            Toggle("", isOn: $statsEnabled)
+                .labelsHidden()
+                .tint(Theme.liveRed)
+        }
+    }
+
+    private var analyticsRow: some View {
+        row(L10n.settingsAnalyticsTitle, L10n.settingsAnalyticsDescription) {
+            Toggle("", isOn: Binding(
+                get: { analytics.isEnabled },
+                set: { analytics.setConsent($0) }
+            ))
+            .labelsHidden()
+            .tint(Theme.liveRed)
+        }
+    }
+
+    private var deleteStatsRow: some View {
+        Button {
+            isConfirmingStatsDeletion = true
+        } label: {
+            row(
+                L10n.settingsStatsDeleteTitle,
+                L10n.settingsStatsDeleteDescription,
+                titleColor: Platform.isMac ? Theme.liveRed : Theme.textPrimary
+            ) {
+                EmptyView()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var privacyPolicyRow: some View {
+        Button {
+            isShowingPrivacyPolicy = true
+        } label: {
+            row(L10n.settingsPrivacyPolicy) {
+                chevron
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var aboutFooter: some View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return Text(L10n.settingsAbout(version: version, build: build))
-            .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .footnote))
+            .font(Theme.Typography.Manrope.regular(size: Platform.isMac ? 12 : 14, relativeTo: .footnote))
             .foregroundStyle(Theme.subtleText)
+    }
+}
+
+/// A hairline between the rows of a Mac settings card.
+struct MacCardDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Theme.hairline(0.08))
+            .frame(height: 1)
     }
 }

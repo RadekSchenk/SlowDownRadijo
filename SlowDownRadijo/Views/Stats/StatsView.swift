@@ -18,6 +18,9 @@ struct StatsView: View {
         let summary = stats.summary
 
         ScrollView {
+            if Platform.isMac {
+                macContent(summary)
+            } else {
             VStack(alignment: .leading, spacing: 0) {
                 AppHeaderView()
                     .padding(.top, AppHeaderView.topInset)
@@ -38,6 +41,7 @@ struct StatsView: View {
             .padding(.horizontal, 20)
             .contentColumn()
             .scrollsToTopOnTabReselect()
+            }
         }
         .ignoresSafeArea(edges: .top)
         .background(Theme.background.ignoresSafeArea())
@@ -45,6 +49,99 @@ struct StatsView: View {
         // First visit; later visits refresh from `RootTabView`, which keeps
         // the page alive between them.
         .task { await stats.refreshAll() }
+    }
+
+    // MARK: - Mac
+
+    /// The Mac's Statistiky (Figma 12633:280): open, without cards — today
+    /// beside the week's chart, the numbers between two lines, the
+    /// leaderboard beside the shows, everyone together at the end.
+    private func macContent(_ summary: ListeningStatsSummary) -> some View {
+        VStack(alignment: .leading, spacing: 44) {
+            MacPageTitle(title: L10n.statsTitle, subtitle: L10n.statsSubtitle)
+
+            if statsEnabled {
+                HStack(alignment: .bottom, spacing: 64) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            Text(L10n.today)
+                                .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                                .foregroundStyle(Theme.textPrimary)
+                            if stats.isMeasuring {
+                                HStack(spacing: 6) {
+                                    ListeningDot()
+                                    MacKicker(text: L10n.statsLiveBadge, color: Theme.liveRed)
+                                }
+                            }
+                        }
+                        DurationText(seconds: summary.todaySeconds, numberSize: 64, unitSize: 24, lineHeight: 72)
+                        Text(L10n.statsWeekTotal(StatsFormat.duration(seconds: summary.weekSeconds)))
+                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .foregroundStyle(Theme.mutedText)
+                    }
+                    .frame(minWidth: 260, alignment: .leading)
+
+                    MacWeekChart(bars: summary.bars, height: 190)
+                }
+                .animation(Motion.smoothOut(Motion.medium), value: stats.isMeasuring)
+
+                StatStrip(items: stripItems(summary) + [
+                    .init(value: "\(summary.shows.count)", label: L10n.macShowsHeard),
+                ])
+
+                lastWeekCard(summary)
+
+                HStack(alignment: .top, spacing: 56) {
+                    leaderboard(summary)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(L10n.statsShowsTitle)
+                            .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                            .foregroundStyle(Theme.textPrimary)
+                        if let top = summary.shows.first {
+                            ForEach(Array(summary.shows.prefix(8).enumerated()), id: \.element.id) { index, share in
+                                HStack(alignment: .center, spacing: 12) {
+                                    Text("\(index + 1)")
+                                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline).monospacedDigit())
+                                        .foregroundStyle(index == 0 ? Theme.liveRed : Theme.lavender)
+                                        .frame(width: 18, alignment: .trailing)
+                                    ShowBarRow(
+                                        share: share,
+                                        fraction: Double(share.seconds) / Double(max(top.seconds, 1)),
+                                        isLeader: share.id == top.id
+                                    )
+                                }
+                            }
+                        } else {
+                            StatsBodyText(L10n.statsEmptyShows)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
+
+                if stats.communityUnlocked {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Rectangle().fill(Theme.hairline(0.08)).frame(height: 1)
+                            .padding(.bottom, 24)
+                        Text(L10n.statsCommunityTitle)
+                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .foregroundStyle(Theme.mutedText)
+                        DurationText(seconds: summary.communitySeconds, numberSize: 36, unitSize: 18, lineHeight: 44)
+                        StatsBodyText(L10n.statsCommunityDescription)
+                            .frame(maxWidth: 560, alignment: .leading)
+                    }
+                }
+            } else {
+                disabledCard
+                    .frame(maxWidth: 560)
+            }
+
+            explanation
+                .frame(maxWidth: 640, alignment: .leading)
+        }
+        .padding(.top, 56)
+        .padding(.bottom, 48)
+        .macPageColumn()
     }
 
     // MARK: - Overview

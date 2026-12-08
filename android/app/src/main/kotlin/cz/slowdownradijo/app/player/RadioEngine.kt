@@ -109,11 +109,26 @@ class RadioEngine(
     }
 
     fun play(trigger: PlayTrigger = PlayTrigger.USER) {
+        // Coming back after an interruption while another device of the
+        // account took over in the meantime: stay quiet.
+        if (trigger == PlayTrigger.RESUME && isPlayingElsewhere()) {
+            lastStopReason = StopReason.OTHER_DEVICE
+            return
+        }
         lastPlayTrigger = trigger
         cancelReconnect()
         reconnectAttempt = 0
+        onPlayRequested(trigger)
         startPlayback()
     }
+
+    /** Every start asked for, not the reconnects: [ListeningDevices] tells the account's other devices. */
+    var onPlayRequested: (PlayTrigger) -> Unit = {}
+    /** Set by [ListeningDevices]. */
+    var isPlayingElsewhere: () -> Boolean = { false }
+    /** Playing, or held by a short interruption that ExoPlayer ends by itself. */
+    val wantsToPlay: Boolean
+        get() = _state.value == PlaybackState.Playing || _state.value == PlaybackState.Connecting || player.playWhenReady
 
     fun pause(reason: StopReason = StopReason.USER) {
         lastStopReason = reason

@@ -13,6 +13,8 @@ struct ShowDetailView: View {
     /// Shown as the root of its sheet (a close button) or pushed from a
     /// host's profile (a back button).
     var isRoot = true
+    /// The Mac's Program page shows it beside the list, with nothing to close.
+    var showsTopBar = true
 
     @ObservedObject private var loc = LocalizationManager.shared
     @Environment(\.dismiss) private var dismiss
@@ -22,7 +24,9 @@ struct ShowDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                topBar
+                if showsTopBar {
+                    topBar
+                }
                 header
 
                 if let about = info.about(for: show) {

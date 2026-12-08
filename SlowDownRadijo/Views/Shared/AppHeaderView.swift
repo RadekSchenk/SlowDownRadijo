@@ -22,6 +22,16 @@ struct AppHeaderView: View {
     @State private var isShowingHub = false
 
     var body: some View {
+        // The Mac has a sidebar and a menu bar instead (docs/mac.md): only
+        // the room above the page's title stays.
+        if Platform.isMac {
+            Color.clear.frame(height: 32)
+        } else {
+            header
+        }
+    }
+
+    private var header: some View {
         HStack(spacing: Theme.Spacing.sm) {
             menuButton
             Spacer(minLength: 0)
@@ -39,6 +49,7 @@ struct AppHeaderView: View {
         .sheet(isPresented: $isShowingHub) {
             HubView()
                 .appTextSizeLimit()
+                .macLargeSheet()
         }
     }
 

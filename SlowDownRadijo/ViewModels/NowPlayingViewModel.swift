@@ -79,6 +79,9 @@ final class NowPlayingViewModel: ObservableObject {
             scheduleStore?.currentShow()?.id
         }
 
+        // "Hraje na tvém Macu": the account's other devices (1.6).
+        ListeningDevicesService.shared.start(player: player)
+
         player.$state
             .receive(on: DispatchQueue.main)
             .sink { [weak self] state in

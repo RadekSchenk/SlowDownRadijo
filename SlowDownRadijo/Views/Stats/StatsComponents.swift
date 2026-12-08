@@ -9,6 +9,8 @@ struct DurationText: View {
     let numberSize: CGFloat
     let unitSize: CGFloat
     let lineHeight: CGFloat
+    /// "42 m" rather than "0 h 42 m" (the Mac's Živě page).
+    var hidesZeroHours = false
 
     var body: some View {
         let parts = StatsFormat.daysHoursAndMinutes(seconds: seconds)
@@ -25,8 +27,10 @@ struct DurationText: View {
                     number(StatsFormat.number(parts.days))
                     unit("d").padding(.trailing, gap)
                 }
-                number("\(parts.hours)")
-                unit("h").padding(.horizontal, gap)
+                if !(hidesZeroHours && parts.days == 0 && parts.hours == 0) {
+                    number("\(parts.hours)")
+                    unit("h").padding(.horizontal, gap)
+                }
                 number("\(parts.minutes)")
                 unit("m").padding(.leading, gap)
             }
