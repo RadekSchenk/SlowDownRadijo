@@ -84,14 +84,12 @@ struct ShowRemindersView: View {
             Image(systemName: "bell.slash")
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Theme.liveRed)
-            Text(L10n.notificationsBlockedToast)
+            Text(notificationsBlockedMessage)
                 .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
+                openNotificationSettings()
             } label: {
                 Text(L10n.openSettingsAction)
                     .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))

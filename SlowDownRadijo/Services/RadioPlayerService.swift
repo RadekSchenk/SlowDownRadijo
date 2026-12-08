@@ -80,11 +80,21 @@ final class RadioPlayerService: NSObject, ObservableObject {
     /// `PlaybackAnalytics` when the state changes.
     enum PlayTrigger: String {
         case user, autoplay, lockScreen = "lock_screen", notification, resume, preview, carPlay = "carplay", alarm
+        /// "Pustit tady" while another device of the account plays.
+        case handoff
     }
 
     enum StopReason: String {
         case user, sleepTimer = "sleep_timer", interruption, headphones, voiceMessage = "voice_message", preview
+        /// Another device of the same account started the radio.
+        case otherDevice = "other_device"
     }
+
+    /// Every start asked for (`play(trigger:)`), not the reconnects:
+    /// `ListeningDevicesService` tells the account's other devices.
+    let playRequests = PassthroughSubject<PlayTrigger, Never>()
+    /// Set by `ListeningDevicesService`.
+    var isPlayingElsewhere: () -> Bool = { false }
 
     private(set) var lastPlayTrigger: PlayTrigger = .user
     private(set) var lastStopReason: StopReason = .user
@@ -196,10 +206,18 @@ final class RadioPlayerService: NSObject, ObservableObject {
     }
 
     func play(trigger: PlayTrigger = .user) {
+        // Coming back after a phone call while another device of the
+        // account took over in the meantime: stay quiet.
+        if trigger == .resume, isPlayingElsewhere() {
+            lastStopReason = .otherDevice
+            wasPlayingBeforeInterruption = false
+            return
+        }
         lastPlayTrigger = trigger
         wasPlayingBeforeInterruption = false
         cancelReconnect()
         reconnectAttempt = 0
+        playRequests.send(trigger)
         startPlayback()
     }
 

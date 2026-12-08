@@ -180,10 +180,12 @@ class MainActivity : ComponentActivity() {
         controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
         app.reminders.reschedule()
         app.chat.resume()
+        app.listeningDevices.setForeground(true)
     }
 
     override fun onStop() {
         app.chat.pause()
+        app.listeningDevices.setForeground(false)
         app.tracker.onBackground()
         app.analytics.onBackground()
         controller?.let(MediaController::releaseFuture)
@@ -345,10 +347,13 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     var showingAlarm by rememberSaveable { mutableStateOf(false) }
     /** The show whose page is open (1.5): from the programme or the show on air. */
     var openedShow by remember { mutableStateOf<cz.slowdownradijo.app.data.Show?>(null) }
+    val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
-        HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings),
+        HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
+            playingElsewhere = playingElsewhere?.kind),
         HomeActions(
             togglePlay = { app.radio.togglePlayPause() },
+            listenHere = { app.radio.play(PlayTrigger.HANDOFF) },
             openSleepTimer = { showingSleepTimer = true },
             openAlarm = { showingAlarm = true },
             openSong = { track ->

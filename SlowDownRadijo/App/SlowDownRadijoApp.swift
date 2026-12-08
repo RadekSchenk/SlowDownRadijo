@@ -36,7 +36,11 @@ struct SlowDownRadijoApp: App {
 /// it out as soon as the tab interface has drawn its first frame. The tab
 /// view is mounted from the start, so its services warm up underneath.
 private struct AppRootView: View {
-    @State private var showSplash = true
+    /// Once per launch: on the Mac, closing the window keeps the app (and
+    /// the radio) running, and opening it again from the Dock must not
+    /// cover a playing radio with the launch picture.
+    @MainActor private static var splashShown = false
+    @State private var showSplash = !AppRootView.splashShown
     /// Every launch in the winter season (`WinterSeason.takeSplash`).
     @State private var winterSplash = WinterSeason.takeSplash()
     private let christmas = WinterSeason.isChristmasNow()
@@ -65,6 +69,8 @@ private struct AppRootView: View {
         .preferredColorScheme(.dark)
         .appTextSizeLimit()
         .task {
+            guard showSplash else { return }
+            Self.splashShown = true
             let hold = !winterSplash ? Self.hold : christmas ? Self.christmasHold : Self.winterHold
             try? await Task.sleep(for: hold)
             withAnimation(.easeOut(duration: winterSplash ? 0.35 : 0.2)) {

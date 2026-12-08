@@ -94,6 +94,64 @@ enum L10n {
         }
     }
 
+    // MARK: Hraje na jiném zařízení (1.6)
+
+    static var listeningOnIPhone: String {
+        switch lang {
+        case .cs: return "Hraje na tvém iPhonu"
+        case .en: return "Playing on your iPhone"
+        }
+    }
+
+    static var listeningOnIPad: String {
+        switch lang {
+        case .cs: return "Hraje na tvém iPadu"
+        case .en: return "Playing on your iPad"
+        }
+    }
+
+    static var listeningOnMac: String {
+        switch lang {
+        case .cs: return "Hraje na tvém Macu"
+        case .en: return "Playing on your Mac"
+        }
+    }
+
+    static var listeningOnAndroidPhone: String {
+        switch lang {
+        case .cs: return "Hraje na tvém telefonu"
+        case .en: return "Playing on your phone"
+        }
+    }
+
+    static var listeningOnAndroidTablet: String {
+        switch lang {
+        case .cs: return "Hraje na tvém tabletu"
+        case .en: return "Playing on your tablet"
+        }
+    }
+
+    static var listeningOnOtherDevice: String {
+        switch lang {
+        case .cs: return "Hraje na jiném zařízení"
+        case .en: return "Playing on another device"
+        }
+    }
+
+    static var listenHere: String {
+        switch lang {
+        case .cs: return "Pustit tady"
+        case .en: return "Play here"
+        }
+    }
+
+    static var listenHereHint: String {
+        switch lang {
+        case .cs: return "Rádio se přesune sem, na druhém zařízení ztichne"
+        case .en: return "The radio moves here and stops on the other device"
+        }
+    }
+
     /// VoiceOver labels for the play/pause button.
     static var playRadio: String {
         switch lang {
@@ -365,6 +423,13 @@ enum L10n {
         switch lang {
         case .cs: return "Notifikace má appka v nastavení iOS vypnuté."
         case .en: return "Notifications are turned off for the app in iOS settings."
+        }
+    }
+
+    static var notificationsBlockedToastMac: String {
+        switch lang {
+        case .cs: return "Notifikace má appka v Nastavení systému vypnuté."
+        case .en: return "Notifications are turned off for the app in System Settings."
         }
     }
 

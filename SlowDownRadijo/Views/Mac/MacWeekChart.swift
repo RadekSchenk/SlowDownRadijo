@@ -1,11 +1,16 @@
 import SwiftUI
 
-/// The last seven days as bars (Figma "Mac/Graf týdne", 12637:542): plain
-/// muted bars with rounded tops, today in red, a value only over the best
-/// day and today, a dashed line at the week's daily average.
+/// The last seven days as bars on a hairline baseline: listened days in a
+/// violet gradient that fades towards the baseline, today in red, the value
+/// over the best day and today. The full version (Statistiky) adds a quiet
+/// line at the week's daily average; the compact one (Živě) leaves it out.
 struct MacWeekChart: View {
     let bars: [ListeningStatsSummary.DayBar]
-    var height: CGFloat = 170
+    /// nil: as tall as the parent allows.
+    var height: CGFloat? = 170
+    var compact = false
+
+    private var barWidth: CGFloat { compact ? 22 : 28 }
 
     private var average: Double {
         guard !bars.isEmpty else { return 0 }
@@ -13,34 +18,43 @@ struct MacWeekChart: View {
     }
 
     private var maxSeconds: Double {
-        // Headroom over the tallest bar for its value label.
-        max(Double(bars.map(\.seconds).max() ?? 0), average, 3600) * 1.18
+        max(Double(bars.map(\.seconds).max() ?? 0), average, 3600)
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             GeometryReader { proxy in
-                let plotHeight = proxy.size.height
+                let labelSpace: CGFloat = 20
+                let plotHeight = max(0, proxy.size.height - labelSpace)
                 ZStack(alignment: .bottomLeading) {
-                    HStack(alignment: .bottom, spacing: 14) {
+                    Rectangle()
+                        .fill(Theme.hairline(0.1))
+                        .frame(height: 1)
+                    HStack(alignment: .bottom, spacing: 0) {
                         ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                             column(bar, isToday: index == bars.count - 1, plotHeight: plotHeight)
                         }
                     }
 
-                    if average >= 60 {
-                        averageLine(y: plotHeight * (1 - average / maxSeconds), width: proxy.size.width)
+                    if !compact, average >= 60 {
+                        averageLine(
+                            y: labelSpace + plotHeight * (1 - average / maxSeconds),
+                            width: proxy.size.width
+                        )
                     }
                 }
             }
             .frame(height: height)
+            .frame(maxHeight: height == nil ? .infinity : nil)
 
-            HStack(spacing: 14) {
+            HStack(spacing: 0) {
                 ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                     let isToday = index == bars.count - 1
                     Text(isToday ? L10n.today : bar.label)
-                        .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption))
+                        .font(Theme.Typography.Manrope.bold(size: compact ? 10 : 11, relativeTo: .caption))
                         .foregroundStyle(isToday ? Theme.textPrimary : Theme.lavender)
+                        .lineLimit(1)
+                        .fixedSize()
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -50,21 +64,38 @@ struct MacWeekChart: View {
     }
 
     private func column(_ bar: ListeningStatsSummary.DayBar, isToday: Bool, plotHeight: CGFloat) -> some View {
-        let barHeight = bar.seconds > 0 ? max(6, plotHeight * Double(bar.seconds) / maxSeconds) : 3
+        let filled = bar.seconds > 0
+            ? max(barWidth, plotHeight * Double(bar.seconds) / maxSeconds)
+            : 0
+        // Compact sits under the day's own number, so only the best day says its value.
+        let showsValue = (bar.isPeak || (isToday && !compact)) && bar.seconds >= 60
         return VStack(spacing: 6) {
             Spacer(minLength: 0)
-            if (bar.isPeak || isToday), bar.seconds >= 60 {
+            if showsValue {
                 Text(StatsFormat.compactDuration(seconds: bar.seconds))
                     .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption).monospacedDigit())
-                    .foregroundStyle(isToday ? Theme.textPrimary : Theme.mutedText)
+                    .foregroundStyle(isToday ? Theme.textPrimary : Theme.lavender)
                     .lineLimit(1)
                     .fixedSize()
             }
-            UnevenRoundedRectangle(topLeadingRadius: 6, topTrailingRadius: 6, style: .continuous)
-                .fill(isToday ? Theme.liveRed : (bar.seconds > 0 ? Theme.statsBarMuted : Theme.hairline(0.08)))
-                .frame(height: barHeight)
+            UnevenRoundedRectangle(topLeadingRadius: 8, topTrailingRadius: 8, style: .continuous)
+                .fill(fill(isToday: isToday))
+                .frame(height: max(filled, 2))
+                .opacity(filled > 0 ? 1 : 0.0)
+                .shadow(color: isToday ? Theme.liveRed.opacity(0.35) : .clear, radius: 10, y: 0)
+            .frame(width: barWidth)
         }
         .frame(maxWidth: .infinity)
+        .help(StatsFormat.duration(seconds: bar.seconds))
+    }
+
+    private func fill(isToday: Bool) -> LinearGradient {
+        let top = isToday ? Theme.liveRed : Theme.purpleAccent
+        return LinearGradient(
+            colors: [top.opacity(isToday ? 1 : 0.75), top.opacity(isToday ? 0.6 : 0.14)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 
     private func averageLine(y: CGFloat, width: CGFloat) -> some View {
@@ -73,15 +104,15 @@ struct MacWeekChart: View {
                 path.move(to: CGPoint(x: 0, y: y))
                 path.addLine(to: CGPoint(x: width, y: y))
             }
-            .stroke(Theme.hairline(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            .stroke(Theme.hairline(0.18), style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
 
             Text(L10n.macAverage(StatsFormat.compactDuration(seconds: Int(average))))
                 .font(Theme.Typography.Manrope.semibold(size: 10, relativeTo: .caption2))
                 .foregroundStyle(Theme.lavender)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 7)
                 .padding(.vertical, 2)
-                .background(Theme.background.opacity(0.85), in: Capsule())
-                .offset(y: y - 20)
+                .background(Theme.background.opacity(0.9), in: Capsule())
+                .offset(y: y - 9)
         }
         .frame(width: width, alignment: .topTrailing)
         .allowsHitTesting(false)

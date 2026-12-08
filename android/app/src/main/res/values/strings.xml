@@ -14,6 +14,14 @@
     <string name="hostedByKicker">Moderuje</string>
     <string name="nowPlayingHeading">Právě hraje</string>
     <string name="connecting">Připojování…</string>
+    <string name="listeningOnIPhone">Hraje na tvém iPhonu</string>
+    <string name="listeningOnIPad">Hraje na tvém iPadu</string>
+    <string name="listeningOnMac">Hraje na tvém Macu</string>
+    <string name="listeningOnAndroidPhone">Hraje na tvém telefonu</string>
+    <string name="listeningOnAndroidTablet">Hraje na tvém tabletu</string>
+    <string name="listeningOnOtherDevice">Hraje na jiném zařízení</string>
+    <string name="listenHere">Pustit tady</string>
+    <string name="listenHereHint">Rádio se přesune sem, na druhém zařízení ztichne</string>
     <string name="playRadio">Pustit rádio</string>
     <string name="pauseRadio">Pozastavit rádio</string>
     <string name="coHralo">Co hrálo</string>
@@ -45,6 +53,7 @@
     <string name="nextAiring">%1$s v %2$s</string>
     <string name="reminderOffToast">Upozornění na %1$s vypnuto.</string>
     <string name="notificationsBlockedToast">Notifikace má appka v nastavení Androidu vypnuté.</string>
+    <string name="notificationsBlockedToastMac">Notifikace má appka v Nastavení systému vypnuté.</string>
     <string name="openSettingsAction">Nastavení</string>
     <string name="reminderBellLabel">Upozornit na začátek pořadu %1$s</string>
     <string name="showRemindersTitle">Upozornění na pořady</string>

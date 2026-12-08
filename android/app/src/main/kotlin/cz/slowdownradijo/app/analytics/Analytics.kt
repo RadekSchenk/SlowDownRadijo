@@ -81,6 +81,10 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
         "chat_reaction", mapOf("emoji" to emoji, "added" to added, "source" to source, "account" to account),
     )
     /** A show's page or a host's profile opened (1.5). */
+    /** The radio moved to this device while another one of the account played (`playback_handoff`, as iOS). */
+    class PlaybackHandoff(from: String, to: String, source: String) : AnalyticsEvent(
+        "playback_handoff", mapOf("from" to from, "to" to to, "source" to source),
+    )
     class ShowOpened(showId: String) : AnalyticsEvent("show_opened", mapOf("show_id" to showId))
     class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */

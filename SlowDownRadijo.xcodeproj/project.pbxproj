@@ -142,8 +142,10 @@
 		AD685EFBA1AE1089741C29ED /* WinterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80BD275715C523AE7D6C1EF /* WinterViews.swift */; };
 		B28609B8CE2E55A43DEEEDCA /* ShowProgressTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53135256E63DFF2CCD332E69 /* ShowProgressTrack.swift */; };
 		B3F69BBE9836D0289DEC62E1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9F45C020F0FA2C48F203684 /* SettingsView.swift */; };
+		B539C4E802225CAF30BDAE29 /* ListeningDevicesService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 869925E6F1E8C6F197FD12FE /* ListeningDevicesService.swift */; };
 		B678ECA3653A4478E049DC2F /* FavoriteTrackStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 264DEDF38592C9B0B92B86D3 /* FavoriteTrackStore.swift */; };
 		B6BBD02BB4C58439E895C33F /* VoiceMessageRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BADD47AE92FCB3825D65C65 /* VoiceMessageRecorder.swift */; };
+		B6CDAA62893E05EA4BA2322C /* PlayingElsewhereView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4E02709FFA44BCC5F0081D2 /* PlayingElsewhereView.swift */; };
 		BA3E42141EB6AE1D3E3E8669 /* MacWeekChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEFE9C9793C02C4C6CF28BE /* MacWeekChart.swift */; };
 		BAC9D8BE3798644D0B84C000 /* AccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607E06C3E43795B53401DDE9 /* AccountService.swift */; };
 		BDD8F99666898B8759F3FA06 /* ChatComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FCD6316895C7E3EC10F3CA2 /* ChatComponents.swift */; };
@@ -321,6 +323,7 @@
 		7FC1874F9D061ECC0C1B095E /* SafariView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariView.swift; sourceTree = "<group>"; };
 		8337C0918BE4F82E41E323DD /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoritesView.swift; sourceTree = "<group>"; };
 		8508F8559E95A9D1D0DF7F13 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		869925E6F1E8C6F197FD12FE /* ListeningDevicesService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningDevicesService.swift; sourceTree = "<group>"; };
 		878FB81C2F488B32161708F1 /* SlowDownRadijoWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlowDownRadijoWidgetBundle.swift; sourceTree = "<group>"; };
 		8944F984D451CAEBE8E36B6C /* ShowReminderStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowReminderStore.swift; sourceTree = "<group>"; };
 		8B4B83B7A5C2FD80261B977E /* PlayHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayHistoryStore.swift; sourceTree = "<group>"; };
@@ -354,6 +357,7 @@
 		B0CF8B58E2E17FED3960B7AB /* ShowProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowProgressBar.swift; sourceTree = "<group>"; };
 		B2626512D1832DB7AD1AC73D /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		B26E607347B3911B648DB65E /* Manrope-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Medium.ttf"; sourceTree = "<group>"; };
+		B4E02709FFA44BCC5F0081D2 /* PlayingElsewhereView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayingElsewhereView.swift; sourceTree = "<group>"; };
 		B4F8F9F79C08E14505F9BAF7 /* FavoriteTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteTrack.swift; sourceTree = "<group>"; };
 		B5DC82166EB2B538C0565A55 /* NewsPost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsPost.swift; sourceTree = "<group>"; };
 		B62D6F6E76D0AB06D618F287 /* HomePromptCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomePromptCard.swift; sourceTree = "<group>"; };
@@ -451,6 +455,7 @@
 				5976046FB7D0A7BCE7F3C533 /* OnAirBadge.swift */,
 				EF77DBC6399371C00824047B /* OutputPickerButton.swift */,
 				EA30370E85EA8E17C80F01B5 /* PlayButton.swift */,
+				B4E02709FFA44BCC5F0081D2 /* PlayingElsewhereView.swift */,
 				AC35EB77503BC8DFFFD4E32E /* RadioAlarmViews.swift */,
 				76A74413EEB07E86A610A9BC /* ShowDividerRow.swift */,
 				B0CF8B58E2E17FED3960B7AB /* ShowProgressBar.swift */,
@@ -724,6 +729,7 @@
 				9A15488474E47653BF13E3BF /* ICYMetadataService.swift */,
 				779AB7DBCEFF12992574B221 /* ITunesArtworkService.swift */,
 				A4AF4F99AF9B78C5C8DB251E /* L10n.swift */,
+				869925E6F1E8C6F197FD12FE /* ListeningDevicesService.swift */,
 				E5FF8C9E35C7D05E19886C30 /* LocalizationManager.swift */,
 				9CBD0E0AF540E7AFE6527FC4 /* NewsContentParser.swift */,
 				66F758606524470018FDFB0B /* NewsNotificationManager.swift */,
@@ -1057,6 +1063,7 @@
 				92F90E0A2E75446181E382F9 /* L10n.swift in Sources */,
 				515B6862BB286FE55B04703B /* ListRow.swift in Sources */,
 				04EDD40C9CC79A27D68AF724 /* ListenView.swift in Sources */,
+				B539C4E802225CAF30BDAE29 /* ListeningDevicesService.swift in Sources */,
 				62E7E0D5E8E31DDBD94EF61C /* ListeningStats.swift in Sources */,
 				1B6AB09B170600FC5D533DE8 /* ListeningStatsStore.swift in Sources */,
 				E18C68702B4A9BBFF417B773 /* ListeningTracker.swift in Sources */,
@@ -1089,6 +1096,7 @@
 				1E54C534DF958CE607942485 /* PlayHistoryStore.swift in Sources */,
 				62C2315EEDE904C3B404C6EC /* PlaybackAnalytics.swift in Sources */,
 				85D80B55B123E532B5BA0A0E /* PlayedTrackRecord.swift in Sources */,
+				B6CDAA62893E05EA4BA2322C /* PlayingElsewhereView.swift in Sources */,
 				40B16DC8B2498EFC72DCD0C7 /* PreviewPlayerService.swift in Sources */,
 				EB2C8DEC38B5A603EA3B6C02 /* ProfileComponents.swift in Sources */,
 				F9FE1C689A80E18D46EEA0F7 /* ProfileView.swift in Sources */,
@@ -1245,7 +1253,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = cz.slowdownradijo.app.Widget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1347,7 +1355,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = cz.slowdownradijo.app;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = YES;
@@ -1374,7 +1382,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = cz.slowdownradijo.app;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = YES;
@@ -1460,7 +1468,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.5;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = cz.slowdownradijo.app.Widget;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;

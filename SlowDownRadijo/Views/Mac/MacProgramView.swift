@@ -11,6 +11,13 @@ struct MacProgramView: View {
     @ObservedObject private var loc = LocalizationManager.shared
     /// Days from today: 0 today … 6.
     @State private var dayOffset = 0
+    /// The page's width. Beside the wide chat a narrow page shows the list
+    /// or the chosen show, one at a time ("‹ Program" goes back).
+    @State private var pageWidth: CGFloat = 1000
+    @State private var showsNarrowDetail = false
+    /// The first selection is the page's own default, not a show opened.
+    @State private var selectingDefault = false
+    private var isNarrow: Bool { pageWidth < 760 }
 
     private var calendar: Calendar { ScheduleStore.stationCalendar }
 
@@ -23,29 +30,57 @@ struct MacProgramView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: 20) {
-                MacPageTitle(title: L10n.tabProgram)
-                dayPicker
-                list
+        Group {
+            if isNarrow {
+                if showsNarrowDetail, selection != nil {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button {
+                            showsNarrowDetail = false
+                        } label: {
+                            Label(L10n.tabProgram, systemImage: "chevron.left")
+                                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .headline))
+                                .foregroundStyle(Theme.mutedText)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(MacHoverStyle())
+                        .keyboardShortcut(.cancelAction)
+                        .padding(.top, 40)
+                        .padding(.leading, 32)
+                        detail
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                } else {
+                    listColumn
+                        .frame(maxWidth: 560, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                HStack(alignment: .top, spacing: 0) {
+                    listColumn
+                        // Narrows with the window before the detail does.
+                        .frame(minWidth: 360, idealWidth: 480, maxWidth: 480)
+
+                    Rectangle()
+                        .fill(Theme.hairline(0.08))
+                        .frame(width: 1)
+
+                    detail
+                        .frame(minWidth: 260, maxWidth: .infinity, maxHeight: .infinity)
+                        .layoutPriority(1)
+                }
             }
-            .padding(.top, 56)
-            .padding(.leading, 40)
-            .padding(.trailing, 24)
-            // Narrows with the window before the detail does.
-            .frame(minWidth: 400, idealWidth: 480, maxWidth: 480)
-
-            Rectangle()
-                .fill(Theme.hairline(0.08))
-                .frame(width: 1)
-
-            detail
-                .frame(minWidth: 260, maxWidth: .infinity, maxHeight: .infinity)
-                .layoutPriority(1)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .background(Theme.background)
         .onAppear(perform: selectDefault)
         .onChange(of: selection) { _, show in
+            // A show opened from Živě or the sidebar shows its page.
+            if selectingDefault {
+                selectingDefault = false
+            } else if show != nil {
+                showsNarrowDetail = true
+            }
             // Opened from elsewhere: the show's next day in the list.
             guard let show, !shows(for: dayOffset).contains(show) else { return }
             if let offset = (0..<7).first(where: { shows(for: $0).contains(show) }) {
@@ -54,8 +89,20 @@ struct MacProgramView: View {
         }
     }
 
+    private var listColumn: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            MacPageTitle(title: L10n.tabProgram)
+            dayPicker
+            list
+        }
+        .padding(.top, 56)
+        .padding(.leading, 32)
+        .padding(.trailing, 20)
+    }
+
     private func selectDefault() {
         if selection == nil {
+            selectingDefault = true
             selection = nowPlaying.currentShow ?? shows(for: 0).first
         }
     }
@@ -79,7 +126,7 @@ struct MacProgramView: View {
                             .opacity(0.75)
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
-                    .frame(minWidth: 44, maxWidth: 52, minHeight: 46, maxHeight: 46)
+                    .frame(minWidth: 40, maxWidth: 52, minHeight: 46, maxHeight: 46)
                     .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .contentShape(Rectangle())
                 }
@@ -118,6 +165,7 @@ struct MacProgramView: View {
         return HStack(spacing: 14) {
             Button {
                 selection = show
+                showsNarrowDetail = true
             } label: {
                 HStack(spacing: 14) {
                     Text(show.start)

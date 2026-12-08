@@ -131,6 +131,17 @@ struct MacCommands: Commands {
 extension View {
     /// A Mac page's content: up to 1100pt wide, centred, with the window's
     /// margins (`MacShell`).
+    /// macOS 26 shades a scroll view's top under the window's buttons;
+    /// the Mac pages have no toolbar there, so it reads as a stray band.
+    @ViewBuilder
+    func macHidesTopScrollEdge() -> some View {
+        if #available(iOS 26.0, macCatalyst 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            self
+        }
+    }
+
     func macPageColumn() -> some View {
         frame(maxWidth: 1100, alignment: .leading)
             .padding(.horizontal, 48)
@@ -181,8 +192,11 @@ extension EnvironmentValues {
 
 #if targetEnvironment(macCatalyst)
 private struct MacWindowConfigurator: UIViewRepresentable {
-    /// The sidebar (240), a page and the chat (340) side by side.
+    /// The sidebar (240), a page and the chat (400+) side by side.
     static let minimumSize = CGSize(width: 1280, height: 760)
+    /// What a window opened at the minimum grows to: most of the screen,
+    /// up to this.
+    static let preferredSize = CGSize(width: 1600, height: 1000)
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
@@ -199,6 +213,23 @@ private struct MacWindowConfigurator: UIViewRepresentable {
             titlebar.toolbar = nil
         }
         scene.sizeRestrictions?.minimumSize = Self.minimumSize
+        growIfSmall(scene)
+    }
+
+    /// The system opens a new window at the minimum size, which feels
+    /// cramped: it opens at about 85 % of the screen instead, centred. A
+    /// window the listener sized themselves keeps its size.
+    private func growIfSmall(_ scene: UIWindowScene) {
+        let frame = scene.effectiveGeometry.systemFrame
+        guard frame.width <= Self.minimumSize.width + 8,
+              frame.height <= Self.minimumSize.height + 16 else { return }
+        let screen = scene.screen.bounds
+        let size = CGSize(
+            width: max(Self.minimumSize.width, min(Self.preferredSize.width, (screen.width * 0.85).rounded())),
+            height: max(Self.minimumSize.height, min(Self.preferredSize.height, (screen.height * 0.85).rounded()))
+        )
+        let origin = CGPoint(x: ((screen.width - size.width) / 2).rounded(), y: ((screen.height - size.height) / 2).rounded())
+        scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: origin, size: size)))
     }
 }
 #endif

@@ -1,5 +1,14 @@
 package cz.slowdownradijo.app.home
 
+import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.TabletMac
+import androidx.compose.material.icons.rounded.LaptopMac
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.pager.HorizontalPager
@@ -82,6 +91,8 @@ data class HomeUi(
     val winter: Boolean = false,
     /** "Budík s rádiem", for the line under the sleep timer. */
     val alarm: cz.slowdownradijo.app.alarm.RadioAlarmSettings = cz.slowdownradijo.app.alarm.RadioAlarmSettings(),
+    /** Another device of the account that plays (its kind: iphone, mac…), 1.6. */
+    val playingElsewhere: String? = null,
 )
 
 class HomeActions(
@@ -93,6 +104,8 @@ class HomeActions(
     val openAlarm: () -> Unit = {},
     /** The show on air's page (1.5). */
     val openShow: (cz.slowdownradijo.app.data.Show) -> Unit = {},
+    /** "Pustit tady" (1.6). */
+    val listenHere: () -> Unit = {},
 )
 
 /**
@@ -187,7 +200,66 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                 }
             }
             StatusLabel(ui.playback)
+
+            // Another of the listener's devices plays (1.6).
+            val elsewhere = ui.playingElsewhere.takeIf { ui.playback != PlaybackState.Playing && ui.playback != PlaybackState.Connecting }
+            AnimatedVisibility(
+                visible = elsewhere != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                var shown by remember { mutableStateOf(elsewhere) }
+                if (elsewhere != null) shown = elsewhere
+                shown?.let { PlayingElsewhere(it, actions.listenHere) }
+            }
         }
+    }
+}
+
+/**
+ * "Hraje na tvém Macu · Pustit tady" (`PlayingElsewhereView.swift`): another
+ * device of the account plays, this one doesn't.
+ */
+@Composable
+private fun PlayingElsewhere(kind: String, onListenHere: () -> Unit) {
+    val label = stringResource(
+        when (kind) {
+            "iphone" -> R.string.listeningOnIPhone
+            "ipad" -> R.string.listeningOnIPad
+            "mac" -> R.string.listeningOnMac
+            "android_phone" -> R.string.listeningOnAndroidPhone
+            "android_tablet" -> R.string.listeningOnAndroidTablet
+            else -> R.string.listeningOnOtherDevice
+        },
+    )
+    val icon = when (kind) {
+        "mac" -> Icons.Rounded.LaptopMac
+        "ipad", "android_tablet" -> Icons.Rounded.TabletMac
+        else -> Icons.Rounded.Smartphone
+    }
+    val hint = stringResource(R.string.listenHereHint)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(CircleShape)
+            .background(Theme.hairline(0.08f))
+            .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        androidx.compose.material3.Icon(icon, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
+        Text(label, style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(
+            stringResource(R.string.listenHere),
+            style = Theme.Typography.manrope(12f, FontWeight.ExtraBold),
+            color = androidx.compose.ui.graphics.Color.White,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(Theme.liveRed)
+                .clickable(onClick = onListenHere)
+                .semantics { contentDescription = hint }
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+        )
     }
 }
 
