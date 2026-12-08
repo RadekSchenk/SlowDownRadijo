@@ -723,6 +723,11 @@
     <string name="macYourWeek">Your week</string>
     <string name="macLastSevenDays">in the last 7 days</string>
     <string name="macAmongListeners">among listeners this week</string>
+    <string name="macLastSevenDaysTitle">Last 7 days</string>
+    <string name="macWeekMore">%1$s more than the week before</string>
+    <string name="macWeekLess">%1$s less than the week before</string>
+    <string name="macWeekSame">the same as the week before</string>
+    <string name="macThisWeekRank">rank this week</string>
     <string name="macAverage">average %1$s</string>
     <string name="macShowsHeard">shows you\'ve heard</string>
     <string name="macRemindersTitle">Reminders</string>

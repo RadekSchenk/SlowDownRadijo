@@ -116,62 +116,62 @@ struct SettingsView: View {
         .padding(.bottom, Theme.Spacing.xl)
     }
 
-    /// The Mac (Figma 12639:541): grouped cards in two columns, with the
-    /// language and what the sidebar leaves out (Ostatní).
+    /// The Mac: one column of grouped cards, the way macOS's own settings
+    /// read: a short title and a line under it on the left, the control
+    /// on the right, every row the same rhythm. Then what the sidebar
+    /// leaves out (Ostatní), the socials and the version.
     private var macContent: some View {
         VStack(alignment: .leading, spacing: 36) {
             MacPageTitle(title: L10n.settingsTitle)
 
-            HStack(alignment: .top, spacing: 32) {
-                VStack(alignment: .leading, spacing: 32) {
-                    group(L10n.macSettingsPlayback) {
-                        autoplayRow
+            VStack(alignment: .leading, spacing: 28) {
+                group(L10n.macSettingsPlayback) {
+                    autoplayRow
+                    MacCardDivider()
+                    qualityRow
+                }
+                group(L10n.macSettingsNotifications) {
+                    remindersRow
+                }
+                group(L10n.macSettingsLook) {
+                    macRow(L10n.settingsLanguageTitle) {
+                        LanguageSwitch()
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(Theme.hairline(0.1))
+                            }
+                            .frame(width: 220)
+                    }
+                    if WinterSeason.isWinter() {
                         MacCardDivider()
-                        qualityRow
-                    }
-                    group(L10n.macSettingsNotifications) {
-                        remindersRow
-                    }
-                    group(L10n.macSettingsLook) {
-                        if WinterSeason.isWinter() {
-                            winterRow
-                            MacCardDivider()
-                        }
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(L10n.settingsLanguageTitle)
-                                .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
-                                .foregroundStyle(Theme.textPrimary)
-                            LanguageSwitch()
-                                .frame(maxWidth: 320)
-                        }
-                        .padding(.vertical, 16)
+                        winterRow
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+                group(L10n.macSettingsPrivacy) {
+                    statsRow
+                    MacCardDivider()
+                    analyticsRow
+                    MacCardDivider()
+                    privacyPolicyRow
+                    MacCardDivider()
+                    deleteStatsRow
+                }
+                group(L10n.profileOtherSection) {
+                    pageLink(L10n.hubFeedbackRow) { FeedbackView() }
+                    MacCardDivider()
+                    pageLink(L10n.hubListenRow) { ListenView() }
+                    MacCardDivider()
+                    pageLink(L10n.hubAboutRow) { AboutView() }
+                }
 
-                VStack(alignment: .leading, spacing: 32) {
-                    group(L10n.macSettingsPrivacy) {
-                        statsRow
-                        MacCardDivider()
-                        analyticsRow
-                        MacCardDivider()
-                        deleteStatsRow
-                        MacCardDivider()
-                        privacyPolicyRow
-                    }
-                    group(L10n.profileOtherSection) {
-                        pageLink(L10n.hubFeedbackRow) { FeedbackView() }
-                        MacCardDivider()
-                        pageLink(L10n.hubListenRow) { ListenView() }
-                        MacCardDivider()
-                        pageLink(L10n.hubAboutRow) { AboutView() }
-                    }
+                VStack(alignment: .leading, spacing: 14) {
                     SocialLinksRow()
                     aboutFooter
                     debugLine
                 }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.top, 4)
             }
+            .frame(maxWidth: 680, alignment: .leading)
         }
         .padding(.top, 56)
         .padding(.bottom, 48)
@@ -182,11 +182,73 @@ struct SettingsView: View {
     private func group<Content: View>(_ title: String, @ViewBuilder rows: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             MacKicker(text: title)
+                .padding(.leading, 4)
             VStack(alignment: .leading, spacing: 0) {
                 rows()
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 20)
             .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Theme.hairline(0.05))
+            }
+        }
+    }
+
+    /// One Mac settings row: the title and a quiet line under it, the
+    /// control centred on the right.
+    private func macRow<Trailing: View>(
+        _ title: String,
+        _ subtitle: String? = nil,
+        titleColor: Color = Theme.textPrimary,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        HStack(alignment: .center, spacing: 24) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(titleColor)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption))
+                        .foregroundStyle(Theme.subtleText)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            trailing()
+        }
+        .padding(.vertical, subtitle == nil ? 14 : 13)
+        .frame(minHeight: 50)
+        .contentShape(Rectangle())
+    }
+
+    /// A row in the phone's list or the Mac's card.
+    @ViewBuilder
+    private func row<Trailing: View>(
+        _ title: String,
+        _ subtitle: String? = nil,
+        titleColor: Color = Theme.textPrimary,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        if Platform.isMac {
+            macRow(title, subtitle, titleColor: titleColor, trailing: trailing)
+        } else {
+            ListRow(title: title, subtitle: subtitle, trailing: trailing)
+        }
+    }
+
+    /// The Mac's chevron is smaller and quieter than the phone's.
+    @ViewBuilder
+    private var chevron: some View {
+        if Platform.isMac {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(Theme.lavender)
+        } else {
+            ListRowChevron()
         }
     }
 
@@ -195,8 +257,8 @@ struct SettingsView: View {
             destination()
                 .environment(\.isMacRootPage, false)
         } label: {
-            ListRow(title: title) {
-                ListRowChevron()
+            row(title) {
+                chevron
             }
             .contentShape(Rectangle())
         }
@@ -215,7 +277,7 @@ struct SettingsView: View {
     // MARK: - Rows
 
     private var autoplayRow: some View {
-        ListRow(title: L10n.settingsAutoplayTitle, subtitle: L10n.settingsAutoplayDescription) {
+        row(L10n.settingsAutoplayTitle, L10n.settingsAutoplayDescription) {
             Toggle("", isOn: $autoplayEnabled)
                 .labelsHidden()
                 .tint(Theme.liveRed)
@@ -225,7 +287,7 @@ struct SettingsView: View {
     /// Only while it's winter: out of season the switch would have nothing
     /// to do. The choice stays.
     private var winterRow: some View {
-        ListRow(title: L10n.winterLookTitle, subtitle: L10n.winterLookDescription) {
+        row(L10n.winterLookTitle, L10n.winterLookDescription) {
             Toggle("", isOn: $winterLookEnabled)
                 .labelsHidden()
                 .tint(Theme.liveRed)
@@ -240,10 +302,10 @@ struct SettingsView: View {
                 }
             }
         } label: {
-            ListRow(title: L10n.streamQualityTitle, subtitle: L10n.streamQualityDescription) {
+            row(L10n.streamQualityTitle, L10n.streamQualityDescription) {
                 HStack(spacing: 4) {
                     Text(streamQuality.title)
-                        .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Manrope.semibold(size: Platform.isMac ? 13 : 15, relativeTo: .subheadline))
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.footnote.weight(.semibold))
                 }
@@ -260,11 +322,8 @@ struct SettingsView: View {
             ShowRemindersView()
                 .environment(\.isMacRootPage, false)
         } label: {
-            ListRow(
-                title: L10n.showRemindersTitle,
-                subtitle: L10n.showRemindersSummary(count: reminders.followedIDs.count)
-            ) {
-                ListRowChevron()
+            row(L10n.showRemindersTitle, L10n.showRemindersSummary(count: reminders.followedIDs.count)) {
+                chevron
             }
             .contentShape(Rectangle())
         }
@@ -272,7 +331,7 @@ struct SettingsView: View {
     }
 
     private var statsRow: some View {
-        ListRow(title: L10n.settingsStatsTitle, subtitle: L10n.settingsStatsDescription) {
+        row(L10n.settingsStatsTitle, L10n.settingsStatsDescription) {
             Toggle("", isOn: $statsEnabled)
                 .labelsHidden()
                 .tint(Theme.liveRed)
@@ -280,7 +339,7 @@ struct SettingsView: View {
     }
 
     private var analyticsRow: some View {
-        ListRow(title: L10n.settingsAnalyticsTitle, subtitle: L10n.settingsAnalyticsDescription) {
+        row(L10n.settingsAnalyticsTitle, L10n.settingsAnalyticsDescription) {
             Toggle("", isOn: Binding(
                 get: { analytics.isEnabled },
                 set: { analytics.setConsent($0) }
@@ -294,7 +353,11 @@ struct SettingsView: View {
         Button {
             isConfirmingStatsDeletion = true
         } label: {
-            ListRow(title: L10n.settingsStatsDeleteTitle, subtitle: L10n.settingsStatsDeleteDescription) {
+            row(
+                L10n.settingsStatsDeleteTitle,
+                L10n.settingsStatsDeleteDescription,
+                titleColor: Platform.isMac ? Theme.liveRed : Theme.textPrimary
+            ) {
                 EmptyView()
             }
             .contentShape(Rectangle())
@@ -306,8 +369,8 @@ struct SettingsView: View {
         Button {
             isShowingPrivacyPolicy = true
         } label: {
-            ListRow(title: L10n.settingsPrivacyPolicy) {
-                ListRowChevron()
+            row(L10n.settingsPrivacyPolicy) {
+                chevron
             }
             .contentShape(Rectangle())
         }
@@ -318,7 +381,7 @@ struct SettingsView: View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return Text(L10n.settingsAbout(version: version, build: build))
-            .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .footnote))
+            .font(Theme.Typography.Manrope.regular(size: Platform.isMac ? 12 : 14, relativeTo: .footnote))
             .foregroundStyle(Theme.subtleText)
     }
 }

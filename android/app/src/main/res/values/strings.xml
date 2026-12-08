@@ -723,6 +723,11 @@
     <string name="macYourWeek">Tvůj týden</string>
     <string name="macLastSevenDays">za posledních 7 dní</string>
     <string name="macAmongListeners">mezi posluchači tento týden</string>
+    <string name="macLastSevenDaysTitle">Posledních 7 dní</string>
+    <string name="macWeekMore">o %1$s víc než týden předtím</string>
+    <string name="macWeekLess">o %1$s míň než týden předtím</string>
+    <string name="macWeekSame">stejně jako týden předtím</string>
+    <string name="macThisWeekRank">pořadí v týdnu</string>
     <string name="macAverage">průměr %1$s</string>
     <string name="macShowsHeard">pořady, které jsi slyšel</string>
     <string name="macRemindersTitle">Připomenu ti</string>

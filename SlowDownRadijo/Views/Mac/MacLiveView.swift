@@ -95,8 +95,8 @@ struct MacLiveView: View {
     private var isCompact: Bool { pageWidth < 900 }
 
     /// The show on air as a stage: its own picture, blurred, as the light
-    /// behind it; the picture, the name, the host, a line about it; how far
-    /// the show is, and one clear button to listen.
+    /// behind it; the picture, the name, the host, a line about it. Play
+    /// and the show's progress are in the player bar only.
     @ViewBuilder
     private var hero: some View {
         if let show = nowPlaying.currentShow {
@@ -139,12 +139,6 @@ struct MacLiveView: View {
                             .frame(maxWidth: 520, alignment: .leading)
                             .padding(.top, 10)
                     }
-
-                    HStack(spacing: 16) {
-                        listenButton
-                        showProgress(show)
-                    }
-                    .padding(.top, 20)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -175,52 +169,6 @@ struct MacLiveView: View {
             )
         }
         .accessibilityHidden(true)
-    }
-
-    private var isListening: Bool {
-        nowPlaying.playbackState == .playing || nowPlaying.playbackState == .connecting
-    }
-
-    private var listenButton: some View {
-        Button {
-            nowPlaying.togglePlayPause()
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isListening ? "pause.fill" : "play.fill")
-                    .font(.system(size: 12, weight: .bold))
-                Text(isListening ? L10n.pauseRadio : L10n.playRadio)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
-                    .fixedSize()
-            }
-            .foregroundStyle(isListening ? Theme.textPrimary : Theme.background)
-            .padding(.horizontal, 16)
-            .frame(height: 36)
-            .background(isListening ? AnyShapeStyle(Theme.hairline(0.14)) : AnyShapeStyle(Color.white), in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(MacHoverStyle())
-        .accessibilityIdentifier("mac.live.listen")
-    }
-
-    /// 09:00 ──●──── 12:00, then how long it has left.
-    private func showProgress(_ show: Show) -> some View {
-        HStack(spacing: 10) {
-            Text(show.start)
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.hairline(0.16))
-                    Capsule().fill(Theme.liveRed)
-                        .frame(width: max(4, proxy.size.width * nowPlaying.showProgress))
-                }
-            }
-            .frame(height: 4)
-            .frame(maxWidth: 220)
-            Text(show.end)
-        }
-        .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption).monospacedDigit())
-        .foregroundStyle(Theme.textPrimary.opacity(0.7))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L10n.showEndsIn(MacFormat.minutes(nowPlaying.showRemainingMinutes)))
     }
 
     // MARK: Dál dnes
@@ -310,9 +258,10 @@ struct MacLiveView: View {
 
     // MARK: Tvůj týden
 
-    /// Today large, the week and the rank under it, beside the week's bars:
-    /// the same reading order as Statistiky, in the Živě page's size. The
-    /// bars take the height that is left in the window.
+    /// The week the way a training log shows it: the seven days' total
+    /// large, how it compares with the week before, then today, the run of
+    /// days and the place as three small figures; beside it the days as
+    /// bars on an hour grid. The bars take the height left in the window.
     private var yourWeek: some View {
         let summary = stats.summary
         return VStack(alignment: .leading, spacing: 22) {
@@ -321,11 +270,13 @@ struct MacLiveView: View {
             }
 
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 48) {
+                HStack(alignment: .top, spacing: 56) {
                     weekNumbers(summary, spread: true)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(width: 310, alignment: .leading)
                     weekChart(summary)
                 }
+                // As tall as the chart: the small figures end level with its day names.
+                .frame(minHeight: 200, maxHeight: 260)
                 VStack(alignment: .leading, spacing: 28) {
                     weekNumbers(summary, spread: false)
                     weekChart(summary)
@@ -339,58 +290,95 @@ struct MacLiveView: View {
 
     private func weekChart(_ summary: ListeningStatsSummary) -> some View {
         MacWeekChart(bars: summary.bars, height: nil, compact: true)
-            .frame(minHeight: 150, maxHeight: 240)
+            .frame(minHeight: 170, maxHeight: 260)
             .frame(maxWidth: .infinity)
     }
 
-    /// Today large at the top; the week and the rank under each other at
-    /// the bottom, level with the bars' baseline when `spread`.
+    /// The week's total and its comparison at the top; today, the run and
+    /// the place at the bottom, level with the bars' baseline when `spread`.
     private func weekNumbers(_ summary: ListeningStatsSummary, spread: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 22) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(L10n.today)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
-                        .foregroundStyle(Theme.textPrimary)
-                    if stats.isMeasuring {
-                        ListeningDot()
-                    }
-                }
-                DurationText(seconds: summary.todaySeconds, numberSize: 56, unitSize: 22, lineHeight: 62, hidesZeroHours: true)
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 6) {
+                MacKicker(text: L10n.macLastSevenDaysTitle)
+                DurationText(seconds: summary.weekSeconds, numberSize: 56, unitSize: 22, lineHeight: 62, hidesZeroHours: true)
+                weekComparison(summary)
             }
 
             if spread { Spacer(minLength: 0) }
 
-            VStack(alignment: .leading, spacing: 14) {
-                smallMetric(
-                    value: DurationText(seconds: summary.weekSeconds, numberSize: 20, unitSize: 13, lineHeight: 26, hidesZeroHours: true),
-                    label: L10n.macLastSevenDays
+            HStack(alignment: .top, spacing: 0) {
+                figure(
+                    value: Text(StatsFormat.duration(seconds: summary.todaySeconds)),
+                    label: L10n.today,
+                    live: stats.isMeasuring
                 )
+                if summary.streakDays > 1 {
+                    figureDivider
+                    figure(
+                        value: Text("\(summary.streakDays) \(L10n.slowrideDays(summary.streakDays))"),
+                        label: L10n.statsStripStreak
+                    )
+                }
                 if stats.communityUnlocked, let rank = summary.period(.week).rank {
-                    smallMetric(
-                        value: Text("#\(rank)")
-                            .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
-                            .foregroundStyle(Theme.liveRed)
-                            .frame(height: 26),
-                        label: L10n.macAmongListeners
+                    figureDivider
+                    figure(
+                        value: Text("#\(rank)").foregroundColor(Theme.liveRed),
+                        label: L10n.macThisWeekRank
                     )
                 }
             }
             // Level with the day names under the bars.
-            .padding(.bottom, spread ? 2 : 0)
+            .padding(.bottom, spread ? 4 : 0)
         }
-        .frame(minWidth: 180, alignment: .leading)
     }
 
-    private func smallMetric(value: some View, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            value
+    /// "↗ o 2 h 10 m víc než týden předtím", only with a week before to
+    /// compare with.
+    @ViewBuilder
+    private func weekComparison(_ summary: ListeningStatsSummary) -> some View {
+        if let previous = summary.previousWeekSeconds, previous > 0 {
+            let delta = summary.weekSeconds - previous
+            let isSame = abs(delta) < 5 * 60
+            HStack(spacing: 6) {
+                Image(systemName: isSame ? "equal" : (delta > 0 ? "arrow.up.right" : "arrow.down.right"))
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(delta > 0 && !isSame ? Theme.purpleAccent : Theme.lavender)
+                Text(
+                    isSame ? L10n.macWeekSame
+                        : delta > 0 ? L10n.macWeekMore(StatsFormat.duration(seconds: delta))
+                        : L10n.macWeekLess(StatsFormat.duration(seconds: -delta))
+                )
+                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .subheadline))
+                .foregroundStyle(Theme.textPrimary.opacity(0.75))
+                .lineLimit(1)
+                .fixedSize()
+            }
+        }
+    }
+
+    private func figure(value: Text, label: String, live: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                value
+                    .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .title3).monospacedDigit())
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                    .fixedSize()
+                if live { ListeningDot() }
+            }
             Text(label)
                 .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
                 .foregroundStyle(Theme.lavender)
                 .lineLimit(1)
                 .fixedSize()
         }
+    }
+
+    private var figureDivider: some View {
+        Rectangle()
+            .fill(Theme.hairline(0.12))
+            .frame(width: 1, height: 36)
+            .padding(.horizontal, 18)
     }
 
 }

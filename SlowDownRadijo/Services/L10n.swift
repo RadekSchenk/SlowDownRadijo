@@ -5302,6 +5302,44 @@ extension L10n {
         }
     }
 
+    /// Over the week's total on the Mac's Živě page.
+    static var macLastSevenDaysTitle: String {
+        switch lang {
+        case .cs: return "Posledních 7 dní"
+        case .en: return "Last 7 days"
+        }
+    }
+
+    /// Under the week's total: "o 2 h 10 m víc než týden předtím".
+    static func macWeekMore(_ duration: String) -> String {
+        switch lang {
+        case .cs: return "o \(duration) víc než týden předtím"
+        case .en: return "\(duration) more than the week before"
+        }
+    }
+
+    static func macWeekLess(_ duration: String) -> String {
+        switch lang {
+        case .cs: return "o \(duration) míň než týden předtím"
+        case .en: return "\(duration) less than the week before"
+        }
+    }
+
+    static var macWeekSame: String {
+        switch lang {
+        case .cs: return "stejně jako týden předtím"
+        case .en: return "the same as the week before"
+        }
+    }
+
+    /// The small figures under the week: "#21" over "tento týden".
+    static var macThisWeekRank: String {
+        switch lang {
+        case .cs: return "pořadí v týdnu"
+        case .en: return "rank this week"
+        }
+    }
+
     /// "průměr 1 h 43 min" — the dashed line in the week's chart.
     static func macAverage(_ duration: String) -> String {
         switch lang {

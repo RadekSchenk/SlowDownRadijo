@@ -10,6 +10,12 @@ import Foundation
 final class AppServices {
     static let shared = AppServices()
 
+    /// Once per launch, not per window: on the Mac, closing the window and
+    /// opening it again from the Dock builds a new `RootTabView`, whose
+    /// autoplay would restart the stream that is still playing.
+    var hasAutoplayed = false
+    var hasCheckedNewsNotifications = false
+
     lazy var schedule = ScheduleStore()
     lazy var player = RadioPlayerService()
     lazy var metadata = ICYMetadataService()

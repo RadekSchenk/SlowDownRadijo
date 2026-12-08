@@ -232,7 +232,11 @@ final class ListeningStatsStore: ObservableObject {
         }
 
         let weekSeconds = daySeconds.reduce(0, +)
-
+        // The seven days before: `get_my_stats` sends fourteen.
+        let previousWeekSeconds = (7..<14).reduce(0) { sum, back in
+            guard let date = calendar.date(byAdding: .day, value: -back, to: startOfToday) else { return sum }
+            return sum + (perDay[ListeningTracker.dayString(for: date)] ?? [:]).values.reduce(0, +)
+        }
         // Shows over all time: the server's totals plus what this phone
         // hasn't sent yet. Without them (an older server, an old cached
         // snapshot), the recent days the snapshot holds.
@@ -285,6 +289,7 @@ final class ListeningStatsStore: ObservableObject {
             listeningDays: listeningDays(perDay: perDay),
             bars: bars,
             weekSeconds: weekSeconds,
+            previousWeekSeconds: snapshot == nil ? nil : previousWeekSeconds,
             weekRangeLabel: StatsFormat.dateRange(from: days.first ?? now, to: days.last ?? now),
             shows: shows,
             showsSeconds: showsSeconds,

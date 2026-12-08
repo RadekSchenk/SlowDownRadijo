@@ -98,7 +98,9 @@ class MainActivity : ComponentActivity() {
         val app = app
         app.startNowPlaying()
         // A radio app makes sound as soon as it opens, unless the listener turned that off.
-        if (savedInstanceState == null && app.settings.autoplay.value && !intent.isReminder()) {
+        // Not when it is still playing: back out of the app with the radio on, open it
+        // again, and the stream must go on, not start over.
+        if (savedInstanceState == null && app.settings.autoplay.value && !intent.isReminder() && !app.radio.wantsToPlay) {
             app.radio.play(PlayTrigger.AUTOPLAY)
         }
         handleReminder(intent)
