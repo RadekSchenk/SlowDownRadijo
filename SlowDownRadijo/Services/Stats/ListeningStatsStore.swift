@@ -88,6 +88,10 @@ final class ListeningStatsStore: ObservableObject {
     /// See `init`. `nil` (not known yet, or no account) changes nothing.
     private func accountChanged(to userID: UUID?) {
         guard let userID else { return }
+        #if DEBUG
+        // The demo's own user and numbers: nothing to drop or load.
+        if StoreDemo.isOn { return }
+        #endif
         let previous = UserDefaults.standard.string(forKey: Self.snapshotUserKey)
         guard previous != userID.uuidString else { return }
         UserDefaults.standard.set(userID.uuidString, forKey: Self.snapshotUserKey)
@@ -147,6 +151,9 @@ final class ListeningStatsStore: ObservableObject {
 
     func refresh(force: Bool = false) async {
         guard StatsConfig.isEnabled, !isLoading else { return }
+        #if DEBUG
+        if StoreDemo.isOn { return }
+        #endif
         if !force, Date().timeIntervalSince(lastRefresh) < Self.minimumRefreshGap { return }
         // Settle an unconfirmed upload first (its `.synced` triggers the
         // refresh); until then the cached snapshot plus the local rows are

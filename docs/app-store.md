@@ -532,7 +532,7 @@ Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
 
 ```
 9. NEW IN 1.6
-- The app now also runs on the Mac (Mac Catalyst, the same app and account): a sidebar, the player bar at the bottom, the chat as a panel on the right. No CarPlay, alarm or widget on the Mac.
-- One device plays at a time: a signed-in listener's devices see each other through Supabase Realtime presence (only the device kind and whether it plays, within the listener's own account). Starting the radio on one pauses it on the other; "Pustit tady" / "Play here" under the player takes over. Without an account nothing changes.
-- Menu > "Slow Down na Macu" shares a link to the app's App Store page. On the Mac, a card on Živě and Settings > "Appka do mobilu" show QR codes for the App Store and Google Play. Links only, nothing to buy.
+- The app now runs on the Mac too (Mac Catalyst, same app and account): a sidebar, the player bar at the bottom, the chat as a panel on the right. No CarPlay, alarm or widget on the Mac.
+- One device plays at a time: a signed-in listener's devices see each other through Supabase Realtime presence (device kind and playing state, own account only). Starting the radio on one pauses it on the other; "Pustit tady" / "Play here" under the player takes over. Without an account nothing changes.
+- Menu > "Slow Down na Macu" shares the App Store link; on the Mac, a card on Živě and Settings > "Appka do mobilu" show App Store and Google Play QR codes. Nothing to buy.
 ```
