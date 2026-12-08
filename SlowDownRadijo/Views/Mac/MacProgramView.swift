@@ -30,16 +30,17 @@ struct MacProgramView: View {
                 list
             }
             .padding(.top, 56)
-            .padding(.leading, 48)
-            .padding(.trailing, 28)
-            .frame(width: 480)
+            .padding(.leading, 40)
+            .padding(.trailing, 24)
+            // Narrows with the window before the detail does.
+            .frame(minWidth: 400, idealWidth: 480, maxWidth: 480)
 
             Rectangle()
                 .fill(Theme.hairline(0.08))
                 .frame(width: 1)
 
             detail
-                .frame(minWidth: 300, maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minWidth: 260, maxWidth: .infinity, maxHeight: .infinity)
                 .layoutPriority(1)
         }
         .background(Theme.background)
@@ -78,7 +79,7 @@ struct MacProgramView: View {
                             .opacity(0.75)
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
-                    .frame(width: 52, height: 46)
+                    .frame(minWidth: 44, maxWidth: 52, minHeight: 46, maxHeight: 46)
                     .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .contentShape(Rectangle())
                 }

@@ -152,12 +152,17 @@ struct MacLiveView: View {
                     .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                     .foregroundStyle(Theme.mutedText)
             } else {
-                HStack(alignment: .top, spacing: 20) {
-                    ForEach(shows, id: \.self) { show in
-                        card(show)
+                // As many cards as the page has room for.
+                ViewThatFits(in: .horizontal) {
+                    ForEach((1...shows.count).reversed(), id: \.self) { count in
+                        HStack(alignment: .top, spacing: 20) {
+                            ForEach(shows.prefix(count), id: \.self) { show in
+                                card(show)
+                            }
+                        }
                     }
-                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

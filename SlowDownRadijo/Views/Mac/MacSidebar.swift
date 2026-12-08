@@ -3,7 +3,7 @@ import SwiftUI
 /// The Mac's sidebar (Figma "Mac/Sidebar", 12629:11): the logo, the pages
 /// (⌘1–⌘5), the shows with the bell on ("Připomenu ti") and, at the
 /// bottom, the listener with their profile and the settings. The chat
-/// isn't here: it's the panel on the right (⌘J). How to listen, About and
+/// isn't here: it's always on the right. How to listen, About and
 /// Feedback are in Nastavení ▸ Ostatní and the Help menu.
 struct MacSidebar: View {
     let page: MacPage
@@ -19,12 +19,14 @@ struct MacSidebar: View {
         VStack(alignment: .leading, spacing: 0) {
             Image("BrandLogo")
                 .resizable()
+                .interpolation(.high)
+                .antialiased(true)
                 .scaledToFit()
-                .frame(height: 44)
-                .padding(.leading, 20)
+                .frame(height: 64)
+                .padding(.leading, 26)
                 // Room for the window's buttons above it.
-                .padding(.top, 48)
-                .padding(.bottom, 24)
+                .padding(.top, 44)
+                .padding(.bottom, 28)
                 .accessibilityLabel("Slow Down Rádijo")
 
             VStack(spacing: 2) {
@@ -36,10 +38,10 @@ struct MacSidebar: View {
                     .fill(Theme.hairline(0.08))
                     .frame(height: 1)
                     .padding(.vertical, 10)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 12)
                 item(.news)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 14)
 
             remindersSection
                 .padding(.top, 28)
@@ -75,7 +77,7 @@ struct MacSidebar: View {
                     .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 12)
             .frame(height: 38)
             .contentShape(Rectangle())
         }
@@ -90,14 +92,14 @@ struct MacSidebar: View {
         let starts = Array(reminders.nextStarts().prefix(5))
         return VStack(alignment: .leading, spacing: 10) {
             MacKicker(text: L10n.macRemindersTitle)
-                .padding(.horizontal, 22)
+                .padding(.horizontal, 26)
 
             if starts.isEmpty {
                 Text(L10n.macRemindersHint)
                     .font(Theme.Typography.Manrope.medium(size: 12, relativeTo: .caption))
                     .foregroundStyle(Theme.lavender)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 22)
+                    .padding(.horizontal, 26)
             } else {
                 VStack(spacing: 2) {
                     ForEach(starts, id: \.show.id) { item in
@@ -125,7 +127,7 @@ struct MacSidebar: View {
                         .buttonStyle(MacCardButtonStyle(cornerRadius: 10))
                     }
                 }
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 14)
             }
         }
     }
@@ -174,8 +176,8 @@ struct MacSidebar: View {
                 .accessibilityLabel(L10n.hubSettingsRow)
                 .accessibilityIdentifier("mac.page.settings")
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 14)
         }
     }
 

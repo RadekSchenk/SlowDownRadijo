@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The Mac window (docs/mac.md, Figma "Mac app · návrh 3"): the sidebar on
-/// the left, the page in the middle, the chat as a panel on the right
-/// (⌘J, it stays open from page to page) and the player across the bottom.
+/// the left, the page in the middle, the chat always on the right and the
+/// player across the bottom.
 struct MacShell: View {
     @Binding var page: MacPage
     @ObservedObject var scheduleStore: ScheduleStore
@@ -14,7 +14,6 @@ struct MacShell: View {
     @ObservedObject private var loc = LocalizationManager.shared
     /// Pages built so far; each stays alive once built (scroll, state).
     @State private var visited: Set<MacPage> = [.live]
-    @AppStorage("mac.chatOpen") private var isChatOpen = false
     /// The show the Program page opens.
     @State private var programSelection: Show?
 
@@ -25,41 +24,31 @@ struct MacShell: View {
             HStack(spacing: 0) {
                 MacSidebar(page: page, select: select)
 
+                // A page narrower than its content is cut on the right,
+                // never pushed under the sidebar.
                 pages
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .clipped()
                     .toastOverlay()
 
-                if isChatOpen {
-                    ChatSheetView(nowPlaying: nowPlaying, scheduleStore: scheduleStore, onClose: { setChat(open: false) })
-                        .frame(width: Self.chatWidth)
-                        .frame(maxHeight: .infinity)
-                        .background(Theme.statsCard)
-                        .overlay(alignment: .leading) {
-                            Rectangle().fill(Theme.hairline(0.08)).frame(width: 1)
-                        }
-                        .transition(.move(edge: .trailing))
-                }
+                // Always there: the station's conversation runs beside
+                // whatever the listener is looking at.
+                ChatSheetView(nowPlaying: nowPlaying, scheduleStore: scheduleStore, isPanel: true)
+                    .frame(width: Self.chatWidth)
+                    .frame(maxHeight: .infinity)
+                    .background(Theme.statsCard)
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(Theme.hairline(0.08)).frame(width: 1)
+                    }
             }
 
-            MacPlayerBar(
-                nowPlaying: nowPlaying,
-                player: player,
-                scheduleStore: scheduleStore,
-                isChatOpen: isChatOpen,
-                toggleChat: { setChat(open: !isChatOpen, source: "mac_player_bar") }
-            )
+            MacPlayerBar(nowPlaying: nowPlaying, player: player)
         }
         .background(Theme.background)
         // Switches as on the phone, not the Mac's small checkboxes.
         .toggleStyle(.switch)
         .ignoresSafeArea()
-        .onReceive(AppNavigator.shared.chatToggles) { _ in
-            setChat(open: !isChatOpen, source: "mac_shortcut")
-        }
-        // "Otevřít chat" after linking a DJ account.
-        .onReceive(ChatService.shared.$openRequestID.compactMap { $0 }) { _ in
-            setChat(open: true, source: "invite")
-        }
+        .onAppear { Analytics.shared.screen(.chat) }
         .onChange(of: page) { _, newPage in
             visited.insert(newPage)
             Analytics.shared.screen(newPage.analyticsScreen)
@@ -72,15 +61,6 @@ struct MacShell: View {
 
     private func select(_ target: MacPage) {
         page = target
-    }
-
-    private func setChat(open: Bool, source: String = "mac") {
-        guard open != isChatOpen else { return }
-        if open {
-            Analytics.shared.track(.chatOpened(source: source, account: AccountService.shared.analyticsAccount))
-            Analytics.shared.screen(.chat)
-        }
-        withAnimation(Motion.smoothOut(Motion.fast)) { isChatOpen = open }
     }
 
     // MARK: Pages

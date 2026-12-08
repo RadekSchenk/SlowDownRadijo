@@ -2,14 +2,12 @@ import SwiftUI
 
 /// The Mac's player along the bottom of the window (Figma "Mac/Přehrávač",
 /// 12629:115), as in a desktop music app: what's playing on the left,
-/// play/pause with the sleep timer and the output in the middle over the
-/// show's progress, the volume and the chat on the right.
+/// play/pause and the output in the middle over the show's progress, the
+/// volume on the right. No sleep timer: a desktop app is closed, not
+/// fallen asleep to. The chat is always beside the page (`MacShell`).
 struct MacPlayerBar: View {
     @ObservedObject var nowPlaying: NowPlayingViewModel
     @ObservedObject var player: RadioPlayerService
-    @ObservedObject var scheduleStore: ScheduleStore
-    let isChatOpen: Bool
-    let toggleChat: () -> Void
 
     @ObservedObject private var loc = LocalizationManager.shared
 
@@ -20,11 +18,11 @@ struct MacPlayerBar: View {
             nowPlayingInfo
                 .frame(maxWidth: .infinity, alignment: .leading)
             controls
-                .frame(width: 520)
-            trailing
+                .frame(minWidth: 280, idealWidth: 460, maxWidth: 460)
+            volume
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 24)
         .frame(height: Self.height)
         .background(Theme.tabBarBackground)
         .overlay(alignment: .top) {
@@ -101,20 +99,15 @@ struct MacPlayerBar: View {
         return nowPlaying.currentShow?.hostName ?? "Slow Down Rádijo"
     }
 
-    // MARK: Middle: play, the timer, the output, the show's progress
+    // MARK: Middle: play, the output, the show's progress
 
     private var controls: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 20) {
-                SleepTimerButton(player: player, currentShowEndDate: nowPlaying.currentShowEndDate)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-
+            HStack(spacing: 18) {
+                // Keeps play in the middle: the same width as the output.
+                Color.clear.frame(width: 30, height: 30)
                 playButton
-
-                OutputPickerButton(diameter: 34)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                OutputPickerButton(diameter: 30)
             }
 
             if let show = nowPlaying.currentShow {
@@ -129,26 +122,35 @@ struct MacPlayerBar: View {
         }
     }
 
+    /// While the stream connects it already shows pause (the click was
+    /// heard) with a ring turning around it.
     private var playButton: some View {
         Button {
             nowPlaying.togglePlayPause()
         } label: {
             ZStack {
                 Circle().fill(.white)
-                if player.state == .connecting {
-                    ProgressView().tint(Theme.background).controlSize(.small)
-                } else {
-                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(Theme.background)
-                        .offset(x: isPlaying ? 0 : 1.5)
-                }
+                Image(systemName: showsPause ? "pause.fill" : "play.fill")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(Theme.background)
+                    .offset(x: showsPause ? 0 : 1.5)
             }
             .frame(width: 40, height: 40)
+            .overlay {
+                if player.state == .connecting {
+                    ConnectingRing()
+                        .frame(width: 48, height: 48)
+                }
+            }
+            .contentShape(Circle())
         }
         .buttonStyle(MacHoverStyle())
-        .accessibilityLabel(isPlaying ? L10n.pauseRadio : L10n.playRadio)
+        .accessibilityLabel(showsPause ? L10n.pauseRadio : L10n.playRadio)
         .accessibilityIdentifier("mac.play")
+    }
+
+    private var showsPause: Bool {
+        player.state == .playing || player.state == .connecting
     }
 
     private var progress: some View {
@@ -165,46 +167,106 @@ struct MacPlayerBar: View {
         .accessibilityLabel(L10n.showEndsIn(MacFormat.minutes(nowPlaying.showRemainingMinutes)))
     }
 
-    private var isPlaying: Bool { player.state == .playing }
+    // MARK: Right: volume
 
-    // MARK: Right: volume and chat
-
-    private var trailing: some View {
-        HStack(spacing: 18) {
-            HStack(spacing: 8) {
-                Image(systemName: player.appVolume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 12, weight: .semibold))
+    private var volume: some View {
+        HStack(spacing: 10) {
+            Button {
+                player.appVolume = player.appVolume == 0 ? 1 : 0
+            } label: {
+                Image(systemName: volumeSymbol)
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.mutedText)
-                    .frame(width: 18)
-                Slider(value: Binding(
-                    get: { Double(player.appVolume) },
-                    set: { player.appVolume = Float($0) }
-                ), in: 0...1)
-                .tint(Theme.textPrimary)
-                .frame(width: 110)
-            }
-
-            Button(action: toggleChat) {
-                HStack(spacing: 7) {
-                    Image(systemName: "bubble.left.and.bubble.right.fill")
-                        .font(.system(size: 12, weight: .semibold))
-                    Text(L10n.chatTitle)
-                        .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
-                }
-                .foregroundStyle(isChatOpen ? Theme.liveRed : Theme.textPrimary)
-                .padding(.horizontal, 14)
-                .frame(height: 34)
-                .background(
-                    isChatOpen ? Theme.liveRed.opacity(0.16) : Theme.hairline(0.08),
-                    in: Capsule()
-                )
-                .contentShape(Capsule())
+                    .frame(width: 22, height: 22)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(MacHoverStyle())
-            .help(L10n.macToggleChat)
-            .accessibilityLabel(L10n.macToggleChat)
-            .accessibilityAddTraits(isChatOpen ? .isSelected : [])
-            .accessibilityIdentifier("mac.chat")
+            .accessibilityHidden(true)
+
+            MacVolumeSlider(value: Binding(
+                get: { Double(player.appVolume) },
+                set: { player.appVolume = Float($0) }
+            ))
+            .frame(width: 120)
         }
+    }
+
+    private var volumeSymbol: String {
+        switch player.appVolume {
+        case 0: return "speaker.slash.fill"
+        case ..<0.5: return "speaker.wave.1.fill"
+        default: return "speaker.wave.2.fill"
+        }
+    }
+}
+
+/// The volume: a thin track filled in the app's lavender, a white knob
+/// that shows on hover and while dragging — not the Mac's accent-coloured
+/// system slider.
+struct MacVolumeSlider: View {
+    @Binding var value: Double
+    @State private var isHovered = false
+    @State private var isDragging = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let x = width * value
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.hairline(0.14)).frame(height: 4)
+                Capsule()
+                    .fill(isHovered || isDragging ? Theme.textPrimary : Theme.mutedText)
+                    .frame(width: max(4, x), height: 4)
+                Circle()
+                    .fill(.white)
+                    .frame(width: 12, height: 12)
+                    .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+                    .offset(x: min(max(0, x - 6), width - 12))
+                    .opacity(isHovered || isDragging ? 1 : 0)
+            }
+            .frame(height: proxy.size.height)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { drag in
+                        isDragging = true
+                        value = min(1, max(0, drag.location.x / max(width, 1)))
+                    }
+                    .onEnded { _ in isDragging = false }
+            )
+        }
+        .frame(height: 20)
+        .onHover { isHovered = $0 }
+        .animation(Motion.smoothOut(Motion.fast), value: isHovered)
+        .accessibilityElement()
+        .accessibilityLabel(L10n.macVolume)
+        .accessibilityValue("\(Int((value * 100).rounded())) %")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: value = min(1, value + 0.1)
+            case .decrement: value = max(0, value - 0.1)
+            @unknown default: break
+            }
+        }
+    }
+}
+
+/// A red arc turning around the play button while the stream connects.
+private struct ConnectingRing: View {
+    @State private var isTurning = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Circle()
+            .trim(from: 0, to: 0.28)
+            .stroke(Theme.liveRed, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            .rotationEffect(.degrees(isTurning ? 360 : 0))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {
+                    isTurning = true
+                }
+            }
+            .accessibilityHidden(true)
     }
 }

@@ -74,13 +74,11 @@ enum MacPage: String, CaseIterable, Hashable {
     }
 }
 
-/// The menu bar asks the window to show a page or the chat; `MacShell`
-/// listens.
+/// The menu bar asks the window to show a page; `RootTabView` listens.
 @MainActor
 final class AppNavigator {
     static let shared = AppNavigator()
     let pageRequests = PassthroughSubject<MacPage, Never>()
-    let chatToggles = PassthroughSubject<Void, Never>()
     private init() {}
 }
 
@@ -109,10 +107,6 @@ struct MacCommands: Commands {
                 }
                 .keyboardShortcut(page.shortcut!, modifiers: .command)
             }
-            Button(L10n.chatTitle) {
-                AppNavigator.shared.chatToggles.send()
-            }
-            .keyboardShortcut("j", modifiers: .command)
             Divider()
         }
         // What the sidebar leaves out: how to listen, about, feedback.
@@ -187,7 +181,8 @@ extension EnvironmentValues {
 
 #if targetEnvironment(macCatalyst)
 private struct MacWindowConfigurator: UIViewRepresentable {
-    static let minimumSize = CGSize(width: 1040, height: 700)
+    /// The sidebar (240), a page and the chat (340) side by side.
+    static let minimumSize = CGSize(width: 1280, height: 760)
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()

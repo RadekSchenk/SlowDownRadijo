@@ -325,9 +325,27 @@ final class RadioPlayerService: NSObject, ObservableObject {
 
     // MARK: - Playback lifecycle
 
+    /// Bumped by every start, so a start that was overtaken (paused, or
+    /// started again) before its deferred part ran does nothing.
+    private var startAttempt = 0
+
     private func startPlayback() {
-        configureAudioSession(activate: true)
+        // The button changes first: activating the audio session can block
+        // the main thread for a noticeable moment (on the Mac especially),
+        // so it runs on the next turn, after the UI has drawn "connecting".
         enterConnecting()
+        startAttempt += 1
+        let attempt = startAttempt
+        // A short delay, not just the next turn: the screen is drawn at the
+        // end of a run-loop turn, after queued blocks have run.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
+            guard let self, self.startAttempt == attempt, self.state == .connecting else { return }
+            self.configureAudioSession(activate: true)
+            self.createPlayer()
+        }
+    }
+
+    private func createPlayer() {
         teardownPlayer()
 
         let stream = streamForThisAttempt

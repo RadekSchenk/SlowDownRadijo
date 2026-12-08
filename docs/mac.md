@@ -30,12 +30,13 @@ The window (`Views/Mac/MacShell.swift`):
   at the bottom the listener ("Můj profil" opens Profil) and the gear
   (Nastavení, also ⌘,).
 * **Player bar** across the bottom (`MacPlayerBar`): the song with its cover
-  and the show; play/pause with the sleep timer and the output (AirPlay) over
-  the show's progress; the app's volume (`RadioPlayerService.appVolume`) and
-  the Chat button.
-* **Chat** as a panel on the right (`ChatSheetView` with `onClose`), opened
-  and closed with the Chat button or ⌘J; it stays open from page to page and
-  between launches.
+  and the show; play/pause (the pause icon and a turning ring right away
+  while it connects) and the output (AirPlay) over the show's progress; the
+  app's volume (`RadioPlayerService.appVolume`) with a mute button and a
+  quiet white slider (`MacVolumeSlider`). No sleep timer: on a computer it
+  isn't needed.
+* **Chat** always on the right (`ChatSheetView` with `isPanel`, no close
+  button); it can't be closed or opened.
 
 The pages:
 
@@ -54,9 +55,11 @@ Elsewhere:
 |---|---|---|
 | Text | Dynamic Type, capped at XXXL | every Manrope text 15 % larger (`Theme.Typography.Manrope.scale`): the Mac has no Dynamic Type setting |
 | Menu pill / ON-AIR header (`AppHeaderView`) | on every tab | not shown: the sidebar and the menu bar do its work |
-| Menu bar | — | **Rádio → Pustit / Pozastavit rádio** (⌘P); **Zobrazení → Živě, Program, Statistiky, Vzkaz, Novinky** (⌘1–⌘5) and **Chat** (⌘J); **Nápověda → Jak nás pustit, O rádiu, Zpětná vazba**; no New / Print (`MacCommands` in `App/MacApp.swift`) |
-| Window | — | no title text, at least 1040 × 700 (`.macWindowStyle()`) |
+| Menu bar | — | **Rádio → Pustit / Pozastavit rádio** (⌘P); **Zobrazení → Živě, Program, Statistiky, Vzkaz, Novinky** (⌘1–⌘5) ; **Nápověda → Jak nás pustit, O rádiu, Zpětná vazba**; no New / Print (`MacCommands` in `App/MacApp.swift`) |
+| Window | — | no title text, at least 1280 × 760 (`.macWindowStyle()`): sidebar, page and chat side by side; a page narrower than its content shows fewer "Dál dnes" cards and a narrower Program list |
 | Show reminders | notification "Právě začíná" with "Poslouchat" | the same, as a macOS notification |
+| Launch | the system launch screen, then `SplashScreenView` | no system launch screen: `SplashScreenView` shows the bare wordmark (`BrandLogo`), larger, without the purple slab |
+| Sleep timer | in the player | not offered |
 | Budík s rádiem | iOS 26+ (AlarmKit) | not offered: AlarmKit doesn't exist on the Mac (`RadioAlarmStore.isSupported` is false) |
 | Home Screen widget, CarPlay | yes | no (the widget extension is iOS only: `platformFilter: iOS`) |
 | Media keys, Control Center's Now Playing | lock screen | yes, the same `MPRemoteCommandCenter` |
@@ -64,8 +67,8 @@ Elsewhere:
 Code that differs uses `Platform.isMac` (Theme.swift) or
 `#if targetEnvironment(macCatalyst)`. Analytics: the same events; the page
 views are the same screens (Živě counts as `home`, Program as `program`), the
-chat panel sends `chat_opened` with the source `mac_player_bar`,
-`mac_shortcut` or `invite`.
+chat panel counts as the `chat` screen once per launch (no `chat_opened`:
+nothing opens it).
 
 ## Signing in and stats across devices
 
@@ -106,4 +109,10 @@ xcodebuild -project SlowDownRadijo.xcodeproj -scheme SlowDownRadijo -destination
 ```
 
 An unsigned or ad-hoc signed build runs, but Sign in with Apple, Google and
-the keychain (staying signed in) need Xcode's signing with the team.
+the keychain (staying signed in) need Xcode's signing with the team. To test
+signing in from the command line, build it signed (Xcode must be signed in to
+the team's account):
+
+```bash
+xcodebuild -project SlowDownRadijo.xcodeproj -scheme SlowDownRadijo -destination 'platform=macOS,variant=Mac Catalyst' -allowProvisioningUpdates build
+```

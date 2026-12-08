@@ -5304,11 +5304,11 @@ extension L10n {
         }
     }
 
-    /// The player bar's button that shows or hides the chat panel.
-    static var macToggleChat: String {
+    /// The player bar's volume slider (VoiceOver).
+    static var macVolume: String {
         switch lang {
-        case .cs: return "Zobrazit nebo skrýt chat"
-        case .en: return "Show or hide the chat"
+        case .cs: return "Hlasitost"
+        case .en: return "Volume"
         }
     }
 }
