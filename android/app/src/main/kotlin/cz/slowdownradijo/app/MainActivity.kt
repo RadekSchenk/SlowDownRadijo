@@ -554,6 +554,7 @@ private fun Menu(onClose: () -> Unit) {
         onLanguage = { app.language.set(it) },
         onClose = onClose,
         onLinkOpened = { app.analytics.track(AnalyticsEvent.LinkOpened(it)) },
+        onMacAppShared = { app.analytics.track(AnalyticsEvent.CrossAppPromo("shared", "mac", "menu")) },
         pages = MenuPages(
             settings = { open, back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.SETTINGS) }

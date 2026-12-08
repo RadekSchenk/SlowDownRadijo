@@ -5340,6 +5340,82 @@ extension L10n {
         }
     }
 
+    // MARK: The other app (1.6): the Mac app on phones, the phone app on the Mac
+
+    /// The phone's Menu: the Mac app, sent to oneself.
+    static var promoMacRowTitle: String {
+        switch lang {
+        case .cs: return "Slow Down na Macu"
+        case .en: return "Slow Down on your Mac"
+        }
+    }
+
+    static var promoMacRowSubtitle: String {
+        switch lang {
+        case .cs: return "Pošli si odkaz na appku pro počítač"
+        case .en: return "Send yourself the link to the desktop app"
+        }
+    }
+
+    /// The message that goes with the link (AirDrop, Messages, e-mail).
+    static var promoMacShareText: String {
+        switch lang {
+        case .cs: return "Slow Down Rádijo pro Mac"
+        case .en: return "Slow Down Rádijo for Mac"
+        }
+    }
+
+    /// The Mac's Nastavení: the phone apps as QR codes.
+    static var promoPhoneRowTitle: String {
+        switch lang {
+        case .cs: return "Appka do mobilu"
+        case .en: return "The app for your phone"
+        }
+    }
+
+    static var promoPhoneRowSubtitle: String {
+        switch lang {
+        case .cs: return "Naskenuj QR kód telefonem"
+        case .en: return "Scan the QR code with your phone"
+        }
+    }
+
+    static var promoPhoneSheetTitle: String {
+        switch lang {
+        case .cs: return "Slow Down v mobilu"
+        case .en: return "Slow Down on your phone"
+        }
+    }
+
+    static var promoPhoneSheetBody: String {
+        switch lang {
+        case .cs: return "Namiř foťák telefonu na kód. Přihlas se stejným účtem: poslech se ti sečte a rádio přepneš mezi Macem a mobilem jedním klepnutím."
+        case .en: return "Point your phone's camera at the code. Sign in with the same account: your listening adds up, and one tap moves the radio between your Mac and your phone."
+        }
+    }
+
+    /// The one-time card on the Mac's Živě page.
+    static var promoPhoneCardTitle: String {
+        switch lang {
+        case .cs: return "Poslouchej i v mobilu"
+        case .en: return "Listen on your phone too"
+        }
+    }
+
+    static var promoPhoneCardBody: String {
+        switch lang {
+        case .cs: return "Appka pro iPhone i Android. Se stejným účtem se ti poslech sčítá."
+        case .en: return "The app for iPhone and Android. With the same account, your listening adds up."
+        }
+    }
+
+    static var promoPhoneCardButton: String {
+        switch lang {
+        case .cs: return "Ukázat QR kód"
+        case .en: return "Show the QR code"
+        }
+    }
+
     /// "průměr 1 h 43 min" — the dashed line in the week's chart.
     static func macAverage(_ duration: String) -> String {
         switch lang {

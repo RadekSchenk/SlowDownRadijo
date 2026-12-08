@@ -348,19 +348,28 @@ final class RadioPlayerService: NSObject, ObservableObject {
     private var startAttempt = 0
 
     private func startPlayback() {
-        // The button changes first: activating the audio session can block
-        // the main thread for a noticeable moment (on the Mac especially),
-        // so it runs on the next turn, after the UI has drawn "connecting".
         enterConnecting()
         startAttempt += 1
+        #if targetEnvironment(macCatalyst)
+        // The Mac: the button changes first. Activating the audio session
+        // blocks the main thread for a noticeable moment there, so it runs
+        // a moment later, after the UI has drawn "connecting". A short
+        // delay, not just the next turn: the screen is drawn at the end of
+        // a run-loop turn, after queued blocks have run.
         let attempt = startAttempt
-        // A short delay, not just the next turn: the screen is drawn at the
-        // end of a run-loop turn, after queued blocks have run.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in
             guard let self, self.startAttempt == attempt, self.state == .connecting else { return }
             self.configureAudioSession(activate: true)
             self.createPlayer()
         }
+        #else
+        // iPhone and iPad: at once, as before 1.6. A start from the lock
+        // screen, CarPlay, the radio alarm or after a call often runs in the
+        // background, where a deferred block could come after the system
+        // has suspended the app, and the radio would never start.
+        configureAudioSession(activate: true)
+        createPlayer()
+        #endif
     }
 
     private func createPlayer() {

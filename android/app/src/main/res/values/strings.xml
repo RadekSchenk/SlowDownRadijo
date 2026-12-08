@@ -728,6 +728,16 @@
     <string name="macWeekLess">o %1$s míň než týden předtím</string>
     <string name="macWeekSame">stejně jako týden předtím</string>
     <string name="macThisWeekRank">pořadí v týdnu</string>
+    <string name="promoMacRowTitle">Slow Down na Macu</string>
+    <string name="promoMacRowSubtitle">Pošli si odkaz na appku pro počítač</string>
+    <string name="promoMacShareText">Slow Down Rádijo pro Mac</string>
+    <string name="promoPhoneRowTitle">Appka do mobilu</string>
+    <string name="promoPhoneRowSubtitle">Naskenuj QR kód telefonem</string>
+    <string name="promoPhoneSheetTitle">Slow Down v mobilu</string>
+    <string name="promoPhoneSheetBody">Namiř foťák telefonu na kód. Přihlas se stejným účtem: poslech se ti sečte a rádio přepneš mezi Macem a mobilem jedním klepnutím.</string>
+    <string name="promoPhoneCardTitle">Poslouchej i v mobilu</string>
+    <string name="promoPhoneCardBody">Appka pro iPhone i Android. Se stejným účtem se ti poslech sčítá.</string>
+    <string name="promoPhoneCardButton">Ukázat QR kód</string>
     <string name="macAverage">průměr %1$s</string>
     <string name="macShowsHeard">pořady, které jsi slyšel</string>
     <string name="macRemindersTitle">Připomenu ti</string>

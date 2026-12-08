@@ -18,6 +18,9 @@ struct MacProgramView: View {
     /// The first selection is the page's own default, not a show opened.
     @State private var selectingDefault = false
     private var isNarrow: Bool { pageWidth < 760 }
+    /// The list's width beside the show's page: up to 520, leaving the
+    /// page at least 360.
+    private var listWidth: CGFloat { min(520, max(380, pageWidth - 360)) }
 
     private var calendar: Calendar { ScheduleStore.stationCalendar }
 
@@ -57,16 +60,17 @@ struct MacProgramView: View {
             } else {
                 HStack(alignment: .top, spacing: 0) {
                     listColumn
-                        // Narrows with the window before the detail does.
-                        .frame(minWidth: 360, idealWidth: 480, maxWidth: 480)
+                        // The list keeps its width and the show's page gives
+                        // way: a squeezed list cut names to "Show podle Ma…"
+                        // while the page beside it had room to spare.
+                        .frame(width: listWidth)
 
                     Rectangle()
                         .fill(Theme.hairline(0.08))
                         .frame(width: 1)
 
                     detail
-                        .frame(minWidth: 260, maxWidth: .infinity, maxHeight: .infinity)
-                        .layoutPriority(1)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
         }
@@ -162,15 +166,17 @@ struct MacProgramView: View {
         let isOnAir = dayOffset == 0 && nowPlaying.currentShow?.id == show.id && nowPlaying.currentShow?.start == show.start
         let isPast = dayOffset == 0 && !isOnAir && hasEnded(show)
         let isSelected = selection == show
-        return HStack(spacing: 14) {
+        return HStack(spacing: 10) {
             Button {
                 selection = show
                 showsNarrowDetail = true
             } label: {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     Text(show.start)
                         .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
                         .foregroundStyle(isOnAir ? Theme.liveRed : Theme.mutedText)
+                        .lineLimit(1)
+                        .fixedSize()
                         .frame(width: 46, alignment: .leading)
                     MacShowImage(show: show, cornerRadius: 8)
                         .frame(width: 48, height: 48)

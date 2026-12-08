@@ -728,6 +728,16 @@
     <string name="macWeekLess">%1$s less than the week before</string>
     <string name="macWeekSame">the same as the week before</string>
     <string name="macThisWeekRank">rank this week</string>
+    <string name="promoMacRowTitle">Slow Down on your Mac</string>
+    <string name="promoMacRowSubtitle">Send yourself the link to the desktop app</string>
+    <string name="promoMacShareText">Slow Down Rádijo for Mac</string>
+    <string name="promoPhoneRowTitle">The app for your phone</string>
+    <string name="promoPhoneRowSubtitle">Scan the QR code with your phone</string>
+    <string name="promoPhoneSheetTitle">Slow Down on your phone</string>
+    <string name="promoPhoneSheetBody">Point your phone\'s camera at the code. Sign in with the same account: your listening adds up, and one tap moves the radio between your Mac and your phone.</string>
+    <string name="promoPhoneCardTitle">Listen on your phone too</string>
+    <string name="promoPhoneCardBody">The app for iPhone and Android. With the same account, your listening adds up.</string>
+    <string name="promoPhoneCardButton">Show the QR code</string>
     <string name="macAverage">average %1$s</string>
     <string name="macShowsHeard">shows you\'ve heard</string>
     <string name="macRemindersTitle">Reminders</string>

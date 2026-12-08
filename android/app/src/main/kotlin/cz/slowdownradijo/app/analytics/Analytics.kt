@@ -85,6 +85,10 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class PlaybackHandoff(from: String, to: String, source: String) : AnalyticsEvent(
         "playback_handoff", mapOf("from" to from, "to" to to, "source" to source),
     )
+    /** The other app offered (1.6, `cross_app_promo` as iOS): on a phone, the Mac app's link shared from the Menu. */
+    class CrossAppPromo(action: String, target: String, placement: String) : AnalyticsEvent(
+        "cross_app_promo", mapOf("action" to action, "target" to target, "placement" to placement),
+    )
     class ShowOpened(showId: String) : AnalyticsEvent("show_opened", mapOf("show_id" to showId))
     class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */

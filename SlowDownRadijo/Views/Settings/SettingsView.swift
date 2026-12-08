@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var isShowingPrivacyPolicy = false
     @State private var isConfirmingStatsDeletion = false
     @State private var statsAlert: StatsAlert?
+    @State private var isShowingPhoneApps = false
 
     private struct StatsAlert {
         let title: String
@@ -38,6 +39,9 @@ struct SettingsView: View {
         .onAppear { Analytics.shared.screen(.settings) }
         .sheet(isPresented: $isShowingPrivacyPolicy) {
             SafariView(url: Self.privacyPolicyURL)
+        }
+        .sheet(isPresented: $isShowingPhoneApps) {
+            PhoneAppsSheet()
         }
         .onChange(of: statsEnabled) { _, _ in
             ListeningTracker.shared.enabledPreferenceChanged()
@@ -157,6 +161,19 @@ struct SettingsView: View {
                     deleteStatsRow
                 }
                 group(L10n.profileOtherSection) {
+                    // 1.6: the phone apps as QR codes.
+                    Button {
+                        Analytics.shared.track(.crossAppPromo(action: "opened", target: "phone", placement: "settings"))
+                        isShowingPhoneApps = true
+                    } label: {
+                        macRow(L10n.promoPhoneRowTitle, L10n.promoPhoneRowSubtitle) {
+                            Image(systemName: "qrcode")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(Theme.lavender)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    MacCardDivider()
                     pageLink(L10n.hubFeedbackRow) { FeedbackView() }
                     MacCardDivider()
                     pageLink(L10n.hubListenRow) { ListenView() }

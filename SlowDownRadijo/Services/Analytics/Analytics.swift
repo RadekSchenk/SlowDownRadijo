@@ -208,6 +208,11 @@ enum AnalyticsEvent {
     /// ipad, mac, android_phone, android_tablet; `source`: "banner"
     /// ("Pustit tady") or "play" (the play button, the lock screen…).
     case playbackHandoff(from: String, to: String, source: String)
+    /// The other app offered (1.6): the Mac app on phones, the phone apps on
+    /// the Mac. `target`: mac, phone; `placement`: menu, settings, live_card;
+    /// `action`: shown, opened (the QR codes), shared (the link sent),
+    /// dismissed (the card closed).
+    case crossAppPromo(action: String, target: String, placement: String)
     /// A show's page or a host's profile opened (1.5).
     case showOpened(showID: String)
     case hostOpened(hostID: String)
@@ -282,6 +287,7 @@ enum AnalyticsEvent {
         case .chatReplyStarted: return "chat_reply_started"
         case .chatReaction: return "chat_reaction"
         case .playbackHandoff: return "playback_handoff"
+        case .crossAppPromo: return "cross_app_promo"
         case .showOpened: return "show_opened"
         case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
@@ -371,6 +377,8 @@ enum AnalyticsEvent {
             return ["emoji": emoji, "added": added, "source": source, "account": account]
         case .playbackHandoff(let from, let to, let source):
             return ["from": from, "to": to, "source": source]
+        case .crossAppPromo(let action, let target, let placement):
+            return ["action": action, "target": target, "placement": placement]
         case .showOpened(let showID):
             return ["show_id": showID]
         case .hostOpened(let hostID):

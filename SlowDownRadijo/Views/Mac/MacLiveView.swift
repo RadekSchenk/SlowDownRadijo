@@ -17,6 +17,18 @@ struct MacLiveView: View {
     @AppStorage(StatsConfig.enabledKey) private var statsEnabled = true
     @State private var openContest: ContestService.Contest?
     @State private var contestToDismiss: ContestService.Contest?
+    /// Živě's card about the phone apps was closed or opened: not again.
+    @AppStorage("promo.phoneCardDone") private var phoneCardDone = false
+    @State private var showsPhoneApps = false
+
+    /// Store screenshots leave the card out.
+    private var isStoreDemo: Bool {
+        #if DEBUG
+        StoreDemo.isOn
+        #else
+        false
+        #endif
+    }
 
     var body: some View {
         ScrollView {
@@ -40,6 +52,25 @@ struct MacLiveView: View {
 
                 if statsEnabled {
                     yourWeek
+                }
+
+                // 1.6: the phone apps, once.
+                if !phoneCardDone, !isStoreDemo {
+                    PhoneAppsCard(
+                        onOpen: {
+                            Analytics.shared.track(.crossAppPromo(action: "opened", target: "phone", placement: "live_card"))
+                            phoneCardDone = true
+                            showsPhoneApps = true
+                        },
+                        onClose: {
+                            Analytics.shared.track(.crossAppPromo(action: "dismissed", target: "phone", placement: "live_card"))
+                            withAnimation(Motion.cardResize) { phoneCardDone = true }
+                        }
+                    )
+                    .frame(maxWidth: 720, alignment: .leading)
+                    .onAppear {
+                        Analytics.shared.track(.crossAppPromo(action: "shown", target: "phone", placement: "live_card"))
+                    }
                 }
 
                 if analytics.shouldAskForConsent {
@@ -67,6 +98,9 @@ struct MacLiveView: View {
         .background(Theme.background)
         .task { await contests.refresh() }
         .task { await stats.refreshAll() }
+        .sheet(isPresented: $showsPhoneApps) {
+            PhoneAppsSheet()
+        }
         .sheet(item: $openContest) { contest in
             ContestSheetView(snapshot: contest)
                 .onAppear { Analytics.shared.screen(.contest) }

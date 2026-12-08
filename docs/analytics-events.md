@@ -180,6 +180,7 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | událost | kdy | vlastnosti |
 |---|---|---|
 | `playback_handoff` | rádio se pustilo na tomhle zařízení, zatímco hrálo na jiném zařízení téhož účtu (posílá zařízení, které začíná hrát) | `from` / `to`: `iphone`, `ipad`, `mac`, `android_phone`, `android_tablet`; `source`: `banner` (Pustit tady) / `play` (obyčejné Play) |
+| `cross_app_promo` | odkaz na druhou appku: řádek „Slow Down na Macu“ v Menu (iPhone, iPad, Android), na Macu karta „Poslouchej i v mobilu“ na Živě a řádek „Appka do mobilu“ v Nastavení | `action`: `shown` / `opened` / `shared` / `dismissed`; `target`: `mac` / `phone`; `placement`: `menu` / `live_card` / `settings` |
 | `playback_stopped` | na zařízení, které rádio předalo | `end_reason`: `other_device` |
 
 Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`. V dashboardu „Slow Down Rádijo – appka“ má vlastní záložku Desktop aplikace (Mac). Poslech v Supabase (záložka Všichni) zatím Mac od iPhonu neodliší.
