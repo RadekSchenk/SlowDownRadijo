@@ -2740,6 +2740,57 @@ extension L10n {
         }
     }
 
+    static var chatMenuEdit: String {
+        switch lang {
+        case .cs: return "Upravit"
+        case .en: return "Edit"
+        }
+    }
+
+    /// Above the field while the listener changes their message (1.7).
+    static var chatEditing: String {
+        switch lang {
+        case .cs: return "Upravuješ zprávu"
+        case .en: return "Editing message"
+        }
+    }
+
+    static var chatEditCancel: String {
+        switch lang {
+        case .cs: return "Zrušit úpravu"
+        case .en: return "Cancel editing"
+        }
+    }
+
+    static var chatEditSave: String {
+        switch lang {
+        case .cs: return "Uložit úpravu"
+        case .en: return "Save edit"
+        }
+    }
+
+    /// Next to the time of a changed message.
+    static var chatEdited: String {
+        switch lang {
+        case .cs: return "upraveno"
+        case .en: return "edited"
+        }
+    }
+
+    static var chatEditExpired: String {
+        switch lang {
+        case .cs: return "Zprávu jde upravit jen 15 minut po odeslání."
+        case .en: return "A message can only be edited for 15 minutes after sending."
+        }
+    }
+
+    static var chatEditUnavailable: String {
+        switch lang {
+        case .cs: return "Tahle zpráva už upravit nejde."
+        case .en: return "This message can no longer be edited."
+        }
+    }
+
     static func chatReplyingTo(_ name: String) -> String {
         switch lang {
         case .cs: return "Odpovídáš: \(name)"

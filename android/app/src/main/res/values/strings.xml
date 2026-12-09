@@ -369,6 +369,13 @@
     <string name="chatMenuUnpin">Odepnout zprávu</string>
     <string name="chatMenuCopy">Kopírovat text</string>
     <string name="chatMenuReply">Odpovědět</string>
+    <string name="chatMenuEdit">Upravit</string>
+    <string name="chatEditing">Upravuješ zprávu</string>
+    <string name="chatEditCancel">Zrušit úpravu</string>
+    <string name="chatEditSave">Uložit úpravu</string>
+    <string name="chatEdited">upraveno</string>
+    <string name="chatEditExpired">Zprávu jde upravit jen 15 minut po odeslání.</string>
+    <string name="chatEditUnavailable">Tahle zpráva už upravit nejde.</string>
     <string name="chatReplyingTo">Odpovídáš: %1$s</string>
     <string name="chatReplyCancel">Zrušit odpověď</string>
     <string name="chatQuoteYou">Ty</string>

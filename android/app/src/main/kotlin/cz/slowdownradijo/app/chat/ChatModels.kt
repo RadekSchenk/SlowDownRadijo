@@ -33,11 +33,18 @@ data class ChatMessage(
     @SerialName("reply_to_author") val replyToAuthor: String? = null,
     @SerialName("reply_to_role") val replyToRole: String? = null,
     @SerialName("reply_to_body") val replyToBody: String? = null,
+    /** When the author last changed the text (1.7, `036_chat_edits.sql`): "upraveno" next to the time. */
+    @SerialName("edited_at") val editedAtText: String? = null,
 ) {
     val createdAt: Instant get() = parse(createdAtText) ?: Instant.EPOCH
     val pinnedAt: Instant? get() = pinnedAtText?.let(::parse)
     val isDeleted: Boolean get() = deletedAtText != null || body == null
     val isReply: Boolean get() = replyToId != null
+    val isEdited: Boolean get() = editedAtText != null && !isDeleted
+
+    /** The viewer wrote it, it's still there and it's under 15 minutes old (the server checks the same). */
+    fun canEdit(viewer: String?, now: Instant = Instant.now()): Boolean =
+        viewer != null && userId == viewer && !isDeleted && now.epochSecond - createdAt.epochSecond < EDIT_WINDOW_SECONDS
 
     /** The message it answers, as the reply carries it; null for an ordinary message. */
     val replyTo: ChatQuote?
@@ -64,6 +71,9 @@ data class ChatMessage(
         }
 
     companion object {
+        /** How long after sending the author can still change a message (as `editWindow` on iOS). */
+        const val EDIT_WINDOW_SECONDS = 15 * 60L
+
         fun parse(text: String): Instant? = AccountService.parseIso(text.replace(' ', 'T'))
             ?: AccountService.parseIso(text)
 
@@ -160,6 +170,8 @@ object ChatTimeline {
         val noShow: String,
         val deletedAccount: String,
         val english: Boolean,
+        /** "upraveno", after the time in a message's menu (1.7). */
+        val edited: String = "upraveno",
     )
 
     const val EMOJI_MERGE_SECONDS = 60L
@@ -296,6 +308,7 @@ object ChatTimeline {
     fun timeLine(message: ChatMessage, now: Instant, zone: ZoneId, words: Words): String {
         val at = message.createdAt.atZone(zone)
         val text = dayLabel(at.toLocalDate(), now, zone, words) + " " + DateTimeFormatter.ofPattern("H:mm").format(at)
-        return message.showTitle?.let { "$text · $it" } ?: text
+        val withShow = message.showTitle?.let { "$text · $it" } ?: text
+        return if (message.isEdited) "$withShow · ${words.edited}" else withShow
     }
 }

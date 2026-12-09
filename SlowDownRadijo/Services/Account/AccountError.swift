@@ -28,6 +28,10 @@ enum AccountError: Error, Equatable {
     case linksNeedAccount
     /// The message being answered was deleted meanwhile (030_chat_replies.sql).
     case replyUnavailable
+    /// The message to edit isn't the listener's, or is gone (036_chat_edits.sql).
+    case editUnavailable
+    /// Over 15 minutes since it was sent: it can't be changed any more.
+    case editExpired
     case notModerator
     case notAdmin
     case notSuperadmin
@@ -91,6 +95,8 @@ enum AccountError: Error, Equatable {
         case "duplicate_message": return .duplicateMessage
         case "links_need_account": return .linksNeedAccount
         case "reply_unavailable": return .replyUnavailable
+        case "edit_unavailable": return .editUnavailable
+        case "edit_expired": return .editExpired
         case "not_moderator": return .notModerator
         case "not_admin": return .notAdmin
         case "not_superadmin": return .notSuperadmin
@@ -125,6 +131,8 @@ extension AccountError {
         case .duplicateMessage: return L10n.chatDuplicate
         case .linksNeedAccount: return L10n.chatLinksNeedAccount
         case .replyUnavailable: return L10n.chatReplyUnavailable
+        case .editUnavailable: return L10n.chatEditUnavailable
+        case .editExpired: return L10n.chatEditExpired
         case .codeInvalid: return L10n.emailCodeInvalid
         case .nicknameTaken: return L10n.nicknameTaken
         case .nicknameReserved: return L10n.nicknameReserved
