@@ -369,6 +369,13 @@
     <string name="chatMenuUnpin">Unpin message</string>
     <string name="chatMenuCopy">Copy text</string>
     <string name="chatMenuReply">Reply</string>
+    <string name="chatMenuEdit">Edit</string>
+    <string name="chatEditing">Editing message</string>
+    <string name="chatEditCancel">Cancel editing</string>
+    <string name="chatEditSave">Save edit</string>
+    <string name="chatEdited">edited</string>
+    <string name="chatEditExpired">A message can only be edited for 15 minutes after sending.</string>
+    <string name="chatEditUnavailable">This message can no longer be edited.</string>
     <string name="chatReplyingTo">Replying to %1$s</string>
     <string name="chatReplyCancel">Cancel reply</string>
     <string name="chatQuoteYou">You</string>

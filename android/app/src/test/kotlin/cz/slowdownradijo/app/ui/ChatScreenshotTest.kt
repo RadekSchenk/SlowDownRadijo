@@ -79,12 +79,12 @@ class ChatScreenshotTest {
     }
 
     @Composable
-    private fun sheet(state: ChatService.State, writer: ChatWriter, draft: String = "", replyTarget: ChatMessage? = null) = ChatContent(
+    private fun sheet(state: ChatService.State, writer: ChatWriter, draft: String = "", replyTarget: ChatMessage? = null, editTarget: ChatMessage? = null) = ChatContent(
         state = state, show = show, writer = writer, draft = draft, onDraft = {}, onSend = { _, _ -> }, onRetry = {},
         onClose = {}, onRules = {}, onSeen = {},
         showLabel = { id, title, _ -> id?.let { ChatTimeline.ShowLabel(shows[it], title ?: it) } },
         modifier = Modifier.fillMaxSize(), now = now,
-        viewerId = "u-vinylovy_tom", replyTarget = replyTarget,
+        viewerId = "u-vinylovy_tom", replyTarget = replyTarget, editTarget = editTarget,
     )
 
     // Replies (Figma Chat ▸ "Chat 1.4 — Odpovědi na zprávy", R3–R5, H1–H2)
@@ -118,6 +118,26 @@ class ChatScreenshotTest {
 
     @Test fun sheetReplying() = capture("chat_sheet_replying_cs") {
         sheet(ChatService.State(messages = yesterday + today, pinned = pinned, loaded = true), listener, draft = "Ty jo, přeju hodně štěstí 🌱", replyTarget = today[1])
+    }
+
+    // Editing (1.7): "Upravit" in the hold menu of the listener's own message, the bar above
+    // the field with the tick, and "· upraveno" after the time.
+
+    private val edited = mine.copy(body = "Tenhle groove jede 🔥🔥", editedAtText = now.minusSeconds(60).toString())
+
+    @Test fun sheetEditing() = capture("chat_sheet_editing_cs") {
+        sheet(ChatService.State(messages = today + mine, pinned = pinned, loaded = true), listener, draft = "Tenhle groove jede 🔥🔥", editTarget = mine)
+    }
+
+    @Test fun sheetEdited() = capture("chat_sheet_edited_cs") {
+        sheet(ChatService.State(messages = today + edited + replies.first().copy(id = 16, createdAtText = now.toString()).withQuote(ChatQuote.of(edited)), pinned = pinned, loaded = true), listener)
+    }
+
+    @Test fun menuOwnEditable() = capture("chat_menu_own_cs") {
+        cz.slowdownradijo.app.chat.ChatMessageMenu(
+            edited, cz.slowdownradijo.app.chat.ChatMenu.actions(edited, "u-vinylovy_tom", false, false, null, canReply = true, canEdit = true),
+            null, now, myReaction = "", onReact = {},
+        ) {}
     }
 
     @Test fun sheetReplies() = capture("chat_sheet_replies_cs") {

@@ -42,6 +42,10 @@ struct ChatSheetView: View {
     @State private var bottomSeenID: Int64 = 0
     /// The message being answered (Figma R3): the bar above the field.
     @State private var replyTarget: ChatMessage?
+    /// The listener's own message being changed (1.7); the field holds its text.
+    @State private var editTarget: ChatMessage?
+    /// What was in the field before editing started; it comes back after.
+    @State private var draftBeforeEdit: String?
     /// The reply that waits for sign-in together with `pendingText`.
     @State private var pendingReply: ChatMessage?
     /// Where a tapped quote (or a reply on the home page) scrolls to.
@@ -165,8 +169,63 @@ struct ChatSheetView: View {
             isModerator: isModerator,
             isPinned: chat.pinned?.id == message.id,
             status: menuStatus,
-            canReply: canReply(message)
+            canReply: canReply(message),
+            canEdit: canEdit(message)
         )
+    }
+
+    // MARK: - Editing (1.7)
+
+    private func canEdit(_ message: ChatMessage) -> Bool {
+        canWrite && account.canWriteInChat && message.canEdit(viewer: account.me?.userID)
+    }
+
+    /// The field takes the message's text, with "Upravuješ zprávu" above it.
+    private func startEdit(_ message: ChatMessage) {
+        guard canEdit(message) else { return }
+        withAnimation(Motion.smoothOut(Motion.fast)) {
+            replyTarget = nil
+            isShowingEmoji = false
+            if editTarget == nil { draftBeforeEdit = draft }
+            editTarget = message
+            draft = message.body ?? ""
+        }
+        isComposerFocused = true
+    }
+
+    private func cancelEdit() {
+        withAnimation(Motion.smoothOut(Motion.fast)) {
+            editTarget = nil
+            draft = draftBeforeEdit ?? ""
+        }
+        draftBeforeEdit = nil
+    }
+
+    private func saveEdit(_ message: ChatMessage, text: String) {
+        let before = draftBeforeEdit
+        cancelEdit()
+        guard text != message.body else { return }
+        Task {
+            do {
+                try await chat.edit(message, to: text)
+                Analytics.shared.track(.chatMessageEdited(success: true, account: account.analyticsAccount))
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            } catch let error as AccountError {
+                Analytics.shared.track(.chatMessageEdited(success: false, account: account.analyticsAccount))
+                switch error {
+                case .editExpired, .editUnavailable, .muted, .blocked:
+                    break
+                default:
+                    // Back in the field, to try again (offline, a link…).
+                    if editTarget == nil, replyTarget == nil {
+                        draftBeforeEdit = before ?? draft
+                        editTarget = message
+                        draft = text
+                    }
+                }
+                ToastCenter.shared.show(.init(systemImage: "exclamationmark.circle", message: error.userMessage))
+            } catch {}
+        }
     }
 
     // MARK: - Replies (Figma Chat 1.4, R1–R6)
@@ -178,6 +237,7 @@ struct ChatSheetView: View {
     /// R1 (swipe) and R2 (menu): the bar above the field, keyboard up.
     private func startReply(to message: ChatMessage, source: String) {
         guard canReply(message) else { return }
+        if editTarget != nil { cancelEdit() }
         Analytics.shared.track(.chatReplyStarted(source: source))
         withAnimation(Motion.smoothOut(Motion.fast)) {
             replyTarget = message
@@ -225,6 +285,8 @@ struct ChatSheetView: View {
         switch action {
         case .reply:
             startReply(to: message, source: "menu")
+        case .edit:
+            startEdit(message)
         case .copy:
             UIPasteboard.general.string = message.body
         case .pin:
@@ -498,6 +560,7 @@ struct ChatSheetView: View {
             .onLongPressGesture(minimumDuration: 0.35) { openMenu(message) }
             .accessibilityAction(named: L10n.chatMenuReply) { startReply(to: message, source: "accessibility") }
             .accessibilityAction(named: L10n.chatMenuCopy) { UIPasteboard.general.string = message.body }
+            .accessibilityAction(named: L10n.chatMenuEdit) { startEdit(message) }
             .accessibilityAction(named: L10n.chatReact) { openMenu(message) }
             .accessibilityAction { openMenu(message) }
         case .emoji(_, let emoji, let count, let names, let time):
@@ -559,10 +622,13 @@ struct ChatSheetView: View {
     private var composer: some View {
         if canWrite {
             VStack(alignment: .leading, spacing: 10) {
-                if !isShowingEmoji {
+                if !isShowingEmoji && editTarget == nil {
                     quickEmoji
                 }
-                if let replyTarget {
+                if let editTarget {
+                    editBar(editTarget)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else if let replyTarget {
                     replyBar(replyTarget)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
@@ -648,11 +714,45 @@ struct ChatSheetView: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// "Upravuješ zprávu" and its current text, a white stripe, ✕ to stop
+    /// editing (the field gets back what was in it before).
+    private func editBar(_ message: ChatMessage) -> some View {
+        HStack(spacing: 10) {
+            Rectangle()
+                .fill(Theme.textPrimary)
+                .frame(width: 3)
+            VStack(alignment: .leading, spacing: 1) {
+                Label(L10n.chatEditing, systemImage: "pencil")
+                    .labelStyle(.titleAndIcon)
+                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                Text((message.body ?? "").split(whereSeparator: \.isNewline).joined(separator: " "))
+                    .font(Theme.Typography.Copy.label)
+                    .foregroundStyle(Theme.mutedText)
+                    .lineLimit(1)
+            }
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button { cancelEdit() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(Theme.mutedText)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(L10n.chatEditCancel)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Theme.statsCardRaised)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+
     private var hasDraft: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var sendButton: some View {
         Button { submit(draft, clearsDraft: true) } label: {
-            Image(systemName: "paperplane")
+            Image(systemName: editTarget == nil ? "paperplane" : "checkmark")
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(hasDraft ? Theme.textPrimary : Theme.mutedText)
                 .frame(width: 44, height: 44)
@@ -660,7 +760,7 @@ struct ChatSheetView: View {
         }
         .buttonStyle(.plain)
         .disabled(!hasDraft)
-        .accessibilityLabel(L10n.chatSend)
+        .accessibilityLabel(editTarget == nil ? L10n.chatSend : L10n.chatEditSave)
         .animation(Motion.smoothOut(Motion.fast), value: hasDraft)
     }
 
@@ -747,6 +847,10 @@ struct ChatSheetView: View {
     private func submit(_ raw: String, clearsDraft: Bool, kind: String = "text") {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        if let editTarget, clearsDraft {
+            saveEdit(editTarget, text: text)
+            return
+        }
         guard account.canWriteInChat else {
             // The first message: a nickname first (no account needed), then
             // this goes out by itself (Figma Chat J1–J3).
