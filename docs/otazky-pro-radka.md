@@ -1,0 +1,45 @@
+# Otázky pro Radka (design systém)
+
+Rozhodnutí, která z kódu ani z Figmy nevyplývala. Udělal jsem je sám, ať se
+noc nezastaví — u každého je, co jsem zvolil a jak to vrátit.
+
+## Proces
+
+1. **Zadání bylo useknuté.** Text končil u „FÁZE 2 – 2. Aktuální obrazovky všech platforem“.
+   Fáze 3 a 4 jsem si domyslel podle úvodu („na konci mít Figma soubor kompletně uklizený“,
+   skill /figma-code-connect): **3 = Code Connect**, **4 = úklid Figmy + report**. Pokud
+   jsi tam měl něco jiného, napiš.
+2. **Uložení verze Figmy.** Nástroj `save_file_version` v tomhle připojení Figmy nebyl
+   (plugin Figma potřebuje znovu přihlásit přes /mcp). Verzi „Před úklidem a design
+   systémem“ jsem uložil přes desktopovou Figmu (Soubor → Save to Version History) —
+   na chvíli jsem k tomu převzal obrazovku. Ověř prosím v historii verzí.
+3. **Větev.** Pracuju ve větvi `design-system` (z worktree `slow-down-design-system-a251ba`),
+   nic nepushuju.
+
+## Tokeny
+
+4. **Světlý mód.** Appky jsou jen tmavé. Zadání chce světlý a tmavý mód, tak jsem
+   světlý *navrhl*: světle levandulové pozadí `#F7F5FC`, bílé plochy, text `#120E25`,
+   akce zůstává `#DB304E`, zlatá ztmavená na `#9A6F1F` (kontrast na bílé).
+   V kódu je připravený (`DesignTokens.light` / `.Light`), **nic ho nezapíná**.
+   Chceš světlý režim v appce vůbec? Pokud ne, mód ve Figmě klidně smažu.
+5. **Radius tlačítek: 16 vs 10.** Figma (`radius/button` = 16, komponenta Tlačítko) a kód
+   se rozcházely — appky mají tlačítka s radiusem **10** (token 16 je v kódu jen 2×).
+   Token `radius/button` = 16 jsem nechal (ať kód nezmění vzhled), přidal `radius/control`
+   = 10 a **komponentu Tlačítko ve Figmě přepojil na 10 a výšku 48**, protože tak to
+   vypadá v produkci. Pokud chceš 16, stačí přepojit zpět.
+6. **Nové tokeny místo natvrdo zadaných barev** (stejné hodnoty, jen pojmenované):
+   `status/on-air` `#D91F1F`, `status/success` `#28C840`, `bg/selected` `#3A2F5C`,
+   `bg/selected-subtle` `#29213F`, `chart/equalizer` `#8C839C`, `chart/day-unselected` `#807894`,
+   `chart/timeline-dot` `#6F6694`, `chat/thread` `#5A507C`, `accent/glow` `#FF3B4E`,
+   `accent/glow-label` `#FFD0D5`, `hairline/05`.
+7. **Primitivum `gold` jsem přejmenoval na `gold/500`** (kvůli škále s `gold/700`). Vazby
+   zůstaly, mění se jen jméno.
+8. **Glow karta ve Statistikách**: iOS má záři 0,35/0,40, Android 0,38/0,42. Token je jeden
+   (`accent/glow`), opacitu sjednotím při refaktoru na iOS hodnoty — Android se o chlup ztlumí.
+9. **Stíny**: iOS radius ve SwiftUI ≈ polovina Figma „blur“. Shadow/Button = blur 8,
+   Toast = 32, Window = 48. Android stíny nekreslí, používá elevation (2/6/8 dp).
+10. **Neužívané tokeny** (`surfaceElevated`, `textTertiary`, `statusLive`,
+    `accentGradientVertical`) jsem nesmazal, jen označil jako deprecated.
+11. **Nové textové styly** podle nejčastějších ad hoc velikostí v kódu: Copy/Caption 12,
+    Copy/Overline 13 verzálky, Copy/Micro 11, Numeral/Day 22 Light, Numeral/Display 48.
