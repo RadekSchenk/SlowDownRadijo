@@ -61,6 +61,7 @@
 		46FB04EAA1F41D1488359BCE /* SignInButtons.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB06976DAB34920B3D1B6107 /* SignInButtons.swift */; };
 		47C2D5D73DC78FD527069A78 /* ChatSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0906F2DE1049124A1B13CFD /* ChatSheetView.swift */; };
 		48867CCFD2132669A1D077BF /* RadioAlarmLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B8A5C2016B6E2692754E78F /* RadioAlarmLiveActivity.swift */; };
+		49B1291B481943DD2FB28394 /* DesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 918EADDE1B2B68C798D974F4 /* DesignTokens.swift */; };
 		49E4DD001941ED7AD04FBCA1 /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E258C908DABBF8035FDC0903 /* ChatService.swift */; };
 		49E5982FBAB267C697C84F49 /* ScrollEdgeFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22FB90D86351B735182924C8 /* ScrollEdgeFade.swift */; };
 		515B6862BB286FE55B04703B /* ListRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2015810767A595DA63380A17 /* ListRow.swift */; };
@@ -333,6 +334,7 @@
 		8C3FE8502AEC6B48FF7465A0 /* NowPlayingCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingCover.swift; sourceTree = "<group>"; };
 		90B431CDF4A4EFCF8E422D28 /* HistoryTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryTrack.swift; sourceTree = "<group>"; };
 		9108785B8E026EEFA5DDA456 /* TrackTrust.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackTrust.swift; sourceTree = "<group>"; };
+		918EADDE1B2B68C798D974F4 /* DesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokens.swift; sourceTree = "<group>"; };
 		921ADFCBC35670D0C4F02C52 /* PlaybackAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackAnalytics.swift; sourceTree = "<group>"; };
 		927E72A85EDEB8C416B7BA45 /* ActionButtons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionButtons.swift; sourceTree = "<group>"; };
 		96083930CB218E38F2090672 /* SleepTimerButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepTimerButton.swift; sourceTree = "<group>"; };
@@ -496,6 +498,7 @@
 			children = (
 				BF1B34CEB4583CAB41F9F79B /* Motion.swift */,
 				115C3C27B735851EB291CCE1 /* Theme.swift */,
+				61A07F84283050CA3DC33501 /* Generated */,
 			);
 			path = DesignSystem;
 			sourceTree = "<group>";
@@ -559,6 +562,14 @@
 				7F548D082E36C6A85F0ED2A6 /* Support */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		61A07F84283050CA3DC33501 /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				918EADDE1B2B68C798D974F4 /* DesignTokens.swift */,
+			);
+			path = Generated;
 			sourceTree = "<group>";
 		};
 		623A2D797EBCF4D8DD083EF8 /* Account */ = {
@@ -1042,6 +1053,7 @@
 				A1BA93CD386E81DA9FE411A0 /* ContestDemo.swift in Sources */,
 				0D4AF46408A7CDC058C0B270 /* ContestService.swift in Sources */,
 				901072883D56226B98AFBE31 /* ContestViews.swift in Sources */,
+				49B1291B481943DD2FB28394 /* DesignTokens.swift in Sources */,
 				6BB7D4ABBF31B6FED1204834 /* DeviceInfo.swift in Sources */,
 				F371D171FAD8A9BFED5CCC0B /* EmailSignInView.swift in Sources */,
 				45726310D0B143FDE56D047D /* FavoriteTrack.swift in Sources */,
