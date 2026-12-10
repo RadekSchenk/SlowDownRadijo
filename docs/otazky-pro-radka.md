@@ -43,3 +43,15 @@ noc nezastaví — u každého je, co jsem zvolil a jak to vrátit.
     `accentGradientVertical`) jsem nesmazal, jen označil jako deprecated.
 11. **Nové textové styly** podle nejčastějších ad hoc velikostí v kódu: Copy/Caption 12,
     Copy/Overline 13 verzálky, Copy/Micro 11, Numeral/Day 22 Light, Numeral/Display 48.
+12. **Code Connect nejde zapnout.** Figma ho povoluje jen v plánu Organization nebo
+    Enterprise (`add_code_connect_map` vrátil přesně tohle). Místo toho je mapování
+    komponenta → soubor v kódu v popisu každé komponenty ve Figmě a v tabulce
+    v `docs/design-system-report.md`. Kdyby se plán změnil, mapování se dá dopsat rovnou.
+13. **Obrazovky 1.6 z komponent jsem postavil jen pro Rádio (iOS + Android).** Program,
+    Statistiky, Vzkaz, Menu a Profil ve Figmě zatím zůstávají jako screenshoty 1.4.
+    Ostatní obrazovky bych skládal až po refaktoru kódu na tokeny, ať se kreslí jednou.
+14. **Zrcadlo produkce 1.4 na stránce Rádio (domů)** jsem přesunul do Archivu (sekce I),
+    protože ho nahrazuje sekce „1.6 — obrazovky z komponent“. Ostatní stránky mají
+    zrcadla 1.4 dál na místě, dokud nebudou mít náhradu.
+15. **Drobnost na Figma obrazovce Rádio 1.6:** tlačítko menu v hlavičce ukazuje ikonu
+    křížku, protože v knihovně ikon chybí hamburger; mraky v hlavičce jsou zjednodušené.
