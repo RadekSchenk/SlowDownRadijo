@@ -178,9 +178,9 @@ struct MacLiveView: View {
             }
             .padding(isCompact ? 24 : 32)
             .background { stageLight(show) }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.sheet, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.sheet, style: .continuous)
                     .strokeBorder(Theme.hairline(0.08))
             }
         } else {
@@ -265,7 +265,7 @@ struct MacLiveView: View {
 
             Button { openShow(show) } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    MacShowImage(show: show, cornerRadius: 12)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.toast)
                         .frame(width: 52, height: 52)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(show.localizedName)

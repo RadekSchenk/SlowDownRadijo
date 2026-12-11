@@ -172,7 +172,7 @@ fun SleepTimerSheetContent(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.control))
                     .background(if (endActive) Theme.liveRed else Theme.statsCardRaised)
                     .clickable(enabled = showEnd != null) { onSelect(SleepTimerOption.END_OF_SHOW) }
                     .alpha(if (showEnd != null) 1f else 0.4f)
@@ -214,7 +214,7 @@ private fun DurationTile(option: SleepTimerOption, isActive: Boolean, modifier: 
     Column(
         modifier
             .heightIn(min = 72.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(Theme.Radius.control))
             .background(if (isActive) Theme.liveRed else Theme.statsCardRaised)
             .clickable(onClick = onClick)
             .semantics { contentDescription = label; selected = isActive },

@@ -121,7 +121,7 @@ struct StatsMetricCard: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }
 
@@ -159,7 +159,7 @@ struct WeeklyChartCard: View {
             }
         }
         .padding(16)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
     private func column(for bar: ListeningStatsSummary.DayBar) -> some View {

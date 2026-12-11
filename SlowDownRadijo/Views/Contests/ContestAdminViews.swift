@@ -36,7 +36,7 @@ private func contestStat(_ value: Int, _ label: String) -> some View {
     .padding(.horizontal, 12)
     .padding(.vertical, 10)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     .accessibilityElement(children: .combine)
 }
 
@@ -121,7 +121,7 @@ struct ContestAdminListView: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("contests.new")
@@ -244,8 +244,8 @@ struct ContestAdminNewView: View {
                     }
                     .padding(.horizontal, 12)
                     .frame(height: 52)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.divider, lineWidth: 1))
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous).stroke(Theme.divider, lineWidth: 1))
                 }
                 .frame(width: 150)
             }
@@ -301,7 +301,7 @@ struct ContestAdminNewView: View {
                 }
             }
             .padding(4)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         }
     }
 
@@ -333,9 +333,9 @@ struct ContestAdminNewView: View {
                 }
                 .padding(.horizontal, 14)
                 .frame(height: 52)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                         .stroke(problems.contains(.options) && draft.options[index].trimmingCharacters(in: .whitespaces).isEmpty
                                 ? Theme.liveRed : (isCorrect ? Theme.spotifyGreen : Theme.divider), lineWidth: 1)
                 )
@@ -514,7 +514,7 @@ struct ContestAdminDetailView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -558,7 +558,7 @@ struct ContestAdminDetailView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
     private func distributionBar(_ d: ContestAdmin.Detail, index: Int) -> some View {

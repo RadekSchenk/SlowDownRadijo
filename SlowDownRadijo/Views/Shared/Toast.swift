@@ -97,9 +97,9 @@ private struct ToastView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
                 .stroke(Theme.hairline(0.08), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.35), radius: 16, y: 8)

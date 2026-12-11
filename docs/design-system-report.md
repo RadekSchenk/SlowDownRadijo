@@ -43,14 +43,21 @@ Před prací jsem ve Figmě uložil verzi **„Před úklidem a design systémem
 | Záložka, Tab bar | systémový `TabView` | `ui/RootScreen.kt` `BottomBar` |
 | Značka/Logo | asset `Logo` v `Assets.xcassets` | stejný asset (čte se z iOS) |
 
-## Co zbývá (další krok, až to schválíš)
+## Refaktor kódu (11. 12. 2026)
 
-1. **Refaktor UI kódu na `DesignTokens`** v obou appkách v jedné větvi: nahradit
-   natvrdo zadané barvy novými tokeny (seznam v otázkách, bod 6), sjednotit glow
-   a stíny, Android motion tokeny. Vzhled se nemá změnit, kromě drobností v otázkách.
+`Theme.swift`, `Motion.swift` a `Theme.kt` čtou hodnoty z `DesignTokens`; obrazovky
+používají tokeny místo natvrdo zapsaných barev a radiusů (podrobnosti v otázkách 16–20).
+Ověřeno: build iOS (simulátor) a Mac Catalyst, tokenové testy, Android unit testy a
+srovnání všech screenshotů proti snímkům z commitu před refaktorem — liší se jen záře
+na Statistikách (záměr) a Novinky, kde se v novém snímku načetl obrázek článku.
+
+## Co zbývá
+
+1. Android animace na `DesignTokens.Motion` (otázka 20).
 2. Světlý mód: tokeny jsou připravené, zapnout až po rozhodnutí.
 3. Ostatní obrazovky 1.6 ve Figmě z komponent (Program, Statistiky, Vzkaz, Menu, Profil)
    a pak přesunout jejich zrcadla 1.4 do Archivu.
+4. iOS UI testy v GitHub Actions (běží po pushnutí větve).
 
 ## Git — stav, na který jsem nesahal
 

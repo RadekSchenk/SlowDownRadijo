@@ -128,7 +128,7 @@ fun SlowriderBenefits() {
 @Composable
 fun SlowriderCard(nickname: String, onRegister: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(16.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(stringResource(R.string.slowriderTitle), style = Theme.Typography.Heading.item, color = Theme.textPrimary)
@@ -194,7 +194,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
 private fun MemberPill(text: String) {
     Text(
         text, style = Theme.Typography.manrope(10f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = GlowLabel, maxLines = 1,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 
@@ -209,7 +209,7 @@ private fun Counter(value: String, label: String, modifier: Modifier) {
 @Composable
 private fun ProfileButton(title: String, onClick: () -> Unit, modifier: Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(10.dp)).background(Theme.statsCardRaised).clickable(onClick = onClick).padding(vertical = 9.dp),
+        modifier.clip(RoundedCornerShape(Theme.Radius.control)).background(Theme.statsCardRaised).clickable(onClick = onClick).padding(vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(title, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 1)
@@ -221,7 +221,7 @@ private fun ProfileButton(title: String, onClick: () -> Unit, modifier: Modifier
 private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifier) {
     val english = LocalAppLanguage.current.isEnglish
     Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(Theme.Radius.toast))) {
             val bundled = SharedImages.drawable(share.artworkName)
             val photo = Modifier.matchParentSize()
             when {
@@ -229,10 +229,10 @@ private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifie
                 share.imageURL != null -> AsyncImage(share.imageURL, null, photo.background(Theme.brandPurple), contentScale = ContentScale.Crop)
                 else -> ShowArtworkPlaceholder(photo)
             }
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color(0xD9120E25))))
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Theme.background.copy(alpha = 0.85f))))
             Text(
                 "$rank", style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.textPrimary,
-                modifier = Modifier.padding(8.dp).background(if (rank == 1) Theme.liveRed else Color(0xBF120E25), RoundedCornerShape(8.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
+                modifier = Modifier.padding(8.dp).background(if (rank == 1) Theme.liveRed else Theme.background.copy(alpha = 0.75f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 7.dp, vertical = 2.dp),
             )
             Text(
                 StatsFormat.compactDuration(english, share.seconds), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary,
@@ -246,7 +246,7 @@ private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifie
 @Composable
 private fun Tile(label: String, number: String, unit: String?, modifier: Modifier) {
     Column(
-        modifier.background(Theme.statsCardRaised, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(label, style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1)

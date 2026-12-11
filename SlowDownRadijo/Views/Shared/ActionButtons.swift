@@ -20,7 +20,7 @@ struct PrimaryActionButton: View {
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .frame(height: 48)
-            .background(Theme.liveRed.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.liveRed.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
@@ -39,7 +39,7 @@ struct SecondaryActionButton: View {
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
-                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -57,7 +57,7 @@ struct HeaderIconButton: View {
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 34, height: 34)
-                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)
     }

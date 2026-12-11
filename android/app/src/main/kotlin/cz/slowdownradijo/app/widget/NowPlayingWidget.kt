@@ -98,7 +98,7 @@ class NowPlayingWidget : GlanceAppWidget() {
     }
 }
 
-private val onAirRed = Color(0xFFD91F1F)
+private val onAirRed = Theme.onAirRed
 private const val STATION = "Slow Down Rádijo"
 
 @Composable

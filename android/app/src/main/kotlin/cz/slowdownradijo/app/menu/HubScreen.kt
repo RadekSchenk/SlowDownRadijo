@@ -221,7 +221,7 @@ private fun LanguageSwitch(onLanguage: (AppLanguage) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(Theme.statsCard, RoundedCornerShape(12.dp))
+            .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.toast))
             .padding(3.dp)
             .semantics { contentDescription = title },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -262,7 +262,7 @@ private fun SocialLinks(open: (label: String, url: String) -> Unit) {
             Box(
                 Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.control))
                     .background(Theme.hairline(0.08f))
                     .clickable(role = Role.Button) { open(label, url) }
                     .semantics { contentDescription = label },

@@ -103,7 +103,7 @@ private fun Chip(text: String, fill: Color, color: Color) = Text(
 @Composable
 private fun Stat(value: Int, label: String, modifier: Modifier) {
     Column(
-        modifier.background(Theme.statsCardRaised, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
+        modifier.background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(horizontal = 12.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text("$value", style = Theme.Typography.manrope(20f, FontWeight.ExtraBold), color = Theme.textPrimary)
@@ -253,7 +253,7 @@ fun ContestAdminNew(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.adminContestAnswerType), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
         androidx.compose.foundation.layout.Row(
-            Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(14.dp)).padding(4.dp),
+            Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             listOf(true to R.string.adminContestTypeChoice, false to R.string.adminContestTypeText).forEach { (choice, label) ->
@@ -278,7 +278,7 @@ fun ContestAdminNew(
                 val letter = ContestService.LETTERS[index]
                 val correct = draft.correctOption == index
                 val missing = ContestAdmin.Draft.Field.OPTIONS in problems && option.isBlank()
-                val shape = RoundedCornerShape(14.dp)
+                val shape = RoundedCornerShape(Theme.Radius.option)
                 androidx.compose.foundation.layout.Row(
                     Modifier
                         .fillMaxWidth()
@@ -331,7 +331,7 @@ fun ContestAdminNew(
         Column(Modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.adminContestFieldWinners), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
             androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().height(52.dp).background(Theme.statsCardRaised, RoundedCornerShape(14.dp)).border(1.dp, Theme.divider, RoundedCornerShape(14.dp)),
+                Modifier.fillMaxWidth().height(52.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).border(1.dp, Theme.divider, RoundedCornerShape(Theme.Radius.option)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(44.dp).clickable(enabled = draft.winnersCount > 1, role = Role.Button) { onDraft(draft.copy(winnersCount = draft.winnersCount - 1)) }, contentAlignment = Alignment.Center) {
@@ -351,8 +351,8 @@ fun ContestAdminNew(
             ContestFormat.dayAndTime(draft.endsAt, en), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Theme.statsCardRaised, RoundedCornerShape(14.dp))
-                .border(if (endError) 2.dp else 1.dp, if (endError) Theme.liveRed else Theme.divider, RoundedCornerShape(14.dp))
+                .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option))
+                .border(if (endError) 2.dp else 1.dp, if (endError) Theme.liveRed else Theme.divider, RoundedCornerShape(Theme.Radius.option))
                 .clickable(role = Role.Button, onClick = onPickEnd)
                 .padding(horizontal = 16.dp, vertical = 15.dp),
         )
@@ -416,7 +416,7 @@ fun ContestAdminDetail(
             Text(stringResource(R.string.adminContestWinnersBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
             detail.winners.forEach { w ->
                 Column(
-                    Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
+                    Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(w.nickname ?: "—", style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.mutedText)

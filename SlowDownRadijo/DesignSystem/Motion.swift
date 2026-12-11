@@ -6,34 +6,35 @@ import SwiftUI
 /// values from its token sheet. Each piece names the library item ("P9 —
 /// Number pop-in", …) it comes from.
 enum Motion {
-    // MARK: Tokens (library: --duration-*, --ease-*, --distance-*, --blur-*)
+    // MARK: Tokens (library: --duration-*, --ease-*, --distance-*, --blur-*),
+    // from design/tokens.json through the generated DesignTokens.Motion.
 
-    static let stagger = 0.04
-    static let micro = 0.08
-    static let quick = 0.15
-    static let fast = 0.25
-    static let medium = 0.35
-    static let slow = 0.40
-    static let verySlow = 0.50
+    static let stagger = DesignTokens.Motion.stagger
+    static let micro = DesignTokens.Motion.micro
+    static let quick = DesignTokens.Motion.quick
+    static let fast = DesignTokens.Motion.fast
+    static let medium = DesignTokens.Motion.medium
+    static let slow = DesignTokens.Motion.slow
+    static let verySlow = DesignTokens.Motion.verySlow
 
     /// `--ease-smooth-out`: cubic-bezier(0.22, 1, 0.36, 1).
     static func smoothOut(_ duration: Double) -> Animation {
-        .timingCurve(0.22, 1, 0.36, 1, duration: duration)
+        DesignTokens.Motion.smoothOut(duration)
     }
 
     static func easeInOut(_ duration: Double) -> Animation {
         .easeInOut(duration: duration)
     }
 
-    static let distanceMicro: CGFloat = 4
-    static let distanceBase: CGFloat = 8
-    static let blurSmall: CGFloat = 2
+    static let distanceMicro = DesignTokens.Motion.distanceMicro
+    static let distanceBase = DesignTokens.Motion.distanceBase
+    static let blurSmall = DesignTokens.Motion.blurSmall
 
     // MARK: Per-item values
 
     /// P9 — Number pop-in: 500ms, cubic-bezier(0.34, 1.45, 0.64, 1) (a little
     /// overshoot), 8px travel, 2px blur, 70ms between digits.
-    static let numberPop = Animation.timingCurve(0.34, 1.45, 0.64, 1, duration: verySlow)
+    static let numberPop = DesignTokens.Motion.numberPop(verySlow)
     static let numberPopStagger = 0.07
 
     /// P16 — Tabs with a sliding active indicator: 250ms smooth-out.
@@ -43,13 +44,13 @@ enum Motion {
     static let accordion = smoothOut(fast)
 
     /// P4 — Card resize: 300ms smooth-out (used for bars and fills that grow).
-    static let cardResize = smoothOut(0.30)
+    static let cardResize = smoothOut(DesignTokens.Motion.cardResize)
 
     /// P5 — Icon swap: 250ms ease-in-out, from 25% scale with a 2px blur.
     static let iconSwap = easeInOut(fast)
 
     /// P10 — Success check: bob uses cubic-bezier(0.34, 1.35, 0.64, 1).
-    static let checkBob = Animation.timingCurve(0.34, 1.35, 0.64, 1, duration: verySlow)
+    static let checkBob = DesignTokens.Motion.checkBob(verySlow)
 }
 
 // MARK: - P9 · Number pop-in

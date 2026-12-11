@@ -45,7 +45,7 @@ import cz.slowdownradijo.app.l10n.LocalAppLanguage
 import cz.slowdownradijo.app.ui.theme.Theme
 
 /** The pale pink of labels on the coloured cards (`Color.glowLabel`). */
-val GlowLabel = Color(0xFFFFD0D5)
+val GlowLabel = Theme.glowLabel
 
 enum class GlowStyle { STATS, MEMBER }
 
@@ -60,7 +60,7 @@ fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, 
     val radius = if (member) 24.dp else 22.dp
     val shape = RoundedCornerShape(radius)
     val colors = if (member) listOf(Color(0xFF150F28), Color(0xFF221437), Color(0xFF3A1430))
-    else listOf(Color(0xFF4A2A86), Color(0xFF2A1D52), Color(0xFF1A1535))
+    else listOf(Color(0xFF4A2A86), Color(0xFF2A1D52), Theme.statsCard)
     var size by remember { mutableStateOf(IntSize.Zero) }
     Box(
         modifier
@@ -81,7 +81,7 @@ fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, 
             val r = 150.dp.toPx()
             val c = if (member) Offset(10.dp.toPx(), size.height + 10.dp.toPx()) else Offset(size.width - 30.dp.toPx(), 10.dp.toPx())
             drawCircle(
-                Brush.radialGradient(listOf(Color(0xFFFF3B4E).copy(alpha = if (member) 0.38f else 0.42f), Color.Transparent), center = c, radius = r),
+                Brush.radialGradient(listOf(Theme.glowRed.copy(alpha = if (member) 0.35f else 0.4f), Color.Transparent), center = c, radius = r),
                 radius = r, center = c,
             )
         }
@@ -93,7 +93,7 @@ fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, 
 @Composable
 fun StatsPanel(spacing: Int = 14, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(20.dp)).padding(20.dp),
+        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.card)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.dp),
         content = content,
     )
@@ -203,7 +203,7 @@ fun NeighboursTrack(mine: Int, rank: Int, ahead: Int?, behind: Int?) {
             Box(Modifier.offset(x = clamped - half, y = y).width(half * 2).wrapContentSize(Alignment.TopCenter)) { content() }
         }
         listOfNotNull(behind?.let { "#${rank + 1}" to it }, ahead?.let { "#${rank - 1}" to it }).forEach { (place, time) ->
-            Box(Modifier.offset(x = x(time) - 6.dp, y = 33.dp).size(12.dp).background(Color(0xFF6F6694), CircleShape).border(2.dp, Theme.statsCardRaised, CircleShape))
+            Box(Modifier.offset(x = x(time) - 6.dp, y = 33.dp).size(12.dp).background(Theme.timelineDot, CircleShape).border(2.dp, Theme.statsCardRaised, CircleShape))
             centered(x(time), 56.dp, 40.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(place, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)

@@ -78,7 +78,7 @@ struct RadioAlarmSheet: View {
                         }
                     }
                     .padding(16)
-                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                 }
 
                 DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
@@ -120,7 +120,7 @@ struct RadioAlarmSheet: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
 
                 if let fire = RadioAlarmStore.nextFire(after: Date(), settings: draft),
                    let show = scheduleStore.show(at: fire) {
@@ -142,7 +142,7 @@ struct RadioAlarmSheet: View {
                         Spacer(minLength: 0)
                     }
                     .padding(12)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                     .accessibilityElement(children: .combine)
                 }
 
@@ -163,7 +163,7 @@ struct RadioAlarmSheet: View {
                                 .foregroundStyle(Color(hex: 0xFF6B84))
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 48)
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.liveRed, lineWidth: 1.5))
+                                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(Theme.liveRed, lineWidth: 1.5))
                         }
                         .buttonStyle(.plain)
                     }
@@ -244,7 +244,7 @@ struct RadioAlarmCard: View {
             card(
                 title: L10n.alarmSnoozedTitle,
                 subtitle: L10n.alarmSnoozedUntil(RadioAlarmFormat.time(until)),
-                colors: [Color(hex: 0x3B1F7A), Color(hex: 0x241C3A)],
+                colors: [Color(hex: 0x3B1F7A), Theme.statsCardRaised],
                 primary: Action(title: L10n.alarmCancel, run: cancelSnooze),
                 secondary: Action(title: L10n.alarmPlayNow, run: playNow)
             )
@@ -284,7 +284,7 @@ struct RadioAlarmCard: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .padding(.top, Theme.Spacing.xl)
         .transition(.reveal)
     }
@@ -317,7 +317,7 @@ private struct ShowArtworkThumb: View {
             }
         }
         .frame(width: 52, height: 52)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 }
 

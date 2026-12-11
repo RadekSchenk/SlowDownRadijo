@@ -55,3 +55,27 @@ noc nezastaví — u každého je, co jsem zvolil a jak to vrátit.
     zrcadla 1.4 dál na místě, dokud nebudou mít náhradu.
 15. **Drobnost na Figma obrazovce Rádio 1.6:** tlačítko menu v hlavičce ukazuje ikonu
     křížku, protože v knihovně ikon chybí hamburger; mraky v hlavičce jsou zjednodušené.
+
+## Refaktor kódu na tokeny (11. 12. 2026)
+
+16. **Theme teď čte `DesignTokens`** (iOS i Android). Názvy v Theme zůstaly, takže
+    obrazovky se skoro nezměnily; nové tokeny jsou v Theme pod jmény `onAirRed`,
+    `successGreen`, `selectedFill`, `selectedFillSubtle`, `dayUnselected`, `equalizerBar`,
+    `timelineDot`, `chatThread`, `glowRed`, `glowLabel`, `contestGlow`, `contestIcon`.
+17. **Radiusy jsem nahradil podle hodnoty**: 8 → `tile`, 10 → `control`, 12 → `toast`,
+    14 → `option`, 16 → `button`, 20 → `card`, 22 → `glowCard`, 24 → `sheet`. Jména tedy
+    neříkají vždy, co přesně daný prvek je (např. karta s radiusem 12 používá `toast`).
+    Vzhled je stejný. Ostatní radiusy (2, 6, 9, 18 …) jsou jednorázové a zůstaly čísly.
+18. **Barvy ilustrací jsem nechal v kódu**: mraky v hlavičce, měsíc u časovače, budík,
+    zimní zlato, lesk loga, přechody karet Statistik, splash, tlačítko Google (jeho
+    barvy předepisuje Google) a slabá barva mapy poslechu. Jsou to obrázky, ne UI.
+    Test teď hlídá, že žádná obrazovka nepíše natvrdo barvu, která už má token.
+19. **Jediná viditelná změna**: záře na kartách Statistik na Androidu má iOS opacitu
+    (0,35/0,40 místo 0,38/0,42). Přenahrál jsem 2 testovací screenshoty Statistik.
+    Snímky do Google Play (`android/store/screenshots/*/4_stats.png`) jsem nechal:
+    můj počítač je vykresluje 1078×1918 místo 1080×1920. Záře se na nich liší
+    neznatelně, přegeneruj je při příštím vydání. Ostatní screenshoty v repu se na mém počítači liší i bez změny
+    (47 rozdílů už před refaktorem), proto jsem je nepřenahrával.
+20. **Android animace** (`tween(…)` s čísly) jsem na `DesignTokens.Motion` nepřepojoval:
+    hodnoty jsou rozeseté po obrazovkách a nesouvisí 1:1 s iOS Motion. Tokeny jsou
+    připravené, přepojení bych dělal zvlášť.

@@ -71,7 +71,7 @@ struct ChatHomeSection: View {
                 }
                 .padding(.horizontal, 16)
                 .frame(height: 44)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.glowCard, style: .continuous))
             }
             .buttonStyle(.plain)
         }

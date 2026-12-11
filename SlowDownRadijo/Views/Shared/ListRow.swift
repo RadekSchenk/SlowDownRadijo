@@ -71,6 +71,6 @@ struct ListRowIcon: View {
             .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(Theme.liveRed)
             .frame(width: 44, height: 44)
-            .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
     }
 }

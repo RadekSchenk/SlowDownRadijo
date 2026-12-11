@@ -108,8 +108,8 @@ def swift_color_expr(tokens, ref):
 def gen_swift(tokens: dict) -> str:
     sem = tokens["semantic"]
     colors = sem["color"]
-    L = [f"// {HEADER}", "//", "// Not used by the screens yet — they use Theme. Theme's dark values equal",
-         "// `DesignTokens.dark` (checked by tools/design/test_generate_tokens.py).", "",
+    L = [f"// {HEADER}", "//", "// The screens use Theme (DesignSystem/Theme.swift), which reads these:",
+         "// Theme's colours are `DesignTokens.dark`.", "",
          "import SwiftUI", "", "enum DesignTokens {"]
 
     L.append("    /// Primitive palette — raw colours. Screens use the semantic `ColorScheme`.")
@@ -234,8 +234,8 @@ def kfloat(n) -> str:
 def gen_kotlin(tokens: dict) -> str:
     sem = tokens["semantic"]
     colors = sem["color"]
-    L = [f"// {HEADER}", "//", "// Not used by the screens yet — they use Theme. Theme's dark values equal",
-         "// DesignTokens.Dark (DesignTokensTest).", "",
+    L = [f"// {HEADER}", "//", "// The screens use Theme (ui/theme/Theme.kt), which reads these:",
+         "// Theme's colours are DesignTokens.Dark.", "",
          "package cz.slowdownradijo.app.ui.theme.generated", "",
          "import androidx.compose.animation.core.CubicBezierEasing",
          "import androidx.compose.ui.graphics.Brush",
@@ -306,7 +306,7 @@ def gen_kotlin(tokens: dict) -> str:
     L.append("                fontFamily = Theme.Typography.manrope,")
     L.append("                fontWeight = weight,")
     L.append("                fontSize = (size * scale).sp,")
-    L.append("                letterSpacing = letterSpacing.sp,")
+    L.append("                letterSpacing = if (letterSpacing == 0f) androidx.compose.ui.unit.TextUnit.Unspecified else letterSpacing.sp,")
     L.append("                lineHeight = lineHeight?.let { (it * scale).sp } ?: androidx.compose.ui.unit.TextUnit.Unspecified,")
     L.append("            )")
     L.append("        }")

@@ -3,9 +3,9 @@
 
     python3 -m unittest tools/design/test_generate_tokens.py
 
-Besides the generator itself, this checks that design/tokens.json says the
-same as the hand-written Theme.swift and Theme.kt the screens use today, so
-moving Theme onto the generated DesignTokens changes nothing on screen.
+Besides the generator itself, this checks that Theme.swift and Theme.kt
+take their values from the generated DesignTokens, and that no screen writes
+out a colour that design/tokens.json already names.
 """
 from __future__ import annotations
 
@@ -20,31 +20,6 @@ import generate_tokens as gen  # noqa: E402
 ROOT = gen.ROOT
 THEME_SWIFT = ROOT / "SlowDownRadijo" / "DesignSystem" / "Theme.swift"
 THEME_KT = ROOT / "android" / "app" / "src" / "main" / "kotlin" / "cz" / "slowdownradijo" / "app" / "ui" / "theme" / "Theme.kt"
-
-
-def swift_theme_colors() -> dict[str, tuple[str, float]]:
-    text = THEME_SWIFT.read_text(encoding="utf-8")
-    out = {}
-    for name, hex_, alpha in re.findall(
-            r"static let (\w+) = Color\(hex: 0x([0-9A-Fa-f]{6})(?:, alpha: ([\d.]+))?\)", text):
-        out[name] = ("#" + hex_.upper(), float(alpha) if alpha else 1.0)
-    for name, alias in re.findall(r"static let (\w+) = (\w+)\s*$", text, re.M):
-        if alias in out:
-            out[name] = out[alias]
-    return out
-
-
-def kotlin_theme_colors() -> dict[str, tuple[str, float]]:
-    text = THEME_KT.read_text(encoding="utf-8")
-    out = {}
-    for name, hex_ in re.findall(r"val (\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)", text):
-        out[name] = ("#" + hex_.upper(), 1.0)
-    for name, alpha in re.findall(r"val (\w+) = Color\.White\.copy\(alpha = ([\d.]+)f\)", text):
-        out[name] = ("#FFFFFF", float(alpha))
-    for name, alias in re.findall(r"val (\w+) = (\w+)\s*$", text, re.M):
-        if alias in out:
-            out[name] = out[alias]
-    return out
 
 
 def theme_numbers(path: Path, block: str, suffix: str) -> dict[str, float]:
@@ -99,69 +74,71 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(gen.camel("white"), "white")
 
 
-class SameAsThemeTests(unittest.TestCase):
-    """Dark mode in tokens.json == today's Theme.swift and Theme.kt."""
+SCREENS = (
+    (ROOT / "SlowDownRadijo", "*.swift", r"Color\(hex: 0x([0-9A-Fa-f]{6})", "DesignSystem"),
+    (ROOT / "android" / "app" / "src" / "main" / "kotlin", "*.kt", r"Color\(0xFF([0-9A-Fa-f]{6})\)", "ui/theme"),
+)
+
+
+class ThemeUsesTokensTests(unittest.TestCase):
+    """Theme.swift and Theme.kt read design/tokens.json (through DesignTokens),
+    and no screen writes out a colour that has a token."""
 
     @classmethod
     def setUpClass(cls):
         cls.tokens = gen.load()
-        cls.dark = {t["code"]: gen.resolve_color(cls.tokens, t["dark"])[:2]
-                    for t in cls.tokens["semantic"]["color"].values()}
+        cls.codes = {t["code"] for t in cls.tokens["semantic"]["color"].values()}
+        cls.dark = {gen.resolve_color(cls.tokens, t["dark"])[0]: t["code"]
+                    for t in cls.tokens["semantic"]["color"].values()
+                    if gen.resolve_color(cls.tokens, t["dark"])[1] == 1}
 
-    def check_colors(self, theme: dict, platform: str):
-        compared = 0
-        for code, value in self.dark.items():
-            if code in theme:
-                compared += 1
-                with self.subTest(platform=platform, token=code):
-                    self.assertEqual(value, theme[code])
-        self.assertGreaterEqual(compared, 25, f"too few {platform} colours matched — did Theme change shape?")
+    def test_theme_has_no_written_out_colours(self):
+        self.assertNotRegex(THEME_SWIFT.read_text(encoding="utf-8"), r"Color\(hex:")
+        self.assertNotRegex(THEME_KT.read_text(encoding="utf-8"), r"Color\(0x")
 
-    def test_dark_colors_equal_theme_swift(self):
-        self.check_colors(swift_theme_colors(), "iOS")
+    def test_theme_colours_are_tokens(self):
+        for path, pattern in ((THEME_SWIFT, r"static let (\w+) = colors\.(\w+)"),
+                              (THEME_KT, r"val (\w+) = colors\.(\w+)")):
+            pairs = re.findall(pattern, path.read_text(encoding="utf-8"))
+            self.assertGreaterEqual(len(pairs), 25, path.name)
+            for name, code in pairs:
+                with self.subTest(file=path.name, colour=name):
+                    self.assertEqual(name, code)
+                    self.assertIn(code, self.codes)
 
-    def test_dark_colors_equal_theme_kt(self):
-        self.check_colors(kotlin_theme_colors(), "Android")
+    def test_screens_use_tokens_for_token_colours(self):
+        for root, glob, pattern, skip in SCREENS:
+            for path in root.rglob(glob):
+                if skip in path.as_posix():
+                    continue
+                for hex_ in re.findall(pattern, path.read_text(encoding="utf-8")):
+                    key = "#" + hex_.upper()
+                    with self.subTest(file=path.relative_to(ROOT).as_posix(), colour=key):
+                        self.assertNotIn(key, self.dark, f"use Theme.{self.dark.get(key)}")
 
-    def test_hairlines_equal_theme_function(self):
-        for code in ("hairline05", "hairline08", "hairline12"):
-            hex_, alpha = self.dark[code]
-            self.assertEqual(hex_, "#FFFFFF")
-            self.assertAlmostEqual(alpha, int(code[-2:]) / 100)
+    def test_spacing_and_radius_come_from_tokens(self):
+        for path in (THEME_SWIFT, THEME_KT):
+            text = path.read_text(encoding="utf-8")
+            for block in ("Spacing", "Radius"):
+                with self.subTest(file=path.name, block=block):
+                    body = re.search(rf"(?:enum|object) {block} \{{(.*?)\}}", text, re.S).group(1)
+                    self.assertNotRegex(body, r"= [\d.]+(\.dp)?\s*$")
+                    self.assertIn(f"DesignTokens.{block}.", body)
 
-    def test_spacing_and_radius_equal_theme(self):
-        sem = self.tokens["semantic"]
-        for block, section, path, suffix in (
-                ("Spacing", "spacing", THEME_SWIFT, ""), ("Radius", "radius", THEME_SWIFT, ""),
-                ("Spacing", "spacing", THEME_KT, r"\.dp"), ("Radius", "radius", THEME_KT, r"\.dp")):
-            theme = theme_numbers(path, block, suffix)
-            ours = {t["code"]: gen.resolve_number(self.tokens, t["value"]) for t in sem[section].values()}
-            for code, value in theme.items():
-                with self.subTest(file=path.name, token=f"{block}.{code}"):
-                    self.assertIn(code, ours)
-                    self.assertEqual(ours[code], value)
-
-    def test_text_styles_equal_theme(self):
-        swift = THEME_SWIFT.read_text(encoding="utf-8")
-        kt = THEME_KT.read_text(encoding="utf-8")
-        weights = {"extraBold": ("extraBold", "ExtraBold"), "semibold": ("semibold", "SemiBold"),
-                   "regular": ("regular", "Normal"), "bold": ("bold", "Bold")}
+    def test_text_styles_come_from_tokens(self):
         styles = self.tokens["typography"]["styles"]
-        for group in ("Heading", "Copy"):
-            for name in re.findall(rf"(?:enum|object) {group} \{{(.*?)\}}", swift, re.S)[0].split("static let ")[1:]:
-                member = name.split(" ")[0]
-                key = f"{group}/{member[:1].upper()}{member[1:]}"
-                with self.subTest(style=key):
-                    self.assertIn(key, styles)
-                    s = styles[key]
-                    size = gen.resolve_number(self.tokens, s["size"])
-                    sw, kw = weights[s["weight"]]
-                    self.assertRegex(swift, rf"static let {member} = Manrope\.{sw}\(size: {size}, relativeTo: \.{s['iosRelativeTo']}\)")
-                    self.assertRegex(kt, rf"val {member} = manrope\({size}f, FontWeight\.{kw}\)")
+        for path, pattern in ((THEME_SWIFT, r"static let (\w+) = DesignTokens\.Typography\.(heading|copy)(\w+)\.font"),
+                              (THEME_KT, r"val (\w+) = manrope\(DesignTokens\.Typography\.(heading|copy)(\w+)\)")):
+            found = re.findall(pattern, path.read_text(encoding="utf-8"))
+            self.assertGreaterEqual(len(found), 9, path.name)
+            for member, group, style in found:
+                with self.subTest(file=path.name, style=member):
+                    self.assertEqual(member, style[:1].lower() + style[1:])
+                    self.assertIn(f"{group.capitalize()}/{style}", styles)
 
-    def test_layout_column_equals_theme(self):
+    def test_layout_column_and_mac_scale(self):
         sem = self.tokens["semantic"]["layout"]
-        self.assertIn("isMac ? 720 : 640", THEME_SWIFT.read_text(encoding="utf-8"))
+        self.assertIn("DesignTokens.Layout.contentColumnWidthMac", THEME_SWIFT.read_text(encoding="utf-8"))
         self.assertEqual(sem["layout/content-column"]["value"], 640)
         self.assertEqual(sem["layout/content-column-mac"]["value"], 720)
         self.assertEqual(self.tokens["typography"]["macScale"], 1.15)

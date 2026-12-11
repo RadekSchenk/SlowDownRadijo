@@ -17,7 +17,7 @@ enum ChatStyle {
     }
 
     /// The curved line from a quote to the replier's name.
-    static let spine = Color(hex: 0x5A507C)
+    static let spine = Theme.chatThread
 
     static let quickEmoji = ["🔥", "❤️", "😂", "🎵", "👏", "💜", "🎧"]
 

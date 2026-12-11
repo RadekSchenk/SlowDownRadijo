@@ -76,7 +76,7 @@ struct StatsHomeBlock: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 
     private func rankPill(_ rank: Int) -> some View {

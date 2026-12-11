@@ -73,7 +73,7 @@ class MessageActions(
     val backToRadio: () -> Unit = {},
 )
 
-private val successGreen = Color(0xFF28C840)
+private val successGreen = Theme.successGreen
 
 /** Vzkaz (`MessageView.swift`): record up to a minute, listen back, send it to the studio. */
 @Composable
@@ -83,7 +83,7 @@ fun MessageContent(ui: MessageUi, actions: MessageActions) {
             VoiceMessageState.Ready -> {
                 Header(stringResource(R.string.sendMessage), stringResource(R.string.sendMessageSubtitle))
                 Row(
-                    Modifier.fillMaxWidth().background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(12.dp),
+                    Modifier.fillMaxWidth().background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
                 ) {
                     Icon(Icons.Rounded.Info, null, tint = Theme.mutedText, modifier = Modifier.size(16.dp))
@@ -210,7 +210,7 @@ private fun ActionRow(title: String, subtitle: String?, onClick: (() -> Unit)?, 
 @Composable
 private fun StatusBadge(label: String) {
     Row(
-        Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

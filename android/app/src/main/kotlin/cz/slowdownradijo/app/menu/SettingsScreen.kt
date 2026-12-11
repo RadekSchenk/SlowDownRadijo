@@ -241,7 +241,7 @@ fun ShowRemindersScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
+                    .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

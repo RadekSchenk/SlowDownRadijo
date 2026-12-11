@@ -224,7 +224,7 @@ struct StatsView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
     // MARK: - Leaderboard
@@ -350,7 +350,7 @@ struct StatsView: View {
             NeighboursTrack(mine: standing.seconds, rank: rank, ahead: standing.aheadSeconds, behind: standing.behindSeconds)
         }
         .padding(14)
-        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
     }
 
     /// Figma R4: not on this period's leaderboard yet, and how little is
@@ -376,7 +376,7 @@ struct StatsView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -444,7 +444,7 @@ struct StatsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 LinearGradient(colors: [Color(hex: 0x3B1F7A), Color(hex: 0x7A1838)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
             )
             .accessibilityElement(children: .combine)
         }
@@ -541,7 +541,7 @@ private struct PeriodPicker: View {
                         .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
-                        .background(isSelected ? Color(hex: 0x3A2F5C) : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .background(isSelected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -549,7 +549,7 @@ private struct PeriodPicker: View {
             }
         }
         .padding(4)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     private static func title(_ period: StatsPeriod) -> String {

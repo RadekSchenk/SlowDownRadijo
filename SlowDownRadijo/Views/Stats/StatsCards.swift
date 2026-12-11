@@ -27,7 +27,7 @@ struct GlowCard<Content: View>: View {
             ZStack {
                 LinearGradient(colors: colors, startPoint: start, endPoint: end)
                 Circle()
-                    .fill(Color(hex: 0xFF3B4E).opacity(style == .member ? 0.35 : 0.4))
+                    .fill(Theme.glowRed.opacity(style == .member ? 0.35 : 0.4))
                     .frame(width: 220, height: 220)
                     .blur(radius: 70)
                     .position(
@@ -40,7 +40,7 @@ struct GlowCard<Content: View>: View {
 
     private var colors: [Color] {
         switch style {
-        case .stats: return [Color(hex: 0x4A2A86), Color(hex: 0x2A1D52), Color(hex: 0x1A1535)]
+        case .stats: return [Color(hex: 0x4A2A86), Color(hex: 0x2A1D52), Theme.statsCard]
         case .member: return [Color(hex: 0x3A1430), Color(hex: 0x221437), Color(hex: 0x150F28)]
         }
     }
@@ -59,13 +59,13 @@ struct StatsPanel<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) { content }
             .padding(Platform.isMac ? 0 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
     }
 }
 
 /// The pale pink of labels on the coloured cards.
 extension Color {
-    static let glowLabel = Color(hex: 0xFFD0D5)
+    static let glowLabel = Theme.glowLabel
 }
 
 /// The last seven days inside a coloured card: hours above each bar, the
@@ -272,7 +272,7 @@ struct NeighboursTrack: View {
     private func marker(x: CGFloat, width: CGFloat, rank: String, time: Int) -> some View {
         ZStack {
             Circle()
-                .fill(Color(hex: 0x6F6694))
+                .fill(Theme.timelineDot)
                 .overlay(Circle().strokeBorder(Theme.statsCardRaised, lineWidth: 2))
                 .frame(width: 12, height: 12)
                 .position(x: x, y: 39)

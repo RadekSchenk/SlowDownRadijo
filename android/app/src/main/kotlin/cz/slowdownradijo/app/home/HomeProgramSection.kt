@@ -133,8 +133,8 @@ private fun DayChip(label: String, day: Int, isSelected: Boolean, modifier: Modi
     Column(
         modifier
             .heightIn(min = 58.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) Color(0xFF29213F) else Color.Transparent)
+            .clip(RoundedCornerShape(Theme.Radius.tile))
+            .background(if (isSelected) Theme.selectedFillSubtle else Color.Transparent)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = isSelected },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -148,7 +148,7 @@ private fun DayChip(label: String, day: Int, isSelected: Boolean, modifier: Modi
         Text(
             "$day",
             style = Theme.Typography.manrope(22f, if (isSelected) FontWeight.ExtraBold else FontWeight.Light).copy(lineHeight = 28.sp),
-            color = if (isSelected) Theme.textPrimary else Color(0xFF807894),
+            color = if (isSelected) Theme.textPrimary else Theme.dayUnselected,
         )
     }
 }
@@ -195,7 +195,7 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
                     show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.textPrimary) }
                 }
             }
-            ShowArtwork(show, Modifier.size(80.dp).clip(RoundedCornerShape(8.dp)))
+            ShowArtwork(show, Modifier.size(80.dp).clip(RoundedCornerShape(Theme.Radius.tile)))
         }
         show.localizedSummary(english)?.let {
             Text(it, style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, maxLines = 2)

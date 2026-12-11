@@ -48,9 +48,9 @@ struct NicknameField: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 50)
-            .background(isLocked ? Theme.statsCard : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(isLocked ? Theme.statsCard : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                     .strokeBorder(borderColor, lineWidth: 1.5)
             )
 

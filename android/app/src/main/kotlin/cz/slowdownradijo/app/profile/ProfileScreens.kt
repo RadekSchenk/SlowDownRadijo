@@ -338,7 +338,7 @@ fun SignInButtons(busy: Boolean, onApple: () -> Unit, onGoogle: () -> Unit, onEm
 
 @Composable
 private fun SignInButton(title: String, background: Color, content: Color, border: BorderStroke?, enabled: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(Theme.Radius.control)
     Row(
         Modifier
             .fillMaxWidth()
@@ -379,7 +379,7 @@ fun dayAndTime(at: Instant, now: Instant, context: android.content.Context): Pai
 @Composable
 fun MutedBanner(mutedUntil: Instant?, blocked: Boolean, now: Instant) {
     Row(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(16.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(Icons.AutoMirrored.Rounded.VolumeOff, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(20.dp))
@@ -451,8 +451,8 @@ fun NicknameField(
             Modifier
                 .fillMaxWidth()
                 .height(50.dp)
-                .background(if (locked) Theme.statsCard else Theme.statsCardRaised, RoundedCornerShape(10.dp))
-                .border(1.5.dp, border, RoundedCornerShape(10.dp))
+                .background(if (locked) Theme.statsCard else Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control))
+                .border(1.5.dp, border, RoundedCornerShape(Theme.Radius.control))
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -631,7 +631,7 @@ fun EmailSignInScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.emailFieldLabel), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
                 Box(
-                    Modifier.fillMaxWidth().height(50.dp).background(Theme.statsCardRaised, RoundedCornerShape(10.dp)).padding(horizontal = 16.dp),
+                    Modifier.fillMaxWidth().height(50.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (email.isEmpty()) Text(stringResource(R.string.emailFieldPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
@@ -670,11 +670,11 @@ fun EmailSignInScreen(
                                 Modifier
                                     .weight(1f)
                                     .height(58.dp)
-                                    .background(Theme.statsCardRaised, RoundedCornerShape(10.dp))
+                                    .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control))
                                     .border(
                                         1.5.dp,
                                         if (codeInvalid) Theme.liveRed else if (currentBox) Theme.mutedText.copy(alpha = 0.8f) else Color.Transparent,
-                                        RoundedCornerShape(10.dp),
+                                        RoundedCornerShape(Theme.Radius.control),
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {

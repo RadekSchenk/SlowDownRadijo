@@ -141,7 +141,7 @@ struct SettingsView: View {
                     macRow(L10n.settingsLanguageTitle) {
                         LanguageSwitch()
                             .overlay {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
                                     .strokeBorder(Theme.hairline(0.1))
                             }
                             .frame(width: 220)
@@ -204,9 +204,9 @@ struct SettingsView: View {
                 rows()
             }
             .padding(.horizontal, 20)
-            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                     .strokeBorder(Theme.hairline(0.05))
             }
         }

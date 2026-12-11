@@ -489,7 +489,7 @@ struct ChatSheetView: View {
                 onReactionsHold: { reactionNamesTarget = message }
             )
             .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                     .fill(Color.white.opacity(highlightedID == message.id ? 0.07 : 0))
                     .padding(.horizontal, -10)
                     .padding(.vertical, -6)
@@ -593,7 +593,7 @@ struct ChatSheetView: View {
                     }
                     .padding(.leading, 16)
                     .padding(.trailing, 4)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.glowCard, style: .continuous))
 
                     sendButton
                 }
@@ -644,7 +644,7 @@ struct ChatSheetView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Theme.statsCardRaised)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 
@@ -736,7 +736,7 @@ struct ChatSheetView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         .padding(.horizontal, 20)
         .padding(.top, 12)
         .padding(.bottom, 8)

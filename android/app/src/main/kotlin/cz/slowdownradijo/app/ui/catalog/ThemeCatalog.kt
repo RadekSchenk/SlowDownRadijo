@@ -126,13 +126,13 @@ private fun ShowRow(show: Show, english: Boolean) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(52.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(RoundedCornerShape(Theme.Radius.toast)),
             )
         } else {
             Box(
                 Modifier
                     .size(52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.toast))
                     .background(Theme.brandPurple)
             )
         }

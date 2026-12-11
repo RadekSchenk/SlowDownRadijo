@@ -8,7 +8,7 @@ struct FeedbackView: View {
     @StateObject private var feedbackViewModel = FeedbackViewModel()
     @Environment(\.dismiss) private var dismiss
 
-    private static let successGreen = Color(hex: 0x28C840)
+    private static let successGreen = Theme.successGreen
 
     var body: some View {
         ScrollView {
@@ -63,7 +63,7 @@ struct FeedbackView: View {
                     .frame(minHeight: 160)
                     .disabled(feedbackViewModel.state == .sending)
             }
-            .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
 
             emailSection
 
@@ -104,7 +104,7 @@ struct FeedbackView: View {
                     .disabled(feedbackViewModel.state == .sending)
                     .padding(.horizontal, 13)
                     .frame(height: 48)
-                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     .accessibilityLabel(L10n.settingsFeedbackEmailLabel)
                 if feedbackViewModel.isEmailValid {
                     Text(L10n.settingsFeedbackEmailHint)
@@ -136,7 +136,7 @@ struct FeedbackView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
             Text(L10n.settingsFeedbackSent)
                 .font(Theme.Typography.Copy.link)

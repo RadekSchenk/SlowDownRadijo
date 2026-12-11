@@ -81,7 +81,7 @@ fun StatsContent(ui: StatsUi, onEnable: () -> Unit, onRetry: () -> Unit, onPerio
         }
         if (!ui.enabled) {
             Column(
-                Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(20.dp),
+                Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
             ) {
                 BodyText(stringResource(R.string.statsDisabledMessage))
@@ -217,7 +217,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                 }
                 if (standing.aheadSeconds != null || standing.behindSeconds != null) {
                     Column(
-                        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(14.dp)).padding(14.dp),
+                        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(Theme.Radius.option)).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
@@ -250,7 +250,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
 @Composable
 private fun PeriodPicker(selected: StatsPeriod, onSelect: (StatsPeriod) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)).padding(4.dp),
+        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(Theme.Radius.toast)).padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         StatsPeriod.entries.forEach { period ->
@@ -258,7 +258,7 @@ private fun PeriodPicker(selected: StatsPeriod, onSelect: (StatsPeriod) -> Unit)
             Box(
                 Modifier
                     .weight(1f)
-                    .background(if (isSelected) Color(0xFF3A2F5C) else Color.Transparent, RoundedCornerShape(9.dp))
+                    .background(if (isSelected) Theme.selectedFill else Color.Transparent, RoundedCornerShape(9.dp))
                     .clickable { onSelect(period) }
                     .semantics { this.selected = isSelected }
                     .padding(vertical = 8.dp),
@@ -288,7 +288,7 @@ private fun PeriodFooter(period: StatsPeriod) {
 private fun ProgressToRank(standing: PeriodStanding, period: StatsPeriod) {
     val minutes = minOf(standing.seconds / 60, 9)
     Column(
-        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(14.dp)).padding(14.dp).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(Theme.Radius.option)).padding(14.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
@@ -341,7 +341,7 @@ private fun LastWeekCard(summary: StatsSummary) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF3B1F7A), Color(0xFF7A1838))), RoundedCornerShape(20.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF3B1F7A), Color(0xFF7A1838))), RoundedCornerShape(Theme.Radius.card))
             .padding(20.dp)
             .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -386,7 +386,7 @@ fun StatsHomeBlock(ui: StatsUi, onOpen: () -> Unit, modifier: Modifier = Modifie
 
 @Composable
 private fun SmallMetric(label: String, seconds: Int, isLive: Boolean, modifier: Modifier) {
-    Column(modifier.background(Theme.statsCardRaised, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier.background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, style = Theme.Typography.Copy.label, color = Theme.mutedText)
             AnimatedVisibility(isLive) { ListeningDot() }
@@ -398,7 +398,7 @@ private fun SmallMetric(label: String, seconds: Int, isLive: Boolean, modifier: 
 @Composable
 private fun MetricCard(label: String, seconds: Int, description: String, isLive: Boolean = false) {
     Column(
-        Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(20.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -437,7 +437,7 @@ fun DurationText(seconds: Int, numberSize: Float, unitSize: Float) {
 @Composable
 private fun WeeklyChart(summary: StatsSummary) {
     val english = LocalAppLanguage.current.isEnglish
-    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(StatsFormat.duration(english, summary.weekSeconds), style = Theme.Typography.manrope(24f, FontWeight.ExtraBold), color = Theme.textPrimary)
             Spacer(Modifier.weight(1f))
@@ -502,7 +502,7 @@ private fun ShowShareRow(share: StatsSummary.ShowShare, isTop: Boolean = false) 
 
 @Composable
 private fun Trophy() {
-    Box(Modifier.size(48.dp).background(Theme.liveRed.copy(alpha = 0.1f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp).background(Theme.liveRed.copy(alpha = 0.1f), RoundedCornerShape(Theme.Radius.button)), contentAlignment = Alignment.Center) {
         Icon(painterResource(R.drawable.stats_trophy), null, tint = Theme.liveRed, modifier = Modifier.size(23.dp))
     }
 }
