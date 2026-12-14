@@ -24,6 +24,9 @@ final class RadioAlarmNightWatch {
     private var silence: AVAudioPlayer?
     private var ringTimer: Timer?
     private var ringAt: Date?
+    /// The last ring the timer fired for. It fires 2 s early, so until the
+    /// alarm's time comes that ring still looks like the next one.
+    private var handledRing: Date?
     private var cancellables: Set<AnyCancellable> = []
 
     private init() {}
@@ -53,7 +56,9 @@ final class RadioAlarmNightWatch {
         // The test alarm and the end of a snooze share the one-off alarm.
         if let test = store.testAt, test > Date() { return (test, true) }
         if let until = store.snoozedUntil, until > Date() { return (until, true) }
-        if let fire = store.nextFire, fire > Date() { return (fire, false) }
+        if let fire = store.nextFire(after: max(Date(), handledRing ?? .distantPast)), fire > Date(), fire != handledRing {
+            return (fire, false)
+        }
         return nil
     }
 
@@ -74,7 +79,7 @@ final class RadioAlarmNightWatch {
                 self.ringAt = ring.date
                 // A moment early, so the system alarm is called off in time.
                 let timer = Timer(fire: ring.date.addingTimeInterval(-2), interval: 0, repeats: false) { [weak self] _ in
-                    Task { @MainActor in self?.fire(endOfSnooze: ring.endOfSnooze) }
+                    Task { @MainActor in self?.fire(ring.date, endOfSnooze: ring.endOfSnooze) }
                 }
                 timer.tolerance = 0
                 RunLoop.main.add(timer, forMode: .common)
@@ -90,9 +95,16 @@ final class RadioAlarmNightWatch {
         }
     }
 
-    private func fire(endOfSnooze: Bool) {
+    private func fire(_ date: Date, endOfSnooze: Bool) {
         ringTimer = nil
         ringAt = nil
+        handledRing = date
+        // The app slept through it (iOS suspended it) and the system alarm
+        // rang; don't start the radio hours later when the app opens.
+        guard date.timeIntervalSinceNow > -60 else {
+            schedule()
+            return
+        }
         Task {
             await RadioAlarmStore.shared.ring(endOfSnooze: endOfSnooze)
             schedule()
