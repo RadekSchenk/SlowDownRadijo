@@ -5029,8 +5029,8 @@ extension L10n {
 
     static var listenDabText: String {
         switch lang {
-        case .cs: return "Vysíláme digitálně v DAB+ z jedenácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky."
-        case .en: return "We broadcast digitally on DAB+ from eleven transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it."
+        case .cs: return "Vysíláme digitálně v DAB+ ze čtrnácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky."
+        case .en: return "We broadcast digitally on DAB+ from fourteen transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it."
         }
     }
 
@@ -5059,6 +5059,22 @@ extension L10n {
         switch lang {
         case .cs: return "Mapa pokrytí DAB+ v Česku"
         case .en: return "Map of DAB+ coverage in Czechia"
+        }
+    }
+
+    /// The second transmitter at České Budějovice, next to Kleť.
+    static var listenSiteTown: String {
+        switch lang {
+        case .cs: return "město"
+        case .en: return "town"
+        }
+    }
+
+    /// The second transmitter at Trutnov: the cable car station on Černá hora.
+    static var listenSiteCableCar: String {
+        switch lang {
+        case .cs: return "lanovka"
+        case .en: return "cable car"
         }
     }
 

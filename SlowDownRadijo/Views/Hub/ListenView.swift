@@ -130,26 +130,66 @@ struct ListenLink: Identifiable {
 }
 
 /// A DAB+ transmitter on the coverage map; `x`, `y` relative to the image
-/// (`tools/listen/dab_coverage_map.py` prints them).
+/// (`tools/listen/dab_coverage_map.py` prints them). Seven in the Play.cz
+/// network and seven in Fiera touch. Two at the same `place` are too close for
+/// two pins: they share one and differ by `site`.
 struct DabTransmitter: Identifiable, Equatable {
-    let name: String
+    enum Site: String {
+        case klet, town, cernaHora, cableCar
+
+        var name: String {
+            switch self {
+            case .klet: return "Kleť"
+            case .town: return L10n.listenSiteTown
+            case .cernaHora: return "Černá hora"
+            case .cableCar: return L10n.listenSiteCableCar
+            }
+        }
+    }
+
+    let place: String
+    var site: Site?
     let x: CGFloat
     let y: CGFloat
-    var id: String { name }
+
+    var id: String { site.map { "\(place)-\($0.rawValue)" } ?? place }
+    var name: String { site.map { "\(place) – \($0.name)" } ?? place }
 
     static let all: [DabTransmitter] = [
-        DabTransmitter(name: "Praha", x: 0.3511, y: 0.3983),
-        DabTransmitter(name: "Brno", x: 0.6966, y: 0.6760),
-        DabTransmitter(name: "Ostrava", x: 0.9000, y: 0.4850),
-        DabTransmitter(name: "Ústí nad Labem", x: 0.3193, y: 0.1635),
-        DabTransmitter(name: "České Budějovice", x: 0.3262, y: 0.8710),
-        DabTransmitter(name: "Liberec", x: 0.4293, y: 0.1393),
-        DabTransmitter(name: "Trutnov", x: 0.5393, y: 0.1708),
-        DabTransmitter(name: "Klínovec", x: 0.1337, y: 0.2766),
-        DabTransmitter(name: "Jihlava", x: 0.5088, y: 0.6642),
-        DabTransmitter(name: "Třebíč", x: 0.5611, y: 0.7291),
-        DabTransmitter(name: "Jemnice", x: 0.5155, y: 0.8065),
+        // Play.cz
+        DabTransmitter(place: "Praha", x: 0.3511, y: 0.3983),
+        DabTransmitter(place: "Brno", x: 0.6966, y: 0.6760),
+        DabTransmitter(place: "Ostrava", x: 0.9000, y: 0.4850),
+        DabTransmitter(place: "Ústí nad Labem", x: 0.3193, y: 0.1635),
+        DabTransmitter(place: "Liberec", x: 0.4293, y: 0.1393),
+        DabTransmitter(place: "České Budějovice", site: .klet, x: 0.3262, y: 0.8710),
+        // Fiera touch
+        DabTransmitter(place: "České Budějovice", site: .town, x: 0.3567, y: 0.8223),
+        DabTransmitter(place: "Tábor", x: 0.3847, y: 0.6562),
+        // Play.cz
+        DabTransmitter(place: "Trutnov", site: .cernaHora, x: 0.5393, y: 0.1708),
+        // Fiera touch
+        DabTransmitter(place: "Trutnov", site: .cableCar, x: 0.5393, y: 0.1708),
+        DabTransmitter(place: "Klínovec", x: 0.1337, y: 0.2766),
+        DabTransmitter(place: "Jihlava", x: 0.5088, y: 0.6642),
+        DabTransmitter(place: "Třebíč", x: 0.5611, y: 0.7291),
+        DabTransmitter(place: "Jemnice", x: 0.5155, y: 0.8065),
     ]
+
+    /// The pins: the transmitters of each place, in the order of `all`.
+    static let pins: [[DabTransmitter]] = all.reduce(into: []) { pins, transmitter in
+        if let index = pins.firstIndex(where: { $0[0].place == transmitter.place }) {
+            pins[index].append(transmitter)
+        } else {
+            pins.append([transmitter])
+        }
+    }
+
+    /// What a tap on a pin selects: its transmitters one after another, then none.
+    static func next(in pin: [DabTransmitter], after selected: DabTransmitter?) -> DabTransmitter? {
+        guard let selected, let index = pin.firstIndex(of: selected) else { return pin.first }
+        return index + 1 < pin.count ? pin[index + 1] : nil
+    }
 }
 
 /// The coverage map with its transmitters: tap a pin (or a name below) and
@@ -170,13 +210,16 @@ struct DabCoverageMap: View {
                         .aspectRatio(Self.aspect, contentMode: .fit)
                         .frame(width: size.width, height: size.height)
                         .accessibilityLabel(L10n.listenMapA11y)
-                    ForEach(DabTransmitter.all) { transmitter in
-                        pin(transmitter)
-                            .position(x: transmitter.x * size.width, y: transmitter.y * size.height)
+                    ForEach(DabTransmitter.pins, id: \.first?.place) { transmitters in
+                        let shown = transmitters.first { $0 == selected } ?? transmitters[0]
+                        pin(shown, of: transmitters)
+                            .position(x: shown.x * size.width, y: shown.y * size.height)
                     }
                     if let selected {
+                        // Half the callout's width: names with a site are longer.
+                        let half: CGFloat = selected.site == nil ? 70 : 105
                         callout(selected.name)
-                            .position(x: min(max(selected.x * size.width, 70), size.width - 70),
+                            .position(x: min(max(selected.x * size.width, half), size.width - half),
                                       y: max(selected.y * size.height - 30, 14))
                             .transition(.opacity.combined(with: .scale(scale: 0.9)))
                             .allowsHitTesting(false)
@@ -199,10 +242,10 @@ struct DabCoverageMap: View {
         .animation(Motion.smoothOut(Motion.fast), value: selected)
     }
 
-    private func pin(_ transmitter: DabTransmitter) -> some View {
+    private func pin(_ transmitter: DabTransmitter, of transmitters: [DabTransmitter]) -> some View {
         let isSelected = selected == transmitter
         return Button {
-            selected = isSelected ? nil : transmitter
+            selected = DabTransmitter.next(in: transmitters, after: selected)
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
             Image(systemName: "antenna.radiowaves.left.and.right")
