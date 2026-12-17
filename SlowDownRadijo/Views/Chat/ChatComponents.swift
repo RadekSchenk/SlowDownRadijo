@@ -50,6 +50,8 @@ struct ChatAuthorLine: View {
     let role: ChatMessage.Role
     /// When it was sent (1.5); `nil` while it's still on its way.
     var time: Date? = nil
+    /// "· upraveno" after the time (1.7).
+    var edited = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -70,6 +72,12 @@ struct ChatAuthorLine: View {
                     .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
                     .foregroundStyle(Theme.subtleText)
                     .monospacedDigit()
+                    .lineLimit(1)
+            }
+            if edited {
+                Text((time == nil ? "" : "· ") + L10n.chatEdited)
+                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .foregroundStyle(Theme.subtleText)
                     .lineLimit(1)
             }
         }
@@ -94,7 +102,7 @@ struct ChatMessageRow: View {
                 ChatQuoteLine(display: quote, onTap: onQuoteTap)
                     .padding(.bottom, -2)
             }
-            ChatAuthorLine(name: ChatStyle.name(message), role: message.role, time: message.createdAt)
+            ChatAuthorLine(name: ChatStyle.name(message), role: message.role, time: message.createdAt, edited: message.isEdited)
             if message.isDeleted {
                 Text(L10n.chatDeletedByModerator)
                     .font(Theme.Typography.Copy.reading.italic())

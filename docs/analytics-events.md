@@ -190,6 +190,17 @@ Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`.
 | Přepínají lidé mezi zařízeními | Trends `playback_handoff`, breakdown `from`, `to` |
 | Kolik poslechu jde přes Mac | Trends `playback_stopped` sum `seconds_listened`, breakdown `$os` |
 
+#### 1.7: úprava zprávy v chatu (v obou appkách, i na Macu)
+
+| událost | kdy | vlastnosti |
+|---|---|---|
+| `chat_message_edited` | posluchač uložil změnu textu své zprávy (do 15 minut od odeslání) | `success` (false = server ji odmítl, třeba po 15 minutách nebo bez připojení), `account`. Nikdy která zpráva ani co v ní je |
+
+| otázka | jak |
+|---|---|
+| Upravují lidé zprávy | Trends `chat_message_edited` (success), poměr k `chat_message_sent` |
+| Nestačí 15 minut | Trends `chat_message_edited` (success = false) |
+
 ### Doporučené přehledy v PostHogu
 
 | otázka | jak |

@@ -44,6 +44,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.rounded.Block
@@ -172,6 +173,11 @@ fun ChatContent(
     /** Start answering (`source`: swipe, menu, accessibility). */
     onReply: (message: ChatMessage, source: String) -> Unit = { _, _ -> },
     onCancelReply: () -> Unit = {},
+    /** The listener's own message being changed (1.7): "Upravuješ zprávu" above the field. */
+    editTarget: ChatMessage? = null,
+    /** Start editing (the accessibility action; the menu goes through [onLongPress]). */
+    onEdit: (ChatMessage) -> Unit = {},
+    onCancelEdit: () -> Unit = {},
     /** Open on this message, highlighted (a reply to the listener tapped on the home page). */
     initialFocusId: Long? = null,
     /** A reaction picked from a chip under a message (1.5). */
@@ -268,13 +274,16 @@ fun ChatContent(
                             val message = row.message
                             val replyLabel = stringResource(R.string.chatMenuReply)
                             val reactLabel = stringResource(R.string.chatReact)
+                            val editLabel = stringResource(R.string.chatMenuEdit)
+                            val editable = writer.canWrite && writer.hasName && message.canEdit(viewerId, now)
                             SwipeToReply(enabled = writer.canWrite && !message.isDeleted, onReply = { onReply(message, "swipe") }) {
                                 Box(
                                     Modifier.semantics {
                                         if (writer.canWrite && !message.isDeleted) {
-                                            customActions = listOf(
+                                            customActions = listOfNotNull(
                                                 CustomAccessibilityAction(replyLabel) { onReply(message, "accessibility"); true },
                                                 CustomAccessibilityAction(reactLabel) { onLongPress(message); true },
+                                                if (editable) CustomAccessibilityAction(editLabel) { onEdit(message); true } else null,
                                             )
                                         }
                                     },
@@ -331,7 +340,7 @@ fun ChatContent(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 8.dp).navigationBarsPadding().imePadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (!emojiOpen) {
+                if (!emojiOpen && editTarget == null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CHAT_QUICK_EMOJI.forEach { emoji ->
                             Box(
@@ -341,7 +350,8 @@ fun ChatContent(
                         }
                     }
                 }
-                replyTarget?.let { ReplyBar(it, onCancelReply) }
+                if (editTarget != null) EditBar(editTarget, onCancelEdit)
+                else replyTarget?.let { ReplyBar(it, onCancelReply) }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         Modifier.weight(1f).heightIn(min = 44.dp).background(Theme.statsCardRaised, RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
@@ -371,7 +381,7 @@ fun ChatContent(
                             )
                         }
                     }
-                    ChatSendButton(enabled = draft.isNotBlank()) { onSend(draft, true) }
+                    ChatSendButton(enabled = draft.isNotBlank(), editing = editTarget != null) { onSend(draft, true) }
                 }
                 if (writer.hasName) {
                     Text(
@@ -437,6 +447,40 @@ private fun ReplyBar(message: ChatMessage, onCancel: () -> Unit) {
     }
 }
 
+/**
+ * "Upravuješ zprávu" and its current text, a white stripe, ✕ to stop editing (the field
+ * gets back what was in it before). As `editBar` in ChatSheetView.swift (1.7).
+ */
+@Composable
+private fun EditBar(message: ChatMessage, onCancel: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(3.dp).fillMaxHeight().background(Theme.textPrimary))
+        Column(Modifier.weight(1f).padding(start = 10.dp, top = 7.dp, bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(14.dp))
+                Text(
+                    stringResource(R.string.chatEditing), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold),
+                    color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                message.body.orEmpty().lines().joinToString(" "),
+                style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Box(Modifier.size(44.dp).clickable(onClick = onCancel), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.chatEditCancel), tint = Theme.mutedText, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
 /** Nobody has written today yet (Figma F). */
 @Composable
 private fun QuietState(canWrite: Boolean, onSend: (String) -> Unit) {
@@ -485,6 +529,9 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
     /** The message being answered (R3), and the one waiting for sign-in with [pending]. */
     var replyTarget by remember { mutableStateOf<ChatMessage?>(null) }
     var pendingReply by remember { mutableStateOf<ChatMessage?>(null) }
+    /** The listener's own message being changed (1.7), and what the field held before. */
+    var editTarget by remember { mutableStateOf<ChatMessage?>(null) }
+    var draftBeforeEdit by remember { mutableStateOf<String?>(null) }
     val initialFocusId = remember { chat.consumeFocus() }
     fun track(event: AnalyticsEvent) = app.analytics.track(event)
     var joining by remember { mutableStateOf(false) }
@@ -531,8 +578,56 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         }
     }
 
+    fun canEdit(message: ChatMessage) = writer.canWrite && writer.hasName && message.canEdit(me?.userId)
+
+    fun cancelEdit() {
+        editTarget = null
+        draft = draftBeforeEdit.orEmpty()
+        draftBeforeEdit = null
+    }
+
+    /** The field takes the message's text, with "Upravuješ zprávu" above it (1.7). */
+    fun startEdit(message: ChatMessage) {
+        if (!canEdit(message)) return
+        replyTarget = null
+        if (editTarget == null) draftBeforeEdit = draft
+        editTarget = message
+        draft = message.body.orEmpty()
+        scope.launch {
+            kotlinx.coroutines.delay(100)
+            runCatching { focus.requestFocus() }
+        }
+    }
+
+    fun saveEdit(message: ChatMessage, text: String) {
+        val before = draftBeforeEdit
+        cancelEdit()
+        if (text == message.body) return
+        val accountKind = app.account.analyticsAccount
+        scope.launch {
+            try {
+                chat.edit(message, text)
+                track(AnalyticsEvent.ChatMessageEdited(success = true, account = accountKind))
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+            } catch (e: AccountError) {
+                track(AnalyticsEvent.ChatMessageEdited(success = false, account = accountKind))
+                when (e) {
+                    AccountError.EditExpired, AccountError.EditUnavailable, AccountError.Blocked, is AccountError.Muted -> Unit
+                    // Back in the field, to try again (offline, a link…).
+                    else -> if (editTarget == null && replyTarget == null) {
+                        draftBeforeEdit = before ?: draft
+                        editTarget = message
+                        draft = text
+                    }
+                }
+                ToastCenter.show(ToastCenter.Toast(Icons.Rounded.ErrorOutline, context.getString(e.messageRes)))
+            }
+        }
+    }
+
     fun startReply(message: ChatMessage, source: String) {
         if (!writer.canWrite || message.isDeleted) return
+        if (editTarget != null) cancelEdit()
         track(AnalyticsEvent.ChatReplyStarted(source))
         replyTarget = message
         scope.launch {
@@ -559,6 +654,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         val author = message.userId
         when (action) {
             ChatMenuAction.REPLY -> startReply(message, "menu")
+            ChatMenuAction.EDIT -> startEdit(message)
             ChatMenuAction.COPY -> clipboard.setText(androidx.compose.ui.text.AnnotatedString(message.body.orEmpty()))
             ChatMenuAction.PIN -> run {
                 chat.pin(message)
@@ -670,6 +766,12 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
     fun submit(raw: String, clearsDraft: Boolean) {
         val text = raw.trim()
         if (text.isEmpty()) return
+        editTarget?.let { target ->
+            if (clearsDraft) {
+                saveEdit(target, text)
+                return
+            }
+        }
         val kind = when {
             !clearsDraft && text in CHAT_QUICK_EMOJI -> "emoji"
             !clearsDraft -> "starter"
@@ -719,6 +821,9 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
             replyTarget = replyTarget,
             onReply = ::startReply,
             onCancelReply = { replyTarget = null },
+            editTarget = editTarget,
+            onEdit = ::startEdit,
+            onCancelEdit = ::cancelEdit,
             initialFocusId = initialFocusId,
             onReact = { emoji, message -> react(emoji, message, "chip") },
             onReactionNames = { reactionNamesTarget = it },
@@ -736,6 +841,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
                 ChatMenu.actions(
                     message, me?.userId, isModerator, state.pinned?.id == message.id, menuStatus,
                     canReply = writer.canWrite && !message.isDeleted,
+                    canEdit = canEdit(message),
                 ),
                 menuStatus, Instant.now(),
                 myReaction = if (writer.canWrite && !message.isDeleted) state.myReaction(message.id, me?.userId).orEmpty() else null,

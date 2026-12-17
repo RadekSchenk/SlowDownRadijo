@@ -25,6 +25,8 @@ sealed class AccountError(message: String) : Exception(message) {
         DuplicateMessage -> R.string.chatDuplicate
         LinksNeedAccount -> R.string.chatLinksNeedAccount
         ReplyUnavailable -> R.string.chatReplyUnavailable
+        EditUnavailable -> R.string.chatEditUnavailable
+        EditExpired -> R.string.chatEditExpired
         CodeInvalid -> R.string.emailCodeInvalid
         NicknameTaken -> R.string.nicknameTaken
         NicknameReserved -> R.string.nicknameReserved
@@ -65,6 +67,10 @@ sealed class AccountError(message: String) : Exception(message) {
     data object LinksNeedAccount : AccountError("links_need_account")
     /** The message being answered was deleted meanwhile (030_chat_replies.sql). */
     data object ReplyUnavailable : AccountError("reply_unavailable")
+    /** The message to edit isn't the listener's, or is gone (036_chat_edits.sql). */
+    data object EditUnavailable : AccountError("edit_unavailable")
+    /** Over 15 minutes since it was sent: it can't be changed any more. */
+    data object EditExpired : AccountError("edit_expired")
     data object NotModerator : AccountError("not_moderator")
     data object NotAdmin : AccountError("not_admin")
     data object NotSuperadmin : AccountError("not_superadmin")
@@ -117,6 +123,8 @@ sealed class AccountError(message: String) : Exception(message) {
                 "duplicate_message" -> DuplicateMessage
                 "links_need_account" -> LinksNeedAccount
                 "reply_unavailable" -> ReplyUnavailable
+                "edit_unavailable" -> EditUnavailable
+                "edit_expired" -> EditExpired
                 "not_moderator" -> NotModerator
                 "not_admin" -> NotAdmin
                 "not_superadmin" -> NotSuperadmin

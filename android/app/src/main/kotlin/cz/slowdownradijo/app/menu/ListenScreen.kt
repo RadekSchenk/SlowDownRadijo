@@ -2,6 +2,7 @@ package cz.slowdownradijo.app.menu
 
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,22 +89,52 @@ data class ListenLink(val id: String, val title: String, val kind: Kind, val ico
     }
 }
 
-/** A DAB+ transmitter on the coverage map, [x] and [y] relative to the image (`DabTransmitter` on iOS). */
-data class DabTransmitter(val name: String, val x: Float, val y: Float) {
+/**
+ * A DAB+ transmitter on the coverage map, [x] and [y] relative to the image (`DabTransmitter`
+ * on iOS). Seven in the Play.cz network and seven in Fiera touch. Two at the same [place] are
+ * too close for two pins: they share one and differ by [site].
+ */
+data class DabTransmitter(val place: String, val x: Float, val y: Float, val site: Site? = null) {
+    enum class Site(private val properName: String?, @param:StringRes private val label: Int?) {
+        KLET("Kleť", null),
+        TOWN(null, R.string.listenSiteTown),
+        CERNA_HORA("Černá hora", null),
+        CABLE_CAR(null, R.string.listenSiteCableCar);
+
+        val text: String @Composable get() = properName ?: stringResource(label!!)
+    }
+
+    val id: String get() = if (site == null) place else "$place-${site.name}"
+    val name: String @Composable get() = if (site == null) place else "$place – ${site.text}"
+
     companion object {
         val ALL = listOf(
+            // Play.cz
             DabTransmitter("Praha", 0.3511f, 0.3983f),
             DabTransmitter("Brno", 0.6966f, 0.6760f),
             DabTransmitter("Ostrava", 0.9000f, 0.4850f),
             DabTransmitter("Ústí nad Labem", 0.3193f, 0.1635f),
-            DabTransmitter("České Budějovice", 0.3262f, 0.8710f),
             DabTransmitter("Liberec", 0.4293f, 0.1393f),
-            DabTransmitter("Trutnov", 0.5393f, 0.1708f),
+            DabTransmitter("České Budějovice", 0.3262f, 0.8710f, Site.KLET),
+            // Fiera touch
+            DabTransmitter("České Budějovice", 0.3567f, 0.8223f, Site.TOWN),
+            DabTransmitter("Tábor", 0.3847f, 0.6562f),
+            // Play.cz
+            DabTransmitter("Trutnov", 0.5393f, 0.1708f, Site.CERNA_HORA),
+            // Fiera touch
+            DabTransmitter("Trutnov", 0.5393f, 0.1708f, Site.CABLE_CAR),
             DabTransmitter("Klínovec", 0.1337f, 0.2766f),
             DabTransmitter("Jihlava", 0.5088f, 0.6642f),
             DabTransmitter("Třebíč", 0.5611f, 0.7291f),
             DabTransmitter("Jemnice", 0.5155f, 0.8065f),
         )
+
+        /** The pins: the transmitters of each place, in the order of [ALL]. */
+        val PINS: List<List<DabTransmitter>> = ALL.groupBy { it.place }.values.toList()
+
+        /** What a tap on a pin selects: its transmitters one after another, then none. */
+        fun next(pin: List<DabTransmitter>, selected: String?): String? =
+            pin.getOrNull(pin.indexOfFirst { it.id == selected } + 1)?.id
     }
 }
 
@@ -192,8 +223,9 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                 painterResource(R.drawable.dab_coverage), contentDescription = mapDescription,
                 contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize(),
             )
-            DabTransmitter.ALL.forEach { transmitter ->
-                val isSelected = selected == transmitter.name
+            DabTransmitter.PINS.forEach { transmitters ->
+                val transmitter = transmitters.firstOrNull { it.id == selected } ?: transmitters.first()
+                val isSelected = selected == transmitter.id
                 val pin = if (isSelected) 26.dp else 20.dp
                 val label = stringResource(R.string.listenTransmitterA11y, transmitter.name)
                 Box(
@@ -202,7 +234,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                         .size(44.dp)
                         .clip(CircleShape)
                         .clickable {
-                            selected = if (isSelected) null else transmitter.name
+                            selected = DabTransmitter.next(transmitters, selected)
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                         .semantics {
@@ -228,12 +260,14 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                     }
                 }
             }
-            val current = DabTransmitter.ALL.firstOrNull { it.name == selected }
+            val current = DabTransmitter.ALL.firstOrNull { it.id == selected }
             run {
                 if (current != null) {
-                    val x = (maxWidth * current.x).coerceIn(70.dp, maxWidth - 70.dp) - 70.dp
+                    // Half the callout's width: names with a site are longer.
+                    val half = if (current.site == null) 70.dp else 105.dp
+                    val x = (maxWidth * current.x).coerceIn(half, maxWidth - half) - half
                     val y = (maxHeight * current.y - 44.dp).coerceAtLeast(0.dp)
-                    Box(Modifier.offset(x = x, y = y).size(140.dp, 26.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.offset(x = x, y = y).size(half * 2, 26.dp), contentAlignment = Alignment.Center) {
                         Text(
                             current.name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.background, maxLines = 1,
                             modifier = Modifier.shadow(4.dp, CircleShape).background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
@@ -250,14 +284,14 @@ fun DabCoverageMap(initiallySelected: String? = null) {
         Text(stringResource(R.string.listenTransmittersTitle), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             DabTransmitter.ALL.forEach { transmitter ->
-                val isSelected = selected == transmitter.name
+                val isSelected = selected == transmitter.id
                 Box(
                     Modifier
                         .height(30.dp)
                         .clip(CircleShape)
                         .background(if (isSelected) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCard)
                         .then(if (isSelected) Modifier.border(1.dp, Theme.liveRed.copy(alpha = 0.7f), CircleShape) else Modifier)
-                        .clickable { selected = if (isSelected) null else transmitter.name }
+                        .clickable { selected = if (isSelected) null else transmitter.id }
                         .semantics { this.selected = isSelected }
                         .padding(horizontal = 10.dp),
                     contentAlignment = Alignment.Center,

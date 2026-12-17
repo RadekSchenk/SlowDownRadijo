@@ -396,6 +396,30 @@ class ChatService(
         updateQuotes(message.id, null)
     }
 
+    /**
+     * Changes the text of the listener's own message (1.7), within 15 minutes of sending
+     * it. The new text shows at once; Realtime brings it to everyone else, quotes included.
+     */
+    suspend fun edit(message: ChatMessage, rawBody: String) {
+        val body = rawBody.trim().take(500)
+        if (body.isEmpty() || body == message.body) return
+        val updated = try {
+            supabase.postgrest.rpc(
+                "edit_chat_message",
+                buildJsonObject {
+                    put("p_message_id", message.id)
+                    put("p_body", body)
+                },
+            ).decodeAs<ChatMessage>()
+        } catch (e: Exception) {
+            val error = AccountError.from(e)
+            if (error is AccountError.Muted || error == AccountError.Blocked) account.refresh()
+            throw error
+        }
+        upsert(updated)
+        updateQuotes(updated.id, updated.body)
+    }
+
     /** The server updates replies' quotes itself (Realtime brings them); this only shows a moderator's change at once. */
     private fun updateQuotes(id: Long, body: String?) {
         _state.value = _state.value.copy(

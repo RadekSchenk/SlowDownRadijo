@@ -23,9 +23,23 @@ struct ChatMessage: Identifiable, Equatable, Decodable {
     /// The message this one answers (1.4), with its quote as the server keeps
     /// it (`030_chat_replies.sql`); `nil` for an ordinary message.
     let replyTo: ChatQuote?
+    /// When the author last changed the text (1.7, `036_chat_edits.sql`);
+    /// the apps show "upraveno" next to the time.
+    let editedAt: Date?
 
     var isDeleted: Bool { deletedAt != nil || body == nil }
     var isReply: Bool { replyTo != nil }
+    var isEdited: Bool { editedAt != nil && !isDeleted }
+
+    /// How long after sending the author can still change a message (the
+    /// server checks the same, `edit_expired`).
+    static let editWindow: TimeInterval = 15 * 60
+
+    /// The viewer wrote it, it's still there and it's under 15 minutes old.
+    func canEdit(viewer: UUID?, now: Date = AppClock.now) -> Bool {
+        guard let viewer, userID == viewer, !isDeleted else { return false }
+        return now.timeIntervalSince(createdAt) < Self.editWindow
+    }
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -43,11 +57,12 @@ struct ChatMessage: Identifiable, Equatable, Decodable {
         case replyToAuthor = "reply_to_author"
         case replyToRole = "reply_to_role"
         case replyToBody = "reply_to_body"
+        case editedAt = "edited_at"
     }
 
     init(id: Int64, userID: UUID?, authorName: String?, role: Role = .listener, body: String?,
          showID: String? = nil, showTitle: String? = nil, createdAt: Date,
-         deletedAt: Date? = nil, pinnedAt: Date? = nil, replyTo: ChatQuote? = nil) {
+         deletedAt: Date? = nil, pinnedAt: Date? = nil, replyTo: ChatQuote? = nil, editedAt: Date? = nil) {
         self.id = id
         self.userID = userID
         self.authorName = authorName
@@ -59,6 +74,7 @@ struct ChatMessage: Identifiable, Equatable, Decodable {
         self.deletedAt = deletedAt
         self.pinnedAt = pinnedAt
         self.replyTo = replyTo
+        self.editedAt = editedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -78,6 +94,7 @@ struct ChatMessage: Identifiable, Equatable, Decodable {
         createdAt = date(.createdAt) ?? AppClock.now
         deletedAt = date(.deletedAt)
         pinnedAt = date(.pinnedAt)
+        editedAt = date(.editedAt)
         if let replyID = try? c.decodeIfPresent(Int64.self, forKey: .replyToID) {
             replyTo = ChatQuote(
                 id: replyID,
@@ -370,6 +387,7 @@ enum ChatTimeline {
         var text = dayLabel(calendar.startOfDay(for: message.createdAt), now: now, calendar: calendar)
             + " " + formatter.string(from: message.createdAt)
         if let title = message.showTitle { text += " · " + title }
+        if message.isEdited { text += " · " + L10n.chatEdited }
         return text
     }
 }
