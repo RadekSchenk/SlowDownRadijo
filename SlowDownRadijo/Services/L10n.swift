@@ -5491,3 +5491,554 @@ extension L10n {
         }
     }
 }
+
+// Síň slávy (1.7): docs/hall-of-fame.md, the canvas "Síň slávy a odznaky (1.7)".
+extension L10n {
+    // MARK: Statistiky: the year
+
+    static var statsPeriodYear: String {
+        switch lang {
+        case .cs: return "Rok"
+        case .en: return "Year"
+        }
+    }
+
+    static var statsPeriodYearLabel: String {
+        switch lang {
+        case .cs: return "tento rok"
+        case .en: return "this year"
+        }
+    }
+
+    static var statsPeriodFooterYear: String {
+        switch lang {
+        case .cs: return "Roční žebříček se počítá od 1. ledna. Na jeho konci vyhlásíme Posluchače roku."
+        case .en: return "The yearly leaderboard counts from 1 January. At its end we announce the Listener of the Year."
+        }
+    }
+
+    static var statsNeighboursYear: String {
+        switch lang {
+        case .cs: return "Tvoji sousedé tento rok"
+        case .en: return "Your neighbours this year"
+        }
+    }
+
+    static var statsPersonalYear: String {
+        switch lang {
+        case .cs: return "s rádiem tento rok"
+        case .en: return "with the radio this year"
+        }
+    }
+
+    static var statsTierLoyalYear: String {
+        switch lang {
+        case .cs: return "Letos patříš mezi nejvěrnější posluchače."
+        case .en: return "This year you're among the most loyal listeners."
+        }
+    }
+
+    static func statsToRankYear(_ minutes: Int) -> String {
+        switch lang {
+        case .cs: return "Ještě \(minutes) min a jsi v ročním žebříčku"
+        case .en: return "\(minutes) more min and you're on this year's leaderboard"
+        }
+    }
+
+    /// Within 10 % of the leader: the gap to 1st place; otherwise to the
+    /// next place up.
+    static func statsGapToPlace(_ place: Int, _ gap: String) -> String {
+        switch lang {
+        case .cs: return "Na \(place). místo ti chybí \(gap)."
+        case .en: return "\(gap) to go to #\(place)."
+        }
+    }
+
+    // MARK: Names
+
+    static var hofTitle: String {
+        switch lang {
+        case .cs: return "Síň slávy"
+        case .en: return "Hall of Fame"
+        }
+    }
+
+    static var hofSeeAll: String {
+        switch lang {
+        case .cs: return "Všichni vítězové"
+        case .en: return "All winners"
+        }
+    }
+
+    static var hofTabListeners: String {
+        switch lang {
+        case .cs: return "Posluchači"
+        case .en: return "Listeners"
+        }
+    }
+
+    static var hofTabChat: String {
+        switch lang {
+        case .cs: return "Diskutující"
+        case .en: return "Chatters"
+        }
+    }
+
+    static var hofListenerOfMonth: String {
+        switch lang {
+        case .cs: return "Posluchač měsíce"
+        case .en: return "Listener of the Month"
+        }
+    }
+
+    static var hofChatterOfMonth: String {
+        switch lang {
+        case .cs: return "Diskutující měsíce"
+        case .en: return "Chatter of the Month"
+        }
+    }
+
+    static var hofListenerOfYear: String {
+        switch lang {
+        case .cs: return "Posluchač roku"
+        case .en: return "Listener of the Year"
+        }
+    }
+
+    static var hofChatterOfYear: String {
+        switch lang {
+        case .cs: return "Diskutující roku"
+        case .en: return "Chatter of the Year"
+        }
+    }
+
+    static var hofListenersOfYear: String {
+        switch lang {
+        case .cs: return "Posluchači roku"
+        case .en: return "Listeners of the Year"
+        }
+    }
+
+    static var hofChattersOfYear: String {
+        switch lang {
+        case .cs: return "Diskutující roku"
+        case .en: return "Chatters of the Year"
+        }
+    }
+
+    /// A month by number (1–12): Czech in the genitive ("listopadu") for
+    /// "Vítězové listopadu", else the nominative ("listopad"). Lower case.
+    static func hofMonth(_ month: Int, genitive: Bool) -> String {
+        let cs = genitive
+            ? ["ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince"]
+            : ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"]
+        let en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        let index = max(1, min(12, month)) - 1
+        switch lang {
+        case .cs: return cs[index]
+        case .en: return en[index]
+        }
+    }
+
+    /// "Vítězové listopadu" (pass the genitive).
+    static func hofWinnersOf(_ month: String) -> String {
+        switch lang {
+        case .cs: return "Vítězové \(month)"
+        case .en: return "\(month) winners"
+        }
+    }
+
+    static func hofWinnersOfYear(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "Vítězové roku \(year)"
+        case .en: return "\(year) winners"
+        }
+    }
+
+    /// "Posluchač listopadu" (pass the genitive).
+    static func hofListenerOf(_ month: String) -> String {
+        switch lang {
+        case .cs: return "Posluchač \(month)"
+        case .en: return "Listener of \(month)"
+        }
+    }
+
+    static func hofChatterOf(_ month: String) -> String {
+        switch lang {
+        case .cs: return "Diskutující \(month)"
+        case .en: return "Chatter of \(month)"
+        }
+    }
+
+    static func hofListenerOfYearNumber(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "Posluchač roku \(year)"
+        case .en: return "Listener of the Year \(year)"
+        }
+    }
+
+    static func hofChatterOfYearNumber(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "Diskutující roku \(year)"
+        case .en: return "Chatter of the Year \(year)"
+        }
+    }
+
+    /// The year as a period in a sentence: "rok 2026".
+    static func hofYearPeriod(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "rok \(year)"
+        case .en: return "\(year)"
+        }
+    }
+
+    static var hofHiddenName: String {
+        switch lang {
+        case .cs: return "Skrytý Slowrider"
+        case .en: return "Hidden Slowrider"
+        }
+    }
+
+    /// Inside the hexagon badge.
+    static var hofMedalMonth: String {
+        switch lang {
+        case .cs: return "MĚSÍC"
+        case .en: return "MONTH"
+        }
+    }
+
+    static var hofMedalChat: String { "CHAT" }
+
+    static var hofMedalYear: String {
+        switch lang {
+        case .cs: return "ROK"
+        case .en: return "YEAR"
+        }
+    }
+
+    /// Chat value: "214 zpráv v chatu" (the count with its word).
+    static func hofMessagesInChat(_ messages: String) -> String {
+        switch lang {
+        case .cs: return "\(messages) v chatu"
+        case .en: return "\(messages) in the chat"
+        }
+    }
+
+    static var hofNew: String {
+        switch lang {
+        case .cs: return "NOVĚ"
+        case .en: return "NEW"
+        }
+    }
+
+    // MARK: Síň slávy screen
+
+    static func hofYouAndYear(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "Ty a rok \(year)"
+        case .en: return "You and \(year)"
+        }
+    }
+
+    static func hofMonthsOf(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "Měsíce \(year)"
+        case .en: return "Months of \(year)"
+        }
+    }
+
+    static var hofOlderYears: String {
+        switch lang {
+        case .cs: return "Starší roky"
+        case .en: return "Earlier years"
+        }
+    }
+
+    static var hofAnnouncedJanuary: String {
+        switch lang {
+        case .cs: return "Vyhlášeno 1. ledna"
+        case .en: return "Announced on 1 January"
+        }
+    }
+
+    static var hofSoFar: String {
+        switch lang {
+        case .cs: return "průběžně"
+        case .en: return "so far"
+        }
+    }
+
+    /// "#2 · 38 h" in the race rows.
+    static func hofPlaceValue(_ place: Int, _ value: String) -> String {
+        switch lang {
+        case .cs: return "\(place). místo · \(value)"
+        case .en: return "#\(place) · \(value)"
+        }
+    }
+
+    static func hofYouAre(_ place: Int) -> String {
+        switch lang {
+        case .cs: return "Jsi \(place)."
+        case .en: return "You're #\(place)."
+        }
+    }
+
+    static var hofMonthAnnounced: String {
+        switch lang {
+        case .cs: return "Vítěze vyhlásíme 1. dne dalšího měsíce v 7:00 v chatu."
+        case .en: return "We announce the winners on the 1st of next month at 7:00 in the chat."
+        }
+    }
+
+    static var hofYearAnnounced: String {
+        switch lang {
+        case .cs: return "Vítěze roku vyhlásíme 1. ledna v 7:00 v chatu."
+        case .en: return "We announce the winners of the year on 1 January at 7:00 in the chat."
+        }
+    }
+
+    static var hofEmpty: String {
+        switch lang {
+        case .cs: return "První vítěze vyhlásíme prvního v měsíci v 7:00 v chatu."
+        case .en: return "We announce the first winners on the 1st of the month at 7:00 in the chat."
+        }
+    }
+
+    static var hofNeedsNickname: String {
+        switch lang {
+        case .cs: return "Do Síně slávy se dostaneš s účtem a přezdívkou. Nastav si ji v Profilu."
+        case .en: return "You can make the Hall of Fame with an account and a nickname. Set one in Profil."
+        }
+    }
+
+    static var hofHiddenNote: String {
+        switch lang {
+        case .cs: return "V Síni slávy se neukazuješ. Změníš to v Profilu."
+        case .en: return "You're not shown in the Hall of Fame. You can change that in Profil."
+        }
+    }
+
+    static var hofLoadFailed: String {
+        switch lang {
+        case .cs: return "Síň slávy se nepodařilo načíst."
+        case .en: return "Couldn't load the Hall of Fame."
+        }
+    }
+
+    // MARK: Profil
+
+    static var hofAwards: String {
+        switch lang {
+        case .cs: return "Ocenění"
+        case .en: return "Awards"
+        }
+    }
+
+    static func hofEarnedTimes(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "Získáno \(count)×"
+        case .en: return "Earned \(count)×"
+        }
+    }
+
+    static var hofNotYet: String {
+        switch lang {
+        case .cs: return "Zatím nezískáno"
+        case .en: return "Not earned yet"
+        }
+    }
+
+    static var hofAboutListenerMonth: String {
+        switch lang {
+        case .cs: return "Získá ho Slowrider, který má za měsíc s rádiem nejvíc hodin."
+        case .en: return "For the Slowrider with the most hours with the radio in a month."
+        }
+    }
+
+    static var hofAboutChatMonth: String {
+        switch lang {
+        case .cs: return "Získá ho Slowrider, který za měsíc napíše do chatu nejvíc zpráv."
+        case .en: return "For the Slowrider who writes the most chat messages in a month."
+        }
+    }
+
+    static var hofAboutListenerYear: String {
+        switch lang {
+        case .cs: return "Získá ho Slowrider, který má za celý rok s rádiem nejvíc hodin."
+        case .en: return "For the Slowrider with the most hours with the radio in a whole year."
+        }
+    }
+
+    static var hofAboutChatYear: String {
+        switch lang {
+        case .cs: return "Získá ho Slowrider, který za celý rok napíše do chatu nejvíc zpráv."
+        case .en: return "For the Slowrider who writes the most chat messages in a whole year."
+        }
+    }
+
+    static var hofYourPlaceInStats: String {
+        switch lang {
+        case .cs: return "Jak jsi na tom ty, uvidíš ve Statistikách."
+        case .en: return "See how you're doing in Statistiky."
+        }
+    }
+
+    static var hofShowMe: String {
+        switch lang {
+        case .cs: return "Ukázat mě v Síni slávy"
+        case .en: return "Show me in the Hall of Fame"
+        }
+    }
+
+    static var hofShowMeHint: String {
+        switch lang {
+        case .cs: return "Když to vypneš, nebudeš mezi vítězi a nikdo neuvidí tvoje odznaky."
+        case .en: return "Switch it off and you won't be among the winners, and nobody will see your badges."
+        }
+    }
+
+    // MARK: Chat
+
+    static var hofCongratsSlowriders: String {
+        switch lang {
+        case .cs: return "Gratulujeme, Slowriders!"
+        case .en: return "Congratulations, Slowriders!"
+        }
+    }
+
+    static func hofThanksForYear(_ year: Int) -> String {
+        switch lang {
+        case .cs: return "Díky za rok \(year), Slowriders!"
+        case .en: return "Thanks for \(year), Slowriders!"
+        }
+    }
+
+    /// "A za prosinec 2026" (pass the nominative and the year).
+    static func hofAndForMonth(_ month: String, _ year: Int) -> String {
+        switch lang {
+        case .cs: return "A za \(month) \(year)"
+        case .en: return "And for \(month) \(year)"
+        }
+    }
+
+    static var hofItsYouSaveStory: String {
+        switch lang {
+        case .cs: return "Jsi to ty! Ulož si story"
+        case .en: return "That's you! Save your story"
+        }
+    }
+
+    static var hofThatsYou: String {
+        switch lang {
+        case .cs: return "To jsi ty!"
+        case .en: return "That's you!"
+        }
+    }
+
+    /// The home screen's chat preview: "ty" for the winner themself.
+    static var hofYouLower: String {
+        switch lang {
+        case .cs: return "ty"
+        case .en: return "you"
+        }
+    }
+
+    static func hofTwoNames(_ first: String, _ second: String) -> String {
+        switch lang {
+        case .cs: return "\(first) a \(second)"
+        case .en: return "\(first) and \(second)"
+        }
+    }
+
+    static var hofOpensAnnouncement: String {
+        switch lang {
+        case .cs: return "Otevře chat na oznámení."
+        case .en: return "Opens the chat at the announcement."
+        }
+    }
+
+    // MARK: Congratulations and the story
+
+    static func hofCongratulations(_ name: String) -> String {
+        switch lang {
+        case .cs: return "Gratulujeme, \(name)"
+        case .en: return "Congratulations, \(name)"
+        }
+    }
+
+    /// "Za listopad máš 96 h s rádiem, …" (period: nominative month or
+    /// hofYearPeriod; value: "96 h s rádiem" or hofMessagesInChat).
+    static func hofCongratsBody(_ period: String, _ value: String) -> String {
+        switch lang {
+        case .cs: return "Za \(period) máš \(value), nejvíc ze všech Slowriders. Odznak najdeš v Profilu."
+        case .en: return "In \(period) you had \(value), more than any other Slowrider. Your badge is in Profil."
+        }
+    }
+
+    /// The same for others, in the chat's badge sheet.
+    static func hofBadgeSheetBody(_ period: String, _ value: String) -> String {
+        switch lang {
+        case .cs: return "Za \(period): \(value), nejvíc ze všech Slowriders."
+        case .en: return "\(period): \(value), more than any other Slowrider."
+        }
+    }
+
+    static var hofSaveStory: String {
+        switch lang {
+        case .cs: return "Uložit story do Fotek"
+        case .en: return "Save story to Photos"
+        }
+    }
+
+    /// Profil → badge: "Uložit story za listopad" (nominative or "rok 2026").
+    static func hofSaveStoryFor(_ period: String) -> String {
+        switch lang {
+        case .cs: return "Uložit story za \(period)"
+        case .en: return "Save story for \(period)"
+        }
+    }
+
+    static var hofSaveStoryHint: String {
+        switch lang {
+        case .cs: return "Uloží se jako krátké video na výšku. V Instagramu ho pak přidáš do story."
+        case .en: return "It's saved as a short vertical video. Add it to your story in Instagram."
+        }
+    }
+
+    static var hofStorySaving: String {
+        switch lang {
+        case .cs: return "Ukládám story…"
+        case .en: return "Saving the story…"
+        }
+    }
+
+    static var hofStorySaved: String {
+        switch lang {
+        case .cs: return "Story je ve Fotkách."
+        case .en: return "The story is in Photos."
+        }
+    }
+
+    static var hofStorySaveFailed: String {
+        switch lang {
+        case .cs: return "Story se nepodařilo uložit."
+        case .en: return "Couldn't save the story."
+        }
+    }
+
+    static var hofStoryNoAccess: String {
+        switch lang {
+        case .cs: return "Appka nemá přístup k Fotkám. Povol ho v Nastavení."
+        case .en: return "The app can't add to Photos. Allow it in Settings."
+        }
+    }
+
+    static var hofLater: String {
+        switch lang {
+        case .cs: return "Později"
+        case .en: return "Later"
+        }
+    }
+
+    static var hofStoryDomain: String { "SLOWDOWNRADIJO.CZ" }
+}
