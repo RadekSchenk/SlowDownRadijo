@@ -92,7 +92,14 @@ struct MacShell: View {
             pageView(.program) {
                 MacProgramView(scheduleStore: scheduleStore, nowPlaying: nowPlaying, selection: $programSelection)
             }
-            pageView(.stats) { StatsView() }
+            // Its own stack: "Všichni vítězové ›" opens Síň slávy inside the
+            // page (with a back arrow), not as a sheet over the window.
+            pageView(.stats) {
+                NavigationStack {
+                    StatsView()
+                        .toolbar(.hidden, for: .navigationBar)
+                }
+            }
             pageView(.message) {
                 MessageView(viewModel: voiceMessages) { select(.live) }
             }

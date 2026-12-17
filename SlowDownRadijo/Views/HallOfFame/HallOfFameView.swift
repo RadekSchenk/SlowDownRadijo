@@ -128,7 +128,7 @@ struct HallOfFameView: View {
         .background(Theme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .task { await hof.refresh() }
-        .animation(Motion.smoothOut(Motion.medium), value: listening)
+        .animation(Platform.isMac ? nil : Motion.smoothOut(Motion.medium), value: listening)
     }
 
     // MARK: - Tabs
