@@ -216,7 +216,7 @@
     <string name="statsTotal">Total</string>
     <string name="statsTodayDescription">This is how long you listened to Slow Down Radio in the app today.</string>
     <string name="statsTotalDescription">The sum of your recorded listening in the app across all days.</string>
-    <string name="statsCommunityTitle">All Slow Down Riders combined</string>
+    <string name="statsCommunityTitle">All Slowriders combined</string>
     <string name="statsCommunityDescription">All listening in the app, across all days, from everyone.</string>
     <string name="statsLeaderboardTitle">Listener leaderboard</string>
     <string name="statsLeaderboardScope">Leaderboard of app listeners</string>

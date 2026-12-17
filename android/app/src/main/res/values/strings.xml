@@ -216,7 +216,7 @@
     <string name="statsTotal">Celkem</string>
     <string name="statsTodayDescription">Tolik času jsi dnes strávil/a poslechem Slow Down rádia v appce.</string>
     <string name="statsTotalDescription">Součet tvého zaznamenaného poslechu v appce napříč všemi dny.</string>
-    <string name="statsCommunityTitle">Celkem všichni Slow Down Riders</string>
+    <string name="statsCommunityTitle">Celkem všichni Slowriders</string>
     <string name="statsCommunityDescription">Součet veškerého poslechu v appce napříč všemi dny od všech.</string>
     <string name="statsLeaderboardTitle">Žebříček posluchačů</string>
     <string name="statsLeaderboardScope">Žebříček posluchačů v appce</string>
