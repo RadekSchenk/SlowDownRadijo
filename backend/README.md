@@ -433,3 +433,32 @@ supabase functions serve send-voice-message --env-file ./.env.local
 ```
 `.env.local` (gitignored) should contain `RESEND_API_KEY=re_xxxxxxxxxxxx` —
 never commit real keys.
+
+## Web dashboard (station overview)
+
+A one-page overview for the station — North Star (hours listened), active,
+new and returning listeners, iOS / Android / Mac, chat messages,
+registrations and the whole station's daily peak from play.cz — for
+yesterday, 7 days, 30 days and a year, each against the period before.
+Page: `web/dashboard/index.html` (static, no build, host it anywhere).
+
+1. **Run `supabase/sql/036_dashboard.sql`** (after 035): `dashboard_data()`,
+   one JSON with every number the page shows. Counts and sums only;
+   callable only with the service role. On production since 17. 12. 2026.
+2. **Set the token and deploy the function:**
+   ```
+   supabase secrets set DASHBOARD_TOKEN=$(openssl rand -hex 24)
+   supabase functions deploy dashboard --no-verify-jwt
+   ```
+   Without the CLI: `openssl rand -hex 24 | pbcopy`, then Dashboard ▸ Edge
+   Functions ▸ Secrets ▸ `DASHBOARD_TOKEN`. The function is deployed
+   (17. 12. 2026). The page asks for that token once and keeps it in the
+   browser's localStorage. Without the secret the function refuses everyone.
+3. **Host `web/dashboard/`** anywhere static. `?sample` makes the page read
+   `sample.json` next to it instead of the function (for trying it out; the
+   file isn't in git).
+
+Not in it yet: voice messages per day (the relay keeps no log, PostHog only
+sees listeners who said yes to analytics) and store downloads (App Store
+Connect / Play Console). "New listeners" — the first day someone listened in
+the app — is the closest stand-in for downloads.
