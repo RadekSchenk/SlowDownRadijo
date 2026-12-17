@@ -59,6 +59,8 @@
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Slow Down Rádijo potřebuje mikrofon, abys mohl nahrát hlasový vzkaz pro rádio.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Slow Down Rádijo uloží do Fotek tvoji story ze Síně slávy.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

@@ -265,6 +265,14 @@ enum AnalyticsEvent {
     /// Statistiky 1.4: Týden · Měsíc · Celkem. `ranked`: on that leaderboard.
     case statsPeriodChanged(period: String, ranked: Bool)
     case djInviteClaimed(success: Bool)
+    /// Síň slávy (1.7, docs/hall-of-fame.md). `source`: `stats`, `profile`,
+    /// `chat`.
+    case hallOfFameOpened(source: String)
+    /// A badge's detail (Profil) or sheet (chat); `own`: the viewer's own.
+    case hallOfFameBadgeOpened(source: String, own: Bool)
+    /// `kind`: `listener_month`, …; `source`: `congrats`, `profile`, `chat`.
+    case hallOfFameStorySaved(kind: String, source: String)
+    case hallOfFameHiddenChanged(hidden: Bool)
 
     var name: String {
         switch self {
@@ -322,6 +330,10 @@ enum AnalyticsEvent {
         case .radioAlarmTested: return "radio_alarm_tested"
         case .radioAlarmSnoozed: return "radio_alarm_snoozed"
         case .statsPeriodChanged: return "stats_period_changed"
+        case .hallOfFameOpened: return "hall_of_fame_opened"
+        case .hallOfFameBadgeOpened: return "hall_of_fame_badge_opened"
+        case .hallOfFameStorySaved: return "hall_of_fame_story_saved"
+        case .hallOfFameHiddenChanged: return "hall_of_fame_hidden_changed"
         }
     }
 
@@ -439,6 +451,14 @@ enum AnalyticsEvent {
             return ["count": count]
         case .statsPeriodChanged(let period, let ranked):
             return ["period": period, "ranked": ranked]
+        case .hallOfFameOpened(let source):
+            return ["source": source]
+        case .hallOfFameBadgeOpened(let source, let own):
+            return ["source": source, "own": own]
+        case .hallOfFameStorySaved(let kind, let source):
+            return ["kind": kind, "source": source]
+        case .hallOfFameHiddenChanged(let hidden):
+            return ["hidden": hidden]
         }
     }
 

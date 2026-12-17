@@ -50,6 +50,9 @@ struct ChatAuthorLine: View {
     let role: ChatMessage.Role
     /// When it was sent (1.5); `nil` while it's still on its way.
     var time: Date? = nil
+    /// Síň slávy (1.7): the title the author holds now, and its sheet.
+    var badge: HofKind? = nil
+    var onBadgeTap: (() -> Void)? = nil
     /// "· upraveno" after the time (1.7).
     var edited = false
 
@@ -63,6 +66,9 @@ struct ChatAuthorLine: View {
                 Text("★")
                     .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
                     .foregroundStyle(Theme.gold)
+            }
+            if let badge {
+                HofNameBadge(kind: badge) { onBadgeTap?() }
             }
             if role == .dj {
                 ChatHostTag()
@@ -95,6 +101,9 @@ struct ChatMessageRow: View {
     var reactions: [ChatService.ReactionCount] = []
     var onReact: ((String) -> Void)? = nil
     var onReactionsHold: (() -> Void)? = nil
+    /// Síň slávy (1.7): the author's badge.
+    var badge: HofKind? = nil
+    var onBadgeTap: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -102,7 +111,8 @@ struct ChatMessageRow: View {
                 ChatQuoteLine(display: quote, onTap: onQuoteTap)
                     .padding(.bottom, -2)
             }
-            ChatAuthorLine(name: ChatStyle.name(message), role: message.role, time: message.createdAt, edited: message.isEdited)
+            ChatAuthorLine(name: ChatStyle.name(message), role: message.role, time: message.createdAt,
+                           badge: badge, onBadgeTap: onBadgeTap, edited: message.isEdited)
             if message.isDeleted {
                 Text(L10n.chatDeletedByModerator)
                     .font(Theme.Typography.Copy.reading.italic())

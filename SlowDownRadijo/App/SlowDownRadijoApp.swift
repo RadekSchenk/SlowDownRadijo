@@ -14,6 +14,7 @@ struct SlowDownRadijoApp: App {
                 .task {
                     AccountService.shared.start()
                     ChatService.shared.start()
+                    HallOfFameService.shared.start()
                 }
                 // Google's sign-in sheet returns through its URL scheme.
                 .onOpenURL { url in

@@ -34,6 +34,16 @@ enum StatsFormat {
         return "\(hours) h \(minutesPart) m"
     }
 
+    /// A gap to a place ("Na 1. místo ti chybí …"), rounded up so it is
+    /// never too little: "40 m", "3 h 10 m", "3 h", from 10 hours whole
+    /// hours "18 h" (never days).
+    static func gapDuration(seconds: Int) -> String {
+        let minutes = max(1, (max(seconds, 0) + 59) / 60)
+        if minutes < 60 { return "\(minutes) m" }
+        if minutes >= 600 { return "\(number((minutes + 59) / 60)) h" }
+        return minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) m"
+    }
+
     /// Chart labels: "45 m", "1 h", "1,25 h", "2,5 h"; "0" for nothing.
     static func compactDuration(seconds: Int) -> String {
         guard seconds >= 60 else { return "0" }

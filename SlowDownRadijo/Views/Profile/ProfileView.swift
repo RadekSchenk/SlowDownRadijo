@@ -28,6 +28,9 @@ struct ProfileView: View {
 
     enum Route: Hashable {
         case email, nickname, hiddenUsers, rules
+        /// Síň slávy (1.7) and a badge's detail.
+        case hallOfFame
+        case hofBadge(HofKind)
         case admin(AdminRoute)
         case contests(ContestAdminRoute)
     }
@@ -63,6 +66,8 @@ struct ProfileView: View {
                     case .nickname: NicknameEditView()
                     case .hiddenUsers: HiddenUsersView()
                     case .rules: ChatRulesView()
+                    case .hallOfFame: HallOfFameView(onBack: { path.removeLast() })
+                    case .hofBadge(let kind): HofBadgeDetailView(kind: kind)
                     case .admin(let admin): adminDestination(admin)
                     case .contests(let route): contestDestination(route)
                     }
@@ -94,6 +99,7 @@ struct ProfileView: View {
             Text(account.isSignedIn ? L10n.deleteAccountConfirmBody : L10n.deleteDataConfirmBody)
         }
         .task { await account.refresh() }
+        .task { await HallOfFameService.shared.refresh() }
     }
 
     /// Changes the content's animation when the kind of state changes.
@@ -263,6 +269,11 @@ struct ProfileView: View {
                         ProfileRow(title: L10n.profileNickname, value: me?.nickname)
                     }
                     .buttonStyle(.plain)
+                    // Síň slávy (1.7): only someone with a nickname can be named.
+                    if me?.nickname != nil {
+                        ListDivider()
+                        HofShowMeRow()
+                    }
                 }
                 ListDivider()
                 NavigationLink(value: Route.hiddenUsers) {

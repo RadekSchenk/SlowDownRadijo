@@ -13,6 +13,7 @@ struct StatsView: View {
     @AppStorage(StatsConfig.enabledKey) private var statsEnabled = true
     /// The leaderboard's period: opens on this week every time.
     @State private var periodRaw = StatsPeriod.week.rawValue
+    @State private var isShowingHallOfFame = false
 
     var body: some View {
         let summary = stats.summary
@@ -30,6 +31,7 @@ struct StatsView: View {
 
                     if statsEnabled {
                         leaderboard(summary)
+                        HofStatsPreview { openHallOfFame() }
                         breakdown(summary)
                     }
 
@@ -45,10 +47,23 @@ struct StatsView: View {
         }
         .ignoresSafeArea(edges: .top)
         .background(Theme.background.ignoresSafeArea())
-        .refreshable { await stats.refreshAll(force: true) }
+        .refreshable {
+            await stats.refreshAll(force: true)
+            await HallOfFameService.shared.refresh(force: true)
+        }
         // First visit; later visits refresh from `RootTabView`, which keeps
         // the page alive between them.
         .task { await stats.refreshAll() }
+        .task { await HallOfFameService.shared.refresh() }
+        .sheet(isPresented: $isShowingHallOfFame) {
+            HallOfFameSheet()
+        }
+    }
+
+    /// Síň slávy (1.7) over the page.
+    private func openHallOfFame() {
+        Analytics.shared.track(.hallOfFameOpened(source: "stats"))
+        isShowingHallOfFame = true
     }
 
     // MARK: - Mac
@@ -118,6 +133,9 @@ struct StatsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
+
+                HofStatsPreview { openHallOfFame() }
+                    .frame(maxWidth: 560, alignment: .leading)
 
                 if stats.communityUnlocked {
                     VStack(alignment: .leading, spacing: 4) {
@@ -292,13 +310,14 @@ struct StatsView: View {
         switch period {
         case .week: L10n.statsPeriodWeekLabel
         case .month: L10n.statsPeriodMonthLabel
+        case .year: L10n.statsPeriodYearLabel
         case .all: L10n.statsPeriodAllLabel
         }
     }
 
     private func footer(_ period: StatsPeriod) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(period == .week ? L10n.statsPeriodFooterWeek : period == .month ? L10n.statsPeriodFooterMonth : L10n.statsPeriodFooterAll)
+            Text(Self.footerText(period))
                 .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -306,6 +325,15 @@ struct StatsView: View {
                 .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
                 .foregroundStyle(Theme.mutedText.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private static func footerText(_ period: StatsPeriod) -> String {
+        switch period {
+        case .week: L10n.statsPeriodFooterWeek
+        case .month: L10n.statsPeriodFooterMonth
+        case .year: L10n.statsPeriodFooterYear
+        case .all: L10n.statsPeriodFooterAll
         }
     }
 
@@ -332,7 +360,8 @@ struct StatsView: View {
                 if rank == 1 || StatsTier.isLoyal(rank: rank, of: total) {
                     Text(rank == 1 ? L10n.statsFirstPlace
                          : period == .week ? L10n.statsTierLoyalWeek
-                         : period == .month ? L10n.statsTierLoyalMonth : L10n.statsTierLoyal)
+                         : period == .month ? L10n.statsTierLoyalMonth
+                         : period == .year ? L10n.statsTierLoyalYear : L10n.statsTierLoyal)
                         .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                         .foregroundStyle(Theme.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -344,10 +373,23 @@ struct StatsView: View {
 
     private func neighbours(_ standing: PeriodStanding, rank: Int, period: StatsPeriod) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(period == .week ? L10n.statsNeighboursWeek : period == .month ? L10n.statsNeighboursMonth : L10n.statsNeighbours)
+            Text(period == .week ? L10n.statsNeighboursWeek
+                 : period == .month ? L10n.statsNeighboursMonth
+                 : period == .year ? L10n.statsNeighboursYear : L10n.statsNeighbours)
                 .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
                 .foregroundStyle(Theme.mutedText)
             NeighboursTrack(mine: standing.seconds, rank: rank, ahead: standing.aheadSeconds, behind: standing.behindSeconds)
+            // 1.7: how much is missing to the place above. The leaderboard
+            // doesn't know the leader's time, so only the next place up.
+            if let gap = HofRules.gap(value: standing.seconds, rank: rank, leader: nil, ahead: standing.aheadSeconds) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Rectangle().fill(Theme.divider).frame(height: 1)
+                    Text(L10n.statsGapToPlace(gap.place, StatsFormat.gapDuration(seconds: gap.gap)))
+                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .foregroundStyle(Theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .padding(14)
         .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -358,7 +400,8 @@ struct StatsView: View {
     private func progressToRank(_ standing: PeriodStanding, period: StatsPeriod) -> some View {
         let minutes = min(standing.seconds / 60, 9)
         return VStack(alignment: .leading, spacing: 10) {
-            Text(period == .week ? L10n.statsToRankWeek(10 - minutes) : L10n.statsToRankMonth(10 - minutes))
+            Text(period == .week ? L10n.statsToRankWeek(10 - minutes)
+                 : period == .year ? L10n.statsToRankYear(10 - minutes) : L10n.statsToRankMonth(10 - minutes))
                 .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -386,7 +429,9 @@ struct StatsView: View {
     private func personal(_ standing: PeriodStanding, period: StatsPeriod) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             DurationText(seconds: standing.seconds, numberSize: 40, unitSize: 18, lineHeight: 48)
-            Text(period == .week ? L10n.statsPersonalWeek : period == .month ? L10n.statsPersonalMonth : L10n.statsPersonalAll)
+            Text(period == .week ? L10n.statsPersonalWeek
+                 : period == .month ? L10n.statsPersonalMonth
+                 : period == .year ? L10n.statsPersonalYear : L10n.statsPersonalAll)
                 .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                 .foregroundStyle(Theme.mutedText)
             if let comparison = Self.comparison(standing, period: period) {
@@ -403,7 +448,8 @@ struct StatsView: View {
     }
 
     private static func comparison(_ standing: PeriodStanding, period: StatsPeriod) -> String? {
-        guard period != .all, let previous = standing.previousSeconds, previous > 0 else { return nil }
+        // No "vs last year" for the year (1.7).
+        guard period == .week || period == .month, let previous = standing.previousSeconds, previous > 0 else { return nil }
         let difference = standing.seconds - previous
         let amount = StatsFormat.duration(seconds: abs(difference))
         if abs(difference) < 60 {
@@ -523,7 +569,7 @@ struct StatsView: View {
     }
 }
 
-/// Týden · Měsíc · Celkem (Figma "Statistiky 1.4").
+/// Týden · Měsíc · Rok · Celkem (Figma "Statistiky 1.4", Rok since 1.7).
 private struct PeriodPicker: View {
     @Binding var selection: String
 
@@ -556,6 +602,7 @@ private struct PeriodPicker: View {
         switch period {
         case .week: L10n.statsPeriodWeek
         case .month: L10n.statsPeriodMonth
+        case .year: L10n.statsPeriodYear
         case .all: L10n.statsPeriodAll
         }
     }

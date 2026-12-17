@@ -35,6 +35,9 @@ struct StatsSnapshot: Codable, Equatable {
     struct Periods: Codable, Equatable {
         let week: PeriodRank?
         let month: PeriodRank?
+        /// This calendar year (037, Síň slávy 1.7); missing from an older
+        /// server or snapshot.
+        var year: PeriodRank?
         let all: PeriodRank?
     }
 
@@ -113,7 +116,7 @@ struct ListeningStatsSummary {
     var shows: [ShowShare] = []
     /// All the time in `shows` together.
     var showsSeconds = 0
-    /// The leaderboard for this week, this month and all time.
+    /// The leaderboard for this week, this month, this year and all time.
     var periods: [StatsPeriod: PeriodStanding] = [:]
     /// Days in a row with the radio, up to today or yesterday.
     var streakDays = 0
@@ -127,9 +130,9 @@ struct ListeningStatsSummary {
 }
 
 /// The leaderboard's periods (Figma "Statistiky 1.4"): weeks Monday to
-/// Sunday and calendar months, in Prague time.
+/// Sunday, calendar months and (1.7) calendar years, in Prague time.
 enum StatsPeriod: String, CaseIterable, Identifiable {
-    case week, month, all
+    case week, month, year, all
     var id: String { rawValue }
 }
 

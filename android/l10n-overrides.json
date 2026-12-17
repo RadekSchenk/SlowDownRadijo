@@ -7,5 +7,17 @@
   "listenCarText": {
     "cs": "Když auto DAB+ nemá, propoj telefon přes Bluetooth nebo kabel a pusť nás tady v appce. V Android Auto nás najdeš rovnou mezi aplikacemi.",
     "en": "If your car doesn't have DAB+, connect your phone over Bluetooth or a cable and play us here in the app. In Android Auto you'll find us right among your apps."
+  },
+  "hofSaveStory": {
+    "cs": "Uložit story do Galerie",
+    "en": "Save story to Gallery"
+  },
+  "hofStorySaved": {
+    "cs": "Story je v Galerii.",
+    "en": "The story is in your Gallery."
+  },
+  "hofStoryNoAccess": {
+    "cs": "Appka nemá přístup ke Galerii. Povol ho v nastavení Androidu.",
+    "en": "The app can't save to your Gallery. Allow it in Android settings."
   }
 }

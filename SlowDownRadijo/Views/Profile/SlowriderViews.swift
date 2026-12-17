@@ -96,6 +96,7 @@ struct SlowrideDashboard: View {
             header
             counters(summary)
             buttons
+            HofAwardsSection()
             if !summary.shows.isEmpty {
                 favourites(summary)
             }

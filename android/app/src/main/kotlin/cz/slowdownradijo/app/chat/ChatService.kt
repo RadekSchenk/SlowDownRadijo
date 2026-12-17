@@ -60,6 +60,12 @@ class ChatService(
         val focusMessageId: Long? = null,
         /** Reactions (1.5, `031_chat_reactions.sql`): message id → user id → emoji. */
         val reactions: Map<Long, Map<String, String>> = emptyMap(),
+        /** Síň slávy (1.7): the winners' cards of the last 45 days, oldest first. */
+        val announcements: List<cz.slowdownradijo.app.hof.HofAnnouncement> = emptyList(),
+        /** The badge next to each winner's name: user id → the title they hold now. */
+        val badges: Map<String, cz.slowdownradijo.app.hof.HofBadge> = emptyMap(),
+        /** The card the chat should open on (tapped on the home page). */
+        val focusAnnouncement: String? = null,
     ) {
         /** The chips under a message, hidden listeners left out. */
         fun reactionCounts(messageId: Long, viewer: String?): List<ReactionCount> =
@@ -134,11 +140,22 @@ class ChatService(
                 loaded = true,
                 loadFailed = false,
             )
+            loadHallOfFame()
             val newest = _state.value.messages.lastOrNull()
             // First time: nothing is "new" yet, no ticker to play.
             if (_state.value.lastSeenId == 0L && newest != null) setLastSeen(newest.id)
         } catch (e: Exception) {
             if (!_state.value.loaded) _state.value = _state.value.copy(loadFailed = true)
+        }
+    }
+
+    /** The Síň slávy cards and badges; a server without them (or offline) keeps what there was. */
+    private suspend fun loadHallOfFame() {
+        runCatching { cz.slowdownradijo.app.hof.HallOfFameService.recentAnnouncements(supabase) }.getOrNull()?.let {
+            _state.value = _state.value.copy(announcements = it.sortedBy { card -> card.announcedAt })
+        }
+        runCatching { cz.slowdownradijo.app.hof.HallOfFameService.currentBadges(supabase) }.getOrNull()?.let {
+            _state.value = _state.value.copy(badges = it)
         }
     }
 
@@ -434,6 +451,15 @@ class ChatService(
 
     fun consumeFocus(): Long? = _state.value.focusMessageId.also {
         if (it != null) _state.value = _state.value.copy(focusMessageId = null)
+    }
+
+    /** The chat opens on a Síň slávy card (its row key), tapped on the home page. */
+    fun requestAnnouncementFocus(key: String?) {
+        _state.value = _state.value.copy(focusAnnouncement = key)
+    }
+
+    fun consumeAnnouncementFocus(): String? = _state.value.focusAnnouncement.also {
+        if (it != null) _state.value = _state.value.copy(focusAnnouncement = null)
     }
 
     /** "Vrátit" within 10 minutes of deleting. */

@@ -114,6 +114,22 @@ object L10nLogic {
         return if (english) "$duration ago" else "před $duration"
     }
 
+    /**
+     * Síň slávy (1.7): a month by number (1–12), lower case. Czech in the
+     * genitive ("listopadu") for "Vítězové listopadu", else the nominative
+     * ("listopad"); English has one form. As `hofMonth` in L10n.swift.
+     */
+    fun hofMonth(english: Boolean, month: Int, genitive: Boolean): String {
+        val cs = if (genitive) {
+            listOf("ledna", "února", "března", "dubna", "května", "června", "července", "srpna", "září", "října", "listopadu", "prosince")
+        } else {
+            listOf("leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec")
+        }
+        val en = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+        val index = month.coerceIn(1, 12) - 1
+        return if (english) en[index] else cs[index]
+    }
+
     /** A long date in the app's language, not the phone's. */
     fun formattedDate(english: Boolean, date: LocalDate): String =
         date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(if (english) Locale.US else Locale.forLanguageTag("cs-CZ")))

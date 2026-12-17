@@ -52,6 +52,7 @@ struct RootTabView: View {
     /// The last notification tap acted on (see `ShowReminderStore.OpenRequest`).
     @State private var handledOpenRequestID: UUID?
     @ObservedObject private var chat = ChatService.shared
+    @ObservedObject private var hallOfFame = HallOfFameService.shared
 
     init() {
         // The app's one player, schedule and now-playing state, shared with
@@ -151,6 +152,10 @@ struct RootTabView: View {
                 chat.requestOpen()
             }
             .appTextSizeLimit()
+        }
+        // Síň slávy (1.7): the first open after winning a 1st place.
+        .sheet(item: $hallOfFame.congrats) { congrats in
+            HofCongratsSheet(content: congrats.story)
         }
         // A tap on a "Právě začíná" notification: home, and the radio for
         // "Poslouchat".

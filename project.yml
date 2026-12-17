@@ -113,6 +113,9 @@ targets:
           NSAllowsArbitraryLoads: false
         # Translated in Resources/{cs,en}.lproj/InfoPlist.strings.
         NSMicrophoneUsageDescription: "Slow Down Rádijo potřebuje mikrofon, abys mohl nahrát hlasový vzkaz pro rádio."
+        # Síň slávy (1.7): the winner's story video goes to Photos (add-only,
+        # the app never reads the library); translated in InfoPlist.strings.
+        NSPhotoLibraryAddUsageDescription: "Slow Down Rádijo uloží do Fotek tvoji story ze Síně slávy."
         # Budík s rádiem (AlarmKit, iOS 26+); translated in InfoPlist.strings.
         NSAlarmKitUsageDescription: "Ráno tě vzbudí živé vysílání. Budík zazvoní i v tichém režimu."
         # AlarmKit shows the snooze countdown as a Live Activity.
@@ -181,6 +184,21 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
         TARGETED_DEVICE_FAMILY: "1,2"
 
+  # Logic without the UI (Síň slávy's rules, the stats periods): Cmd+U in
+  # Xcode, or `xcodebuild test -only-testing:SlowDownRadijoTests`.
+  SlowDownRadijoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SlowDownRadijoTests
+    dependencies:
+      - target: SlowDownRadijo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.slowdownradijo.app.Tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TARGETED_DEVICE_FAMILY: "1,2"
+
   # Home Screen widget — small/medium "what's on now" tile. Self-contained,
   # no App Group: it reads its own bundled copy of schedule.json and makes
   # its own lightweight Supabase call for the latest track, rather than
@@ -236,6 +254,7 @@ schemes:
     test:
       config: Debug
       targets:
+        - SlowDownRadijoTests
         - SlowDownRadijoUITests
     archive:
       config: Release

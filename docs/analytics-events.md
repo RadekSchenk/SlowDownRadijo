@@ -135,7 +135,7 @@ Přehledy v PostHogu pro v3:
 | `radio_alarm_turned_off` | Vypnout budík | — |
 | `radio_alarm_tested` | Vyzkoušet za 10 sekund | — |
 | `radio_alarm_snoozed` | Odložit (karta na úvodní obrazovce nebo upozornění) | `count` (kolikáté odložení to ráno) |
-| `stats_period_changed` | přepnutí Týden · Měsíc · Celkem ve Statistikách | `period`: `week` / `month` / `all`; `ranked` (je v tom žebříčku) |
+| `stats_period_changed` | přepnutí Týden · Měsíc · Rok · Celkem ve Statistikách (Rok od 1.7) | `period`: `week` / `month` / `year` / `all`; `ranked` (je v tom žebříčku) |
 
 Probuzení budíkem je `playback_started` s `trigger` = `alarm` (už od 1.4 bety).
 Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
@@ -174,6 +174,22 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 | Které pořady lidi zajímají | Trends `show_opened`, breakdown `show_id` |
 
 `show_id` je id pořadu ze `schedule.json`, `_` když žádný neběží.
+
+#### 1.7: Síň slávy (v obou appkách)
+
+Pravidla a backend: `docs/hall-of-fame.md`.
+
+| událost | kdy | vlastnosti |
+|---|---|---|
+| `hall_of_fame_opened` | otevření Síně slávy | `source`: `stats` (náhled ve Statistikách) / `profile` / `chat` (karta s oznámením) |
+| `hall_of_fame_badge_opened` | detail odznaku | `source`: `profile` (Ocenění) / `chat` (odznak u jména); `own` (je to můj odznak) |
+| `hall_of_fame_story_saved` | story (video) se uložila do Fotek / Galerie | `kind`: `listener_month` / `chat_month` / `listener_year` / `chat_year`; `source`: `congrats` / `profile` / `chat` |
+| `hall_of_fame_hidden_changed` | přepínač „Ukázat mě v Síni slávy“ v Profilu | `hidden` |
+
+| otázka | jak |
+|---|---|
+| Ukládají si vítězové story | Trends `hall_of_fame_story_saved`, breakdown `source` |
+| Kolik lidí se ze Síně slávy schová | Trends `hall_of_fame_hidden_changed` s `hidden` = true |
 
 #### 1.6: které zařízení hraje, Mac appka (v obou appkách)
 

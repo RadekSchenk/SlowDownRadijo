@@ -123,7 +123,10 @@ class MainActivity : ComponentActivity() {
                                     if (it == Tab.STATS) app.analytics.track(AnalyticsEvent.StatsOpened(app.stats.communityUnlocked))
                                 }
                                 tab = it
-                                if (it == Tab.STATS) app.scope.launch { app.stats.refreshAll() }
+                                if (it == Tab.STATS) app.scope.launch {
+                                    app.stats.refreshAll()
+                                    app.hallOfFame.refresh()
+                                }
                             },
                             menuOpen = menuOpen,
                             menu = { Menu(onClose = { menuOpen = false }) },
@@ -139,6 +142,7 @@ class MainActivity : ComponentActivity() {
                             selectTab(Tab.RADIO)
                             app.chat.requestOpen()
                         })
+                        HallOfFameHost()
                     }
                 }
             }
@@ -182,6 +186,7 @@ class MainActivity : ComponentActivity() {
         controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
         app.reminders.reschedule()
         app.chat.resume()
+        app.hallOfFame.foreground()
         app.listeningDevices.setForeground(true)
     }
 
@@ -213,6 +218,7 @@ private fun StatsPage(onOpenMenu: () -> Unit) {
     val app = androidx.compose.ui.platform.LocalContext.current.app
     val onAir by app.nowPlaying.onAir.collectAsStateWithLifecycle()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val hall by app.hallOfFame.hall.collectAsStateWithLifecycle()
     androidx.compose.foundation.layout.Column(
         Modifier
             .fillMaxSize()
@@ -232,8 +238,53 @@ private fun StatsPage(onOpenMenu: () -> Unit) {
                 },
                 onRetry = { scope.launch { app.stats.refreshAll(force = true) } },
                 onPeriodChanged = { period, ranked -> app.analytics.track(AnalyticsEvent.StatsPeriodChanged(period.id, ranked)) },
+                hallOfFame = hall,
+                onOpenHallOfFame = { app.hallOfFame.open("stats") },
             )
         }
+    }
+}
+
+/**
+ * Síň slávy (1.7) over everything: the page opened from Statistiky, Profil or the chat,
+ * and the congratulation sheet after winning.
+ */
+@Composable
+private fun HallOfFameHost() {
+    val app = androidx.compose.ui.platform.LocalContext.current.app
+    val hof = app.hallOfFame
+    val source by hof.openSource.collectAsStateWithLifecycle()
+    val hall by hof.hall.collectAsStateWithLifecycle()
+    val failed by hof.loadFailed.collectAsStateWithLifecycle()
+    val mine by hof.mine.collectAsStateWithLifecycle()
+    val account by app.account.state.collectAsStateWithLifecycle()
+    val congratulation by hof.congratulation.collectAsStateWithLifecycle()
+    val me = (account as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.me
+    val saveStory = cz.slowdownradijo.app.hof.rememberStorySaver("congrats")
+    source?.let { from ->
+        androidx.compose.runtime.LaunchedEffect(from) {
+            app.analytics.track(AnalyticsEvent.HallOfFameOpened(from))
+            hof.refresh()
+        }
+        cz.slowdownradijo.app.ui.components.ToastHost(Modifier.fillMaxSize()) {
+            cz.slowdownradijo.app.hof.HallOfFamePage(
+                cz.slowdownradijo.app.hof.HallOfFameUi(
+                    hall, failed, signedIn = me != null, hasNickname = !me?.nickname.isNullOrBlank(), mine = mine,
+                ),
+                from, onBack = hof::close,
+            )
+        }
+    }
+    val award = congratulation
+    if (award != null && me != null && source == null) {
+        cz.slowdownradijo.app.hof.HofCongratsSheet(
+            award, me.nickname.orEmpty(),
+            onSaveStory = {
+                saveStory(award, me.nickname.orEmpty())
+                hof.congratulationShown(award)
+            },
+            onDismiss = { hof.congratulationShown(award) },
+        )
     }
 }
 
@@ -451,6 +502,11 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
             now = now,
             viewerId = app.account.me?.userId,
             onFocus = app.chat::requestFocus,
+            onOpenAnnouncement = { key ->
+                app.chat.requestAnnouncementFocus(key)
+                app.analytics.track(cz.slowdownradijo.app.analytics.AnalyticsEvent.ChatOpened("home_section", app.account.analyticsAccount))
+                chatOpening = false
+            },
         )
         chatOpening?.let { withKeyboard ->
             androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.CHAT) }

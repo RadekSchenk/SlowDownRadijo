@@ -107,6 +107,8 @@ class SlowDownApp : Application() {
     }
     /** The listeners' chat; follows new messages while the app is in front. */
     val chat by lazy { cz.slowdownradijo.app.chat.ChatService(supabase, account, getSharedPreferences("chat", MODE_PRIVATE), scope) }
+    /** Síň slávy (1.7): winners, the listener's awards, the congratulation sheet. */
+    val hallOfFame by lazy { cz.slowdownradijo.app.hof.HallOfFameService(supabase, account, getSharedPreferences("hof", MODE_PRIVATE), scope) }
 
     private val statsApi by lazy { SupabaseStatsApi(http, sessions) }
     val tracker by lazy {
@@ -219,6 +221,8 @@ class SlowDownApp : Application() {
         // Listening stats: every way of playing goes through the engine's state.
         scope.launch { radio.state.collect { tracker.update(isPlaying = it == PlaybackState.Playing) } }
         scope.launch { stats.refreshAll() }
+        hallOfFame.start()
+        scope.launch { hallOfFame.refresh() }
         // A new post on the web since the last launch.
         scope.launch { news.checkForNewPost(language.language.value, reminders.notificationsAllowed()) }
         // The widget follows the show on air and the verified song while the app runs.
