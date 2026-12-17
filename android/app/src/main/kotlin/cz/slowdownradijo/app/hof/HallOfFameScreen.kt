@@ -396,7 +396,7 @@ fun gapText(race: HofRace, kind: HofKind): String {
 @Composable
 fun gapAmount(kind: HofKind, missing: Long): String {
     val english = LocalAppLanguage.current.isEnglish
-    return if (kind.isListening) StatsFormat.duration(english, missing.toInt())
+    return if (kind.isListening) StatsFormat.gapDuration(english, missing.toInt())
     else "${StatsFormat.number(english, missing.toInt())} ${L10nLogic.memberMessages(english, missing.toInt())}"
 }
 

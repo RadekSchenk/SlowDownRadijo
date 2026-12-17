@@ -239,7 +239,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                         cz.slowdownradijo.app.hof.HofLogic.nextPlace(rank, standing.seconds.toLong(), standing.aheadSeconds?.toLong())?.let { gap ->
                             Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.divider))
                             Text(
-                                stringResource(R.string.statsGapToPlace, gap.place, StatsFormat.duration(english, gap.missing.toInt())),
+                                stringResource(R.string.statsGapToPlace, gap.place, StatsFormat.gapDuration(english, gap.missing.toInt())),
                                 style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.textPrimary,
                             )
                         }

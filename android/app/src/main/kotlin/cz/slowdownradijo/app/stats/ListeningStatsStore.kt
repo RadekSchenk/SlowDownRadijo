@@ -332,6 +332,17 @@ object StatsFormat {
         }
     }
 
+    /** As iOS: a gap to a place, rounded up; whole hours from 10 h, never days. */
+    fun gapDuration(english: Boolean, seconds: Int): String {
+        val minutes = maxOf(1, (maxOf(seconds, 0) + 59) / 60)
+        return when {
+            minutes < 60 -> "$minutes m"
+            minutes >= 600 -> "${number(english, (minutes + 59) / 60)} h"
+            minutes % 60 == 0 -> "${minutes / 60} h"
+            else -> "${minutes / 60} h ${minutes % 60} m"
+        }
+    }
+
     fun compactDuration(english: Boolean, seconds: Int): String {
         if (seconds < 60) return "0"
         val minutes = seconds / 60

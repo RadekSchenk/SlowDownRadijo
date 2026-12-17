@@ -166,4 +166,15 @@ class HallOfFameTest {
         assertTrue(r.last() is Row.Announcement)
         assertEquals(1, r.count { it is Row.Announcement })
     }
+
+    @Test
+    fun gapDurationNeverShowsDays() {
+        val f = cz.slowdownradijo.app.stats.StatsFormat
+        assertEquals("30 m", f.gapDuration(false, 1_800))
+        assertEquals("31 m", f.gapDuration(false, 1_801))
+        assertEquals("3 h 10 m", f.gapDuration(false, 11_400))
+        assertEquals("3 h", f.gapDuration(false, 10_800))
+        assertEquals("18 h", f.gapDuration(false, 64_800))
+        assertEquals("50 h", f.gapDuration(false, 180_000))
+    }
 }
