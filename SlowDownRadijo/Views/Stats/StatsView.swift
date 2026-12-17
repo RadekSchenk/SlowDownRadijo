@@ -55,8 +55,13 @@ struct StatsView: View {
         // the page alive between them.
         .task { await stats.refreshAll() }
         .task { await HallOfFameService.shared.refresh() }
-        .sheet(isPresented: $isShowingHallOfFame) {
+        .sheet(isPresented: Platform.isMac ? .constant(false) : $isShowingHallOfFame) {
             HallOfFameSheet()
+        }
+        // The Mac pushes it inside the page (MacShell gives Statistiky a stack).
+        .navigationDestination(isPresented: Platform.isMac ? $isShowingHallOfFame : .constant(false)) {
+            HallOfFameView(onBack: { isShowingHallOfFame = false })
+                .environment(\.isMacRootPage, false)
         }
     }
 
@@ -292,7 +297,9 @@ struct StatsView: View {
                 }
             }
         }
-        .animation(Motion.smoothOut(Motion.medium), value: periodRaw)
+        // The Mac switches at once: animated, its wide two-column page slid
+        // and resized oddly.
+        .animation(Platform.isMac ? nil : Motion.smoothOut(Motion.medium), value: periodRaw)
         .onChange(of: periodRaw) { _, raw in
             let period = StatsPeriod(rawValue: raw) ?? .week
             Analytics.shared.track(.statsPeriodChanged(period: period.rawValue, ranked: summary.period(period).rank != nil))

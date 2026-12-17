@@ -48,7 +48,7 @@ for a year. `kind` is `listener_month`, `chat_month`, `listener_year`,
 |---|---|---|
 | `get_hall_of_fame()` | anyone | `{awards: [{kind, period, place 1–3, user_id?, name?, value}], announced: [{period, with_year, announced_at}]}`, newest first. `name`/`user_id` null = hidden. |
 | `hof_recent_announcements()` | anyone | Chat cards of the last 45 days: `[{period, with_year, announced_at, winners: [award, place 1]}]`. |
-| `hof_current_badges()` | anyone | Titles held now: `[{user_id, kind, period, value}]`. |
+| `hof_current_badges()` | anyone | Titles held now (the last closed month and year, with or without a chat card): `[{user_id, kind, period, value}]`. |
 | `hof_user_card(p_user)` | anyone | The badge sheet: `{user_id, name, wins: [{kind, period, value}]}` (1st places), or null when hidden. |
 | `get_my_hall_of_fame()` | signed in | `{hidden, eligible, awards: [{kind, period, place, value}], race: {month, year, listening_month, listening_year, chat_month, chat_year}}`; each race `{value, rank, leader, ahead}` or null (nothing yet). Rank counts only those who can win. |
 | `set_hall_of_fame_hidden(p_hidden)` | signed in | `{hidden}` |

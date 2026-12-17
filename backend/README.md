@@ -408,6 +408,10 @@ listener's anonymous stats user, so their stats stay. Design and rules:
     month before is not closed automatically: close it by hand once
     (`select hof_close_month('2026-12-01');`, `false` as a second argument to
     skip the chat card). Tested locally on Postgres 16 with the stubs below.
+25. **`supabase/sql/038_hof_badges.sql`** (after 037; app 1.7): the chat
+    badges follow the last closed month, also one closed without a chat card.
+    On production since 17 December 2026 (November 2026 was closed without a
+    card).
 9. **Invite links on slowdownradijo.cz.** Until these two files are on the
    web, the `https://slowdownradijo.cz/dj/<code>` link opens the website, not
    the app; `slowdownradijo://dj/<code>` works right away in both apps.

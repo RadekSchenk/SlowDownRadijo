@@ -20,6 +20,10 @@ struct NewsDetailView: View {
                     RemoteArtworkView(url: imageURL, cornerRadius: 2)
                         .frame(maxWidth: .infinity)
                         .frame(height: 200)
+                        // The picture fills the width and is cut to 200,
+                        // but what's cut still took clicks: on the wide Mac
+                        // page it reached over the back arrow above it.
+                        .allowsHitTesting(false)
                 }
 
                 VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
