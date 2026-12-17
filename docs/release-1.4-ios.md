@@ -88,5 +88,10 @@ budík (`docs/radio-alarm.md`).
 - ⬜ **1.4.1 s normální ikonou** (`docs/winter.md`): v `project.yml` zpět
   `AppIcon`. Poslat ke kontrole začátkem prosince (Apple má 23.–27. 12. omezený
   provoz), vydat ručně **7. 1. 2027**.
-- ⬜ Android 1.4, až Google schválí 1.3: nové screenshoty pro Google Play
-  (`StoreScreenshotTest`), texty z `docs/google-play.md`.
+- ✅ Android 1.3 (41) vydaná v produkci 2. 12. 2026.
+- ✅ Android 1.4 **odeslaná ke kontrole 2. 12. 2026**: build 54 (běh „Android“
+  #54 na `main`), poznámky k verzi z `docs/google-play.md`, nové screenshoty
+  pro Google Play (`StoreScreenshotTest` se žebříčkem 1.4) v cs i en.
+- ✅ Řízené publikování **vypnuté** (2. 12. 2026): 1.4 i screenshoty vyjdou
+  samy hned po schválení. Kdo chce vydání načasovat, zapne ho v Přehledu
+  publikování znovu.

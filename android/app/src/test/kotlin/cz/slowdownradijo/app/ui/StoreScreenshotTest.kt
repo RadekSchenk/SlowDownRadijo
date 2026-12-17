@@ -46,7 +46,9 @@ import cz.slowdownradijo.app.message.MessageContent
 import cz.slowdownradijo.app.message.MessageUi
 import cz.slowdownradijo.app.message.VoiceMessageState
 import cz.slowdownradijo.app.player.PlaybackState
+import cz.slowdownradijo.app.stats.PeriodStanding
 import cz.slowdownradijo.app.stats.StatsContent
+import cz.slowdownradijo.app.stats.StatsPeriod
 import cz.slowdownradijo.app.stats.StatsSummary
 import cz.slowdownradijo.app.stats.StatsUi
 import cz.slowdownradijo.app.ui.components.LocalAnimationsEnabled
@@ -197,6 +199,17 @@ class StoreScreenshotTest {
         },
         weekSeconds = 580 * 60, weekStart = LocalDate.parse("2026-11-10"), weekEnd = LocalDate.parse("2026-11-16"),
         shows = shows, showsSeconds = 82 * 3600,
+        // The leaderboard of Statistiky 1.4, as `StoreDemo` on iOS. No last week:
+        // its card goes by the real day (Monday and Tuesday), so the image would change.
+        periods = mapOf(
+            StatsPeriod.WEEK to PeriodStanding(8 * 3600 + 40 * 60, 7 * 3600 + 20 * 60, rank = 4, ranked = 412, isOpen = true,
+                aheadSeconds = 9 * 3600 + 10 * 60, behindSeconds = 7 * 3600 + 55 * 60),
+            StatsPeriod.MONTH to PeriodStanding(33 * 3600 + 5 * 60, 30 * 3600, rank = 9, ranked = 1020, isOpen = true,
+                aheadSeconds = 34 * 3600, behindSeconds = 31 * 3600),
+            StatsPeriod.ALL to PeriodStanding(310_440, rank = 12, ranked = 1284, isOpen = true,
+                aheadSeconds = 310_440 + 88 * 60, behindSeconds = 310_440 - 5 * 3600 - 32 * 60),
+        ),
+        streakDays = 6,
     )
 
     private fun stats(language: AppLanguage) = capture("4_stats", language) {
