@@ -105,6 +105,12 @@ data class ProfileActions(
     val checkNickname: suspend (String) -> NicknameCheck? = { null },
     /** Saves the nickname; returns the error to show, or null on success. */
     val saveNickname: suspend (String) -> AccountError? = { null },
+    /** Síň slávy (1.7): the listener's awards and races ("Ocenění"), null before they load. */
+    val hallOfFame: cz.slowdownradijo.app.hof.MyHallOfFame? = null,
+    val onOpenBadge: (cz.slowdownradijo.app.hof.HofKind) -> Unit = {},
+    val onOpenHallOfFame: () -> Unit = {},
+    /** "Ukázat mě v Síni slávy" switched (true = hidden). */
+    val onHallOfFameHidden: (Boolean) -> Unit = {},
 )
 
 /**
@@ -226,6 +232,10 @@ private fun SignedIn(state: State.SignedIn, actions: ProfileActions, now: Instan
             if (me != null && (me.blocked || (me.mutedUntil?.isAfter(now) == true))) MutedBanner(me.mutedUntil, me.blocked, now)
         }
         if (me != null) SlowrideDashboard(me, stats, now, actions.onOpenStats, actions.onNickname)
+        // "Ocenění" (1.7), for Slowriders who can appear in Síň slávy.
+        actions.hallOfFame?.let { hof ->
+            if (me?.nickname != null) cz.slowdownradijo.app.hof.HofAwardsSection(hof, actions.onOpenBadge, actions.onOpenHallOfFame)
+        }
         // Figma "Soutěže" P1/P2: contests for admins and the superadmin, moderators
         // and admins for the superadmin only.
         if (me?.isSuperadmin == true || me?.isAdmin == true) {
@@ -249,6 +259,15 @@ private fun SignedIn(state: State.SignedIn, actions: ProfileActions, now: Instan
                 ProfileRow(stringResource(R.string.profileHostName), stringResource(R.string.profileHostNameValue), chevron = false)
             } else {
                 ProfileRow(stringResource(R.string.profileNickname), me?.nickname, onClick = actions.onNickname)
+            }
+            // "Ukázat mě v Síni slávy" (1.7): only with a nickname, the name shown there.
+            val hof = actions.hallOfFame
+            if (!isHost && me?.nickname != null && hof != null) {
+                ListDivider()
+                val showMe = stringResource(R.string.hofShowMe)
+                cz.slowdownradijo.app.ui.components.ListRow(showMe, stringResource(R.string.hofShowMeHint)) {
+                    cz.slowdownradijo.app.ui.components.AppSwitch(!hof.hidden, { actions.onHallOfFameHidden(!it) }, showMe)
+                }
             }
             ListDivider()
             ProfileRow(stringResource(R.string.profileHiddenUsers), onClick = actions.onHiddenUsers)

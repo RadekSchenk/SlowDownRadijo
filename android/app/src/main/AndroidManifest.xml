@@ -13,6 +13,9 @@
          allows it in Settings → Alarms & reminders. Show reminders use it too
          when allowed. Not USE_EXACT_ALARM, which Play keeps for clock apps. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Síň slávy (1.7): the winner's story video goes to the gallery. Android 10+
+         needs no permission for that (MediaStore); 8 and 9 ask for this one. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <!-- The app is portrait-only (screenOrientation below), which would
          otherwise imply a required portrait screen and hide it from
          landscape-only devices (Play's warning on 1.3). -->

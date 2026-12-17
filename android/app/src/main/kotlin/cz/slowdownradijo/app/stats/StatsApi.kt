@@ -47,7 +47,7 @@ data class StatsSnapshot(
     @SerialName("streak_through") val streakThrough: String? = null,
 ) {
     @Serializable
-    data class Periods(val week: PeriodRank? = null, val month: PeriodRank? = null, val all: PeriodRank? = null)
+    data class Periods(val week: PeriodRank? = null, val month: PeriodRank? = null, val all: PeriodRank? = null, val year: PeriodRank? = null)
 
     /** `rank` is null unless the listener has 10 min in the period and it has enough listeners (`open`); `ranked` only feeds the TOP % label. */
     @Serializable

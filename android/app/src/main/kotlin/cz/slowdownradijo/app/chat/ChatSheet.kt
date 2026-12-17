@@ -178,9 +178,16 @@ fun ChatContent(
     onReact: (emoji: String, message: ChatMessage) -> Unit = { _, _ -> },
     /** Holding a chip: who reacted. */
     onReactionNames: (ChatMessage) -> Unit = {},
+    /** Síň slávy (1.7): a badge next to a name tapped (user id, name, badge). */
+    onBadge: (userId: String, name: String, badge: cz.slowdownradijo.app.hof.HofBadge) -> Unit = { _, _, _ -> },
+    /** A winner's card: save the story. */
+    onSaveStory: (cz.slowdownradijo.app.hof.HofAward) -> Unit = {},
+    onOpenHallOfFame: () -> Unit = {},
+    /** Open on this Síň slávy card (its row key). */
+    initialFocusKey: String? = null,
 ) {
     val words = chatWords()
-    val rows = ChatTimeline.rows(state.messages, words, state.outgoing, state.outgoingShow, state.hidden, now, STATION_ZONE, showLabel)
+    val rows = ChatTimeline.rows(state.messages, words, state.outgoing, state.outgoingShow, state.hidden, now, STATION_ZONE, state.announcements, showLabel)
     var emojiOpen by remember { mutableStateOf(initialEmojiOpen) }
     val focusManager = LocalFocusManager.current
     fun quote(message: ChatMessage) = message.replyTo?.display(viewerId, state.hidden)
@@ -239,6 +246,16 @@ fun ChatContent(
                 if (highlighted == id) highlighted = null
             }
         }
+        LaunchedEffect(initialFocusKey, state.loaded) {
+            if (initialFocusKey != null && state.loaded) {
+                kotlinx.coroutines.delay(350)
+                val index = rows.indexOfFirst { it.key == initialFocusKey }
+                if (index >= 0) {
+                    jumped = true
+                    listState.animateScrollToItem(index, -24)
+                }
+            }
+        }
         LaunchedEffect(initialFocusId, state.loaded) {
             if (initialFocusId != null && state.loaded) {
                 kotlinx.coroutines.delay(350)
@@ -287,10 +304,19 @@ fun ChatContent(
                                         reactions = state.reactionCounts(message.id, viewerId),
                                         onReact = { emoji -> onReact(emoji, message) },
                                         onReactionsHold = { onReactionNames(message) },
+                                        badge = message.userId?.let { state.badges[it] }?.type,
+                                        onBadge = {
+                                            val userId = message.userId
+                                            val badge = userId?.let { state.badges[it] }
+                                            if (userId != null && badge != null) onBadge(userId, message.authorName.orEmpty(), badge)
+                                        },
                                     )
                                 }
                             }
                         }
+                        is ChatTimeline.Row.Announcement -> cz.slowdownradijo.app.hof.HofChatCard(
+                            row.announcement, viewerId, onSaveStory = onSaveStory, onOpenHallOfFame = onOpenHallOfFame,
+                        )
                         is ChatTimeline.Row.Emoji -> ChatEmojiRow(row.emoji, row.count, row.names, row.time)
                         is ChatTimeline.Row.Outgoing -> ChatOutgoingRow(
                             row.message, writer.name.orEmpty(), writer.role, row.message.replyTo?.display(viewerId, state.hidden),
@@ -486,6 +512,11 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
     var replyTarget by remember { mutableStateOf<ChatMessage?>(null) }
     var pendingReply by remember { mutableStateOf<ChatMessage?>(null) }
     val initialFocusId = remember { chat.consumeFocus() }
+    val initialFocusKey = remember { chat.consumeAnnouncementFocus() }
+    /** Síň slávy (1.7): the badge tapped next to a name, and that Slowrider's wins. */
+    var badgeTarget by remember { mutableStateOf<Triple<String, String, cz.slowdownradijo.app.hof.HofBadge>?>(null) }
+    var badgeCard by remember { mutableStateOf<cz.slowdownradijo.app.hof.HofUserCard?>(null) }
+    val saveStory = cz.slowdownradijo.app.hof.rememberStorySaver("chat")
     fun track(event: AnalyticsEvent) = app.analytics.track(event)
     var joining by remember { mutableStateOf(false) }
     var rules by remember { mutableStateOf(false) }
@@ -722,7 +753,42 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
             initialFocusId = initialFocusId,
             onReact = { emoji, message -> react(emoji, message, "chip") },
             onReactionNames = { reactionNamesTarget = it },
+            onBadge = { userId, name, badge ->
+                badgeTarget = Triple(userId, name, badge)
+                badgeCard = null
+                track(AnalyticsEvent.HallOfFameBadgeOpened("chat", own = userId == me?.userId))
+                scope.launch { badgeCard = runCatching { app.hallOfFame.userCard(userId) }.getOrNull() }
+            },
+            onSaveStory = { award -> saveStory(award, award.name ?: me?.nickname.orEmpty()) },
+            onOpenHallOfFame = {
+                chat.markSeen()
+                onDismiss()
+                app.hallOfFame.open("chat")
+            },
+            initialFocusKey = initialFocusKey,
         ) }
+    }
+
+    badgeTarget?.let { (userId, name, badge) ->
+        ModalBottomSheet(
+            onDismissRequest = { badgeTarget = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = cz.slowdownradijo.app.hof.HofTheme.purple,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        ) {
+            cz.slowdownradijo.app.ui.components.ToastHost {
+                cz.slowdownradijo.app.hof.HofBadgeSheetContent(
+                    badge, badgeCard?.name ?: name, badgeCard, isSelf = userId == me?.userId,
+                    onSaveStory = { award -> saveStory(award, me?.nickname ?: name) },
+                    onOpenHallOfFame = {
+                        badgeTarget = null
+                        chat.markSeen()
+                        onDismiss()
+                        app.hallOfFame.open("chat")
+                    },
+                )
+            }
+        }
     }
 
     menuMessage?.let { message ->

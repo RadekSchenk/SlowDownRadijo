@@ -46,7 +46,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import cz.slowdownradijo.app.ui.theme.contentColumn
 
-private enum class ProfileRoute { MAIN, EMAIL, NICKNAME, HIDDEN, RULES, ADMIN, CONTESTS }
+private enum class ProfileRoute { MAIN, EMAIL, NICKNAME, HIDDEN, RULES, ADMIN, CONTESTS, BADGE }
 
 private const val PRIVACY_POLICY = "https://slowdownradijo.cz/ochrana-osobnich-udaju/"
 
@@ -75,7 +75,14 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
         SlowrideStats(summary.totalSeconds, summary.shows.take(3))
     }
 
-    LaunchedEffect(Unit) { account.refresh() }
+    val hofMine by app.hallOfFame.mine.collectAsStateWithLifecycle()
+    var badgeKind by rememberSaveable { mutableStateOf(cz.slowdownradijo.app.hof.HofKind.LISTENER_MONTH.id) }
+    val saveStory = cz.slowdownradijo.app.hof.rememberStorySaver("profile")
+
+    LaunchedEffect(Unit) {
+        account.refresh()
+        app.hallOfFame.refreshMine()
+    }
     BackHandler(route != ProfileRoute.MAIN) { route = ProfileRoute.MAIN }
 
     val actions = signInActions(context, scope, account, setBusy = { busy = it }, onEmail = { route = ProfileRoute.EMAIL }).copy(
@@ -100,6 +107,23 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
         onAdminAdmins = { adminRoute = AdminRoute.Admins; route = ProfileRoute.ADMIN },
         onAdminContests = { contestRoute = cz.slowdownradijo.app.contests.ContestAdminRoute.List; route = ProfileRoute.CONTESTS },
         contestRunning = runningContest?.isRunning() == true,
+        hallOfFame = hofMine,
+        onOpenBadge = { kind ->
+            badgeKind = kind.id
+            route = ProfileRoute.BADGE
+            app.analytics.track(cz.slowdownradijo.app.analytics.AnalyticsEvent.HallOfFameBadgeOpened("profile", own = true))
+        },
+        onOpenHallOfFame = { app.hallOfFame.open("profile") },
+        onHallOfFameHidden = { hidden ->
+            scope.launch {
+                try {
+                    app.hallOfFame.setHidden(hidden)
+                    app.analytics.track(cz.slowdownradijo.app.analytics.AnalyticsEvent.HallOfFameHiddenChanged(hidden))
+                } catch (e: AccountError) {
+                    ToastCenter.show(ToastCenter.Toast(Icons.Rounded.ErrorOutline, context.getString(e.messageRes)))
+                }
+            }
+        },
     )
     LaunchedEffect(state) { if (state is AccountService.State.SignedIn) registerReason = null }
     BackHandler(route == ProfileRoute.ADMIN) {
@@ -156,6 +180,14 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
             back = { route = ProfileRoute.MAIN },
         )
         ProfileRoute.RULES -> ChatRulesScreen(back = { route = ProfileRoute.MAIN })
+        ProfileRoute.BADGE -> {
+            val mine = hofMine
+            val kind = cz.slowdownradijo.app.hof.HofKind.of(badgeKind)
+            if (mine == null || kind == null) LaunchedEffect(Unit) { route = ProfileRoute.MAIN }
+            else cz.slowdownradijo.app.hof.HofBadgeDetail(kind, mine, onBack = { route = ProfileRoute.MAIN }) { award ->
+                saveStory(award, account.me?.nickname.orEmpty())
+            }
+        }
     }
 
     registerReason?.let { reason ->

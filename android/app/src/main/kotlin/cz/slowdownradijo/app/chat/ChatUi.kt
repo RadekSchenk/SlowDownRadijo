@@ -158,6 +158,8 @@ fun ChatHomeSection(
     viewerId: String? = null,
     /** A reply to the listener on screen when the section is tapped: the chat opens on it. */
     onFocus: (Long?) -> Unit = {},
+    /** Síň slávy (1.7): the winners' card tapped (its row key); the chat opens on it. */
+    onOpenAnnouncement: (String) -> Unit = {},
 ) {
     val candidates = ChatTimeline.homeLines(state.visibleMessages.filterNot { it.isDeleted })
     var shown by remember { mutableStateOf<List<ChatTimeline.HomeLine>?>(null) }
@@ -217,6 +219,10 @@ fun ChatHomeSection(
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(R.string.chatOpen), tint = Theme.mutedText)
+            }
+            // The latest winners' card for a week after it was announced (HomeChat.dc.html).
+            state.announcements.lastOrNull()?.takeIf { cz.slowdownradijo.app.hof.HofLogic.isNew(it.announcedAt, now) }?.let { card ->
+                cz.slowdownradijo.app.hof.HofHomeRow(card, viewerId, onOpen = { onOpenAnnouncement(card.key) })
             }
             if (quiet) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -297,9 +303,17 @@ fun ChatHomeSection(
 // Chat sheet rows
 
 @Composable
-fun ChatAuthorLine(name: String, role: String, time: java.time.Instant? = null) {
+fun ChatAuthorLine(
+    name: String,
+    role: String,
+    time: java.time.Instant? = null,
+    /** Síň slávy (1.7): the title they hold now, tappable. */
+    badge: cz.slowdownradijo.app.hof.HofKind? = null,
+    onBadge: () -> Unit = {},
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = chatNameColor(role), maxLines = 1)
+        if (badge != null) cz.slowdownradijo.app.hof.HofNameBadge(badge, onBadge)
         if (role == "supporter") Text("★", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.gold)
         if (role == "dj") cz.slowdownradijo.app.profile.DjTag()
         // When it was sent (1.5); none while it's still on its way.
@@ -331,6 +345,9 @@ fun ChatMessageRow(
     reactions: List<ChatService.ReactionCount> = emptyList(),
     onReact: ((String) -> Unit)? = null,
     onReactionsHold: (() -> Unit)? = null,
+    /** Síň slávy (1.7): the badge next to the name. */
+    badge: cz.slowdownradijo.app.hof.HofKind? = null,
+    onBadge: () -> Unit = {},
 ) {
     val tint by animateFloatAsState(if (highlighted) 0.07f else 0f, tween(if (highlighted) 200 else 450), label = "highlight")
     Column(
@@ -350,7 +367,7 @@ fun ChatMessageRow(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (quote != null) ChatQuoteLine(quote, onQuoteTap, Modifier.padding(bottom = 0.dp).offset(y = 2.dp))
-        ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt)
+        ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt, badge, onBadge)
         if (message.isDeleted) {
             Text(stringResource(R.string.chatDeletedByModerator), style = Theme.Typography.Copy.reading.copy(fontStyle = FontStyle.Italic), color = Theme.subtleText)
         } else {

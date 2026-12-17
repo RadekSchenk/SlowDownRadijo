@@ -148,6 +148,8 @@ object ChatTimeline {
         /** [time]: when the last of the run was sent. */
         data class Emoji(val id: String, val emoji: String, val count: Int, val names: List<String>, val time: Instant) : Row { override val key get() = "e-$id" }
         data class Outgoing(val message: OutgoingChatMessage) : Row { override val key get() = "o-${message.id}" }
+        /** Síň slávy (1.7): the winners' card, not a message, merged in by when it was announced. */
+        data class Announcement(val announcement: cz.slowdownradijo.app.hof.HofAnnouncement) : Row { override val key get() = announcement.key }
     }
 
     /** Names the show in a divider: its start ("07:00") and title. */
@@ -172,6 +174,8 @@ object ChatTimeline {
         hidden: Set<String> = emptySet(),
         now: Instant = Instant.now(),
         zone: ZoneId = STATION_ZONE,
+        /** Síň slávy cards (1.7), oldest first. */
+        announcements: List<cz.slowdownradijo.app.hof.HofAnnouncement> = emptyList(),
         showLabel: (showId: String?, title: String?, at: Instant) -> ShowLabel?,
     ): List<Row> {
         val rows = mutableListOf<Row>()
@@ -205,8 +209,34 @@ object ChatTimeline {
             if (parts.isNotEmpty()) rows += Row.Divider(id, parts.joinToString(" · "))
         }
 
+        val cards = ArrayDeque(announcements.sortedBy { it.announcedAt })
+
+        /**
+         * A card goes before the first message after it, under that message's divider when
+         * it's the same day ("Dnes · 07:00 Morning Coffee", then the card); otherwise under
+         * a day of its own.
+         */
+        fun announce(before: ChatMessage?) {
+            while (cards.isNotEmpty() && (before == null || !cards.first().announcedAt.isAfter(before.createdAt))) {
+                val card = cards.removeFirst()
+                val day = card.announcedAt.atZone(zone).toLocalDate()
+                if (before != null && before.createdAt.atZone(zone).toLocalDate() == day) {
+                    divide(before.createdAt, before.showId, before.showTitle, before.id.toString())
+                } else if (!started || lastDay != day) {
+                    flush()
+                    started = true
+                    lastDay = day
+                    lastShow = "\u0000"
+                    rows += Row.Divider(card.key, dividerDayLabel(day, now, zone, words))
+                }
+                flush()
+                rows += Row.Announcement(card)
+            }
+        }
+
         for (message in messages) {
             if (message.userId != null && message.userId in hidden) continue
+            announce(message)
             divide(message.createdAt, message.showId, message.showTitle, message.id.toString())
             val emoji = message.singleEmoji
             if (emoji != null) {
@@ -228,6 +258,7 @@ object ChatTimeline {
             rows += Row.Message(message)
         }
         flush()
+        announce(null)
 
         for (message in outgoing) {
             divide(message.createdAt, outgoingShow.first, outgoingShow.second, message.id)

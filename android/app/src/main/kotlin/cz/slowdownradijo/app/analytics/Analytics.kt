@@ -146,8 +146,16 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class RadioAlarmTested : AnalyticsEvent("radio_alarm_tested", emptyMap())
     /** `count`: the how-manieth snooze this morning. */
     class RadioAlarmSnoozed(count: Int) : AnalyticsEvent("radio_alarm_snoozed", mapOf("count" to count))
-    /** Statistiky 1.4: Týden · Měsíc · Celkem. `ranked`: on that leaderboard. */
+    /** Statistiky 1.4: Týden · Měsíc · Rok (1.7) · Celkem. `ranked`: on that leaderboard. */
     class StatsPeriodChanged(period: String, ranked: Boolean) : AnalyticsEvent("stats_period_changed", mapOf("period" to period, "ranked" to ranked))
+    // Síň slávy (1.7, docs/hall-of-fame.md). Never the names.
+    /** [source]: stats, profile, chat. */
+    class HallOfFameOpened(source: String) : AnalyticsEvent("hall_of_fame_opened", mapOf("source" to source))
+    /** A badge's detail (Profil) or sheet (chat); [own]: the listener's own badge. */
+    class HallOfFameBadgeOpened(source: String, own: Boolean) : AnalyticsEvent("hall_of_fame_badge_opened", mapOf("source" to source, "own" to own))
+    /** [kind]: listener_month, chat_month, listener_year, chat_year; [source]: congrats, profile, chat. */
+    class HallOfFameStorySaved(kind: String, source: String) : AnalyticsEvent("hall_of_fame_story_saved", mapOf("kind" to kind, "source" to source))
+    class HallOfFameHiddenChanged(hidden: Boolean) : AnalyticsEvent("hall_of_fame_hidden_changed", mapOf("hidden" to hidden))
 
     companion object {
         fun rounded(seconds: Int, step: Int = 10) = maxOf(0, (seconds.toDouble() / step).roundToInt() * step)

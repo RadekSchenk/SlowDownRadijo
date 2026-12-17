@@ -71,7 +71,15 @@ data class StatsUi(
  * per show, everyone together, then how it is measured.
  */
 @Composable
-fun StatsContent(ui: StatsUi, onEnable: () -> Unit, onRetry: () -> Unit, onPeriodChanged: (StatsPeriod, ranked: Boolean) -> Unit = { _, _ -> }) {
+fun StatsContent(
+    ui: StatsUi,
+    onEnable: () -> Unit,
+    onRetry: () -> Unit,
+    onPeriodChanged: (StatsPeriod, ranked: Boolean) -> Unit = { _, _ -> },
+    /** Síň slávy (1.7): the last month's winners under the leaderboard; none before the first. */
+    hallOfFame: cz.slowdownradijo.app.hof.HallOfFame? = null,
+    onOpenHallOfFame: () -> Unit = {},
+) {
     val english = LocalAppLanguage.current.isEnglish
     val summary = ui.summary
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -118,6 +126,7 @@ fun StatsContent(ui: StatsUi, onEnable: () -> Unit, onRetry: () -> Unit, onPerio
             )
             LastWeekCard(summary)
             Leaderboard(ui, onRetry, onPeriodChanged)
+            hallOfFame?.let { cz.slowdownradijo.app.hof.HallOfFamePreview(it, onOpenHallOfFame) }
 
             StatsPanel(spacing = 16) {
                 Text(stringResource(R.string.statsShowsTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
@@ -175,7 +184,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
             )
             if (ui.communityUnlocked) {
                 Text(
-                    stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodWeekLabel; StatsPeriod.MONTH -> R.string.statsPeriodMonthLabel; StatsPeriod.ALL -> R.string.statsPeriodAllLabel }),
+                    stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodWeekLabel; StatsPeriod.MONTH -> R.string.statsPeriodMonthLabel; StatsPeriod.YEAR -> R.string.statsPeriodYearLabel; StatsPeriod.ALL -> R.string.statsPeriodAllLabel }),
                     style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText,
                 )
             }
@@ -207,6 +216,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                                         rank == 1 -> R.string.statsFirstPlace
                                         period == StatsPeriod.WEEK -> R.string.statsTierLoyalWeek
                                         period == StatsPeriod.MONTH -> R.string.statsTierLoyalMonth
+                                        period == StatsPeriod.YEAR -> R.string.statsTierLoyalYear
                                         else -> R.string.statsTierLoyal
                                     }
                                 ),
@@ -221,10 +231,18 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsNeighboursWeek; StatsPeriod.MONTH -> R.string.statsNeighboursMonth; StatsPeriod.ALL -> R.string.statsNeighbours }),
+                            stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsNeighboursWeek; StatsPeriod.MONTH -> R.string.statsNeighboursMonth; StatsPeriod.YEAR -> R.string.statsNeighboursYear; StatsPeriod.ALL -> R.string.statsNeighbours }),
                             style = Theme.Typography.manrope(12f, FontWeight.Bold), color = Theme.mutedText,
                         )
                         NeighboursTrack(standing.seconds, rank, standing.aheadSeconds, standing.behindSeconds)
+                        // Síň slávy (1.7): what the next place up needs (the leaderboard doesn't know the leader).
+                        cz.slowdownradijo.app.hof.HofLogic.nextPlace(rank, standing.seconds.toLong(), standing.aheadSeconds?.toLong())?.let { gap ->
+                            Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.divider))
+                            Text(
+                                stringResource(R.string.statsGapToPlace, gap.place, StatsFormat.duration(english, gap.missing.toInt())),
+                                style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.textPrimary,
+                            )
+                        }
                     }
                 }
                 PeriodFooter(period)
@@ -265,7 +283,8 @@ private fun PeriodPicker(selected: StatsPeriod, onSelect: (StatsPeriod) -> Unit)
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodWeek; StatsPeriod.MONTH -> R.string.statsPeriodMonth; StatsPeriod.ALL -> R.string.statsPeriodAll }),
+                    stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodWeek; StatsPeriod.MONTH -> R.string.statsPeriodMonth; StatsPeriod.YEAR -> R.string.statsPeriodYear; StatsPeriod.ALL -> R.string.statsPeriodAll }),
+                    maxLines = 1,
                     style = Theme.Typography.manrope(13f, if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold),
                     color = if (isSelected) Theme.textPrimary else Theme.mutedText,
                 )
@@ -277,7 +296,7 @@ private fun PeriodPicker(selected: StatsPeriod, onSelect: (StatsPeriod) -> Unit)
 @Composable
 private fun PeriodFooter(period: StatsPeriod) {
     Text(
-        stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodFooterWeek; StatsPeriod.MONTH -> R.string.statsPeriodFooterMonth; StatsPeriod.ALL -> R.string.statsPeriodFooterAll }),
+        stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodFooterWeek; StatsPeriod.MONTH -> R.string.statsPeriodFooterMonth; StatsPeriod.YEAR -> R.string.statsPeriodFooterYear; StatsPeriod.ALL -> R.string.statsPeriodFooterAll }),
         style = Theme.Typography.manrope(14f, FontWeight.Bold).copy(lineHeight = 20.sp), color = Theme.textPrimary,
     )
     Text(stringResource(R.string.statsLeaderboardAnonymous), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText.copy(alpha = 0.75f))
@@ -292,7 +311,7 @@ private fun ProgressToRank(standing: PeriodStanding, period: StatsPeriod) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            stringResource(if (period == StatsPeriod.WEEK) R.string.statsToRankWeek else R.string.statsToRankMonth, 10 - minutes),
+            stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsToRankWeek; StatsPeriod.YEAR -> R.string.statsToRankYear; else -> R.string.statsToRankMonth }, 10 - minutes),
             style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary,
         )
         Box(Modifier.fillMaxWidth().height(6.dp).background(Color.White.copy(alpha = 0.1f), CircleShape)) {
@@ -308,11 +327,12 @@ private fun Personal(standing: PeriodStanding, period: StatsPeriod, english: Boo
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         DurationText(standing.seconds, numberSize = 40f, unitSize = 18f)
         Text(
-            stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPersonalWeek; StatsPeriod.MONTH -> R.string.statsPersonalMonth; StatsPeriod.ALL -> R.string.statsPersonalAll }),
+            stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPersonalWeek; StatsPeriod.MONTH -> R.string.statsPersonalMonth; StatsPeriod.YEAR -> R.string.statsPersonalYear; StatsPeriod.ALL -> R.string.statsPersonalAll }),
             style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText,
         )
         val previous = standing.previousSeconds
-        if (period != StatsPeriod.ALL && previous != null && previous > 0) {
+        // No "vs last year" for the year (1.7).
+        if ((period == StatsPeriod.WEEK || period == StatsPeriod.MONTH) && previous != null && previous > 0) {
             val difference = standing.seconds - previous
             val amount = StatsFormat.duration(english, kotlin.math.abs(difference))
             val week = period == StatsPeriod.WEEK

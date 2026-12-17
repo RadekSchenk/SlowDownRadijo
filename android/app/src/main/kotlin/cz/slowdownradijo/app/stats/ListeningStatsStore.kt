@@ -32,7 +32,7 @@ data class StatsSummary(
     val weekEnd: LocalDate? = null,
     val shows: List<ShowShare> = emptyList(),
     val showsSeconds: Int = 0,
-    /** The leaderboard for this week, this month and all time (Statistiky 1.4). */
+    /** The leaderboard for this week, this month, this year (1.7) and all time (Statistiky 1.4). */
     val periods: Map<StatsPeriod, PeriodStanding> = emptyMap(),
     /** Days in a row with the radio, up to today or yesterday. */
     val streakDays: Int = 0,
@@ -56,8 +56,8 @@ data class StatsSummary(
     )
 }
 
-/** The leaderboard's periods: weeks Monday to Sunday and calendar months, in Prague time. */
-enum class StatsPeriod(val id: String) { WEEK("week"), MONTH("month"), ALL("all");
+/** The leaderboard's periods: weeks Monday to Sunday, calendar months and years (1.7), in Prague time. */
+enum class StatsPeriod(val id: String) { WEEK("week"), MONTH("month"), YEAR("year"), ALL("all");
     companion object { fun fromId(id: String?) = entries.firstOrNull { it.id == id } ?: WEEK }
 }
 
@@ -260,6 +260,7 @@ class ListeningStatsStore(
         val pragueToday = at.atZone(PRAGUE).toLocalDate()
         val weekKey = pragueToday.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString()
         val monthKey = pragueToday.withDayOfMonth(1).toString()
+        val yearKey = pragueToday.withDayOfYear(1).toString()
         fun unsyncedSince(key: String) = unsynced.filter { it.day >= key }.sumOf { it.seconds }
         fun localSince(key: String) = perDay.filterKeys { it >= key }.values.sumOf { it.values.sum() }
         fun standing(rank: StatsSnapshot.PeriodRank, seconds: Int) = PeriodStanding(
@@ -268,6 +269,7 @@ class ListeningStatsStore(
         val server = snapshot?.periods ?: return mapOf(
             StatsPeriod.WEEK to PeriodStanding(localSince(weekKey)),
             StatsPeriod.MONTH to PeriodStanding(localSince(monthKey)),
+            StatsPeriod.YEAR to PeriodStanding(localSince(yearKey)),
             StatsPeriod.ALL to PeriodStanding(
                 totalSeconds, rank = snapshot?.rank, ranked = snapshot?.rankedListeners ?: 0, isOpen = snapshot?.rank != null,
                 aheadSeconds = snapshot?.aheadSeconds, behindSeconds = snapshot?.behindSeconds,
@@ -276,6 +278,7 @@ class ListeningStatsStore(
         return buildMap {
             server.week?.let { put(StatsPeriod.WEEK, standing(it, it.seconds + unsyncedSince(weekKey))) }
             server.month?.let { put(StatsPeriod.MONTH, standing(it, it.seconds + unsyncedSince(monthKey))) }
+            server.year?.let { put(StatsPeriod.YEAR, standing(it, it.seconds + unsyncedSince(yearKey))) }
             server.all?.let { put(StatsPeriod.ALL, standing(it, totalSeconds)) }
         }
     }
