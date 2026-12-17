@@ -105,6 +105,13 @@ struct CardSideEqualizer: View {
             height: 140, maxPeak: 140, color: Theme.mutedText,
             opacity: 1, falloff: 0.72, id: 1
         )
+        /// The Mac's Živě: beside the 200pt picture of the show on air,
+        /// the phone's look a size up.
+        static let mac = Style(
+            coverWidth: 200, barsPerSide: 7, barWidth: 3, spacing: 7, inset: 6,
+            height: 200, maxPeak: 120, color: Color(hex: 0x8C839C),
+            opacity: 0.6, falloff: 0.4, id: 2
+        )
 
         fileprivate let id: Int
     }
@@ -121,7 +128,14 @@ struct CardSideEqualizer: View {
 
     private static let compactBars = makeBars(.compact)
     private static let largeBars = makeBars(.large)
-    private var bars: [Bar] { style.id == 0 ? Self.compactBars : Self.largeBars }
+    private static let macBars = makeBars(.mac)
+    private var bars: [Bar] {
+        switch style.id {
+        case 0: Self.compactBars
+        case 2: Self.macBars
+        default: Self.largeBars
+        }
+    }
 
     private static func makeBars(_ style: Style) -> [Bar] {
         // Cheap, stable pseudo-random numbers in 0..<1.
