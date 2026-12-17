@@ -1639,8 +1639,8 @@ enum L10n {
 
     static var statsCommunityTitle: String {
         switch lang {
-        case .cs: return "Celkem všichni Slow Down Riders"
-        case .en: return "All Slow Down Riders combined"
+        case .cs: return "Celkem všichni Slowriders"
+        case .en: return "All Slowriders combined"
         }
     }
 
