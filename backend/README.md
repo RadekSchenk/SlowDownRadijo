@@ -398,6 +398,16 @@ listener's anonymous stats user, so their stats stay. Design and rules:
     production, not used by the apps yet, as 032): `get_my_stats` adds `best_streak`, the longest run of
     days in a row ever, so the "N dní v řadě" badge stays once earned.
     Older apps ignore the key. (Applied to production on 2 Dec 2026.)
+24. **`supabase/sql/037_hall_of_fame.sql`** (after 036; app 1.7): Síň slávy.
+    Winners of the month and year (listening and chat), chosen on the 1st at
+    7:00 Prague by the `hall-of-fame` pg_cron job (`hof_run()`, hourly on
+    the 1st and 2nd), `Rok` in the leaderboard (`get_my_stats` →
+    `periods.year`) and the switch "Ukázat mě v Síni slávy". The rules and
+    the functions the apps call are in `docs/hall-of-fame.md`. Older apps
+    see nothing new. If the migration goes in after the 1st of a month, the
+    month before is not closed automatically: close it by hand once
+    (`select hof_close_month('2026-12-01');`, `false` as a second argument to
+    skip the chat card). Tested locally on Postgres 16 with the stubs below.
 9. **Invite links on slowdownradijo.cz.** Until these two files are on the
    web, the `https://slowdownradijo.cz/dj/<code>` link opens the website, not
    the app; `slowdownradijo://dj/<code>` works right away in both apps.
