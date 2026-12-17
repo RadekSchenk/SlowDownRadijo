@@ -116,5 +116,9 @@ class FeaturesScreenshotTest {
         Box(Modifier.padding(20.dp)) { cz.slowdownradijo.app.menu.DabCoverageMap(initiallySelected = "Brno") }
     }
 
+    @Test fun listenMapTwoSites() = capture("listen_map_two_sites_cs") {
+        Box(Modifier.padding(20.dp)) { cz.slowdownradijo.app.menu.DabCoverageMap(initiallySelected = "České Budějovice-TOWN") }
+    }
+
     @Test fun consentCard() = capture("consent_card_cs") { Box(Modifier.padding(20.dp)) { AnalyticsConsentCard({}) } }
 }

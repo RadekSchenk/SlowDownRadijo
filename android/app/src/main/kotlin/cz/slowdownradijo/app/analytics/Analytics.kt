@@ -76,6 +76,10 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     )
     /** Started answering a message (1.4). [source]: swipe, menu, accessibility. */
     class ChatReplyStarted(source: String) : AnalyticsEvent("chat_reply_started", mapOf("source" to source))
+    /** The listener changed the text of their own message (1.7). Never which message or what it says. */
+    class ChatMessageEdited(success: Boolean, account: String) : AnalyticsEvent(
+        "chat_message_edited", mapOf("success" to success, "account" to account),
+    )
     /** A reaction picked or taken back (1.5). [source]: chip, menu, after_nickname. Never which message or whose. */
     class ChatReaction(emoji: String, added: Boolean, source: String, account: String) : AnalyticsEvent(
         "chat_reaction", mapOf("emoji" to emoji, "added" to added, "source" to source, "account" to account),

@@ -2740,6 +2740,57 @@ extension L10n {
         }
     }
 
+    static var chatMenuEdit: String {
+        switch lang {
+        case .cs: return "Upravit"
+        case .en: return "Edit"
+        }
+    }
+
+    /// Above the field while the listener changes their message (1.7).
+    static var chatEditing: String {
+        switch lang {
+        case .cs: return "Upravuješ zprávu"
+        case .en: return "Editing message"
+        }
+    }
+
+    static var chatEditCancel: String {
+        switch lang {
+        case .cs: return "Zrušit úpravu"
+        case .en: return "Cancel editing"
+        }
+    }
+
+    static var chatEditSave: String {
+        switch lang {
+        case .cs: return "Uložit úpravu"
+        case .en: return "Save edit"
+        }
+    }
+
+    /// Next to the time of a changed message.
+    static var chatEdited: String {
+        switch lang {
+        case .cs: return "upraveno"
+        case .en: return "edited"
+        }
+    }
+
+    static var chatEditExpired: String {
+        switch lang {
+        case .cs: return "Zprávu jde upravit jen 15 minut po odeslání."
+        case .en: return "A message can only be edited for 15 minutes after sending."
+        }
+    }
+
+    static var chatEditUnavailable: String {
+        switch lang {
+        case .cs: return "Tahle zpráva už upravit nejde."
+        case .en: return "This message can no longer be edited."
+        }
+    }
+
     static func chatReplyingTo(_ name: String) -> String {
         switch lang {
         case .cs: return "Odpovídáš: \(name)"
@@ -4978,8 +5029,8 @@ extension L10n {
 
     static var listenDabText: String {
         switch lang {
-        case .cs: return "Vysíláme digitálně v DAB+ z jedenácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky."
-        case .en: return "We broadcast digitally on DAB+ from eleven transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it."
+        case .cs: return "Vysíláme digitálně v DAB+ ze čtrnácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky."
+        case .en: return "We broadcast digitally on DAB+ from fourteen transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it."
         }
     }
 
@@ -5008,6 +5059,22 @@ extension L10n {
         switch lang {
         case .cs: return "Mapa pokrytí DAB+ v Česku"
         case .en: return "Map of DAB+ coverage in Czechia"
+        }
+    }
+
+    /// The second transmitter at České Budějovice, next to Kleť.
+    static var listenSiteTown: String {
+        switch lang {
+        case .cs: return "město"
+        case .en: return "town"
+        }
+    }
+
+    /// The second transmitter at Trutnov: the cable car station on Černá hora.
+    static var listenSiteCableCar: String {
+        switch lang {
+        case .cs: return "lanovka"
+        case .en: return "cable car"
         }
     }
 

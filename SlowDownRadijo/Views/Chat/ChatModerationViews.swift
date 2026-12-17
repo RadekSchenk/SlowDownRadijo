@@ -3,11 +3,12 @@ import UIKit
 
 /// What pressing and holding a message offers (Figma L1, L2/Z1, Z4).
 enum ChatMenuAction: Equatable {
-    case reply, pin, unpin, copy, delete, mute, unmute, block, report, hide
+    case reply, edit, pin, unpin, copy, delete, mute, unmute, block, report, hide
 }
 
 /// The actions for `message`, by who is looking (`docs/chat-concept.md` 2d):
-/// anyone who can write replies (first); a listener copies, reports and
+/// anyone who can write replies (first); the author edits their own message
+/// for 15 minutes (1.7); a listener copies, reports and
 /// hides others; a DJ or admin also pins, deletes, mutes and blocks — but
 /// never another moderator, nor themselves.
 enum ChatMenu {
@@ -17,7 +18,8 @@ enum ChatMenu {
         isModerator: Bool,
         isPinned: Bool,
         status: ChatService.UserStatus?,
-        canReply: Bool = false
+        canReply: Bool = false,
+        canEdit: Bool = false
     ) -> [ChatMenuAction] {
         if message.isDeleted { return [] }
         let isOwn = message.userID != nil && message.userID == viewer
@@ -25,6 +27,9 @@ enum ChatMenu {
         var actions: [ChatMenuAction] = []
         if canReply {
             actions.append(.reply)
+        }
+        if canEdit, isOwn {
+            actions.append(.edit)
         }
         if isModerator {
             actions.append(isPinned ? .unpin : .pin)
@@ -156,6 +161,7 @@ struct ChatMessageMenu: View {
     private func title(_ action: ChatMenuAction) -> String {
         switch action {
         case .reply: return L10n.chatMenuReply
+        case .edit: return L10n.chatMenuEdit
         case .pin: return L10n.chatMenuPin
         case .unpin: return L10n.chatMenuUnpin
         case .copy: return L10n.chatMenuCopy
@@ -171,6 +177,7 @@ struct ChatMessageMenu: View {
     static func icon(_ action: ChatMenuAction) -> String {
         switch action {
         case .reply: return "arrowshape.turn.up.left"
+        case .edit: return "pencil"
         case .pin: return "pin"
         case .unpin: return "pin.slash"
         case .copy: return "doc.on.doc"

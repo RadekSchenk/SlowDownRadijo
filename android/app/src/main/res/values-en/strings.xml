@@ -369,6 +369,13 @@
     <string name="chatMenuUnpin">Unpin message</string>
     <string name="chatMenuCopy">Copy text</string>
     <string name="chatMenuReply">Reply</string>
+    <string name="chatMenuEdit">Edit</string>
+    <string name="chatEditing">Editing message</string>
+    <string name="chatEditCancel">Cancel editing</string>
+    <string name="chatEditSave">Save edit</string>
+    <string name="chatEdited">edited</string>
+    <string name="chatEditExpired">A message can only be edited for 15 minutes after sending.</string>
+    <string name="chatEditUnavailable">This message can no longer be edited.</string>
     <string name="chatReplyingTo">Replying to %1$s</string>
     <string name="chatReplyCancel">Cancel reply</string>
     <string name="chatQuoteYou">You</string>
@@ -678,11 +685,13 @@
     <string name="listenTitle">How to listen</string>
     <string name="listenIntro">Slow Down Rádijo plays right here in the app, but not only here. These are all the places you can find us.</string>
     <string name="listenDabTitle">DAB+ radio</string>
-    <string name="listenDabText" formatted="false">We broadcast digitally on DAB+ from eleven transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it.</string>
+    <string name="listenDabText" formatted="false">We broadcast digitally on DAB+ from fourteen transmitters, reaching about 70 % of people in Czechia. Tune in on any radio marked DAB+ and on any car radio that supports it. Some car makers have fitted DAB+ since around 2015, and nearly every car sold since 2021 has it.</string>
     <string name="listenMapCaption">DAB+ coverage. Tap a transmitter.</string>
     <string name="listenMapGood">Good reception</string>
     <string name="listenMapWeak">Weaker reception</string>
     <string name="listenMapA11y">Map of DAB+ coverage in Czechia</string>
+    <string name="listenSiteTown">town</string>
+    <string name="listenSiteCableCar">cable car</string>
     <string name="listenTransmitterA11y">Transmitter %1$s</string>
     <string name="listenCarTitle">In the car</string>
     <string name="listenCarText">If your car doesn\'t have DAB+, connect your phone over Bluetooth or a cable and play us here in the app. In Android Auto you\'ll find us right among your apps.</string>

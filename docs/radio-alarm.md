@@ -25,6 +25,15 @@ Odložit jde nejvýš třikrát, pak už jen hraje.
   „Dobré ráno“ s Odložit / Vypnout rádio. Když stream do 20 s nehraje,
   zazvoní systémový budík. Funguje, pokud appku přes noc nikdo nezavřel
   swipem a iOS ji neukončil; jinak platí body níže.
+- **Osiřelé systémové budíky (opraveno v 1.7):** ve verzích 1.4–1.6 se `ring()`
+  v posledních 2 s před budíkem spustil desítkykrát (časovač zvoní o 2 s dřív,
+  takže tentýž budík pořád vypadal jako příští) a každý běh mohl naplánovat
+  vlastní budík. Appka si pamatuje ID jen jednoho, ostatní zvonily bez rádia
+  a zmizely až smazáním appky. Teď se každý budík obslouží jednou
+  (`handledRing`), ID se ukládá před naplánováním a `cancelStrays()` při
+  startu, návratu do appky a „Pustit rádio“ zruší budíky, které appka nezná,
+  i ty po starší verzi. Když posluchač rádio do 20 s sám zastaví, záložní
+  budík nezazvoní. „Vypnout budík“ zruší i odložení a záložní budík.
 - **Riziko App Review (2.5.4):** držení appky naživu tichým zvukem Apple
   občas vrací. Obhajoba: budík si zapnul posluchač a v jeho čase appka hraje
   skutečné rádio. Kdyby to neprošlo, stačí `RadioAlarmNightWatch.start()`

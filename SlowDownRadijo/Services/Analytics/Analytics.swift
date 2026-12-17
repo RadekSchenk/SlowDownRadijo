@@ -200,6 +200,9 @@ enum AnalyticsEvent {
     case chatMessageSent(kind: String, success: Bool, first: Bool, account: String, isReply: Bool = false)
     /// Started answering a message (1.4). `source`: swipe, menu, accessibility.
     case chatReplyStarted(source: String)
+    /// The listener changed the text of their own message (1.7). Never
+    /// which message or what it says.
+    case chatMessageEdited(success: Bool, account: String)
     /// A reaction picked or taken back (1.5). `source`: "chip", "menu",
     /// "after_nickname". Never which message or whose.
     case chatReaction(emoji: String, added: Bool, source: String, account: String)
@@ -285,6 +288,7 @@ enum AnalyticsEvent {
         case .chatOpened: return "chat_opened"
         case .chatMessageSent: return "chat_message_sent"
         case .chatReplyStarted: return "chat_reply_started"
+        case .chatMessageEdited: return "chat_message_edited"
         case .chatReaction: return "chat_reaction"
         case .playbackHandoff: return "playback_handoff"
         case .crossAppPromo: return "cross_app_promo"
@@ -373,6 +377,8 @@ enum AnalyticsEvent {
             return ["kind": kind, "success": success, "first": first, "account": account, "is_reply": isReply]
         case .chatReplyStarted(let source):
             return ["source": source]
+        case .chatMessageEdited(let success, let account):
+            return ["success": success, "account": account]
         case .chatReaction(let emoji, let added, let source, let account):
             return ["emoji": emoji, "added": added, "source": source, "account": account]
         case .playbackHandoff(let from, let to, let source):
