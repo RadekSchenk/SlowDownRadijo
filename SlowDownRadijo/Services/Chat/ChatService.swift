@@ -482,7 +482,7 @@ extension ChatService {
         try await call("delete_chat_message", MessageParam(p_message_id: message.id))
         replace(message.id) { old in
             ChatMessage(id: old.id, userID: old.userID, authorName: old.authorName, role: old.role, body: nil,
-                        showID: old.showID, showTitle: old.showTitle, createdAt: old.createdAt, deletedAt: Date(), pinnedAt: nil, replyTo: old.replyTo)
+                        showID: old.showID, showTitle: old.showTitle, createdAt: old.createdAt, deletedAt: Date(), pinnedAt: nil, replyTo: old.replyTo, editedAt: old.editedAt)
         }
         if pinned?.id == message.id { pinned = nil }
         updateQuotes(of: message.id, body: nil)
@@ -496,6 +496,29 @@ extension ChatService {
         updateQuotes(of: message.id, body: message.body)
     }
 
+    private struct EditParams: Encodable { let p_message_id: Int64; let p_body: String }
+
+    /// Changes the text of the listener's own message (1.7), within 15
+    /// minutes of sending it. The new text shows at once; Realtime brings
+    /// it to everyone else, replies' quotes included.
+    func edit(_ message: ChatMessage, to rawBody: String) async throws {
+        let body = String(rawBody.trimmingCharacters(in: .whitespacesAndNewlines).prefix(500))
+        guard !body.isEmpty, body != message.body else { return }
+        do {
+            let updated: ChatMessage = try await client
+                .rpc("edit_chat_message", params: EditParams(p_message_id: message.id, p_body: body))
+                .execute()
+                .value
+            upsert(updated)
+            updateQuotes(of: updated.id, body: updated.body)
+        } catch {
+            let accountError = AccountError.from(error)
+            if case .muted = accountError { await AccountService.shared.refresh() }
+            if case .blocked = accountError { await AccountService.shared.refresh() }
+            throw accountError
+        }
+    }
+
     /// The server updates replies' quotes itself (Realtime brings them);
     /// this only shows a moderator's change at once.
     private func updateQuotes(of id: Int64, body: String?) {
@@ -506,7 +529,8 @@ extension ChatService {
                 id: m.id, userID: m.userID, authorName: m.authorName, role: m.role, body: m.body,
                 showID: m.showID, showTitle: m.showTitle, createdAt: m.createdAt, deletedAt: m.deletedAt, pinnedAt: m.pinnedAt,
                 replyTo: ChatQuote(id: quote.id, userID: quote.userID, authorName: quote.authorName, role: quote.role,
-                                   body: body.map { String($0.prefix(140)) })
+                                   body: body.map { String($0.prefix(140)) }),
+                editedAt: m.editedAt
             )
         }
     }
@@ -517,11 +541,11 @@ extension ChatService {
         if let old = pinned, old.id != message.id {
             replace(old.id) { m in
                 ChatMessage(id: m.id, userID: m.userID, authorName: m.authorName, role: m.role, body: m.body,
-                            showID: m.showID, showTitle: m.showTitle, createdAt: m.createdAt, deletedAt: m.deletedAt, pinnedAt: nil, replyTo: m.replyTo)
+                            showID: m.showID, showTitle: m.showTitle, createdAt: m.createdAt, deletedAt: m.deletedAt, pinnedAt: nil, replyTo: m.replyTo, editedAt: m.editedAt)
             }
         }
         let updated = ChatMessage(id: message.id, userID: message.userID, authorName: message.authorName, role: message.role, body: message.body,
-                                  showID: message.showID, showTitle: message.showTitle, createdAt: message.createdAt, deletedAt: nil, pinnedAt: now, replyTo: message.replyTo)
+                                  showID: message.showID, showTitle: message.showTitle, createdAt: message.createdAt, deletedAt: nil, pinnedAt: now, replyTo: message.replyTo, editedAt: message.editedAt)
         replace(message.id) { _ in updated }
         pinned = updated
     }
@@ -531,7 +555,7 @@ extension ChatService {
         if let old = pinned {
             replace(old.id) { m in
                 ChatMessage(id: m.id, userID: m.userID, authorName: m.authorName, role: m.role, body: m.body,
-                            showID: m.showID, showTitle: m.showTitle, createdAt: m.createdAt, deletedAt: m.deletedAt, pinnedAt: nil, replyTo: m.replyTo)
+                            showID: m.showID, showTitle: m.showTitle, createdAt: m.createdAt, deletedAt: m.deletedAt, pinnedAt: nil, replyTo: m.replyTo, editedAt: m.editedAt)
             }
         }
         pinned = nil

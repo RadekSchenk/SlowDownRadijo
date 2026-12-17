@@ -216,7 +216,7 @@
     <string name="statsTotal">Celkem</string>
     <string name="statsTodayDescription">Tolik času jsi dnes strávil/a poslechem Slow Down rádia v appce.</string>
     <string name="statsTotalDescription">Součet tvého zaznamenaného poslechu v appce napříč všemi dny.</string>
-    <string name="statsCommunityTitle">Celkem všichni Slow Down Riders</string>
+    <string name="statsCommunityTitle">Celkem všichni Slowriders</string>
     <string name="statsCommunityDescription">Součet veškerého poslechu v appce napříč všemi dny od všech.</string>
     <string name="statsLeaderboardTitle">Žebříček posluchačů</string>
     <string name="statsLeaderboardScope">Žebříček posluchačů v appce</string>
@@ -369,6 +369,13 @@
     <string name="chatMenuUnpin">Odepnout zprávu</string>
     <string name="chatMenuCopy">Kopírovat text</string>
     <string name="chatMenuReply">Odpovědět</string>
+    <string name="chatMenuEdit">Upravit</string>
+    <string name="chatEditing">Upravuješ zprávu</string>
+    <string name="chatEditCancel">Zrušit úpravu</string>
+    <string name="chatEditSave">Uložit úpravu</string>
+    <string name="chatEdited">upraveno</string>
+    <string name="chatEditExpired">Zprávu jde upravit jen 15 minut po odeslání.</string>
+    <string name="chatEditUnavailable">Tahle zpráva už upravit nejde.</string>
     <string name="chatReplyingTo">Odpovídáš: %1$s</string>
     <string name="chatReplyCancel">Zrušit odpověď</string>
     <string name="chatQuoteYou">Ty</string>
@@ -678,11 +685,13 @@
     <string name="listenTitle">Jak nás pustit</string>
     <string name="listenIntro">Slow Down Rádijo hraje tady v appce, ale zdaleka nejen tady. Tohle jsou všechna místa, kde nás najdeš.</string>
     <string name="listenDabTitle">Rádio s DAB+</string>
-    <string name="listenDabText" formatted="false">Vysíláme digitálně v DAB+ z jedenácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky.</string>
+    <string name="listenDabText" formatted="false">Vysíláme digitálně v DAB+ ze čtrnácti vysílačů, což je zhruba 70 % obyvatel Česka. Naladíš nás na každém rádiu s označením DAB+ i v autorádiu, které DAB+ umí. Některé značky aut ho mají ve výbavě zhruba od roku 2015, skoro všechna auta prodaná od roku 2021 ho mají automaticky.</string>
     <string name="listenMapCaption">Pokrytí DAB+. Klepni na vysílač.</string>
     <string name="listenMapGood">Dobrý příjem</string>
     <string name="listenMapWeak">Slabší příjem</string>
     <string name="listenMapA11y">Mapa pokrytí DAB+ v Česku</string>
+    <string name="listenSiteTown">město</string>
+    <string name="listenSiteCableCar">lanovka</string>
     <string name="listenTransmitterA11y">Vysílač %1$s</string>
     <string name="listenCarTitle">V autě</string>
     <string name="listenCarText">Když auto DAB+ nemá, propoj telefon přes Bluetooth nebo kabel a pusť nás tady v appce. V Android Auto nás najdeš rovnou mezi aplikacemi.</string>

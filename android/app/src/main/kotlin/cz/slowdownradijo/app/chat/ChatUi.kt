@@ -52,6 +52,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.SentimentSatisfied
 import androidx.compose.material3.Icon
@@ -116,6 +117,7 @@ fun chatWords(): ChatTimeline.Words = ChatTimeline.Words(
     noShow = stringResource(R.string.chatNoShow),
     deletedAccount = stringResource(R.string.deletedAccount),
     english = LocalAppLanguage.current.isEnglish,
+    edited = stringResource(R.string.chatEdited),
 )
 
 /** "nela, marty a 2 další" */
@@ -310,6 +312,8 @@ fun ChatAuthorLine(
     /** Síň slávy (1.7): the title they hold now, tappable. */
     badge: cz.slowdownradijo.app.hof.HofKind? = null,
     onBadge: () -> Unit = {},
+    /** "· upraveno" after the time (1.7). */
+    edited: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = chatNameColor(role), maxLines = 1)
@@ -318,6 +322,11 @@ fun ChatAuthorLine(
         if (role == "dj") cz.slowdownradijo.app.profile.DjTag()
         // When it was sent (1.5); none while it's still on its way.
         if (time != null) ChatTimeText(time)
+        // "· upraveno" (1.7).
+        if (edited) Text(
+            (if (time != null) "· " else "") + stringResource(R.string.chatEdited),
+            style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.subtleText, maxLines = 1,
+        )
     }
 }
 
@@ -367,7 +376,7 @@ fun ChatMessageRow(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         if (quote != null) ChatQuoteLine(quote, onQuoteTap, Modifier.padding(bottom = 0.dp).offset(y = 2.dp))
-        ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt, badge, onBadge)
+        ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt, badge, onBadge, message.isEdited)
         if (message.isDeleted) {
             Text(stringResource(R.string.chatDeletedByModerator), style = Theme.Typography.Copy.reading.copy(fontStyle = FontStyle.Italic), color = Theme.subtleText)
         } else {
@@ -660,7 +669,7 @@ fun ChatPinnedBar(message: ChatMessage, onLongPress: () -> Unit = {}) {
 }
 
 @Composable
-fun ChatSendButton(enabled: Boolean, onClick: () -> Unit) {
+fun ChatSendButton(enabled: Boolean, editing: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier
             .size(44.dp)
@@ -669,7 +678,8 @@ fun ChatSendButton(enabled: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            Icons.AutoMirrored.Rounded.Send, contentDescription = stringResource(R.string.chatSend),
+            if (editing) Icons.Rounded.Check else Icons.AutoMirrored.Rounded.Send,
+            contentDescription = stringResource(if (editing) R.string.chatEditSave else R.string.chatSend),
             tint = if (enabled) Theme.textPrimary else Theme.mutedText, modifier = Modifier.size(20.dp),
         )
     }

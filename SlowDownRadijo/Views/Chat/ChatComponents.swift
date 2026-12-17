@@ -53,6 +53,8 @@ struct ChatAuthorLine: View {
     /// Síň slávy (1.7): the title the author holds now, and its sheet.
     var badge: HofKind? = nil
     var onBadgeTap: (() -> Void)? = nil
+    /// "· upraveno" after the time (1.7).
+    var edited = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -76,6 +78,12 @@ struct ChatAuthorLine: View {
                     .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
                     .foregroundStyle(Theme.subtleText)
                     .monospacedDigit()
+                    .lineLimit(1)
+            }
+            if edited {
+                Text((time == nil ? "" : "· ") + L10n.chatEdited)
+                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .foregroundStyle(Theme.subtleText)
                     .lineLimit(1)
             }
         }
@@ -104,7 +112,7 @@ struct ChatMessageRow: View {
                     .padding(.bottom, -2)
             }
             ChatAuthorLine(name: ChatStyle.name(message), role: message.role, time: message.createdAt,
-                           badge: badge, onBadgeTap: onBadgeTap)
+                           badge: badge, onBadgeTap: onBadgeTap, edited: message.isEdited)
             if message.isDeleted {
                 Text(L10n.chatDeletedByModerator)
                     .font(Theme.Typography.Copy.reading.italic())

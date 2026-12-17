@@ -114,6 +114,10 @@ final class RadioAlarmStore: ObservableObject {
     func turnOff() async {
         var next = settings
         next.isOn = false
+        testAt = nil
+        // Also a snooze or the fallback ring, which repeats after each
+        // system snooze.
+        cancelSnooze()
         await apply(next)
         Analytics.shared.track(.radioAlarmTurnedOff)
     }
@@ -123,6 +127,7 @@ final class RadioAlarmStore: ObservableObject {
     func sync() async {
         guard Self.isSupported else { return }
         refreshAuthorization()
+        cancelStrays()
         if settings.isOn, settings.weekdays.isEmpty, let onceAt = settings.onceAt, onceAt < Date() {
             var next = settings
             next.isOn = false
@@ -157,6 +162,7 @@ final class RadioAlarmStore: ObservableObject {
     func wake(gently: Bool = false, endsOneOff: Bool = true) {
         wokeAt = Date()
         snoozedUntil = nil
+        cancelStrays()
         let player = AppServices.shared.player
         if gently {
             if player.state != .playing { player.play(trigger: .alarm) }
@@ -222,7 +228,8 @@ final class RadioAlarmStore: ObservableObject {
     /// The alarm's time (or the end of a snooze) with the app running
     /// (`RadioAlarmNightWatch`): the system alarm is called off and the
     /// radio plays instead. If it isn't playing 20 s later (no internet),
-    /// the system alarm rings after all.
+    /// the system alarm rings after all — unless the listener is up: they
+    /// stopped the radio, snoozed or tapped "Hotovo".
     func ring(endOfSnooze: Bool) async {
         guard Self.isSupported else { return }
         testAt = nil
@@ -231,13 +238,24 @@ final class RadioAlarmStore: ObservableObject {
         wake(gently: true, endsOneOff: !endOfSnooze)
         RadioAlarmNotifier.postGoodMorning(canSnooze: canSnooze)
         try? await Task.sleep(for: .seconds(20))
-        if AppServices.shared.player.state != .playing {
+        if AppServices.shared.player.state != .playing, wokeAt != nil, !wasStoppedByListener {
             await scheduleOnce(at: Date().addingTimeInterval(1), idKey: Self.snoozeIDKey)
         }
         // The repeating alarm again, from tomorrow (its time has passed).
         if repeating, !endOfSnooze {
             try? await Task.sleep(for: .seconds(60))
             if settings.isOn, !isScheduled { await schedule() }
+        }
+    }
+
+    /// The radio is paused because someone paused it, not an interruption,
+    /// headphones that ran out or the sleep timer.
+    private var wasStoppedByListener: Bool {
+        let player = AppServices.shared.player
+        guard player.state == .paused else { return false }
+        switch player.lastStopReason {
+        case .user, .otherDevice, .voiceMessage, .preview: return true
+        case .interruption, .headphones, .sleepTimer: return false
         }
     }
 
@@ -297,8 +315,10 @@ final class RadioAlarmStore: ObservableObject {
         }.min()
     }
 
-    var nextFire: Date? {
-        settings.isOn ? (settings.onceAt ?? Self.nextFire(after: Date(), settings: settings)) : nil
+    var nextFire: Date? { nextFire(after: Date()) }
+
+    func nextFire(after date: Date) -> Date? {
+        settings.isOn ? (settings.onceAt ?? Self.nextFire(after: date, settings: settings)) : nil
     }
 
     var isAuthorized: Bool { authorization == .authorized }
@@ -383,12 +403,20 @@ final class RadioAlarmStore: ObservableObject {
             stopIntent: PlayRadioAlarmIntent(),
             secondaryIntent: nil
         )
+        // Stored first: while the system takes it, another call can already
+        // cancel it or put its own in its place.
+        UserDefaults.standard.set(id.uuidString, forKey: idKey)
         do {
             _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
-            UserDefaults.standard.set(id.uuidString, forKey: idKey)
+            if Self.storedID(idKey) != id { Self.remove(id) }
         } catch {
-            UserDefaults.standard.removeObject(forKey: idKey)
+            if Self.storedID(idKey) == id { UserDefaults.standard.removeObject(forKey: idKey) }
         }
+    }
+
+    @available(iOS 26.0, *)
+    private static func remove(_ id: UUID) {
+        do { try AlarmManager.shared.cancel(id: id) } catch { try? AlarmManager.shared.stop(id: id) }
     }
 
     @available(iOS 26.0, *)
@@ -397,10 +425,21 @@ final class RadioAlarmStore: ObservableObject {
     }
     #endif
 
+    /// Cancels the system alarms the app doesn't know about. Versions
+    /// 1.4–1.6 could leave dozens of them after one morning: they rang
+    /// without the radio and only deleting the app removed them.
+    private func cancelStrays() {
+        #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
+        guard #available(iOS 26.0, *), let alarms = try? AlarmManager.shared.alarms else { return }
+        let known = [Self.alarmIDKey, Self.snoozeIDKey].compactMap(Self.storedID)
+        for alarm in alarms where !known.contains(alarm.id) { Self.remove(alarm.id) }
+        #endif
+    }
+
     private func cancel(idKey: String) {
         #if canImport(AlarmKit) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.0, *), let id = Self.storedID(idKey) {
-            try? AlarmManager.shared.cancel(id: id)
+            Self.remove(id)
         }
         #endif
         UserDefaults.standard.removeObject(forKey: idKey)

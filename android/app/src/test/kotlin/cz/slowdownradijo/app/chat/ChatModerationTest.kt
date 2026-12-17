@@ -3,6 +3,7 @@ package cz.slowdownradijo.app.chat
 import cz.slowdownradijo.app.chat.ChatMenuAction.BLOCK
 import cz.slowdownradijo.app.chat.ChatMenuAction.COPY
 import cz.slowdownradijo.app.chat.ChatMenuAction.DELETE
+import cz.slowdownradijo.app.chat.ChatMenuAction.EDIT
 import cz.slowdownradijo.app.chat.ChatMenuAction.HIDE
 import cz.slowdownradijo.app.chat.ChatMenuAction.MUTE
 import cz.slowdownradijo.app.chat.ChatMenuAction.PIN
@@ -30,6 +31,32 @@ class ChatModerationTest {
 
     @Test fun ownMessageOnlyCopies() =
         assertEquals(listOf(COPY), ChatMenu.actions(msg(user = "me"), viewer = "me", isModerator = false, isPinned = false, status = null))
+
+    @Test fun ownMessageEditsAfterReply() =
+        assertEquals(
+            listOf(REPLY, EDIT, COPY),
+            ChatMenu.actions(msg(user = "me"), viewer = "me", isModerator = false, isPinned = false, status = null, canReply = true, canEdit = true),
+        )
+
+    @Test fun nobodyEditsSomeoneElsesMessage() {
+        assertEquals(listOf(REPLY, COPY, REPORT, HIDE), ChatMenu.actions(msg(), viewer = "me", isModerator = false, isPinned = false, status = null, canReply = true, canEdit = true))
+        assertEquals(listOf(PIN, COPY, DELETE, MUTE, BLOCK), ChatMenu.actions(msg(), viewer = "dj", isModerator = true, isPinned = false, status = null, canEdit = true))
+    }
+
+    @Test fun editWindowIsFifteenMinutes() {
+        val sent = Instant.parse("2026-11-18T06:00:00Z")
+        val own = msg(user = "me")
+        assert(own.canEdit("me", sent.plusSeconds(14 * 60 + 59)))
+        assert(!own.canEdit("me", sent.plusSeconds(15 * 60)))
+        assert(!own.canEdit("someone", sent.plusSeconds(60)))
+        assert(!own.canEdit(null, sent.plusSeconds(60)))
+        assert(!msg(user = "me", deleted = true).canEdit("me", sent.plusSeconds(60)))
+    }
+
+    @Test fun editedShowsOnlyWhileThere() {
+        assert(msg().copy(editedAtText = "2026-11-18T06:05:00Z").isEdited)
+        assert(!msg(deleted = true).copy(editedAtText = "2026-11-18T06:05:00Z").isEdited)
+    }
 
     @Test fun moderatorOnListener() =
         assertEquals(listOf(PIN, COPY, DELETE, MUTE, BLOCK), ChatMenu.actions(msg(), viewer = "dj", isModerator = true, isPinned = false, status = null))
