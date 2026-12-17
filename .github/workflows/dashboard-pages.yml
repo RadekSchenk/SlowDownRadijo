@@ -1,0 +1,39 @@
+# The station's web dashboard (backend/web/dashboard) on GitHub Pages:
+# https://radekschenk.github.io/SlowDownRadijo/
+#
+# Publishes only that folder, whenever it changes on main (or by hand from
+# the Actions tab). The page holds no numbers: they come from the
+# `dashboard` Edge Function, which wants the DASHBOARD_TOKEN.
+name: Dashboard on GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - backend/web/dashboard/**
+      - .github/workflows/dashboard-pages.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dashboard-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: backend/web/dashboard
+      - id: deployment
+        uses: actions/deploy-pages@v4

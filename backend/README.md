@@ -454,7 +454,9 @@ Page: `web/dashboard/index.html` (static, no build, host it anywhere).
    Functions ▸ Secrets ▸ `DASHBOARD_TOKEN`. The function is deployed
    (17. 12. 2026). The page asks for that token once and keeps it in the
    browser's localStorage. Without the secret the function refuses everyone.
-3. **Host `web/dashboard/`** anywhere static. `?sample` makes the page read
+3. **Hosting:** GitHub Pages, https://radekschenk.github.io/SlowDownRadijo/
+   (`.github/workflows/dashboard-pages.yml` publishes `web/dashboard/`
+   whenever it changes on main). It works from any static host too. `?sample` makes the page read
    `sample.json` next to it instead of the function (for trying it out; the
    file isn't in git).
 
