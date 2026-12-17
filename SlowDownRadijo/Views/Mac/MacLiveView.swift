@@ -88,6 +88,13 @@ struct MacLiveView: View {
             // what would be empty space under it.
             .frame(minHeight: pageHeight, alignment: .top)
             .macPageColumn()
+            // The phone's header clouds (1.7), across the whole page behind
+            // the show on air, drifting and pulsing while the radio plays.
+            .background(alignment: .top) {
+                if nowPlaying.currentShow != nil {
+                    HeaderClouds(isPlaying: nowPlaying.playbackState == .playing)
+                }
+            }
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: {
             pageWidth = $0.width
@@ -134,14 +141,21 @@ struct MacLiveView: View {
     @ViewBuilder
     private var hero: some View {
         if let show = nowPlaying.currentShow {
-            let imageSize: CGFloat = isCompact ? 168 : 200
-            HStack(alignment: .center, spacing: isCompact ? 24 : 32) {
+            let style = CardSideEqualizer.Style.mac
+            HStack(alignment: .center, spacing: isCompact ? 8 : 16) {
+                // As on the phone: the picture with the equalizer either side.
                 Button { openShow(show) } label: {
-                    MacShowImage(show: show, cornerRadius: 18)
-                        .frame(width: imageSize, height: imageSize)
-                        .shadow(color: .black.opacity(0.45), radius: 24, y: 14)
+                    MacShowImage(show: show, cornerRadius: 14)
+                        .frame(width: style.coverWidth, height: style.coverWidth)
                 }
                 .buttonStyle(MacHoverStyle())
+                .frame(width: style.size.width, height: style.size.height)
+                .background {
+                    CardSideEqualizer(isActive: nowPlaying.playbackState == .playing, style: style)
+                }
+                // The outer bars hang into the page's margin, the picture
+                // stays in line with the rest of the page.
+                .padding(.leading, -style.sideWidth)
 
                 VStack(alignment: .leading, spacing: 0) {
                     MacLivePill(text: L10n.macOnAirNow)
@@ -176,33 +190,11 @@ struct MacLiveView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(isCompact ? 24 : 32)
-            .background { stageLight(show) }
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(Theme.hairline(0.08))
-            }
+            // No box: the show stands on the page, the phone's clouds
+            // drifting behind it (see `body`).
         } else {
             MacPageTitle(title: "Slow Down Rádijo")
         }
-    }
-
-    /// The show's own colours, out of focus, fading into the page.
-    private func stageLight(_ show: Show) -> some View {
-        ZStack {
-            Theme.statsCard
-            MacShowImage(show: show, cornerRadius: 0)
-                .scaleEffect(1.6)
-                .blur(radius: 70)
-                .opacity(0.55)
-            LinearGradient(
-                colors: [Theme.background.opacity(0.1), Theme.background.opacity(0.75)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
-        .accessibilityHidden(true)
     }
 
     // MARK: Dál dnes
