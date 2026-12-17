@@ -1,2 +1,3 @@
 "NSMicrophoneUsageDescription" = "Slow Down Rádijo needs the microphone so you can record a voice message for the station.";
 "NSAlarmKitUsageDescription" = "Wake up to the live broadcast. The alarm rings even in silent mode.";
+"NSPhotoLibraryAddUsageDescription" = "Slow Down Rádijo saves your Hall of Fame story to Photos.";

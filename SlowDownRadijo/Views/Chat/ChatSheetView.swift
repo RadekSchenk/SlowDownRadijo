@@ -19,6 +19,7 @@ struct ChatSheetView: View {
     @ObservedObject private var chat = ChatService.shared
     @ObservedObject private var account = AccountService.shared
     @ObservedObject private var loc = LocalizationManager.shared
+    @ObservedObject private var hof = HallOfFameService.shared
     @Environment(\.dismiss) private var dismiss
     @FocusState private var isComposerFocused: Bool
     @State private var draft = ""
@@ -50,6 +51,12 @@ struct ChatSheetView: View {
     @State private var highlightedID: Int64?
     /// Jumped up to an original: "Zpět na nejnovější" until back down.
     @State private var hasJumped = false
+    /// Síň slávy (1.7): the badge sheet, the hall itself, and the card the
+    /// home page's row opens the chat on.
+    @State private var badgeTarget: HofBadgeTarget?
+    @State private var isShowingHallOfFame = false
+    @State private var afterBadgeSheet: (() -> Void)?
+    @State private var announcementTarget: String?
 
     private static let bottomID = "chat-bottom"
 
@@ -76,10 +83,26 @@ struct ChatSheetView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { isComposerFocused = true }
             } else if let focus = chat.focusMessageID {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { jumpTarget = focus }
+            } else if let card = hof.focusAnnouncement {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { announcementTarget = card }
             }
             chat.focusMessageID = nil
+            hof.focusAnnouncement = nil
+            Task { await hof.refresh() }
         }
         .onDisappear { chat.markSeen() }
+        .sheet(item: $badgeTarget, onDismiss: {
+            afterBadgeSheet?()
+            afterBadgeSheet = nil
+        }) { target in
+            HofBadgeSheet(target: target) {
+                afterBadgeSheet = { openHallOfFame() }
+                badgeTarget = nil
+            }
+        }
+        .sheet(isPresented: $isShowingHallOfFame) {
+            HallOfFameSheet()
+        }
         .sheet(item: $reactionNamesTarget) { message in
             ChatReactionNamesSheet(message: message)
                 .presentationDetents([.medium, .large])
@@ -141,6 +164,19 @@ struct ChatSheetView: View {
             .presentationBackground(Theme.statsCard)
             .appTextSizeLimit()
         }
+    }
+
+    // MARK: - Síň slávy (1.7)
+
+    private func openHallOfFame() {
+        Analytics.shared.track(.hallOfFameOpened(source: "chat"))
+        isShowingHallOfFame = true
+    }
+
+    private func openBadge(_ message: ChatMessage) {
+        guard let user = message.userID, let kind = hof.badges[user] else { return }
+        isComposerFocused = false
+        badgeTarget = HofBadgeTarget(userID: user, kind: kind)
     }
 
     // MARK: - Message menu and moderation (Figma L1, L2, Z1–Z8)
@@ -373,6 +409,8 @@ struct ChatSheetView: View {
             outgoing: chat.outgoing,
             outgoingShow: chat.outgoingShow,
             hidden: chat.hiddenUserIDs,
+            announcements: hof.recent.filter { !$0.headliners.isEmpty },
+            showAt: { scheduleStore.show(at: $0)?.id },
             showLabel: showLabel
         )
     }
@@ -429,7 +467,7 @@ struct ChatSheetView: View {
             .onAppear {
                 for delay in [0.0, 0.15, 0.5] {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        guard jumpTarget == nil, !hasJumped else { return }
+                        guard jumpTarget == nil, announcementTarget == nil, !hasJumped else { return }
                         proxy.scrollTo(Self.bottomID, anchor: .bottom)
                     }
                 }
@@ -461,6 +499,14 @@ struct ChatSheetView: View {
                 jumpTarget = nil
                 jump(to: target, rows: rows, proxy: proxy)
             }
+            .onChange(of: announcementTarget) { _, target in
+                guard let target else { return }
+                announcementTarget = nil
+                hasJumped = true
+                withAnimation(Motion.smoothOut(Motion.medium)) {
+                    proxy.scrollTo(ChatTimeline.Row.announcementID(target), anchor: .top)
+                }
+            }
         }
     }
 
@@ -486,7 +532,9 @@ struct ChatSheetView: View {
                 onQuoteTap: { if let id = message.replyTo?.id { jumpTarget = id } },
                 reactions: chat.reactionCounts(for: message.id, viewer: account.me?.userID),
                 onReact: { emoji in react(emoji, on: message, source: "chip") },
-                onReactionsHold: { reactionNamesTarget = message }
+                onReactionsHold: { reactionNamesTarget = message },
+                badge: message.userID.flatMap { hof.badges[$0] },
+                onBadgeTap: { openBadge(message) }
             )
             .background {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -499,9 +547,16 @@ struct ChatSheetView: View {
             .accessibilityAction(named: L10n.chatMenuReply) { startReply(to: message, source: "accessibility") }
             .accessibilityAction(named: L10n.chatMenuCopy) { UIPasteboard.general.string = message.body }
             .accessibilityAction(named: L10n.chatReact) { openMenu(message) }
+            .accessibilityActions {
+                if let kind = message.userID.flatMap({ hof.badges[$0] }) {
+                    Button(kind.title) { openBadge(message) }
+                }
+            }
             .accessibilityAction { openMenu(message) }
         case .emoji(_, let emoji, let count, let names, let time):
             ChatEmojiGroupRow(emoji: emoji, count: count, names: names, time: time)
+        case .announcement(let announcement):
+            HofChatCard(announcement: announcement, viewer: account.me?.userID, onOpenHallOfFame: openHallOfFame)
         case .outgoing(let message):
             ChatOutgoingRow(
                 message: message,

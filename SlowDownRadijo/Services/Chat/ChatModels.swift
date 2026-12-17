@@ -188,6 +188,8 @@ struct OutgoingChatMessage: Identifiable, Equatable {
 /// * The same emoji sent in a row, each within 60 s of the last, merges into
 ///   one "🔥 ×4 · nela, marty a 2 další".
 /// * Listeners the reader hid are left out.
+/// * Síň slávy's cards (1.7) are not messages: they are merged in by when
+///   they were announced, with the same dividers.
 enum ChatTimeline {
     enum Row: Identifiable, Equatable {
         case divider(id: String, text: String)
@@ -195,6 +197,8 @@ enum ChatTimeline {
         /// `time`: when the last of the run was sent.
         case emoji(id: String, emoji: String, count: Int, names: [String], time: Date)
         case outgoing(OutgoingChatMessage)
+        /// Síň slávy's winners (1.7).
+        case announcement(HofAnnouncement)
 
         var id: String {
             switch self {
@@ -202,8 +206,11 @@ enum ChatTimeline {
             case .message(let message): return "m-\(message.id)"
             case .emoji(let id, _, _, _, _): return "e-\(id)"
             case .outgoing(let message): return "o-\(message.id)"
+            case .announcement(let announcement): return Self.announcementID(announcement.id)
             }
         }
+
+        static func announcementID(_ key: String) -> String { "h-\(key)" }
     }
 
     /// Names the show for a divider: its start ("07:00") and title.
@@ -221,6 +228,8 @@ enum ChatTimeline {
         outgoing: [OutgoingChatMessage] = [],
         outgoingShow: (id: String?, title: String?) = (nil, nil),
         hidden: Set<UUID> = [],
+        announcements: [HofAnnouncement] = [],
+        showAt: (Date) -> String? = { _ in nil },
         now: Date = AppClock.now,
         calendar: Calendar = ScheduleStore.stationCalendar,
         showLabel: (_ showID: String?, _ title: String?, _ at: Date) -> ShowLabel?
@@ -258,7 +267,18 @@ enum ChatTimeline {
             }
         }
 
+        var cards = announcements.sorted { $0.announcedAt < $1.announcedAt }[...]
+        func announce(upTo date: Date?) {
+            while let card = cards.first, date.map({ card.announcedAt <= $0 }) ?? true {
+                cards = cards.dropFirst()
+                divide(at: card.announcedAt, showID: showAt(card.announcedAt), title: nil, id: "h-\(card.id)")
+                flushGroup()
+                rows.append(.announcement(card))
+            }
+        }
+
         for message in messages where message.userID.map({ !hidden.contains($0) }) ?? true {
+            announce(upTo: message.createdAt)
             divide(at: message.createdAt, showID: message.showID, title: message.showTitle, id: "\(message.id)")
 
             if let emoji = message.singleEmoji {
@@ -279,6 +299,7 @@ enum ChatTimeline {
             rows.append(.message(message))
         }
         flushGroup()
+        announce(upTo: nil)
 
         for message in outgoing {
             divide(at: message.createdAt, showID: outgoingShow.id, title: outgoingShow.title, id: message.id.uuidString)

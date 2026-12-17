@@ -23,6 +23,7 @@ struct ChatHomeSection: View {
     @ObservedObject private var chat = ChatService.shared
     @ObservedObject private var account = AccountService.shared
     @ObservedObject private var loc = LocalizationManager.shared
+    @ObservedObject private var hof = HallOfFameService.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: [ChatTimeline.HomeLine] = []
     @State private var started = false
@@ -58,6 +59,16 @@ struct ChatHomeSection: View {
             .buttonStyle(.plain)
             .accessibilityHint(L10n.chatOpen)
             .accessibilityIdentifier("chat.open")
+            // The Síň slávy row sits inside this button: VoiceOver reaches
+            // it as an action.
+            .accessibilityActions {
+                if let card = hof.homeAnnouncement {
+                    Button(L10n.hofOpensAnnouncement) {
+                        hof.focusAnnouncement = card.id
+                        onOpen(false)
+                    }
+                }
+            }
 
             Button { onOpen(true) } label: {
                 HStack {
@@ -98,11 +109,18 @@ struct ChatHomeSection: View {
                     .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(2)
+                if let card = hof.homeAnnouncement {
+                    hofRow(card)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
+            let card = homeCard
             VStack(alignment: .leading, spacing: Self.lineSpacing) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, homeLine in
+                    if let card, card.index == index {
+                        hofRow(card.announcement)
+                    }
                     let fromBottom = shown.count - 1 - index
                     line(homeLine, isNewest: fromBottom == 0)
                         .opacity(Self.opacities[min(fromBottom, Self.opacities.count - 1)])
@@ -114,15 +132,39 @@ struct ChatHomeSection: View {
                             removal: .opacity
                         ))
                 }
+                if let card, card.index >= shown.count {
+                    hofRow(card.announcement)
+                }
             }
-            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .bottom)
+            .frame(maxWidth: .infinity, minHeight: height(card != nil), maxHeight: height(card != nil), alignment: .bottom)
             .clipped()
+            .animation(Motion.smoothOut(Motion.medium), value: card?.index)
         }
     }
 
-    private var height: CGFloat {
+    private func height(_ withCard: Bool) -> CGFloat {
         let count = CGFloat(max(1, min(Self.lineCount, shown.count)))
-        return count * Self.lineHeight + (count - 1) * Self.lineSpacing
+        let lines = count * Self.lineHeight + (count - 1) * Self.lineSpacing
+        return withCard ? lines + HofHomeRow.height + Self.lineSpacing : lines
+    }
+
+    // MARK: - Síň slávy (1.7)
+
+    /// The newest winners' card as one row among the lines, by when it was
+    /// announced, while it's among the latest (newer lines push it out like
+    /// any message).
+    private var homeCard: (announcement: HofAnnouncement, index: Int)? {
+        guard let card = hof.homeAnnouncement else { return nil }
+        let index = shown.filter { $0.message.createdAt <= card.announcedAt }.count
+        guard index > 0 || shown.count < Self.lineCount else { return nil }
+        return (card, index)
+    }
+
+    private func hofRow(_ card: HofAnnouncement) -> some View {
+        HofHomeRow(announcement: card, viewer: account.me?.userID) {
+            hof.focusAnnouncement = card.id
+            onOpen(false)
+        }
     }
 
     private func line(_ homeLine: ChatTimeline.HomeLine, isNewest: Bool) -> some View {

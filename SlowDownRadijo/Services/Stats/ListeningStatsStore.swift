@@ -323,6 +323,7 @@ final class ListeningStatsStore: ObservableObject {
         let calendar = Self.pragueCalendar
         let weekKey = ListeningTracker.dayString(for: calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now)
         let monthKey = ListeningTracker.dayString(for: calendar.dateInterval(of: .month, for: now)?.start ?? now)
+        let yearKey = ListeningTracker.dayString(for: calendar.dateInterval(of: .year, for: now)?.start ?? now)
         func unsyncedSince(_ key: String) -> Int {
             unsynced.filter { $0.day >= key }.reduce(0) { $0 + $1.seconds }
         }
@@ -345,6 +346,7 @@ final class ListeningStatsStore: ObservableObject {
             return [
                 .week: PeriodStanding(seconds: localSince(weekKey)),
                 .month: PeriodStanding(seconds: localSince(monthKey)),
+                .year: PeriodStanding(seconds: localSince(yearKey)),
                 .all: PeriodStanding(
                     seconds: totalSeconds,
                     rank: snapshot?.rank,
@@ -358,6 +360,12 @@ final class ListeningStatsStore: ObservableObject {
         var result: [StatsPeriod: PeriodStanding] = [:]
         if let week = server.week { result[.week] = standing(week, seconds: week.seconds + unsyncedSince(weekKey)) }
         if let month = server.month { result[.month] = standing(month, seconds: month.seconds + unsyncedSince(monthKey)) }
+        // An older server has no year: the days the snapshot holds, unranked.
+        if let year = server.year {
+            result[.year] = standing(year, seconds: year.seconds + unsyncedSince(yearKey))
+        } else {
+            result[.year] = PeriodStanding(seconds: localSince(yearKey))
+        }
         if let all = server.all { result[.all] = standing(all, seconds: totalSeconds) }
         return result
     }

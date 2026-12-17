@@ -5,16 +5,42 @@ import SwiftUI
 /// then once a minute, the light sweeps across the stripes left to right.
 /// Only the sun's stripes light up (the band is masked by the logo's own
 /// shape and kept within the sun). With Reduce Motion it stays still.
+///
+/// The Síň slávy card in the chat (1.7) sweeps it more often
+/// (`firstDelay` 1 s, `interval` 6 s); the story video draws it frame by
+/// frame with `BrandLogoShine`.
 struct AnimatedBrandLogo: View {
+    var firstDelay: Duration = .seconds(2)
+    var interval: Duration = .seconds(60)
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 0 = the band waits left of the sun, 1 = it has passed out right.
     @State private var sweep: CGFloat = 0
 
+    private static let duration: Double = 1.6
+
+    var body: some View {
+        BrandLogoShine(sweep: sweep)
+            .accessibilityHidden(true)
+            .task {
+                guard !reduceMotion else { return }
+                try? await Task.sleep(for: firstDelay)
+                while !Task.isCancelled {
+                    sweep = 0
+                    withAnimation(.easeInOut(duration: Self.duration)) { sweep = 1 }
+                    try? await Task.sleep(for: interval)
+                }
+            }
+    }
+}
+
+/// The wordmark with the band of light at `sweep` (0 waits left of the sun,
+/// 1 has passed out right).
+struct BrandLogoShine: View {
+    var sweep: CGFloat
+
     /// Where the sun sits in `BrandLogo.png` (1225 × 1015), as fractions.
     private static let sun = CGRect(x: 0.378, y: 0.069, width: 0.258, height: 0.315)
-    private static let firstDelay: Duration = .seconds(2)
-    private static let interval: Duration = .seconds(60)
-    private static let duration: Double = 1.6
 
     var body: some View {
         logo
@@ -37,16 +63,6 @@ struct AnimatedBrandLogo: View {
                 }
                 .mask(logo)
                 .allowsHitTesting(false)
-            }
-            .accessibilityHidden(true)
-            .task {
-                guard !reduceMotion else { return }
-                try? await Task.sleep(for: Self.firstDelay)
-                while !Task.isCancelled {
-                    sweep = 0
-                    withAnimation(.easeInOut(duration: Self.duration)) { sweep = 1 }
-                    try? await Task.sleep(for: Self.interval)
-                }
             }
     }
 
