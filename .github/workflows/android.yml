@@ -67,7 +67,8 @@ jobs:
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew :app:bundleRelease :app:assembleRelease
+        # No build cache: the native symbol extraction once came back from the cache empty.
+        run: ./gradlew --no-build-cache :app:bundleRelease :app:assembleRelease
 
       - name: Release signer
         # Who signed the bundle: the upload key's owner, or "Android Debug".
