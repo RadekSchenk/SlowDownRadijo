@@ -13,6 +13,7 @@ struct BackHeaderView: View {
         HStack(spacing: Theme.Spacing.md) {
             if !isMacRootPage {
                 HeaderIconButton(systemName: "chevron.left", action: onBack)
+                    .accessibilityIdentifier("header.back")
             }
 
             Text(title)

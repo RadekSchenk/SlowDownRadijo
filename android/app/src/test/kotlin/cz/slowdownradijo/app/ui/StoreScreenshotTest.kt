@@ -115,10 +115,7 @@ class StoreScreenshotTest {
     private fun home(language: AppLanguage) = capture("1_home", language) {
         RootScreen(Tab.RADIO, {}, menuOpen = false, menu = {}) {
             HomeScreen(HomeUi(onAir, PlaybackState.Playing, null, now), HomeActions()) {
-                // The contest card between the player and the chat (1.3).
-                cz.slowdownradijo.app.contests.ContestInfobox(
-                    contest(language), {}, {}, Modifier.padding(top = Theme.Spacing.xl),
-                )
+                // 1.7: no contest card, the home page as most listeners see it.
                 // The chat section under the player, as on the home page.
                 ChatHomeSection(
                     ChatService.State(messages = chatMessages(language == AppLanguage.EN), loaded = true, lastSeenId = 10),
@@ -227,21 +224,49 @@ class StoreScreenshotTest {
         }
     }
 
-    private fun contest(language: AppLanguage) = cz.slowdownradijo.app.contests.ContestDemo.contest(english = language == AppLanguage.EN, now = now)
+    // Síň slávy (1.7) with sample winners, a few weeks after November was announced.
+    private fun hofAward(kind: String, period: String, place: Int, name: String?, value: Long) =
+        cz.slowdownradijo.app.hof.HofAward(kind, period, place, name, name, value)
 
-    private fun contestPage(language: AppLanguage) = capture("7_contest", language) {
-        Box(Modifier.fillMaxSize().background(Theme.background)) {
-            cz.slowdownradijo.app.contests.ContestContent(
-                contest(language), cz.slowdownradijo.app.contests.ContestPageState.Form,
-                cz.slowdownradijo.app.contests.ContestForm(selected = "B"),
-                cz.slowdownradijo.app.contests.ContestPageActions(),
-                Modifier.padding(top = 24.dp),
-            )
-        }
+    private val hall = cz.slowdownradijo.app.hof.HallOfFame(
+        awards = listOf(
+            hofAward("listener_month", "2026-11-01", 1, "jazzova_sova", 96 * 3600 + 1200),
+            hofAward("listener_month", "2026-11-01", 2, "vinylovy_tom", 88 * 3600),
+            hofAward("listener_month", "2026-11-01", 3, null, 80 * 3600),
+            hofAward("chat_month", "2026-11-01", 1, "karolina.pivnivila", 214),
+            hofAward("chat_month", "2026-11-01", 2, "marty", 180),
+            hofAward("chat_month", "2026-11-01", 3, "nela", 151),
+            hofAward("listener_month", "2026-10-01", 1, "basový_kuba", 91 * 3600),
+            hofAward("listener_month", "2026-10-01", 2, "jazzova_sova", 85 * 3600),
+            hofAward("listener_month", "2026-10-01", 3, "nela", 79 * 3600),
+            hofAward("chat_month", "2026-10-01", 1, "nela", 190),
+        ),
+        announced = listOf(
+            cz.slowdownradijo.app.hof.HofAnnounced("2026-11-01", false, "2026-12-01T06:00:00+00:00"),
+            cz.slowdownradijo.app.hof.HofAnnounced("2026-10-01", false, "2026-11-01T06:00:00+00:00"),
+        ),
+    )
+
+    private val mine = cz.slowdownradijo.app.hof.MyHallOfFame(
+        hidden = false, eligible = true,
+        awards = listOf(hofAward("listener_month", "2026-10-01", 2, "jazzova_sova", 85 * 3600)),
+        race = cz.slowdownradijo.app.hof.MyHallOfFame.Races(
+            month = "2026-12-01", year = "2026-01-01",
+            listeningMonth = cz.slowdownradijo.app.hof.HofRace(value = 31 * 3600, rank = 2, leader = 34 * 3600, ahead = 34 * 3600),
+            listeningYear = cz.slowdownradijo.app.hof.HofRace(value = 690 * 3600, rank = 2, leader = 740 * 3600, ahead = 740 * 3600),
+            chatMonth = cz.slowdownradijo.app.hof.HofRace(value = 12, rank = 9, leader = 80, ahead = 15),
+        ),
+    )
+
+    private fun hallOfFame(language: AppLanguage) = capture("7_halloffame", language) {
+        cz.slowdownradijo.app.hof.HallOfFamePage(
+            cz.slowdownradijo.app.hof.HallOfFameUi(hall, loadFailed = false, signedIn = true, hasNickname = true, mine = mine, now = Instant.parse("2026-12-18T10:00:00Z")),
+            source = "stats", onBack = {},
+        )
     }
 
-    @Test fun contestCs() = contestPage(AppLanguage.CS)
-    @Test fun contestEn() = contestPage(AppLanguage.EN)
+    @Test fun hallOfFameCs() = hallOfFame(AppLanguage.CS)
+    @Test fun hallOfFameEn() = hallOfFame(AppLanguage.EN)
 
     @Test fun homeCs() = home(AppLanguage.CS)
     @Test fun chatCs() = chat(AppLanguage.CS)
