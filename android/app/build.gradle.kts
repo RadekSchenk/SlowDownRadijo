@@ -44,6 +44,8 @@ android {
         }
     }
 
+    ndkVersion = "28.2.13676358"
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
@@ -52,6 +54,8 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Native debug symbols of the libraries' .so files go into the AAB, so Google
             // Play can show readable native crash stacks (and stops warning about them).
+            // Needs this NDK installed (the Android workflow installs it; without it the
+            // build still works, just with no symbols).
             ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
         debug {
