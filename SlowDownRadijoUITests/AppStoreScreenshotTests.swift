@@ -26,8 +26,9 @@ final class AppStoreScreenshotTests: XCTestCase {
             "-analytics.consent", "denied",
             // Morning Coffee on air, the sample chat, Slowrider and stats.
             "-storeDemo", "YES",
-            // The sample contest: its card on the home page and its page.
-            "-contestDemo", "YES",
+            // No contest on the home page (1.7: the home page as most
+            // listeners see it); sample Síň slávy winners instead.
+            "-hofDemo", "YES",
             // Times as a listener here sees them: the CI Mac runs on UTC
             // and a US region (2:00 PM for the 15:00 end of a show).
             "-AppleLocale", language == "cs" ? "cs_CZ" : "en_GB",
@@ -53,22 +54,6 @@ final class AppStoreScreenshotTests: XCTestCase {
         sleep(4)
         capture("1 home")
 
-        // The contest page (1.3), from its card under the player, with an answer picked.
-        let contest = app.buttons["contest.infobox"]
-        if contest.waitForExistence(timeout: 5) {
-            contest.tap()
-            sleep(2)
-            let option = app.buttons["contest.option.B"]
-            if option.waitForExistence(timeout: 5), option.isHittable {
-                option.tap()
-                sleep(1)
-            }
-            capture("7 contest")
-            let close = app.buttons["contest.sheet.close"]
-            if close.exists { close.tap() } else { app.swipeDown(velocity: .fast) }
-            sleep(2)
-        }
-
         // The chat, opened from its section on the home page.
         let chat = app.buttons["chat.open"]
         for _ in 0..<4 where !(chat.exists && chat.isHittable) {
@@ -93,6 +78,22 @@ final class AppStoreScreenshotTests: XCTestCase {
         app.buttons["tab.5"].tap()
         sleep(4)
         capture("4 stats")
+
+        // Síň slávy (1.7), from "Všichni vítězové ›" under the leaderboard.
+        let hof = app.buttons["hof.open"]
+        for _ in 0..<5 where !(hof.exists && hof.isHittable) {
+            scroll(by: 400)
+            sleep(1)
+        }
+        if hof.exists {
+            hof.tap()
+            // On iPad a form sheet that takes a moment to settle.
+            sleep(6)
+            capture("7 halloffame")
+            let back = app.buttons["header.back"].firstMatch
+            if back.exists, back.isHittable { back.tap() } else { app.swipeDown(velocity: .fast) }
+            sleep(2)
+        }
 
         // The programme: down the home page until its heading sits just
         // under the status bar. A drag doesn't move the page by exactly its

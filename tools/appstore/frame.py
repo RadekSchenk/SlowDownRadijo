@@ -103,6 +103,11 @@ SCREENS = {
         "en": "The whole week's shows,\nwith reminders",
         "glow": [(VIOLET, 0.2), (LIVE_RED, 0.95)],
     },
+    "7 halloffame": {
+        "cs": "Síň slávy\nposluchačů měsíce",
+        "en": "Hall of Fame:\nlisteners of the month",
+        "glow": [(SUN_YELLOW, 0.15), (SUN_ORANGE, 0.85)],
+    },
     "7 contest": {
         "cs": "Soutěž o ceny\nod rádia",
         "en": "Win prizes\nfrom the station",

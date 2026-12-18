@@ -103,6 +103,26 @@ No music. No life.
 
 Limit 500 znaků na jazyk (kratší než v App Store).
 
+**1.7 – čeština** (18. 12. 2026)
+
+```
+• Síň slávy: každý měsíc vyhlásíme nejvěrnější posluchače a nejaktivnější diskutující z chatu. Vítězové dostanou odznak u přezdívky a story video. Najdeš ji ve Statistikách.
+• Žebříček posluchačů i za celý rok.
+• Odeslanou zprávu v chatu můžeš upravit.
+• V pauze appka nestahuje data.
+• Mapa DAB+ s dalšími vysílači.
+```
+
+**1.7 – English**
+
+```
+• Hall of Fame: every month we name the most loyal listeners and the most active chatters. Winners get a badge next to their nickname and a story video. Find it in Stats.
+• The listener leaderboard for the whole year.
+• Edit a chat message you've sent.
+• Paused, the app no longer uses data.
+• The DAB+ map with more transmitters.
+```
+
 **1.6 – čeština** (8. 12. 2026, versionCode 93; 1.5 do produkce nešla, proto obsahuje i její novinky)
 
 ```

@@ -536,3 +536,44 @@ Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
 - One device plays at a time: a signed-in listener's devices see each other through Supabase Realtime presence (device kind and playing state, own account only). Starting the radio on one pauses it on the other; "Pustit tady" / "Play here" under the player takes over. Without an account nothing changes.
 - Menu > "Slow Down na Macu" shares the App Store link; on the Mac, a card on Živě and Settings > "Appka do mobilu" show App Store and Google Play QR codes. Nothing to buy.
 ```
+
+## 1.7 (iOS and Mac)
+
+Sent for review on 18. 12. 2026, build 2612172340 (iOS and Mac), released
+automatically after approval.
+
+Screenshots: a new iPhone set (home page without a contest; the contest
+screen replaced by Síň slávy) and a new iPad set (1–6, no Síň slávy: on
+the iPad the sheet looked cut off in the simulator). The Mac kept the 1.6
+screenshots.
+
+**1.7 — What's New, Czech** (iOS and Mac)
+
+```
+• Síň slávy: každý měsíc vyhlásíme nejvěrnější posluchače a nejaktivnější diskutující z chatu. Vítězové dostanou odznak u přezdívky a story video na Instagram. Najdeš ji ve Statistikách.
+• Žebříček posluchačů nově i za celý rok.
+• Odeslanou zprávu v chatu teď můžeš upravit.
+• V pauze appka už nestahuje data, po spuštění hraješ hned živě.
+• Mapa DAB+ s dalšími vysílači.
+• Na Macu: Živě s mraky jako v mobilu a Síň slávy přímo ve Statistikách.
+```
+
+**1.7 — What's New, English**
+
+```
+• Hall of Fame: every month we name the most loyal listeners and the most active chatters. Winners get a badge next to their nickname and a story video for Instagram. Find it in Stats.
+• The listener leaderboard now covers the whole year too.
+• You can now edit a chat message you've sent.
+• Paused, the app no longer uses data; press play and you're live straight away.
+• The DAB+ map with more transmitters.
+• On the Mac: Live with the phone's clouds, and the Hall of Fame right inside Stats.
+```
+
+**Notes for 1.7** (the 1.5 notes with 9 replaced):
+
+```
+9. NEW IN 1.7
+- Síň slávy / Hall of Fame (Statistiky > "Všichni vítězové", also Profil and a card in the chat on the 1st of the month): the month's and the year's top listeners (listening time) and chatters (messages). Only signed-in listeners with a nickname can be named; anyone can hide from it in Profil > Chat. Winners get a badge next to their nickname in the chat and can save a story video to Photos (photo library add permission, asked only then). Nothing to buy, no prizes.
+- Chat: a listener can edit their own sent message (press and hold > Upravit); edited messages are marked.
+- Pause now closes the stream connection (no data while paused).
+```

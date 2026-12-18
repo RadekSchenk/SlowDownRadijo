@@ -26,6 +26,7 @@ struct HofStatsPreview: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("hof.open")
                 }
                 .padding(.top, Platform.isMac ? 0 : 12)
 
