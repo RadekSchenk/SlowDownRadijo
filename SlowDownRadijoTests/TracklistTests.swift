@@ -47,7 +47,27 @@ final class TracklistTests: XCTestCase {
         XCTAssertEqual(quiet?.isPlaying, false)
         // The last show's song running into the next one is shown while heard, its others aren't.
         XCTAssertEqual(line([first, long], show: "next", at: date("2026-12-21T14:10:30Z")), SongLine(song: RecentSong(long), isPlaying: true, earlier: []))
-        XCTAssertNil(line([first, long], show: "next", at: date("2026-12-21T14:20:00Z")))
+    }
+
+    /// 21 Dec 2026: the show changed at 22:00, its first song was confirmed at 22:02.
+    func testANewShowWithoutSongsKeepsTheLastShowsLastOne() {
+        let next = date("2026-12-21T15:00:00Z")
+        func line(_ tracks: [RecognizedTrack], at now: String) -> SongLine? {
+            Tracklist.songLine(tracks, showID: "next", startsAt: next, at: date(now))
+        }
+        let earlier = track("A", "40", "45"), last = track("U", "51", "54")
+        // Nothing of the new show yet: the last one, not playing, nothing swiped back to.
+        XCTAssertEqual(line([earlier, last], at: "2026-12-21T15:00:30Z"), SongLine(song: RecentSong(last), isPlaying: false, earlier: []))
+        // Too old: nothing.
+        XCTAssertNil(line([earlier, last], at: "2026-12-21T15:09:00Z"))
+        // The new show's first song replaces it, and the last show's songs stay out.
+        let firstOfShow = RecognizedTrack(showID: "next", startsAt: next, endsAt: date("2026-12-21T16:00:00Z"), artist: "C.L. Smooth", title: "They Reminisce",
+                                          playedAt: date("2026-12-21T15:01:00Z"), lastHeardAt: date("2026-12-21T15:02:17Z"))
+        XCTAssertEqual(line([firstOfShow, earlier, last], at: "2026-12-21T15:02:50Z"), SongLine(song: RecentSong(firstOfShow), isPlaying: true, earlier: []))
+        XCTAssertEqual(line([firstOfShow, earlier, last], at: "2026-12-21T15:08:00Z"), SongLine(song: RecentSong(firstOfShow), isPlaying: false, earlier: []))
+        // A song running over from the last show is playing while it's heard.
+        let over = track("O", "58", "59")
+        XCTAssertEqual(line([over, last], at: "2026-12-21T15:00:20Z"), SongLine(song: RecentSong(over), isPlaying: true, earlier: []))
     }
 
     /// `live_listeners` as the server answers (040), with and without play.cz.

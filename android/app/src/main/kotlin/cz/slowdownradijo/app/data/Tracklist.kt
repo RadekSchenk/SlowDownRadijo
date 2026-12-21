@@ -111,17 +111,31 @@ object Tracklist {
     const val HEADER_LIMIT = 11
 
     /**
+     * How long a new show without a song of its own yet shows the last show's
+     * last one ("před 6 min"): a song is confirmed by a second match, so the
+     * first one of a show can take a few minutes, but one heard long ago (the
+     * Mac listener stopped) is no longer worth showing.
+     */
+    val CARRY_OVER_LIMIT: Duration = Duration.ofMinutes(15)
+
+    /**
      * The header's song line from the last songs recognised: the one playing
      * (even one the last show began and that runs into this one), or else
      * the show's last one (a mix has stretches ShazamKit doesn't know), and
-     * the show's ones before it, newest first.
+     * the show's ones before it, newest first. A show with no song yet shows
+     * the last show's last one for [CARRY_OVER_LIMIT], as an earlier song; it
+     * never becomes one of this show's songs.
      */
     fun songLine(tracks: List<RecognizedTrack>, showId: String, startsAt: Instant, now: Instant): SongLine? {
         val newestFirst = tracks.sortedByDescending { it.playedAt }
         // Two at once in a mix: the one heard last.
         val playing = newestFirst.filter { isPlaying(it, now) }.maxByOrNull { it.lastHeardAt }
         val ofShow = newestFirst.filter { it.showId == showId && it.startsAt == startsAt }
-        val current = playing ?: ofShow.firstOrNull() ?: return null
+        val current = playing ?: ofShow.firstOrNull() ?: run {
+            val last = newestFirst.filter { it.startsAt.isBefore(startsAt) }.maxByOrNull { it.lastHeardAt } ?: return null
+            if (Duration.between(last.lastHeardAt, now) >= CARRY_OVER_LIMIT) return null
+            return SongLine(RecentSong(last), false, emptyList())
+        }
         return SongLine(RecentSong(current), playing != null, (ofShow - current).take(HEADER_LIMIT - 1).map { RecentSong(it) })
     }
 

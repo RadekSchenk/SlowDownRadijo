@@ -46,7 +46,28 @@ class TracklistTest {
         assertEquals("B" to false, quiet.song.artist to quiet.isPlaying)
         // The last show's song running into the next one is shown while heard, its others aren't.
         assertEquals(SongLine(RecentSong(long), true, emptyList()), line(listOf(first, long), "2026-12-21T14:10:30Z", show = "next"))
-        assertNull(line(listOf(first, long), "2026-12-21T14:20:00Z", show = "next"))
+    }
+
+    /** 21 Dec 2026: the show changed at 22:00, its first song was confirmed at 22:02. */
+    @Test fun aNewShowWithoutSongsKeepsTheLastShowsLastOne() {
+        val next = Instant.parse("2026-12-21T15:00:00Z")
+        fun line(tracks: List<RecognizedTrack>, now: String) = Tracklist.songLine(tracks, "next", next, Instant.parse(now))
+        val earlier = track("A", "40", "45")
+        val last = track("U", "51", "54")
+        // Nothing of the new show yet: the last one, not playing, nothing swiped back to.
+        assertEquals(SongLine(RecentSong(last), false, emptyList()), line(listOf(earlier, last), "2026-12-21T15:00:30Z"))
+        // Too old: nothing.
+        assertNull(line(listOf(earlier, last), "2026-12-21T15:09:00Z"))
+        // The new show's first song replaces it, and the last show's songs stay out.
+        val firstOfShow = RecognizedTrack(
+            "next", next, Instant.parse("2026-12-21T16:00:00Z"), "C.L. Smooth", "They Reminisce", null,
+            playedAt = Instant.parse("2026-12-21T15:01:00Z"), lastHeardAt = Instant.parse("2026-12-21T15:02:17Z"),
+        )
+        assertEquals(SongLine(RecentSong(firstOfShow), true, emptyList()), line(listOf(firstOfShow, earlier, last), "2026-12-21T15:02:50Z"))
+        assertEquals(SongLine(RecentSong(firstOfShow), false, emptyList()), line(listOf(firstOfShow, earlier, last), "2026-12-21T15:08:00Z"))
+        // A song running over from the last show is playing while it's heard.
+        val over = track("O", "58", "59")
+        assertEquals(SongLine(RecentSong(over), true, emptyList()), line(listOf(over, last), "2026-12-21T15:00:20Z"))
     }
 
     @Test fun aShowOnTwiceCountsOnce() {

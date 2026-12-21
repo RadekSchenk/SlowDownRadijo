@@ -110,16 +110,28 @@ enum Tracklist {
     /// How many songs the home page's header reads: the one playing and ten before.
     static let headerLimit = 11
 
+    /// How long a new show without a song of its own yet shows the last
+    /// show's last one ("před 6 min"): a song is confirmed by a second
+    /// match, so the first one of a show can take a few minutes, but one
+    /// heard long ago (the Mac listener stopped) is no longer worth showing.
+    static let carryOverLimit: TimeInterval = 15 * 60
+
     /// The header's song line from the last songs recognised: the one
     /// playing (even one the last show began and that runs into this one),
     /// or else the show's last one (a mix has stretches ShazamKit doesn't
-    /// know), and the show's ones before it, newest first.
+    /// know), and the show's ones before it, newest first. A show with no
+    /// song yet shows the last show's last one for `carryOverLimit`, as an
+    /// earlier song; it never becomes one of this show's songs.
     static func songLine(_ tracks: [RecognizedTrack], showID: String, startsAt: Date, at now: Date) -> SongLine? {
         let newestFirst = tracks.sorted { $0.playedAt > $1.playedAt }
         // Two at once in a mix: the one heard last.
         let playing = newestFirst.filter { isPlaying($0, at: now) }.max { $0.lastHeardAt < $1.lastHeardAt }
         let ofShow = newestFirst.filter { $0.showID == showID && $0.startsAt == startsAt }
-        guard let current = playing ?? ofShow.first else { return nil }
+        guard let current = playing ?? ofShow.first else {
+            guard let last = newestFirst.filter({ $0.startsAt < startsAt }).max(by: { $0.lastHeardAt < $1.lastHeardAt }),
+                  now.timeIntervalSince(last.lastHeardAt) < carryOverLimit else { return nil }
+            return SongLine(song: RecentSong(last), isPlaying: false, earlier: [])
+        }
         return SongLine(
             song: RecentSong(current), isPlaying: playing != nil,
             earlier: ofShow.filter { $0.id != current.id }.prefix(headerLimit - 1).map { RecentSong($0) }
