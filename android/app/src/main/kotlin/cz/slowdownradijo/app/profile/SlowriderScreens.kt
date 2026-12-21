@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.sp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.stats.GlowCard
 import cz.slowdownradijo.app.stats.GlowLabel
 import cz.slowdownradijo.app.stats.GlowStyle
@@ -108,7 +109,7 @@ fun SlowriderBenefits() {
         items.forEachIndexed { index, (title, body) ->
             AnimatedVisibility(
                 visible = index < shown,
-                enter = fadeIn(tween(350)) + slideInVertically(tween(350)) { it / 4 },
+                enter = fadeIn(Motion.smoothOut(Motion.MEDIUM)) + slideInVertically(Motion.smoothOut(Motion.MEDIUM)) { it / 4 },
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(22.dp).background(Theme.liveRed.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
@@ -255,7 +256,7 @@ private fun Tile(label: String, number: String, unit: String?, modifier: Modifie
             AnimatedContent(
                 targetState = number,
                 transitionSpec = {
-                    if (animate) (fadeIn(tween(250)) + scaleIn(tween(250), initialScale = 0.6f)) togetherWith fadeOut(tween(150))
+                    if (animate) (fadeIn(Motion.smoothOut(Motion.FAST)) + scaleIn(Motion.smoothOut(Motion.FAST), initialScale = 0.6f)) togetherWith fadeOut(Motion.smoothOut(Motion.QUICK))
                     else fadeIn(tween(0)) togetherWith fadeOut(tween(0))
                 },
                 label = "tile",

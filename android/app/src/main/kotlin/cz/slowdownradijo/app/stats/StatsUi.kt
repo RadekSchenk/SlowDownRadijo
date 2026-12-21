@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
@@ -531,7 +531,7 @@ private fun Trophy() {
 @Composable
 fun ListeningDot() {
     val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
-    val alpha = if (animate) rememberInfiniteTransition(label = "dot").animateFloat(0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "dot").value else 1f
+    val alpha = if (animate) rememberInfiniteTransition(label = "dot").animateFloat(0.35f, 1f, infiniteRepeatable(Motion.easeInOut(Motion.PULSE), RepeatMode.Reverse), label = "dot").value else 1f
     val label = stringResource(R.string.statsCountingNow)
     Box(Modifier.size(6.dp).alpha(alpha).background(Theme.liveRed, CircleShape).semantics { contentDescription = label })
 }

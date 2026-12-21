@@ -2,7 +2,6 @@ package cz.slowdownradijo.app.chat
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.offset
@@ -32,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -279,7 +279,7 @@ fun ChatHomeSection(
                                 .alpha(tickerOpacity[minOf(fromBottom, tickerOpacity.size - 1)])
                                 .then(
                                     if (animate) Modifier.animateItem(
-                                        fadeInSpec = tween(350), placementSpec = tween(350), fadeOutSpec = tween(200),
+                                        fadeInSpec = Motion.smoothOut(Motion.MEDIUM), placementSpec = Motion.smoothOut(Motion.MEDIUM), fadeOutSpec = Motion.smoothOut(Motion.FAST),
                                     ) else Modifier
                                 ),
                         )
@@ -358,7 +358,7 @@ fun ChatMessageRow(
     badge: cz.slowdownradijo.app.hof.HofKind? = null,
     onBadge: () -> Unit = {},
 ) {
-    val tint by animateFloatAsState(if (highlighted) 0.07f else 0f, tween(if (highlighted) 200 else 450), label = "highlight")
+    val tint by animateFloatAsState(if (highlighted) 0.07f else 0f, Motion.easeInOut(if (highlighted) Motion.FAST else Motion.VERY_SLOW), label = "highlight")
     Column(
         Modifier
             .fillMaxWidth()
@@ -590,11 +590,11 @@ fun SwipeToReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () 
                         onDragEnd = {
                             if (armed) reply()
                             armed = false
-                            scope.launch { offset.animateTo(0f, tween(250)) }
+                            scope.launch { offset.animateTo(0f, Motion.smoothOut(Motion.FAST)) }
                         },
                         onDragCancel = {
                             armed = false
-                            scope.launch { offset.animateTo(0f, tween(250)) }
+                            scope.launch { offset.animateTo(0f, Motion.smoothOut(Motion.FAST)) }
                         },
                     ) { change, dx ->
                         total = (total + dx).coerceAtLeast(0f)

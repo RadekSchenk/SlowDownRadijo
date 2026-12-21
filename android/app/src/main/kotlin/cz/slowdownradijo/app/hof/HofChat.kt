@@ -1,7 +1,6 @@
 package cz.slowdownradijo.app.hof
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
@@ -81,7 +81,7 @@ fun HofChatCard(
 ) {
     val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
     val rise = remember { Animatable(if (animate) 0f else 1f) }
-    if (animate) LaunchedEffect(card.key) { rise.animateTo(1f, tween(600)) }
+    if (animate) LaunchedEffect(card.key) { rise.animateTo(1f, Motion.smoothOut(Motion.PROGRESS)) }
     val clock = frameClock(animate)
     val start = remember { System.nanoTime() / 1e9 }
     val year = card.withYear

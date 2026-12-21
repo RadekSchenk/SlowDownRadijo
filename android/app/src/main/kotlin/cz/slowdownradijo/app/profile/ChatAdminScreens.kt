@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -52,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.account.AccountError
 import cz.slowdownradijo.app.analytics.AnalyticsEvent
@@ -187,7 +187,7 @@ fun AdminInviteReadyScreen(invite: ChatAdmin.Invite, name: String, onShare: () -
     LaunchedEffect(copied) { if (copied) { delay(2000); copied = false } }
     SubPage(stringResource(R.string.adminInviteReady), back) {
         AdminBody(stringResource(R.string.adminInviteReadyBody, name))
-        AnimatedVisibility(appeared, enter = fadeIn(tween(300)) + scaleIn(tween(300), initialScale = 0.97f)) {
+        AnimatedVisibility(appeared, enter = fadeIn(Motion.smoothOut(Motion.CARD)) + scaleIn(Motion.smoothOut(Motion.CARD), initialScale = 0.97f)) {
             Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Text(invite.url.removePrefix("https://"), style = Theme.Typography.manrope(16f, FontWeight.Bold), color = Theme.textPrimary)
                 Text(stringResource(R.string.adminInviteValidity, shortDate(invite.expiresAt)), style = Theme.Typography.Copy.label, color = Theme.subtleText)
@@ -198,7 +198,7 @@ fun AdminInviteReadyScreen(invite: ChatAdmin.Invite, name: String, onShare: () -
             Modifier.fillMaxWidth().height(48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).clickable { onCopy(); copied = true },
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
-            AnimatedContent(copied, transitionSpec = { (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.6f)) togetherWith fadeOut(tween(120)) }, label = "copy") { done ->
+            AnimatedContent(copied, transitionSpec = { (fadeIn(Motion.smoothOut(Motion.FAST)) + scaleIn(Motion.smoothOut(Motion.FAST), initialScale = 0.6f)) togetherWith fadeOut(Motion.smoothOut(Motion.QUICK)) }, label = "copy") { done ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     Icon(if (done) Icons.Rounded.Check else Icons.Rounded.ContentCopy, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(18.dp))
                     Text(stringResource(if (done) R.string.adminCopied else R.string.adminCopyLink), style = Theme.Typography.Copy.button, color = Theme.textPrimary)

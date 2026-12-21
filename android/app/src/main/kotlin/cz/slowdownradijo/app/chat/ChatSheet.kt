@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.account.AccountError
 import cz.slowdownradijo.app.account.AccountService
@@ -1070,8 +1071,8 @@ fun ChatJoinContent(
     androidx.compose.animation.AnimatedContent(
         targetState = mode,
         transitionSpec = {
-            (fadeIn(androidx.compose.animation.core.tween(250)) + androidx.compose.animation.slideInVertically { it / 12 }) togetherWith
-                fadeOut(androidx.compose.animation.core.tween(150))
+            (fadeIn(Motion.smoothOut(Motion.FAST)) + androidx.compose.animation.slideInVertically { it / 12 }) togetherWith
+                fadeOut(Motion.smoothOut(Motion.QUICK))
         },
         label = "join",
     ) { current ->

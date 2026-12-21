@@ -3,7 +3,6 @@ package cz.slowdownradijo.app.hof
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
@@ -185,7 +185,7 @@ fun HofMedal(
         LaunchedEffect(Unit) {
             kotlinx.coroutines.delay(popDelay.toLong())
             kotlinx.coroutines.coroutineScope {
-                launch { alpha.animateTo(1f, tween(350)) }
+                launch { alpha.animateTo(1f, Motion.smoothOut(Motion.MEDIUM)) }
                 scale.animateTo(1f, keyframes {
                     durationMillis = 700
                     0.6f at 0 using CubicBezierEasing(0.2f, 0.9f, 0.3f, 1.2f)

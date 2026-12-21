@@ -14,6 +14,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.LaunchedEffect
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.data.RecentSong
 import cz.slowdownradijo.app.l10n.AppLanguage
 import kotlinx.coroutines.delay
@@ -21,7 +22,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -340,7 +340,7 @@ private fun SongHistoryLine(
     LaunchedEffect(pager.settledPage) {
         if (pager.settledPage == 0) return@LaunchedEffect
         delay(10_000)
-        pager.animateScrollToPage(0, animationSpec = tween(500))
+        pager.animateScrollToPage(0, animationSpec = Motion.smoothOut(Motion.VERY_SLOW))
     }
     HorizontalPager(
         state = pager,
@@ -430,7 +430,7 @@ private fun OnAirBadge() {
     val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
     val pulse = if (animate) {
         rememberInfiniteTransition(label = "onair").animateFloat(
-            0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "dot",
+            0.35f, 1f, infiniteRepeatable(Motion.easeInOut(Motion.PULSE), RepeatMode.Reverse), label = "dot",
         ).value
     } else 1f
     Row(

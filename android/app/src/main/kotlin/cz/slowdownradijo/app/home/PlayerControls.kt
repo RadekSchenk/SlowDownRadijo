@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.data.Show
 import cz.slowdownradijo.app.player.AudioOutputInfo
@@ -64,11 +64,11 @@ fun ShowProgressBar(show: Show, progress: Double, isPlaying: Boolean, modifier: 
             Spacer(Modifier.weight(1f))
             Text(show.end, style = style, color = Theme.textPrimary)
         }
-        val animated by animateFloatAsState(progress.toFloat(), tween(600), label = "progress")
+        val animated by animateFloatAsState(progress.toFloat(), Motion.smoothOut(Motion.PROGRESS), label = "progress")
         val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
         val glow = if (isPlaying && animate) {
             rememberInfiniteTransition(label = "glow").animateFloat(
-                0.35f, 0.9f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "glow",
+                0.35f, 0.9f, infiniteRepeatable(Motion.easeInOut(Motion.PULSE), RepeatMode.Reverse), label = "glow",
             ).value
         } else if (isPlaying) 0.9f else 0f
         Canvas(
@@ -137,8 +137,8 @@ fun PlayButton(state: PlaybackState, onClick: () -> Unit, diameter: Int = 46, ic
 @Composable
 fun OutputPickerButton(output: AudioOutputInfo, onClick: () -> Unit, diameter: Int = 46) {
     val label = stringResource(R.string.playsOn, output.name)
-    val fill by animateColorAsState(if (output.isElsewhere) Theme.liveRed.copy(alpha = 0.15f) else Theme.hairline(0.08f), tween(250), label = "outputFill")
-    val tint by animateColorAsState(if (output.isElsewhere) Theme.liveRed else Theme.textPrimary, tween(250), label = "outputTint")
+    val fill by animateColorAsState(if (output.isElsewhere) Theme.liveRed.copy(alpha = 0.15f) else Theme.hairline(0.08f), Motion.easeInOut(Motion.FAST), label = "outputFill")
+    val tint by animateColorAsState(if (output.isElsewhere) Theme.liveRed else Theme.textPrimary, Motion.easeInOut(Motion.FAST), label = "outputTint")
     Box(
         Modifier
             .size(diameter.dp)

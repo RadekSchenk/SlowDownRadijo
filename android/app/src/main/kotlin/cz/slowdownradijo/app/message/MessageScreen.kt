@@ -1,7 +1,6 @@
 package cz.slowdownradijo.app.message
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.home.tabular
 import cz.slowdownradijo.app.ui.components.ListDivider
@@ -233,7 +233,7 @@ private fun Waveform(levels: List<Float>, activeCount: Int) {
     Row(Modifier.fillMaxWidth().height(40.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
         levels.forEachIndexed { index, level ->
             val active = index < activeCount
-            val height by animateFloatAsState(if (active) maxOf(3f, level * 40f) else 3f, tween(150), label = "bar")
+            val height by animateFloatAsState(if (active) maxOf(3f, level * 40f) else 3f, Motion.smoothOut(Motion.QUICK), label = "bar")
             Box(Modifier.weight(1f).height(height.dp).background(if (active) Theme.liveRed else Theme.waveformMuted, CircleShape))
         }
     }

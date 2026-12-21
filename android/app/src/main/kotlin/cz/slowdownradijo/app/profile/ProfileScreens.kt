@@ -64,6 +64,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.account.AccountError
 import cz.slowdownradijo.app.account.AccountService
@@ -135,9 +136,9 @@ fun ProfileContent(
     androidx.compose.animation.AnimatedContent(
         targetState = key,
         transitionSpec = {
-            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300)) +
-                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(300)) { it / 20 }) togetherWith
-                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(150))
+            (androidx.compose.animation.fadeIn(Motion.smoothOut(Motion.CARD)) +
+                androidx.compose.animation.slideInVertically(Motion.smoothOut(Motion.CARD)) { it / 20 }) togetherWith
+                androidx.compose.animation.fadeOut(Motion.smoothOut(Motion.QUICK))
         },
         label = "profile",
     ) { current ->
