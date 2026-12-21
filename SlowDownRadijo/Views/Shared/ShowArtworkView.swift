@@ -9,7 +9,7 @@ import UIKit
 struct ShowArtworkView: View {
     let show: Show
     let size: CGFloat
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = Theme.Radius.tile
 
     var body: some View {
         artwork

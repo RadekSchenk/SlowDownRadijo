@@ -26,7 +26,7 @@ struct SupportView: View {
                 }
                 .padding(.top, Theme.Spacing.sm)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.bottom, Theme.Spacing.xl)
             .scrollsToTopOnTabReselect()
         }
@@ -62,7 +62,7 @@ struct SupportView: View {
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(Theme.liveRed)
                             .frame(width: 32, height: 32)
-                            .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
                         Text(benefit)
                             .font(Theme.Typography.Copy.link)

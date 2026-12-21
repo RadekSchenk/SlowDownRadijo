@@ -18,7 +18,7 @@ struct ShowCardView: View {
                 Text(show.start)
                 Text(show.end)
             }
-            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.link)
             .foregroundStyle(Theme.lavender)
             .frame(width: 56, alignment: .leading)
 
@@ -36,10 +36,10 @@ struct ShowCardView: View {
 
                     if let language = show.language {
                         Text(language)
-                            .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.micro)
                             .foregroundStyle(Color(hex: 0xF5D0FE))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
+                            .padding(.horizontal, Theme.Spacing.sm)
+                            .padding(.vertical, Theme.Spacing.xs)
                             .background(Theme.hairline(0.08), in: Capsule())
                     }
 
@@ -62,8 +62,8 @@ struct ShowCardView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Theme.Spacing.md)
         .padding(.vertical, 12)
-        .background(isLive ? Color(hex: 0xD91F1F).opacity(0.12) : Color.clear)
+        .background(isLive ? Theme.onAirRed.opacity(0.12) : Color.clear)
     }
 }

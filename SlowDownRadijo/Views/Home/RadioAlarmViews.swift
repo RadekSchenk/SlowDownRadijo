@@ -23,7 +23,7 @@ struct RadioAlarmLink: View {
              + Text(Image(systemName: "sunrise.fill"))
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(alarm.settings.isOn ? Color(hex: 0xF2C25B) : Theme.textPrimary))
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
@@ -55,17 +55,17 @@ struct RadioAlarmSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(L10n.alarmTitle)
                         .font(Theme.Typography.Heading.hero)
                         .foregroundStyle(Theme.textPrimary)
                     if isOn, let fire = alarm.nextFire {
                         Text(L10n.alarmStatusOn(RadioAlarmFormat.when(fire)))
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Color(hex: 0x7FD49B))
                     } else {
                         Text(L10n.alarmIntro)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
                     }
                 }
@@ -77,15 +77,15 @@ struct RadioAlarmSheet: View {
                             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                         }
                     }
-                    .padding(16)
-                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .padding(Theme.Spacing.md)
+                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                 }
 
                 DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
                     .labelsHidden()
                     .frame(maxWidth: .infinity)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
                     .onChange(of: time) { _, newValue in
                         let parts = Calendar.current.dateComponents([.hour, .minute], from: newValue)
                         draft.hour = parts.hour ?? 6
@@ -94,7 +94,7 @@ struct RadioAlarmSheet: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L10n.alarmRepeat)
-                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.labelBold)
                         .foregroundStyle(Theme.mutedText)
                     HStack(spacing: 6) {
                         ForEach(RadioAlarmFormat.weekOrder, id: \.self) { weekday in
@@ -110,17 +110,17 @@ struct RadioAlarmSheet: View {
                                 ForEach(RadioAlarmSettings.snoozeChoices, id: \.self) { Text(L10n.alarmMinutes($0)).tag($0) }
                             }
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Theme.Spacing.xs) {
                                 Text(L10n.alarmMinutes(draft.snoozeMinutes))
-                                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.row)
                                 Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
                             }
                             .foregroundStyle(Theme.textPrimary)
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Theme.Spacing.md)
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
 
                 if let fire = RadioAlarmStore.nextFire(after: Date(), settings: draft),
                    let show = scheduleStore.show(at: fire) {
@@ -128,21 +128,21 @@ struct RadioAlarmSheet: View {
                         ShowArtworkThumb(show: show)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.alarmWakesYou(RadioAlarmFormat.when(fire)))
-                                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.label)
                                 .foregroundStyle(Theme.mutedText)
                             Text(show.displayTitle)
-                                .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                                .font(Theme.Typography.Copy.leadStrong)
                                 .foregroundStyle(Theme.textPrimary)
                             if let host = show.hostName {
                                 Text(host)
-                                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                                    .font(Theme.Typography.Copy.label)
                                     .foregroundStyle(Theme.mutedText)
                             }
                         }
                         Spacer(minLength: 0)
                     }
                     .padding(12)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                     .accessibilityElement(children: .combine)
                 }
 
@@ -163,7 +163,7 @@ struct RadioAlarmSheet: View {
                                 .foregroundStyle(Color(hex: 0xFF6B84))
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 48)
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.liveRed, lineWidth: 1.5))
+                                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous).stroke(Theme.liveRed, lineWidth: 1.5))
                         }
                         .buttonStyle(.plain)
                     }
@@ -171,13 +171,13 @@ struct RadioAlarmSheet: View {
 
                 StatsBodyText(isOn ? L10n.alarmTurnOffNote : L10n.alarmFootnoteIOS, color: Theme.subtleText)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 28)
-            .padding(.bottom, 24)
+            .padding(.bottom, Theme.Spacing.lg)
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(24)
+        .presentationCornerRadius(Theme.Radius.sheet)
         .presentationBackground(Theme.statsCard)
         .onAppear {
             draft = alarm.settings
@@ -208,8 +208,8 @@ struct RadioAlarmSheet: View {
             if isOn { draft.weekdays.remove(weekday) } else { draft.weekdays.insert(weekday) }
         } label: {
             Text(L10n.shortDayName(weekday: weekday))
-                .font(isOn ? Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
-                           : Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                .font(isOn ? Theme.Typography.Copy.labelStrong
+                           : Theme.Typography.Copy.label)
                 .foregroundStyle(isOn ? Theme.textPrimary : Theme.mutedText)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
@@ -244,7 +244,7 @@ struct RadioAlarmCard: View {
             card(
                 title: L10n.alarmSnoozedTitle,
                 subtitle: L10n.alarmSnoozedUntil(RadioAlarmFormat.time(until)),
-                colors: [Color(hex: 0x3B1F7A), Color(hex: 0x241C3A)],
+                colors: [Color(hex: 0x3B1F7A), Theme.statsCardRaised],
                 primary: Action(title: L10n.alarmCancel, run: cancelSnooze),
                 secondary: Action(title: L10n.alarmPlayNow, run: playNow)
             )
@@ -266,14 +266,14 @@ struct RadioAlarmCard: View {
 
     private func card(title: String, subtitle: String, colors: [Color], primary: Action?, secondary: Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Image(systemName: "sunrise.fill").foregroundStyle(Color(hex: 0xF2C25B))
                 Text(title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .headline))
+                    .font(Theme.Typography.Heading.section)
                     .foregroundStyle(Theme.textPrimary)
             }
             Text(subtitle)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Color(hex: 0xFFE6C7))
             HStack(spacing: 10) {
                 if let primary {
@@ -282,9 +282,9 @@ struct RadioAlarmCard: View {
                 pill(secondary, fill: Color.white.opacity(0.2))
             }
         }
-        .padding(18)
+        .padding(Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .padding(.top, Theme.Spacing.xl)
         .transition(.reveal)
     }
@@ -292,9 +292,9 @@ struct RadioAlarmCard: View {
     private func pill(_ action: Action, fill: Color) -> some View {
         Button(action: action.run) {
             Text(action.title)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Theme.Spacing.md)
                 .padding(.vertical, 10)
                 .background(fill, in: Capsule())
         }
@@ -313,11 +313,11 @@ private struct ShowArtworkThumb: View {
             } else if let url = show.imageURL {
                 AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.white.opacity(0.06) }
             } else {
-                Image("BrandLogo").resizable().scaledToFit().padding(8)
+                Image("BrandLogo").resizable().scaledToFit().padding(Theme.Spacing.sm)
             }
         }
         .frame(width: 52, height: 52)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 }
 

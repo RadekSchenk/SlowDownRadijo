@@ -98,7 +98,7 @@ class NowPlayingWidget : GlanceAppWidget() {
     }
 }
 
-private val onAirRed = Color(0xFFD91F1F)
+private val onAirRed = Theme.onAirRed
 private const val STATION = "Slow Down Rádijo"
 
 @Composable
@@ -112,7 +112,7 @@ fun WidgetContent(entry: WidgetEntry, photo: Bitmap?) {
             .cornerRadius(20.dp)
             .clickable(actionStartActivity<MainActivity>())
             .semantics { contentDescription = description }
-            .padding(16.dp),
+            .padding(Theme.Spacing.md),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (medium) Medium(entry, photo) else Small(entry)

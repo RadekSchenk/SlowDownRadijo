@@ -36,8 +36,8 @@ struct EmailSignInView: View {
                     emailStep
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -53,9 +53,9 @@ struct EmailSignInView: View {
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.emailFieldLabel)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.mutedText)
                 TextField(L10n.emailFieldPlaceholder, text: $email)
                     .font(Theme.Typography.Copy.reading)
@@ -67,13 +67,13 @@ struct EmailSignInView: View {
                     .submitLabel(.send)
                     .focused($focus, equals: .email)
                     .onSubmit(sendCode)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Theme.Spacing.md)
                     .frame(height: 50)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 if let emailError {
                     Text(emailError)
-                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
-                        .foregroundStyle(Theme.liveRed)
+                        .font(Theme.Typography.Copy.labelBold)
+                        .foregroundStyle(Theme.liveText)
                 }
             }
 
@@ -127,7 +127,7 @@ struct EmailSignInView: View {
                         codeInvalid = false
                         if digits.count == 6 { verify(request) }
                     }
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.sm) {
                     ForEach(0..<6, id: \.self) { index in
                         codeBox(index)
                     }
@@ -139,8 +139,8 @@ struct EmailSignInView: View {
 
             if codeInvalid {
                 Label(L10n.emailCodeInvalid, systemImage: "exclamationmark.circle")
-                    .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Theme.liveRed)
+                    .font(Theme.Typography.Copy.labelBold)
+                    .foregroundStyle(Theme.liveText)
             }
 
             HStack(spacing: Theme.Spacing.md) {
@@ -177,13 +177,13 @@ struct EmailSignInView: View {
         let digits = Array(code)
         let isCurrent = index == digits.count && focus == .code
         return Text(index < digits.count ? String(digits[index]) : "")
-            .font(Theme.Typography.Manrope.extraBold(size: 24, relativeTo: .title2))
+            .font(Theme.Typography.Heading.page)
             .foregroundStyle(Theme.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: 58)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                     .strokeBorder(codeInvalid ? Theme.liveRed : (isCurrent ? Theme.mutedText.opacity(0.8) : .clear), lineWidth: 1.5)
             )
     }

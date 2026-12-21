@@ -14,7 +14,7 @@ struct FavoritesView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 AppHeaderView()
                     .padding(.top, AppHeaderView.topInset)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
 
                 VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                     Text(L10n.favoritesTitle)
@@ -98,10 +98,10 @@ struct FavoritesView: View {
                 .font(.system(size: 32, weight: .semibold))
                 .foregroundStyle(Theme.lavender)
             Text(L10n.favoritesEmptyTitle)
-                .font(Theme.Typography.Manrope.bold(size: 16, relativeTo: .headline))
+                .font(Theme.Typography.Copy.leadStrong)
                 .foregroundStyle(Theme.textPrimary)
             Text(L10n.favoritesEmptyBody)
-                .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.textSmall)
                 .foregroundStyle(Theme.lavender)
                 .multilineTextAlignment(.center)
         }

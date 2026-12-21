@@ -20,7 +20,7 @@ struct PlayingElsewhereView: View {
                     .symbolEffect(.pulse, options: .repeating)
                     .accessibilityHidden(true)
                 Text(Self.label(for: device.kind))
-                    .font(Theme.Typography.Manrope.bold(size: compact ? 12 : 13, relativeTo: .footnote))
+                    .font(compact ? Theme.Typography.Copy.captionStrong : Theme.Typography.Copy.labelBold)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .fixedSize(horizontal: compact, vertical: false)
@@ -29,7 +29,7 @@ struct PlayingElsewhereView: View {
                     player.play(trigger: .handoff)
                 } label: {
                     Text(L10n.listenHere)
-                        .font(Theme.Typography.Manrope.extraBold(size: compact ? 11 : 12, relativeTo: .footnote))
+                        .font(compact ? Theme.Typography.Copy.microStrong : Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(.white)
                         .padding(.horizontal, compact ? 10 : 12)
                         .frame(height: compact ? 24 : 28)

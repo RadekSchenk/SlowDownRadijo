@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -45,7 +44,7 @@ import cz.slowdownradijo.app.l10n.LocalAppLanguage
 import cz.slowdownradijo.app.ui.theme.Theme
 
 /** The pale pink of labels on the coloured cards (`Color.glowLabel`). */
-val GlowLabel = Color(0xFFFFD0D5)
+val GlowLabel = Theme.glowLabel
 
 enum class GlowStyle { STATS, MEMBER }
 
@@ -57,10 +56,10 @@ enum class GlowStyle { STATS, MEMBER }
 @Composable
 fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val member = style == GlowStyle.MEMBER
-    val radius = if (member) 24.dp else 22.dp
+    val radius = if (member) Theme.Radius.sheet else Theme.Radius.glowCard
     val shape = RoundedCornerShape(radius)
     val colors = if (member) listOf(Color(0xFF150F28), Color(0xFF221437), Color(0xFF3A1430))
-    else listOf(Color(0xFF4A2A86), Color(0xFF2A1D52), Color(0xFF1A1535))
+    else listOf(Color(0xFF4A2A86), Color(0xFF2A1D52), Theme.statsCard)
     var size by remember { mutableStateOf(IntSize.Zero) }
     Box(
         modifier
@@ -81,11 +80,11 @@ fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, 
             val r = 150.dp.toPx()
             val c = if (member) Offset(10.dp.toPx(), size.height + 10.dp.toPx()) else Offset(size.width - 30.dp.toPx(), 10.dp.toPx())
             drawCircle(
-                Brush.radialGradient(listOf(Color(0xFFFF3B4E).copy(alpha = if (member) 0.38f else 0.42f), Color.Transparent), center = c, radius = r),
+                Brush.radialGradient(listOf(Theme.glowRed.copy(alpha = if (member) 0.35f else 0.4f), Color.Transparent), center = c, radius = r),
                 radius = r, center = c,
             )
         }
-        Column(Modifier.fillMaxWidth().padding(if (member) 22.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.fillMaxWidth().padding(Theme.Spacing.page), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
 
@@ -93,7 +92,7 @@ fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, 
 @Composable
 fun StatsPanel(spacing: Int = 14, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(20.dp)).padding(20.dp),
+        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.card)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.dp),
         content = content,
     )
@@ -105,20 +104,20 @@ fun WeekBars(bars: List<StatsSummary.DayBar>) {
     val english = LocalAppLanguage.current.isEnglish
     val peak = bars.maxOfOrNull { it.seconds } ?: 0
     val label = bars.joinToString(", ") { "${StatsFormat.shortDay(english, it.weekday)} ${StatsFormat.duration(english, it.seconds)}" }
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm), verticalAlignment = Alignment.Bottom) {
         bars.forEachIndexed { index, bar ->
             val today = index == bars.lastIndex
             val target = if (bar.seconds > 0 && peak > 0) maxOf(6f, bar.seconds.toFloat() / peak * 62f) else 4f
             val height by animateFloatAsState(target, label = "bar")
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    StatsFormat.compactDuration(english, bar.seconds), style = Theme.Typography.manrope(10f, FontWeight.Bold),
+                    StatsFormat.compactDuration(english, bar.seconds), style = Theme.Typography.Copy.micro,
                     color = if (bar.isPeak) Theme.textPrimary else Theme.mutedText, maxLines = 1,
                 )
                 Box(Modifier.fillMaxWidth().height(height.dp).background(if (bar.isPeak) Theme.liveRed else Color.White.copy(alpha = 0.22f), RoundedCornerShape(5.dp)))
                 Text(
                     if (today) stringResource(R.string.today) else StatsFormat.shortDay(english, bar.weekday),
-                    style = Theme.Typography.manrope(11f, FontWeight.Bold), color = if (today) Theme.textPrimary else Theme.mutedText, maxLines = 1,
+                    style = Theme.Typography.Copy.micro, color = if (today) Theme.textPrimary else Theme.mutedText, maxLines = 1,
                 )
             }
         }
@@ -131,14 +130,14 @@ data class StripItem(val value: String, val label: String, val accent: Boolean =
 @Composable
 fun StatStrip(items: List<StripItem>) {
     Row(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(18.dp)).padding(vertical = 16.dp, horizontal = 6.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.card)).padding(vertical = Theme.Spacing.md, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { index, item ->
             if (index > 0) Box(Modifier.width(1.dp).height(36.dp).background(Color.White.copy(alpha = 0.10f)))
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(item.value, style = Theme.Typography.manrope(24f, FontWeight.ExtraBold), color = if (item.accent) Theme.liveRed else Theme.textPrimary, maxLines = 1)
-                Text(item.label, style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                Text(item.value, style = Theme.Typography.Heading.page, color = if (item.accent) Theme.liveRed else Theme.textPrimary, maxLines = 1)
+                Text(item.label, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
             }
         }
     }
@@ -160,17 +159,17 @@ fun ShowBarRow(name: String, host: String?, seconds: Int, fraction: Double, rank
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         if (rank != null) {
             Text(
-                "$rank", style = Theme.Typography.manrope(if (rank == 1) 32f else 24f, FontWeight.ExtraBold),
+                "$rank", style = (if (rank == 1) Theme.Typography.Heading.display else Theme.Typography.Heading.page),
                 color = if (rank == 1) Theme.liveRed else Theme.mutedText, modifier = Modifier.width(26.dp),
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Column(Modifier.weight(1f)) {
-                    Text(name, style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (rank == null && host != null) Text(host, style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                    Text(name, style = Theme.Typography.Copy.button, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (rank == null && host != null) Text(host, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
                 }
-                Text(StatsFormat.duration(english, seconds), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = if (leader) Theme.textPrimary else Theme.mutedText)
+                Text(StatsFormat.duration(english, seconds), style = Theme.Typography.Copy.bodyStrong, color = if (leader) Theme.textPrimary else Theme.mutedText)
             }
             ShareBar(fraction, accent = leader)
         }
@@ -203,16 +202,16 @@ fun NeighboursTrack(mine: Int, rank: Int, ahead: Int?, behind: Int?) {
             Box(Modifier.offset(x = clamped - half, y = y).width(half * 2).wrapContentSize(Alignment.TopCenter)) { content() }
         }
         listOfNotNull(behind?.let { "#${rank + 1}" to it }, ahead?.let { "#${rank - 1}" to it }).forEach { (place, time) ->
-            Box(Modifier.offset(x = x(time) - 6.dp, y = 33.dp).size(12.dp).background(Color(0xFF6F6694), CircleShape).border(2.dp, Theme.statsCardRaised, CircleShape))
+            Box(Modifier.offset(x = x(time) - 6.dp, y = 33.dp).size(12.dp).background(Theme.timelineDot, CircleShape).border(2.dp, Theme.statsCardRaised, CircleShape))
             centered(x(time), 56.dp, 40.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(place, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
-                    Text(StatsFormat.duration(english, time), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                    Text(place, style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText)
+                    Text(StatsFormat.duration(english, time), style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
                 }
             }
         }
         centered(x(mine), 2.dp, 70.dp) {
-            Text("$you · ${StatsFormat.duration(english, mine)}", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1)
+            Text("$you · ${StatsFormat.duration(english, mine)}", style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary, maxLines = 1)
         }
         Box(Modifier.offset(x = x(mine) - 9.dp, y = 30.dp).size(18.dp).background(Theme.liveRed, CircleShape).border(3.dp, Color.White, CircleShape))
     }

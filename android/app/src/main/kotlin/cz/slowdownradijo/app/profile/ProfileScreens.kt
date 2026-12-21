@@ -58,13 +58,13 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.account.AccountError
 import cz.slowdownradijo.app.account.AccountService
@@ -136,15 +136,15 @@ fun ProfileContent(
     androidx.compose.animation.AnimatedContent(
         targetState = key,
         transitionSpec = {
-            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300)) +
-                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(300)) { it / 20 }) togetherWith
-                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(150))
+            (androidx.compose.animation.fadeIn(Motion.smoothOut(Motion.CARD)) +
+                androidx.compose.animation.slideInVertically(Motion.smoothOut(Motion.CARD)) { it / 20 }) togetherWith
+                androidx.compose.animation.fadeOut(Motion.smoothOut(Motion.QUICK))
         },
         label = "profile",
     ) { current ->
         if (current != key) return@AnimatedContent
         when (state) {
-            State.Loading -> Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
+            State.Loading -> Box(Modifier.fillMaxWidth().padding(top = Theme.Spacing.xxl), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Theme.textPrimary, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
             }
             State.SignedOut -> SignedOut(busy, actions)
@@ -178,7 +178,7 @@ private fun SignedOut(busy: Boolean, actions: ProfileActions) {
 @Composable
 private fun Identity(name: String, subtitle: String, isHost: Boolean = false, isSuperadmin: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             Text(name, style = Theme.Typography.Heading.hero, color = Theme.textPrimary, maxLines = 1)
             if (isHost) DjTag()
             if (isSuperadmin) Tag(stringResource(R.string.adminSuperadmin))
@@ -190,8 +190,8 @@ private fun Identity(name: String, subtitle: String, isHost: Boolean = false, is
 @Composable
 private fun Tag(text: String) {
     Text(
-        text, style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.liveRed,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+        text, style = Theme.Typography.Copy.captionStrong, color = Theme.liveText,
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.badge)).padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
 
@@ -295,8 +295,8 @@ private fun methodName(method: SignInMethod?): String = when (method) {
 fun DjTag() {
     Text(
         stringResource(R.string.chatHostBadge),
-        style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.liveRed,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+        style = Theme.Typography.Copy.captionStrong, color = Theme.liveText,
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.badge)).padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
 
@@ -304,7 +304,7 @@ fun DjTag() {
 
 @Composable
 fun ProfileHeading(title: String, body: String? = null, hero: Boolean = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(title, style = if (hero) Theme.Typography.Heading.hero else Theme.Typography.Heading.page, color = Theme.textPrimary)
         if (body != null) Text(body, style = Theme.Typography.Copy.body, color = Theme.mutedText)
     }
@@ -312,7 +312,7 @@ fun ProfileHeading(title: String, body: String? = null, hero: Boolean = false) {
 
 @Composable
 fun ProfileSection(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
         Text(title, style = Theme.Typography.Heading.section, color = Theme.textPrimary)
         Column { content() }
     }
@@ -324,11 +324,11 @@ fun ProfileRow(title: String, value: String? = null, chevron: Boolean = true, de
         Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(vertical = 18.dp),
+            .padding(vertical = Theme.Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
-        Text(title, style = Theme.Typography.Heading.item, color = if (destructive) Theme.liveRed else Theme.textPrimary, modifier = Modifier.weight(1f))
+        Text(title, style = Theme.Typography.Heading.item, color = if (destructive) Theme.liveText else Theme.textPrimary, modifier = Modifier.weight(1f))
         if (value != null) Text(value, style = Theme.Typography.Copy.body, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (chevron) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Theme.subtleText, modifier = Modifier.size(22.dp))
     }
@@ -357,7 +357,7 @@ fun SignInButtons(busy: Boolean, onApple: () -> Unit, onGoogle: () -> Unit, onEm
 
 @Composable
 private fun SignInButton(title: String, background: Color, content: Color, border: BorderStroke?, enabled: Boolean, onClick: () -> Unit, icon: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(Theme.Radius.control)
     Row(
         Modifier
             .fillMaxWidth()
@@ -398,7 +398,7 @@ fun dayAndTime(at: Instant, now: Instant, context: android.content.Context): Pai
 @Composable
 fun MutedBanner(mutedUntil: Instant?, blocked: Boolean, now: Instant) {
     Row(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(16.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(Icons.AutoMirrored.Rounded.VolumeOff, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(20.dp))
@@ -407,7 +407,7 @@ fun MutedBanner(mutedUntil: Instant?, blocked: Boolean, now: Instant) {
                 val (day, time) = dayAndTime(mutedUntil, now)
                 stringResource(R.string.mutedBanner, day, time)
             }
-            Text(title, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary)
+            Text(title, style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary)
             Text(stringResource(R.string.mutedBannerBody), style = Theme.Typography.Copy.label, color = Theme.mutedText)
         }
     }
@@ -461,18 +461,18 @@ fun NicknameField(
         focused -> Theme.mutedText.copy(alpha = 0.6f)
         else -> Color.Transparent
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Row {
-            Text(stringResource(R.string.profileNickname), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.profileNickname), style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText, modifier = Modifier.weight(1f))
             if (!locked) Text("${text.length}/20", style = Theme.Typography.Copy.label, color = Theme.subtleText)
         }
         Row(
             Modifier
                 .fillMaxWidth()
                 .height(50.dp)
-                .background(if (locked) Theme.statsCard else Theme.statsCardRaised, RoundedCornerShape(10.dp))
-                .border(1.5.dp, border, RoundedCornerShape(10.dp))
-                .padding(horizontal = 16.dp),
+                .background(if (locked) Theme.statsCard else Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control))
+                .border(1.5.dp, border, RoundedCornerShape(Theme.Radius.control))
+                .padding(horizontal = Theme.Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f)) {
@@ -503,7 +503,7 @@ fun NicknameField(
             else -> null
         }
         if (message != null && !locked) {
-            Text(stringResource(message), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = if (status == NicknameStatus.OK) Theme.spotifyGreen else Theme.liveRed)
+            Text(stringResource(message), style = Theme.Typography.Copy.labelBold, color = if (status == NicknameStatus.OK) Theme.spotifyGreen else Theme.liveText)
         }
     }
 }
@@ -524,7 +524,7 @@ fun NicknameSetup(actions: ProfileActions, initial: String = "", initialStatus: 
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
         ProfileHeading(stringResource(R.string.nicknameSetupTitle), stringResource(R.string.nicknameSetupBody))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             NicknameField(nickname, { nickname = it }, status, { status = it }, actions.checkNickname)
             Text(stringResource(R.string.nicknameRules), style = Theme.Typography.Copy.label, color = Theme.subtleText)
         }
@@ -552,7 +552,7 @@ fun NicknameEditScreen(me: AccountService.Me?, actions: ProfileActions, back: ()
             NicknameField(nickname, { nickname = it }, status, { status = it }, actions.checkNickname, locked = nextChange != null, current = me?.nickname)
             if (nextChange != null) {
                 val (day, time) = dayAndTime(nextChange, now)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     Icon(Icons.Rounded.Schedule, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(18.dp))
                     Text(stringResource(R.string.nicknameCooldown, day, time), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                 }
@@ -647,10 +647,10 @@ fun EmailSignInScreen(
     ) {
         if (current == null) {
             Text(stringResource(R.string.emailSignInBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.emailFieldLabel), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
+            Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
+                Text(stringResource(R.string.emailFieldLabel), style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText)
                 Box(
-                    Modifier.fillMaxWidth().height(50.dp).background(Theme.statsCardRaised, RoundedCornerShape(10.dp)).padding(horizontal = 16.dp),
+                    Modifier.fillMaxWidth().height(50.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = Theme.Spacing.md),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     if (email.isEmpty()) Text(stringResource(R.string.emailFieldPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
@@ -665,7 +665,7 @@ fun EmailSignInScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                emailError?.let { Text(stringResource(it), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.liveRed) }
+                emailError?.let { Text(stringResource(it), style = Theme.Typography.Copy.labelBold, color = Theme.liveText) }
             }
             PrimaryActionButton(stringResource(R.string.emailSendCode), enabled = !working && email.isNotBlank()) { send() }
             Text(stringResource(R.string.emailNewAccountNote), style = Theme.Typography.Copy.label, color = Theme.subtleText)
@@ -681,7 +681,7 @@ fun EmailSignInScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 modifier = Modifier.focusRequester(codeFocus),
                 decorationBox = {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                         repeat(6) { index ->
                             val digit = code.getOrNull(index)?.toString().orEmpty()
                             val currentBox = index == code.length
@@ -689,15 +689,15 @@ fun EmailSignInScreen(
                                 Modifier
                                     .weight(1f)
                                     .height(58.dp)
-                                    .background(Theme.statsCardRaised, RoundedCornerShape(10.dp))
+                                    .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control))
                                     .border(
                                         1.5.dp,
                                         if (codeInvalid) Theme.liveRed else if (currentBox) Theme.mutedText.copy(alpha = 0.8f) else Color.Transparent,
-                                        RoundedCornerShape(10.dp),
+                                        RoundedCornerShape(Theme.Radius.control),
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(digit, style = Theme.Typography.manrope(24f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center)
+                                Text(digit, style = Theme.Typography.Heading.page, color = Theme.textPrimary, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -707,7 +707,7 @@ fun EmailSignInScreen(
             if (codeInvalid) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.emailCodeInvalid), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.liveRed)
+                    Text(stringResource(R.string.emailCodeInvalid), style = Theme.Typography.Copy.labelBold, color = Theme.liveText)
                 }
             }
             var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -746,9 +746,9 @@ fun HiddenUsersScreen(users: List<AccountService.HiddenUser>?, onShow: (AccountS
             Column {
                 for (user in users) {
                     ListDivider()
-                    Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = Theme.Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                         Text(user.name ?: stringResource(R.string.deletedAccount), style = Theme.Typography.Heading.item, color = Theme.textPrimary, modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.hiddenUsersShow), style = Theme.Typography.Copy.link, color = Theme.liveRed, modifier = Modifier.clickable(role = Role.Button) { onShow(user) })
+                        Text(stringResource(R.string.hiddenUsersShow), style = Theme.Typography.Copy.link, color = Theme.liveText, modifier = Modifier.clickable(role = Role.Button) { onShow(user) })
                     }
                 }
                 ListDivider()
@@ -764,7 +764,7 @@ fun ChatRulesScreen(back: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             listOf(R.string.chatRule1, R.string.chatRule2, R.string.chatRule3, R.string.chatRule4, R.string.chatRule5).forEachIndexed { index, rule ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("${index + 1}", style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.liveRed)
+                    Text("${index + 1}", style = Theme.Typography.Copy.leadStrong, color = Theme.liveText)
                     Text(stringResource(rule), style = Theme.Typography.Copy.reading, color = Theme.textPrimary)
                 }
             }
@@ -776,7 +776,7 @@ fun ChatRulesScreen(back: () -> Unit) {
 @Composable
 fun SubPage(title: String, back: () -> Unit, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().statusBarsPadding().padding(horizontal = 20.dp).padding(top = 16.dp, bottom = 36.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().statusBarsPadding().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.md, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         BackHeader(title, stringResource(R.string.close), back)
@@ -792,7 +792,7 @@ fun ConfirmDialog(title: String, body: String, confirm: String, destructive: Boo
         title = { Text(title, style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
         text = { Text(body, style = Theme.Typography.Copy.body, color = Theme.mutedText) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirm, style = Theme.Typography.Copy.link, color = if (destructive) Theme.liveRed else Theme.textPrimary) }
+            TextButton(onClick = onConfirm) { Text(confirm, style = Theme.Typography.Copy.link, color = if (destructive) Theme.liveText else Theme.textPrimary) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(cancel ?: stringResource(R.string.cancel), style = Theme.Typography.Copy.link, color = Theme.mutedText) }

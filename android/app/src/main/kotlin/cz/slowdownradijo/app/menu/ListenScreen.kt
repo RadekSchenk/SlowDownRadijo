@@ -61,7 +61,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.R
@@ -152,7 +151,7 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -167,7 +166,7 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
         Column {
             Text(
                 stringResource(R.string.listenLinksTitle), style = Theme.Typography.Heading.section, color = Theme.textPrimary,
-                modifier = Modifier.padding(top = Theme.Spacing.sm, bottom = 4.dp).semantics { heading() },
+                modifier = Modifier.padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.xs).semantics { heading() },
             )
             ListenLink.ALL.forEach { link ->
                 ListDivider()
@@ -191,7 +190,7 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
 private fun ListenSection(title: String, icon: ImageVector, text: String) {
     Column(Modifier.padding(top = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(32.dp).background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(18.dp))
             }
             Text(title, style = Theme.Typography.Heading.section, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
@@ -201,7 +200,7 @@ private fun ListenSection(title: String, icon: ImageVector, text: String) {
 }
 
 private const val MAP_ASPECT = 1400f / 802f
-private val goodColor = Color(0xFFDB304E)
+private val goodColor = Theme.liveRed
 private val weakColor = Color(0xFF8E2E58)
 
 /** The coverage map with its transmitters: tap a pin (or a name below) and it lights up with its name. */
@@ -214,7 +213,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
-                .background(Theme.statsCard, RoundedCornerShape(14.dp))
+                .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.option))
                 .padding(12.dp)
                 .aspectRatio(MAP_ASPECT),
         ) {
@@ -269,19 +268,19 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                     val y = (maxHeight * current.y - 44.dp).coerceAtLeast(0.dp)
                     Box(Modifier.offset(x = x, y = y).size(half * 2, 26.dp), contentAlignment = Alignment.Center) {
                         Text(
-                            current.name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.background, maxLines = 1,
-                            modifier = Modifier.shadow(4.dp, CircleShape).background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
+                            current.name, style = Theme.Typography.Copy.labelStrong, color = Theme.background, maxLines = 1,
+                            modifier = Modifier.shadow(4.dp, CircleShape).background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = Theme.Spacing.xs),
                         )
                     }
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
             Legend(goodColor, stringResource(R.string.listenMapGood))
             Legend(weakColor, stringResource(R.string.listenMapWeak))
         }
         Text(stringResource(R.string.listenMapCaption), style = Theme.Typography.Copy.label, color = Theme.subtleText)
-        Text(stringResource(R.string.listenTransmittersTitle), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(stringResource(R.string.listenTransmittersTitle), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             DabTransmitter.ALL.forEach { transmitter ->
                 val isSelected = selected == transmitter.id
@@ -297,7 +296,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        transmitter.name, style = Theme.Typography.manrope(13f, FontWeight.SemiBold),
+                        transmitter.name, style = Theme.Typography.Copy.label,
                         color = if (isSelected) Theme.textPrimary else Theme.mutedText,
                     )
                 }

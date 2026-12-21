@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -116,7 +115,7 @@ fun HomeProgramSection(
         // nothing is left to list, but there's no "no programme" to say.
         if (displayed.isEmpty() && currentIndex == null) {
             Text(
-                stringResource(R.string.noProgramForDay), style = Theme.Typography.manrope(13f, FontWeight.Normal),
+                stringResource(R.string.noProgramForDay), style = Theme.Typography.Copy.textSmall,
                 color = Theme.lavender, modifier = Modifier.padding(vertical = Theme.Spacing.md),
             )
         } else {
@@ -133,8 +132,8 @@ private fun DayChip(label: String, day: Int, isSelected: Boolean, modifier: Modi
     Column(
         modifier
             .heightIn(min = 58.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) Color(0xFF29213F) else Color.Transparent)
+            .clip(RoundedCornerShape(Theme.Radius.tile))
+            .background(if (isSelected) Theme.selectedFillSubtle else Color.Transparent)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = isSelected },
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -142,13 +141,13 @@ private fun DayChip(label: String, day: Int, isSelected: Boolean, modifier: Modi
     ) {
         Text(
             label,
-            style = Theme.Typography.manrope(12f, if (isSelected) FontWeight.ExtraBold else FontWeight.Normal),
+            style = (if (isSelected) Theme.Typography.Copy.captionStrong else Theme.Typography.Copy.caption),
             color = if (isSelected) Theme.textPrimary else Theme.subtleText, maxLines = 1,
         )
         Text(
             "$day",
-            style = Theme.Typography.manrope(22f, if (isSelected) FontWeight.ExtraBold else FontWeight.Light).copy(lineHeight = 28.sp),
-            color = if (isSelected) Theme.textPrimary else Color(0xFF807894),
+            style = (if (isSelected) Theme.Typography.Numeral.dayStrong else Theme.Typography.Numeral.day).copy(lineHeight = 28.sp),
+            color = if (isSelected) Theme.textPrimary else Theme.dayUnselected,
         )
     }
 }
@@ -178,24 +177,24 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
     val openLabel = stringResource(R.string.showOpenHint)
     // The bell keeps its own tap; the rest of the row opens the show (1.5).
     Column(
-        Modifier.fillMaxWidth().clickable(onClickLabel = openLabel, onClick = onOpen).padding(vertical = 16.dp),
+        Modifier.fillMaxWidth().clickable(onClickLabel = openLabel, onClick = onOpen).padding(vertical = Theme.Spacing.md),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        show.start, style = Theme.Typography.manrope(22f, FontWeight.Light).copy(lineHeight = 28.sp),
+                        show.start, style = Theme.Typography.Numeral.day.copy(lineHeight = 28.sp),
                         color = Theme.textPrimary,
                     )
                     ReminderBell(show, isFollowing, onBell)
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text(show.displayTitle, style = Theme.Typography.Heading.item.copy(lineHeight = 22.sp), color = Theme.textPrimary)
                     show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.textPrimary) }
                 }
             }
-            ShowArtwork(show, Modifier.size(80.dp).clip(RoundedCornerShape(8.dp)))
+            ShowArtwork(show, Modifier.size(80.dp).clip(RoundedCornerShape(Theme.Radius.tile)))
         }
         show.localizedSummary(english)?.let {
             Text(it, style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, maxLines = 2)

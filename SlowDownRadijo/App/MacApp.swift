@@ -190,7 +190,7 @@ extension View {
 
     func macPageColumn() -> some View {
         frame(maxWidth: 1100, alignment: .leading)
-            .padding(.horizontal, 48)
+            .padding(.horizontal, Theme.Spacing.xxl)
             .frame(maxWidth: .infinity)
     }
 

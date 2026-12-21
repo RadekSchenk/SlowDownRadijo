@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.BuildConfig
 import cz.slowdownradijo.app.R
@@ -166,7 +165,7 @@ class FeedbackForm(
     fun reset() { _state.value = State.IDLE }
 }
 
-private val successGreen = Color(0xFF28C840)
+private val successGreen = Theme.successGreen
 
 /** Zpětná vazba (`FeedbackView.swift`). */
 @Composable
@@ -183,7 +182,7 @@ fun FeedbackScreen(
     accountEmail: String? = null,
 ) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 20.dp, bottom = Theme.Spacing.xl),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         BackHeader(stringResource(R.string.settingsFeedbackTitle), stringResource(R.string.close), back)
@@ -193,11 +192,11 @@ fun FeedbackScreen(
                 Icon(Icons.Rounded.Check, null, tint = successGreen, modifier = Modifier.size(34.dp))
             }
             Row(
-                Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
             ) {
                 Box(Modifier.size(10.dp).background(successGreen, CircleShape))
-                Text(stringResource(R.string.sentBadge), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = successGreen)
+                Text(stringResource(R.string.sentBadge), style = Theme.Typography.Copy.bodyStrong, color = successGreen)
             }
             Text(stringResource(R.string.settingsFeedbackSent), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
             SecondaryActionButton(stringResource(R.string.settingsFeedbackSendAnother), onClick = onReset)
@@ -209,7 +208,7 @@ fun FeedbackScreen(
             }
             Column(Modifier.offset(x = shake.value.dp), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp, vertical = 16.dp)) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp, vertical = Theme.Spacing.md)) {
                         val placeholder = stringResource(R.string.settingsFeedbackPlaceholder)
                         if (message.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
                         BasicTextField(
@@ -228,7 +227,7 @@ fun FeedbackScreen(
                     )
                 }
                 if (state == FeedbackForm.State.FAILED) {
-                    Text(stringResource(R.string.settingsFeedbackFailed), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.statusError)
+                    Text(stringResource(R.string.settingsFeedbackFailed), style = Theme.Typography.Copy.body, color = Theme.statusError)
                 }
             }
         }
@@ -239,17 +238,17 @@ fun FeedbackScreen(
 @Composable
 private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail: String?, enabled: Boolean) {
     if (accountEmail != null) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.Email, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(16.dp).padding(top = 1.dp))
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
+            Icon(Icons.Outlined.Email, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(16.dp).padding(top = 2.dp))
             Text(stringResource(R.string.settingsFeedbackEmailAccount, accountEmail), style = Theme.Typography.Copy.label, color = Theme.mutedText)
         }
         return
     }
     val label = stringResource(R.string.settingsFeedbackEmailLabel)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
+        Text(label, style = Theme.Typography.Copy.link, color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(horizontal = 13.dp),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (email.isEmpty()) Text(stringResource(R.string.settingsFeedbackEmailPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})

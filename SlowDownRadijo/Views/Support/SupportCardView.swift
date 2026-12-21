@@ -17,12 +17,12 @@ struct SupportCardView: View {
                 .scaledToFit()
                 .frame(width: 32, height: 32)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(option.name)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                 Text(option.price)
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.subtleText)
             }
 
@@ -30,11 +30,11 @@ struct SupportCardView: View {
 
             Button(action: action) {
                 Text(L10n.support)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .padding(.vertical, Theme.Spacing.sm)
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }

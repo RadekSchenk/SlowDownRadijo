@@ -112,7 +112,7 @@ struct HomeView: View {
                         .padding(.top, Theme.Spacing.lg)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             // Tablets: the content in the centred column, the clouds below
             // still across the whole width.
             .contentColumn()
@@ -160,7 +160,7 @@ struct HomeView: View {
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
-            .presentationCornerRadius(24)
+            .presentationCornerRadius(Theme.Radius.sheet)
             .presentationBackground(Theme.background)
             .appTextSizeLimit()
             .macLargeSheet()
@@ -170,7 +170,7 @@ struct HomeView: View {
                 .onAppear { Analytics.shared.screen(.chat) }
                 .presentationDetents(Self.chatDetents)
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(24)
+                .presentationCornerRadius(Theme.Radius.sheet)
                 .presentationBackground(Theme.statsCard)
                 .presentationContentInteraction(.scrolls)
                 .appTextSizeLimit()
@@ -181,7 +181,7 @@ struct HomeView: View {
                 .onAppear { Analytics.shared.screen(.contest) }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(24)
+                .presentationCornerRadius(Theme.Radius.sheet)
                 .presentationBackground(Theme.background)
                 .appTextSizeLimit()
                 .macLargeSheet()
@@ -272,12 +272,12 @@ struct HomeView: View {
                     layout: .compact
                 )
                 .fadesOutUnderTopEdge()
-                .padding(.top, 16)
+                .padding(.top, Theme.Spacing.md)
                 .transition(.reveal)
             }
 
             playerControls
-                .padding(.top, 16)
+                .padding(.top, Theme.Spacing.md)
         }
         .animation(Motion.cardResize, value: nowPlaying.verifiedTrack)
         // Figma "Značka a navigace" (89pt): the 66pt `AppHeaderView` bar,
@@ -324,7 +324,7 @@ struct HomeView: View {
                     // Figma sets this line in Inter; the app uses Manrope
                     // throughout (see `Theme.Typography`).
                     Text("\(L10n.hostedByKicker) \(hostName)")
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
                         .lineLimit(2)
                 }
@@ -358,7 +358,7 @@ struct HomeView: View {
             }
 
             HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     if nowPlaying.currentShow != nil {
                         // Counts down by the minute (the sleep timer below
                         // it goes to the second), each changing digit
@@ -367,7 +367,7 @@ struct HomeView: View {
                         TimelineView(.periodic(from: .now, by: 1)) { context in
                             PopNumberText(
                                 text: remainingLabel(now: AppClock.now), // ticks with the timeline (moved in store screenshots)
-                                font: Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline).monospacedDigit(),
+                                font: Theme.Typography.Copy.body.monospacedDigit(),
                                 color: Theme.mutedText
                             )
                             .lineLimit(1)
@@ -382,7 +382,7 @@ struct HomeView: View {
 
                 // Where it plays, next to whether it plays: a quiet circle
                 // the size of the play button, 16pt left of it.
-                HStack(spacing: 16) {
+                HStack(spacing: Theme.Spacing.md) {
                     OutputPickerButton(diameter: 46)
                     PlayButton(state: nowPlaying.playbackState, action: nowPlaying.togglePlayPause, diameter: 46, iconSize: 17)
                 }
@@ -408,12 +408,12 @@ struct HomeView: View {
         switch nowPlaying.playbackState {
         case .error(let message):
             Text(message)
-                .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.statusError)
         case .connecting:
             ShimmerText(
                 text: L10n.connecting,
-                font: Theme.Typography.Manrope.regular(size: 12, relativeTo: .footnote),
+                font: Theme.Typography.Copy.caption,
                 base: Theme.lavender
             )
         default:
@@ -438,7 +438,7 @@ struct HomeView: View {
     /// history row: title bold/primary, artist secondary underneath.
     private var nowPlayingRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(spacing: 8) {
+            VStack(spacing: Theme.Spacing.sm) {
                 NowPlayingEqualizer(isActive: nowPlaying.playbackState == .playing)
                 Group {
                     if let trackStartedAt = nowPlaying.trackStartedAt {
@@ -447,8 +447,8 @@ struct HomeView: View {
                         Text("--:--")
                     }
                 }
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
-                .foregroundStyle(Theme.liveRed)
+                .font(Theme.Typography.Copy.body)
+                .foregroundStyle(Theme.liveText)
             }
             .frame(width: 44)
 
@@ -501,7 +501,7 @@ struct HomeView: View {
                     .font(Theme.Typography.Heading.section)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.last24h)
-                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.lavender)
             }
 
@@ -513,7 +513,7 @@ struct HomeView: View {
             case .loaded(let tracks):
                 if tracks.isEmpty {
                     Text(L10n.historyBuildingUp)
-                        .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.textSmall)
                         .foregroundStyle(Theme.lavender)
                 } else {
                     // No inter-row spacing here — each row (HistoryRowView,
@@ -540,7 +540,7 @@ struct HomeView: View {
                             .padding(.vertical, Theme.Spacing.md)
                     } else if !history.hasMore {
                         Text(L10n.historyEnd)
-                            .font(Theme.Typography.Manrope.regular(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.caption)
                             .foregroundStyle(Theme.lavender)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, Theme.Spacing.sm)

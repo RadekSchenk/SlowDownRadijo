@@ -36,7 +36,7 @@ struct TrackDetailsRow: View {
     let title: String
     let artist: String
     let spotifyURL: URL?
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = Theme.Radius.tile
     /// True once iTunes has confirmed it doesn't recognize this track (a
     /// jingle, station ID, DJ mix block — not a real catalogable song).
     /// Hides the whole action-pill row: a preview genuinely can't work,
@@ -82,14 +82,14 @@ struct TrackDetailsRow: View {
         HStack(alignment: .center, spacing: 12) {
             artworkWithPreviewBadge
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(2)
                     .contentTransition(.opacity)
                 Text(artist)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.lavender)
                     .lineLimit(2)
                     .contentTransition(.opacity)
@@ -104,7 +104,7 @@ struct TrackDetailsRow: View {
     }
 
     private var expandedBody: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             headerRow
 
             // A confirmed iTunes non-match means this isn't a real,
@@ -289,7 +289,7 @@ private struct ActionPillButton: View {
                         .tint(tint)
                 }
                 Text(label)
-                    .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.captionStrong)
                     .lineLimit(1)
                     .fixedSize()
             }

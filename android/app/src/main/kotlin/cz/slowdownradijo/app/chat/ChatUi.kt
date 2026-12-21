@@ -2,7 +2,6 @@ package cz.slowdownradijo.app.chat
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.offset
@@ -32,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.app
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -98,7 +98,7 @@ fun chatNameColor(role: String): Color = when (role) {
 }
 
 /** The curved line from a quote to the replier's name. */
-val CHAT_SPINE = Color(0xFF5A507C)
+val CHAT_SPINE = Theme.chatThread
 
 val CHAT_QUICK_EMOJI = listOf("🔥", "❤️", "😂", "🎵", "👏", "💜", "🎧")
 
@@ -129,7 +129,7 @@ fun chatNames(names: List<String>): String {
 }
 
 private fun nameSpan(builder: AnnotatedString.Builder, name: String, role: String) {
-    builder.withStyle(SpanStyle(color = chatNameColor(role), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)) {
+    builder.withStyle(SpanStyle(color = chatNameColor(role), fontWeight = FontWeight.ExtraBold, fontSize = Theme.Typography.Copy.labelStrong.fontSize)) {
         append(name)
         if (role == "supporter") append(" ★")
     }
@@ -279,7 +279,7 @@ fun ChatHomeSection(
                                 .alpha(tickerOpacity[minOf(fromBottom, tickerOpacity.size - 1)])
                                 .then(
                                     if (animate) Modifier.animateItem(
-                                        fadeInSpec = tween(350), placementSpec = tween(350), fadeOutSpec = tween(200),
+                                        fadeInSpec = Motion.smoothOut(Motion.MEDIUM), placementSpec = Motion.smoothOut(Motion.MEDIUM), fadeOutSpec = Motion.smoothOut(Motion.FAST),
                                     ) else Modifier
                                 ),
                         )
@@ -291,9 +291,9 @@ fun ChatHomeSection(
             Modifier
                 .fillMaxWidth()
                 .height(44.dp)
-                .background(Theme.statsCardRaised, RoundedCornerShape(22.dp))
+                .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.glowCard))
                 .clickable { onOpen(true) }
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = Theme.Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.chatPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.weight(1f))
@@ -316,16 +316,16 @@ fun ChatAuthorLine(
     edited: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = chatNameColor(role), maxLines = 1)
+        Text(name, style = Theme.Typography.Copy.labelStrong, color = chatNameColor(role), maxLines = 1)
         if (badge != null) cz.slowdownradijo.app.hof.HofNameBadge(badge, onBadge)
-        if (role == "supporter") Text("★", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.gold)
+        if (role == "supporter") Text("★", style = Theme.Typography.Copy.labelStrong, color = Theme.gold)
         if (role == "dj") cz.slowdownradijo.app.profile.DjTag()
         // When it was sent (1.5); none while it's still on its way.
         if (time != null) ChatTimeText(time)
         // "· upraveno" (1.7).
         if (edited) Text(
             (if (time != null) "· " else "") + stringResource(R.string.chatEdited),
-            style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.subtleText, maxLines = 1,
+            style = Theme.Typography.Copy.caption, color = Theme.subtleText, maxLines = 1,
         )
     }
 }
@@ -334,7 +334,7 @@ fun ChatAuthorLine(
 fun ChatTimeText(time: java.time.Instant) {
     Text(
         ChatTimeline.timeLabel(time),
-        style = Theme.Typography.manrope(12f, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
+        style = Theme.Typography.Copy.caption.copy(fontFeatureSettings = "tnum"),
         color = Theme.subtleText,
         maxLines = 1,
     )
@@ -358,7 +358,7 @@ fun ChatMessageRow(
     badge: cz.slowdownradijo.app.hof.HofKind? = null,
     onBadge: () -> Unit = {},
 ) {
-    val tint by animateFloatAsState(if (highlighted) 0.07f else 0f, tween(if (highlighted) 200 else 450), label = "highlight")
+    val tint by animateFloatAsState(if (highlighted) 0.07f else 0f, Motion.easeInOut(if (highlighted) Motion.FAST else Motion.VERY_SLOW), label = "highlight")
     Column(
         Modifier
             .fillMaxWidth()
@@ -368,12 +368,12 @@ fun ChatMessageRow(
                     val dy = 6.dp.toPx()
                     drawRoundRect(
                         Color.White.copy(alpha = tint), topLeft = Offset(-dx, -dy),
-                        size = Size(size.width + 2 * dx, size.height + 2 * dy), cornerRadius = CornerRadius(10.dp.toPx()),
+                        size = Size(size.width + 2 * dx, size.height + 2 * dy), cornerRadius = CornerRadius(Theme.Radius.control.toPx()),
                     )
                 }
             }
             .combinedClickable(onClick = {}, onLongClick = onLongPress),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         if (quote != null) ChatQuoteLine(quote, onQuoteTap, Modifier.padding(bottom = 0.dp).offset(y = 2.dp))
         ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt, badge, onBadge, message.isEdited)
@@ -405,10 +405,10 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
             Row(
                 Modifier
                     .height(26.dp)
-                    .clip(RoundedCornerShape(13.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.pill))
                     .background(if (reaction.isMine) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCardRaised)
                     .then(
-                        if (reaction.isMine) Modifier.border(1.dp, Theme.liveRed.copy(alpha = 0.7f), RoundedCornerShape(13.dp))
+                        if (reaction.isMine) Modifier.border(1.dp, Theme.liveRed.copy(alpha = 0.7f), RoundedCornerShape(Theme.Radius.pill))
                         else Modifier,
                     )
                     .combinedClickable(onClick = { onTap?.invoke(reaction.emoji) }, onLongClick = { onHold?.invoke() })
@@ -417,14 +417,14 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
                         selected = reaction.isMine
                         customActions = listOf(CustomAccessibilityAction(namesLabel) { onHold?.invoke(); true })
                     }
-                    .padding(horizontal = 9.dp),
+                    .padding(horizontal = Theme.Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
             ) {
                 Text(reaction.emoji, fontSize = 14.sp)
                 Text(
                     reaction.count.toString(),
-                    style = Theme.Typography.manrope(12f, FontWeight.ExtraBold).copy(fontFeatureSettings = "tnum"),
+                    style = Theme.Typography.Copy.captionStrong.copy(fontFeatureSettings = "tnum"),
                     color = if (reaction.isMine) Theme.textPrimary else Theme.mutedText,
                 )
             }
@@ -464,7 +464,7 @@ fun ChatReactionNames(message: ChatMessage) {
     LaunchedEffect(message.id) {
         runCatching { chat.reactionNames(message) }.onSuccess { names = it }.onFailure { failed = true }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding()) {
         Text(stringResource(R.string.chatReactionsTitle), style = Theme.Typography.Heading.section, color = Theme.textPrimary)
         Spacer(Modifier.height(14.dp))
         val list = names
@@ -478,7 +478,7 @@ fun ChatReactionNames(message: ChatMessage) {
                     Text(entry.emoji, fontSize = 22.sp)
                     Text(
                         entry.name ?: stringResource(R.string.deletedAccount),
-                        style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, maxLines = 1,
+                        style = Theme.Typography.Copy.lead, color = Theme.textPrimary, maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -527,7 +527,7 @@ fun ChatQuoteLine(display: ChatQuote.Display, onClick: (() -> Unit)? = null, mod
             .then(if (tappable) Modifier.clickable(onClick = onClick!!) else Modifier)
             .semantics(mergeDescendants = true) { contentDescription = label },
         verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         ChatSpine(Modifier.size(width = 26.dp, height = 14.dp))
         Text(text, style = Theme.Typography.Copy.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.offset(y = 3.dp))
@@ -590,11 +590,11 @@ fun SwipeToReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () 
                         onDragEnd = {
                             if (armed) reply()
                             armed = false
-                            scope.launch { offset.animateTo(0f, tween(250)) }
+                            scope.launch { offset.animateTo(0f, Motion.smoothOut(Motion.FAST)) }
                         },
                         onDragCancel = {
                             armed = false
-                            scope.launch { offset.animateTo(0f, tween(250)) }
+                            scope.launch { offset.animateTo(0f, Motion.smoothOut(Motion.FAST)) }
                         },
                     ) { change, dx ->
                         total = (total + dx).coerceAtLeast(0f)
@@ -614,9 +614,9 @@ fun SwipeToReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () 
 
 @Composable
 fun ChatEmojiRow(emoji: String, count: Int, names: List<String>, time: java.time.Instant? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(emoji, fontSize = 20.sp)
-        Text("×$count", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary)
+        Text("×$count", style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary)
         Text(chatNames(names), style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (time != null) ChatTimeText(time)
     }
@@ -633,14 +633,14 @@ fun ChatDividerRow(text: String) {
 
 @Composable
 fun ChatOutgoingRow(message: OutgoingChatMessage, name: String, role: String, quote: ChatQuote.Display? = null, onRetry: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
         if (quote != null) ChatQuoteLine(quote, modifier = Modifier.offset(y = 2.dp))
         ChatAuthorLine(name, role)
         Text(message.body, style = Theme.Typography.Copy.reading, color = if (message.failed) Theme.textPrimary else Theme.textPrimary.copy(alpha = 0.6f))
         if (message.failed) {
             Text(
                 "${stringResource(R.string.chatNotSent)} · ${stringResource(R.string.chatRetry)}",
-                style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.liveRed,
+                style = Theme.Typography.Copy.labelBold, color = Theme.liveText,
                 modifier = Modifier.clickable(onClick = onRetry),
             )
         } else {
@@ -654,16 +654,16 @@ fun ChatPinnedBar(message: ChatMessage, onLongPress: () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().background(Theme.statsCard)
             .combinedClickable(onClick = {}, onLongClick = onLongPress)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = Theme.Spacing.page, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(Icons.Rounded.PushPin, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.padding(top = 2.dp).size(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "${stringResource(R.string.chatPinned)} · ${message.authorName ?: stringResource(R.string.deletedAccount)}",
-                style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.liveRed,
+                style = Theme.Typography.Copy.labelStrong, color = Theme.liveText,
             )
-            Text(message.body.orEmpty(), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(message.body.orEmpty(), style = Theme.Typography.Copy.row, color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

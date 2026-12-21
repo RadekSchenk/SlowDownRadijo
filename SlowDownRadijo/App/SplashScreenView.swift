@@ -44,7 +44,7 @@ struct SplashScreenView: View {
             if winter {
                 Group {
                     LinearGradient(
-                        colors: [Color(hex: 0x1F1749), Color(hex: 0x433785)],
+                        colors: [Color(hex: 0x1F1749), Theme.brandPurple],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -62,10 +62,10 @@ struct SplashScreenView: View {
                     VStack {
                         Spacer()
                         Text(L10n.winterChristmasWish)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(.white.opacity(0.6))
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, 32)
+                            .padding(.horizontal, Theme.Spacing.xl)
                             .padding(.bottom, 72)
                     }
                     .opacity(Double(max(0, progress * 2 - 1)))

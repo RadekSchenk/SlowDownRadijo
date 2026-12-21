@@ -93,7 +93,7 @@ struct HubView: View {
 
                     socialSection
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 .padding(.top, 20)
                 .padding(.bottom, Theme.Spacing.xl)
             }
@@ -145,8 +145,8 @@ struct LanguageSwitch: View {
                 languageOption(language)
             }
         }
-        .padding(3)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.xs)
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L10n.settingsLanguageTitle)
     }
@@ -160,15 +160,15 @@ struct LanguageSwitch: View {
         } label: {
             Text(language.displayName)
                 .font(isSelected
-                      ? Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline)
-                      : Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                      ? Theme.Typography.Copy.bodyStrong
+                      : Theme.Typography.Copy.body)
                 .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 9)
+                .padding(.vertical, Theme.Spacing.sm)
                 .background(
                     isSelected ? Theme.statsCardRaised : .clear,
-                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
                 )
                 .contentShape(Rectangle())
         }

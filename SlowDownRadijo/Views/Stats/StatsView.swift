@@ -26,7 +26,7 @@ struct StatsView: View {
                 AppHeaderView()
                     .padding(.top, AppHeaderView.topInset)
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                     overview(summary)
 
                     if statsEnabled {
@@ -40,7 +40,7 @@ struct StatsView: View {
                 .padding(.top, Theme.Spacing.md)
                 .padding(.bottom, 36)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .contentColumn()
             .scrollsToTopOnTabReselect()
             }
@@ -82,10 +82,10 @@ struct StatsView: View {
 
             if statsEnabled {
                 HStack(alignment: .bottom, spacing: 64) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                         HStack(spacing: 10) {
                             Text(L10n.today)
-                                .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                                .font(Theme.Typography.Copy.button)
                                 .foregroundStyle(Theme.textPrimary)
                             if stats.isMeasuring {
                                 HStack(spacing: 6) {
@@ -96,7 +96,7 @@ struct StatsView: View {
                         }
                         DurationText(seconds: summary.todaySeconds, numberSize: 64, unitSize: 24, lineHeight: 72)
                         Text(L10n.statsWeekTotal(StatsFormat.duration(seconds: summary.weekSeconds)))
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
                     }
                     .frame(minWidth: 260, alignment: .leading)
@@ -114,16 +114,16 @@ struct StatsView: View {
                 HStack(alignment: .top, spacing: 56) {
                     leaderboard(summary)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                         Text(L10n.statsShowsTitle)
-                            .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                            .font(Theme.Typography.Copy.leadStrong)
                             .foregroundStyle(Theme.textPrimary)
                         if let top = summary.shows.first {
                             ForEach(Array(summary.shows.prefix(8).enumerated()), id: \.element.id) { index, share in
                                 HStack(alignment: .center, spacing: 12) {
                                     Text("\(index + 1)")
-                                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline).monospacedDigit())
-                                        .foregroundStyle(index == 0 ? Theme.liveRed : Theme.lavender)
+                                        .font(Theme.Typography.Copy.bodyStrong.monospacedDigit())
+                                        .foregroundStyle(index == 0 ? Theme.liveText : Theme.lavender)
                                         .frame(width: 18, alignment: .trailing)
                                     ShowBarRow(
                                         share: share,
@@ -143,11 +143,11 @@ struct StatsView: View {
                     .frame(maxWidth: 560, alignment: .leading)
 
                 if stats.communityUnlocked {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Rectangle().fill(Theme.hairline(0.08)).frame(height: 1)
-                            .padding(.bottom, 24)
+                            .padding(.bottom, Theme.Spacing.lg)
                         Text(L10n.statsCommunityTitle)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
                         DurationText(seconds: summary.communitySeconds, numberSize: 36, unitSize: 18, lineHeight: 44)
                         StatsBodyText(L10n.statsCommunityDescription)
@@ -163,7 +163,7 @@ struct StatsView: View {
                 .frame(maxWidth: 640, alignment: .leading)
         }
         .padding(.top, 56)
-        .padding(.bottom, 48)
+        .padding(.bottom, Theme.Spacing.xxl)
         .macPageColumn()
     }
 
@@ -195,29 +195,29 @@ struct StatsView: View {
         GlowCard {
             HStack {
                 Text(L10n.today)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Color.glowLabel)
                 Spacer()
                 if stats.isMeasuring {
                     HStack(spacing: 6) {
                         ListeningDot()
                         Text(L10n.statsLiveBadge)
-                            .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.micro)
                             .tracking(1.1)
                             .foregroundStyle(Color.glowLabel)
                     }
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, Theme.Spacing.xs)
                     .background(Color.white.opacity(0.12), in: Capsule())
                     .transition(.opacity)
                 }
             }
             DurationText(seconds: summary.todaySeconds, numberSize: 56, unitSize: 22, lineHeight: 64)
             Text(L10n.statsWeekTotal(StatsFormat.duration(seconds: summary.weekSeconds)))
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
             WeekBars(bars: summary.bars)
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
         }
         .animation(Motion.smoothOut(Motion.medium), value: stats.isMeasuring)
     }
@@ -247,7 +247,7 @@ struct StatsView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
     // MARK: - Leaderboard
@@ -259,15 +259,15 @@ struct StatsView: View {
     private func leaderboard(_ summary: ListeningStatsSummary) -> some View {
         let period = selectedPeriod
         let standing = summary.period(period)
-        return StatsPanel(spacing: 18) {
+        return StatsPanel(spacing: Theme.Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
                 Text(standing.rank == nil && stats.communityUnlocked ? L10n.statsPersonalTitle : L10n.statsLeaderboardTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.leadStrong)
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 if stats.communityUnlocked {
                     Text(Self.label(period))
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
                 }
             }
@@ -325,11 +325,11 @@ struct StatsView: View {
     private func footer(_ period: StatsPeriod) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(Self.footerText(period))
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(L10n.statsLeaderboardAnonymous)
-                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.mutedText.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -348,7 +348,7 @@ struct StatsView: View {
         HStack(alignment: .center, spacing: 14) {
             PopNumberText(
                 text: "#\(rank)",
-                font: Theme.Typography.Manrope.extraBold(size: 48, relativeTo: .largeTitle),
+                font: Theme.Typography.Numeral.display,
                 color: Theme.liveRed
             )
             .lineLimit(1)
@@ -356,11 +356,11 @@ struct StatsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if let tier = StatsTier.label(rank: rank, of: total) {
                     Text(L10n.statsTierTop(tier))
-                        .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption2))
+                        .font(Theme.Typography.Copy.micro)
                         .tracking(1)
                         .foregroundStyle(Color.glowLabel)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Theme.Spacing.xs)
                         .background(Theme.liveRed.opacity(0.18), in: Capsule())
                         .overlay(Capsule().strokeBorder(Theme.liveRed.opacity(0.5), lineWidth: 1))
                 }
@@ -369,7 +369,7 @@ struct StatsView: View {
                          : period == .week ? L10n.statsTierLoyalWeek
                          : period == .month ? L10n.statsTierLoyalMonth
                          : period == .year ? L10n.statsTierLoyalYear : L10n.statsTierLoyal)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -383,7 +383,7 @@ struct StatsView: View {
             Text(period == .week ? L10n.statsNeighboursWeek
                  : period == .month ? L10n.statsNeighboursMonth
                  : period == .year ? L10n.statsNeighboursYear : L10n.statsNeighbours)
-                .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.captionStrong)
                 .foregroundStyle(Theme.mutedText)
             NeighboursTrack(mine: standing.seconds, rank: rank, ahead: standing.aheadSeconds, behind: standing.behindSeconds)
             // 1.7: how much is missing to the place above. The leaderboard
@@ -392,14 +392,14 @@ struct StatsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Rectangle().fill(Theme.divider).frame(height: 1)
                     Text(L10n.statsGapToPlace(gap.place, StatsFormat.gapDuration(seconds: gap.gap)))
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .padding(14)
-        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
     }
 
     /// Figma R4: not on this period's leaderboard yet, and how little is
@@ -409,7 +409,7 @@ struct StatsView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(period == .week ? L10n.statsToRankWeek(10 - minutes)
                  : period == .year ? L10n.statsToRankYear(10 - minutes) : L10n.statsToRankMonth(10 - minutes))
-                .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelBold)
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             GeometryReader { proxy in
@@ -421,12 +421,12 @@ struct StatsView: View {
             }
             .frame(height: 6)
             Text(L10n.statsToRankProgress(minutes))
-                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.mutedText)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -434,19 +434,19 @@ struct StatsView: View {
     /// ranked): the listener's own time and how it compares with the
     /// period before — never with others.
     private func personal(_ standing: PeriodStanding, period: StatsPeriod) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             DurationText(seconds: standing.seconds, numberSize: 40, unitSize: 18, lineHeight: 48)
             Text(period == .week ? L10n.statsPersonalWeek
                  : period == .month ? L10n.statsPersonalMonth
                  : period == .year ? L10n.statsPersonalYear : L10n.statsPersonalAll)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
             if let comparison = Self.comparison(standing, period: period) {
                 Text(comparison)
-                    .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.captionStrong)
                     .foregroundStyle(Color.glowLabel)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 6)
                     .background(Theme.liveRed.opacity(0.18), in: Capsule())
                     .padding(.top, 2)
             }
@@ -475,20 +475,20 @@ struct StatsView: View {
         let weekday = ListeningStatsStore.pragueCalendar.component(.weekday, from: AppClock.now)
         if (weekday == 2 || weekday == 3), summary.lastWeekSeconds >= Self.rankedSeconds {
             let place = summary.lastWeekRank.flatMap { $0 <= 10 ? $0 : nil }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.statsLastWeekTitle)
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Color.glowLabel)
                 Text(place.map(L10n.statsLastWeekPlace) ?? L10n.statsWithRadio(StatsFormat.duration(seconds: summary.lastWeekSeconds)))
-                    .font(Theme.Typography.Manrope.extraBold(size: 22, relativeTo: .title2))
+                    .font(Theme.Typography.Heading.hero)
                     .foregroundStyle(Theme.textPrimary)
                 if place != nil {
                     Text(L10n.statsWithRadio(StatsFormat.duration(seconds: summary.lastWeekSeconds)))
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Color.glowLabel)
                 }
                 Text(place != nil ? L10n.statsLastWeekGreat : L10n.statsLastWeekNew)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
@@ -497,7 +497,7 @@ struct StatsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 LinearGradient(colors: [Color(hex: 0x3B1F7A), Color(hex: 0x7A1838)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous)
             )
             .accessibilityElement(children: .combine)
         }
@@ -519,7 +519,7 @@ struct StatsView: View {
             // Still working it out (library P15 — shimmer on text).
             ShimmerText(
                 text: L10n.statsRankCalculating,
-                font: Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline),
+                font: Theme.Typography.Copy.text,
                 base: Theme.mutedText
             )
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -530,9 +530,9 @@ struct StatsView: View {
 
     private func breakdown(_ summary: ListeningStatsSummary) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-            StatsPanel(spacing: 16) {
+            StatsPanel(spacing: Theme.Spacing.md) {
                 Text(L10n.statsShowsTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.leadStrong)
                     .foregroundStyle(Theme.textPrimary)
                 if let top = summary.shows.first {
                     ForEach(Array(summary.shows.prefix(8)), id: \.id) { share in
@@ -548,9 +548,9 @@ struct StatsView: View {
             }
 
             if stats.communityUnlocked {
-                StatsPanel(spacing: 4) {
+                StatsPanel(spacing: Theme.Spacing.xs) {
                     Text(L10n.statsCommunityTitle)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                     DurationText(seconds: summary.communitySeconds, numberSize: 30, unitSize: 16, lineHeight: 38)
                     StatsBodyText(L10n.statsCommunityDescription)
@@ -568,7 +568,7 @@ struct StatsView: View {
             StatsHeading(L10n.statsExplainTitle)
             StatsBodyText(L10n.statsExplainBody)
             Text(L10n.statsPrivacyNote)
-                .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.subtleText)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -581,7 +581,7 @@ private struct PeriodPicker: View {
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             ForEach(StatsPeriod.allCases) { period in
                 let isSelected = selection == period.rawValue
                 Button {
@@ -589,20 +589,20 @@ private struct PeriodPicker: View {
                 } label: {
                     Text(Self.title(period))
                         .font(isSelected
-                              ? Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
-                              : Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                              ? Theme.Typography.Copy.labelStrong
+                              : Theme.Typography.Copy.label)
                         .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(isSelected ? Color(hex: 0x3A2F5C) : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .padding(.vertical, Theme.Spacing.sm)
+                        .background(isSelected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(4)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.xs)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     private static func title(_ period: StatsPeriod) -> String {

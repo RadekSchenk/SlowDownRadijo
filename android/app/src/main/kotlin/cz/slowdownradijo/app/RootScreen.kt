@@ -100,7 +100,7 @@ fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) = cz.slowdownradijo.app.ui
                 // Tablets: the tabs over the content column, the bar's
                 // background edge to edge.
                 .contentColumn()
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Theme.TabBar.sidePadding)
                 .padding(top = Theme.TabBar.topPadding, bottom = Theme.TabBar.iconLabelSpacing),
         ) {
             for (tab in Tab.entries) {
@@ -112,7 +112,7 @@ fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) = cz.slowdownradijo.app.ui
                         .clickable(role = Role.Tab) { onSelect(tab) }
                         .semantics { this.selected = isSelected },
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
                 ) {
                     Icon(painterResource(tab.icon), contentDescription = null, tint = color, modifier = Modifier.size(Theme.TabBar.iconSize))
                     Text(

@@ -21,7 +21,7 @@ struct FavoritesIntroView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.center)
                 Text(L10n.favoritesIntroBody)
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.lavender)
                     .multilineTextAlignment(.center)
             }
@@ -29,7 +29,7 @@ struct FavoritesIntroView: View {
             Button(L10n.favoritesIntroDismiss) {
                 dismiss()
             }
-            .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.button)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
             .padding(.vertical, Theme.Spacing.sm)

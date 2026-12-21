@@ -14,7 +14,7 @@ struct ProfileRow: View {
         HStack(spacing: Theme.Spacing.sm) {
             Text(title)
                 .font(Theme.Typography.Heading.item)
-                .foregroundStyle(isDestructive ? Theme.liveRed : Theme.textPrimary)
+                .foregroundStyle(isDestructive ? Theme.liveText : Theme.textPrimary)
             Spacer(minLength: Theme.Spacing.sm)
             if let value {
                 Text(value)
@@ -28,7 +28,7 @@ struct ProfileRow: View {
                     .foregroundStyle(Theme.subtleText)
             }
         }
-        .padding(.vertical, 18)
+        .padding(.vertical, Theme.Spacing.md)
         .contentShape(Rectangle())
     }
 }
@@ -39,7 +39,7 @@ struct ProfileSection<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(title)
                 .font(Theme.Typography.Heading.section)
                 .foregroundStyle(Theme.textPrimary)
@@ -58,7 +58,7 @@ struct ProfileHeading: View {
     var titleFont: Font = Theme.Typography.Heading.page
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(title)
                 .font(titleFont)
                 .foregroundStyle(Theme.textPrimary)
@@ -86,7 +86,7 @@ struct MutedBanner: View {
                 .foregroundStyle(Theme.mutedText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.mutedBannerBody)
                     .font(Theme.Typography.Copy.label)
@@ -94,7 +94,7 @@ struct MutedBanner: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
@@ -149,8 +149,8 @@ struct ChatRulesView: View {
                     ForEach(Array([L10n.chatRule1, L10n.chatRule2, L10n.chatRule3, L10n.chatRule4, L10n.chatRule5].enumerated()), id: \.offset) { index, rule in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text("\(index + 1)")
-                                .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .body))
-                                .foregroundStyle(Theme.liveRed)
+                                .font(Theme.Typography.Copy.leadStrong)
+                                .foregroundStyle(Theme.liveText)
                             Text(rule)
                                 .font(Theme.Typography.Copy.reading)
                                 .foregroundStyle(Theme.textPrimary)
@@ -159,8 +159,8 @@ struct ChatRulesView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -197,16 +197,16 @@ struct HiddenUsersView: View {
                                 Spacer()
                                 Button(L10n.hiddenUsersShow) { unhide(user) }
                                     .font(Theme.Typography.Copy.link)
-                                    .foregroundStyle(Theme.liveRed)
+                                    .foregroundStyle(Theme.liveText)
                             }
-                            .padding(.vertical, 18)
+                            .padding(.vertical, Theme.Spacing.md)
                         }
                         if !users.isEmpty { ListDivider() }
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())

@@ -9,7 +9,7 @@ import UIKit
 /// hero and cards), unlike `ShowArtworkView`, which is square.
 struct MacShowImage: View {
     let show: Show
-    var cornerRadius: CGFloat = 12
+    var cornerRadius: CGFloat = Theme.Radius.toast
 
     var body: some View {
         Color.clear
@@ -44,11 +44,11 @@ struct MacPageTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(Theme.Typography.Manrope.extraBold(size: 34, relativeTo: .largeTitle))
+                .font(DesignTokens.Typography.macPage.font(scale: Theme.Typography.Manrope.scale))
                 .foregroundStyle(Theme.textPrimary)
             if let subtitle {
                 Text(subtitle)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
             }
         }
@@ -66,18 +66,18 @@ struct MacSectionHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+                .font(Theme.Typography.Heading.section)
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 16)
             if let link {
                 Button(action: action) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.Spacing.xs) {
                         Text(link)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 11, weight: .bold))
                     }
-                    .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.labelBold)
                     .foregroundStyle(Theme.mutedText)
                     .contentShape(Rectangle())
                 }
@@ -94,7 +94,7 @@ struct MacKicker: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption))
+            .font(Theme.Typography.Copy.microStrong)
             .tracking(1.1)
             .foregroundStyle(color)
     }
@@ -106,11 +106,11 @@ struct MacLivePill: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(Theme.Typography.Manrope.extraBold(size: 10, relativeTo: .caption2))
+            .font(Theme.Typography.Copy.microStrong)
             .tracking(0.8)
             .foregroundStyle(.white)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, Theme.Spacing.sm)
+            .padding(.vertical, Theme.Spacing.xs)
             .background(Theme.liveRed, in: Capsule())
             .lineLimit(1)
             // Never squeezed into two lines by a long name beside it.
@@ -120,7 +120,7 @@ struct MacLivePill: View {
 
 /// A pointer over a button lights it up a little (no finger on the Mac).
 struct MacHoverStyle: ButtonStyle {
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = Theme.Radius.tile
 
     func makeBody(configuration: Configuration) -> some View {
         Hover(label: configuration.label, isPressed: configuration.isPressed)
@@ -143,7 +143,7 @@ struct MacHoverStyle: ButtonStyle {
 
 /// A card that lifts its background on hover (show cards, list rows).
 struct MacCardButtonStyle: ButtonStyle {
-    var cornerRadius: CGFloat = 14
+    var cornerRadius: CGFloat = Theme.Radius.option
     var isSelected = false
 
     func makeBody(configuration: Configuration) -> some View {

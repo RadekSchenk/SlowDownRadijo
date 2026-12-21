@@ -17,7 +17,7 @@ enum ChatStyle {
     }
 
     /// The curved line from a quote to the replier's name.
-    static let spine = Color(hex: 0x5A507C)
+    static let spine = Theme.chatThread
 
     static let quickEmoji = ["🔥", "❤️", "😂", "🎵", "👏", "💜", "🎧"]
 
@@ -36,11 +36,11 @@ struct ChatHostTag: View {
 
     var body: some View {
         Text(L10n.chatHostBadge)
-            .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
-            .foregroundStyle(Theme.liveRed)
+            .font(Theme.Typography.Copy.captionStrong)
+            .foregroundStyle(Theme.liveText)
             .padding(.horizontal, 6)
-            .padding(.vertical, 1)
-            .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.vertical, 2)
+            .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
     }
 }
 
@@ -59,12 +59,12 @@ struct ChatAuthorLine: View {
     var body: some View {
         HStack(spacing: 6) {
             Text(name)
-                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelStrong)
                 .foregroundStyle(ChatStyle.nameColor(role))
                 .lineLimit(1)
             if role == .supporter {
                 Text("★")
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.gold)
             }
             if let badge {
@@ -75,14 +75,14 @@ struct ChatAuthorLine: View {
             }
             if let time {
                 Text(ChatTimeline.timeLabel(time))
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.subtleText)
                     .monospacedDigit()
                     .lineLimit(1)
             }
             if edited {
                 Text((time == nil ? "" : "· ") + L10n.chatEdited)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.subtleText)
                     .lineLimit(1)
             }
@@ -106,7 +106,7 @@ struct ChatMessageRow: View {
     var onBadgeTap: (() -> Void)? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             if let quote {
                 ChatQuoteLine(display: quote, onTap: onQuoteTap)
                     .padding(.bottom, -2)
@@ -144,7 +144,7 @@ struct ChatQuoteLine: View {
 
     var body: some View {
         Button { onTap?() } label: {
-            HStack(alignment: .bottom, spacing: 4) {
+            HStack(alignment: .bottom, spacing: Theme.Spacing.xs) {
                 ChatSpine()
                     .stroke(ChatStyle.spine, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .frame(width: 26, height: 14)
@@ -163,7 +163,7 @@ struct ChatQuoteLine: View {
     }
 
     private var text: Text {
-        let bold = Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
+        let bold = Theme.Typography.Copy.labelStrong
         switch display {
         case .message(let name, let role, let body):
             var head = Text(name).font(bold).foregroundColor(ChatStyle.nameColor(role))
@@ -209,11 +209,11 @@ struct ChatEmojiGroupRow: View {
     var time: Date? = nil
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Text(emoji)
                 .font(.system(size: 20))
             Text("×\(count)")
-                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelStrong)
                 .foregroundStyle(Theme.textPrimary)
             Text(ChatTimeline.names(names))
                 .font(Theme.Typography.Copy.label)
@@ -221,7 +221,7 @@ struct ChatEmojiGroupRow: View {
                 .lineLimit(1)
             if let time {
                 Text(ChatTimeline.timeLabel(time))
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.subtleText)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -267,7 +267,7 @@ struct ChatOutgoingRow: View {
     let onRetry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             if let quote {
                 ChatQuoteLine(display: quote)
                     .padding(.bottom, -2)
@@ -285,8 +285,8 @@ struct ChatOutgoingRow: View {
             case .failed:
                 Button(action: onRetry) {
                     Text("\(L10n.chatNotSent) · \(L10n.chatRetry)")
-                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
-                        .foregroundStyle(Theme.liveRed)
+                        .font(Theme.Typography.Copy.labelBold)
+                        .foregroundStyle(Theme.liveText)
                 }
                 .buttonStyle(.plain)
             }
@@ -316,15 +316,15 @@ struct ChatReactionChips: View {
     }
 
     private func chip(_ reaction: ChatService.ReactionCount) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             Text(reaction.emoji)
                 .font(.system(size: 14))
             Text("\(reaction.count)")
-                .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.captionStrong)
                 .monospacedDigit()
                 .foregroundStyle(reaction.isMine ? Theme.textPrimary : Theme.mutedText)
         }
-        .padding(.horizontal, 9)
+        .padding(.horizontal, Theme.Spacing.sm)
         .frame(height: 26)
         .background(
             reaction.isMine ? Theme.liveRed.opacity(0.22) : Theme.statsCardRaised,
@@ -392,7 +392,7 @@ struct ChatReactionNamesSheet: View {
                             HStack(spacing: 12) {
                                 Text(entry.emoji).font(.system(size: 22))
                                 Text(entry.name ?? L10n.deletedAccount)
-                                    .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                                    .font(Theme.Typography.Copy.lead)
                                     .foregroundStyle(Theme.textPrimary)
                                     .lineLimit(1)
                                 Spacer(minLength: 0)
@@ -411,8 +411,8 @@ struct ChatReactionNamesSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 24)
+        .padding(.horizontal, Theme.Spacing.page)
+        .padding(.top, Theme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .task {
             do { names = try await chat.reactionNames(for: message) } catch { failed = true }

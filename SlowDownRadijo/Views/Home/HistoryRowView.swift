@@ -24,7 +24,7 @@ struct HistoryRowView: View {
                         Text("--:--")
                     }
                 }
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.lavender)
                 .frame(width: 44, height: 80, alignment: .center)
 
@@ -50,7 +50,7 @@ struct HistoryRowView: View {
                 )
             }
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                     .fill(Theme.sunOrange.opacity(isFresh ? 0.14 : 0))
                     .padding(.vertical, -6)
                     .padding(.horizontal, -8)

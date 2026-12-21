@@ -26,13 +26,13 @@ struct ListRow<Leading: View, Trailing: View>: View {
         HStack(spacing: Theme.Spacing.md) {
             leading
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                 if let subtitle {
                     Text(subtitle)
-                        .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.text)
                         .foregroundStyle(Theme.subtleText)
                 }
             }
@@ -71,6 +71,6 @@ struct ListRowIcon: View {
             .font(.system(size: 18, weight: .semibold))
             .foregroundStyle(Theme.liveRed)
             .frame(width: 44, height: 44)
-            .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
     }
 }

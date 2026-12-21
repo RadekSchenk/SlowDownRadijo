@@ -31,11 +31,11 @@ import cz.slowdownradijo.app.ui.theme.Theme
 @Composable
 fun HomePromptCard(icon: ImageVector, title: String, message: String, decline: String, accept: String, onAnswer: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(12.dp)).padding(16.dp),
+        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(32.dp).background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -53,7 +53,7 @@ fun HomePromptCard(icon: ImageVector, title: String, message: String, decline: S
 @Composable
 private fun Answer(title: String, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
+        modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(Theme.Radius.control))
             .background(if (primary) Theme.liveRed else Theme.hairline(0.08f))
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

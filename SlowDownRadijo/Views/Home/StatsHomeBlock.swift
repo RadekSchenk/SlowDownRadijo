@@ -23,7 +23,7 @@ struct StatsHomeBlock: View {
                     .foregroundStyle(Theme.textPrimary)
                     .manropeLineHeight(26, fontSize: 19)
 
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.sm) {
                     metric(label: L10n.today, seconds: summary.todaySeconds, isLive: stats.isMeasuring)
                     // On the first day of listening "Celkem" would just
                     // repeat "Dnes"; it joins once earlier days add to it
@@ -38,11 +38,11 @@ struct StatsHomeBlock: View {
                 // This week's place only (Statistiky 1.4), never "of N"; with
                 // no place this week (few listeners, or not ranked) no row.
                 if stats.communityUnlocked, let rank = summary.period(.week).rank {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Theme.Spacing.sm) {
                         // One line in Figma; with a four-digit rank in a big
                         // community the pill grows, so this shrinks rather than wraps.
                         Text(L10n.statsLeaderboardWeekScope)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
@@ -58,10 +58,10 @@ struct StatsHomeBlock: View {
     }
 
     private func metric(label: String, seconds: Int, isLive: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(spacing: 6) {
                 Text(label)
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Theme.mutedText)
                     .manropeLineHeight(18, fontSize: 13)
                 if isLive {
@@ -74,19 +74,19 @@ struct StatsHomeBlock: View {
             DurationText(seconds: seconds, numberSize: 20, unitSize: 13, lineHeight: 28)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, Theme.Spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 
     private func rankPill(_ rank: Int) -> some View {
         PopNumberText(
             text: "#\(rank)",
-            font: Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline),
-            color: Theme.liveRed
+            font: Theme.Typography.Copy.button,
+            color: Theme.liveText
         )
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(Theme.liveRed.opacity(0.08), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .padding(.horizontal, Theme.Spacing.sm)
+        .padding(.vertical, Theme.Spacing.xs)
+        .background(Theme.liveRed.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
     }
 }

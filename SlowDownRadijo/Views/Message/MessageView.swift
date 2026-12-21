@@ -19,7 +19,7 @@ struct MessageView: View {
     var onBack: () -> Void
     @State private var isConfirmingDiscard = false
 
-    private static let successGreen = Color(hex: 0x28C840)
+    private static let successGreen = Theme.successGreen
 
     init(viewModel: VoiceMessageViewModel, onBack: @escaping () -> Void = {}) {
         self.viewModel = viewModel
@@ -36,7 +36,7 @@ struct MessageView: View {
                 content
                     .padding(.top, Theme.Spacing.sm)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .contentColumn()
             .padding(.bottom, Theme.Spacing.xl)
             .scrollsToTopOnTabReselect()
@@ -130,7 +130,7 @@ struct MessageView: View {
                     WaveformBarsView(levels: recorder.waveformLevels, activeCount: playbackActiveSegmentCount)
 
                     Text(Self.formatted(viewModel.recordingDuration))
-                        .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.link)
                         .foregroundStyle(Theme.mutedText)
                         .monospacedDigit()
                 }
@@ -206,14 +206,14 @@ struct MessageView: View {
             // The home play button's size.
             AccentCircle(diameter: 46) { iconView }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                     .monospacedDigit()
                 if let subtitle {
                     Text(subtitle)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                 }
             }
@@ -234,27 +234,27 @@ struct MessageView: View {
             Image(systemName: "info.circle")
                 .font(.system(size: 14, weight: .semibold))
             Text(L10n.privacyNote)
-                .font(Theme.Typography.Manrope.medium(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.textSmall)
         }
         .foregroundStyle(Theme.mutedText)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 
     /// Same geometry as the home screen's `OnAirBadge`, in success green.
     private func statusBadge(_ label: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.sm) {
             Circle()
                 .fill(Self.successGreen)
                 .frame(width: 10, height: 10)
             Text(label)
-                .font(Theme.Typography.Manrope.extraBold(size: 14))
+                .font(Theme.Typography.Copy.bodyStrong)
                 .foregroundStyle(Self.successGreen)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
     }
 
     /// Same treatment as the home screen's "Nastavit časovač vypnutí" link.

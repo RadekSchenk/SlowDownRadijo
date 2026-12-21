@@ -70,10 +70,10 @@ struct PhoneAppsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             HStack(alignment: .top) {
                 Text(L10n.promoPhoneSheetTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
+                    .font(Theme.Typography.Heading.page)
                     .foregroundStyle(Theme.textPrimary)
                 Spacer(minLength: 0)
                 HeaderIconButton(systemName: "xmark") { dismiss() }
@@ -81,7 +81,7 @@ struct PhoneAppsSheet: View {
             }
 
             Text(L10n.promoPhoneSheetBody)
-                .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .body))
+                .font(Theme.Typography.Copy.text)
                 .foregroundStyle(Theme.textPrimary.opacity(0.75))
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -91,7 +91,7 @@ struct PhoneAppsSheet: View {
                 code(StoreLinks.googlePlay, label: "Android", symbol: "smartphone")
             }
         }
-        .padding(32)
+        .padding(Theme.Spacing.xl)
         .frame(width: 520)
         .background(Theme.background)
     }
@@ -100,16 +100,16 @@ struct PhoneAppsSheet: View {
         VStack(spacing: 14) {
             QRCodeImage(url: url)
                 .padding(14)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.white, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
                 .frame(width: 200, height: 200)
                 .accessibilityLabel("\(label) QR")
             Label(label, systemImage: symbol)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }
 
@@ -124,14 +124,14 @@ struct PhoneAppsCard: View {
                 .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(Theme.lavender)
                 .frame(width: 48, height: 48)
-                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(L10n.promoPhoneCardTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.promoPhoneCardBody)
-                    .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.textSmall)
                     .foregroundStyle(Theme.textPrimary.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -139,9 +139,9 @@ struct PhoneAppsCard: View {
 
             Button(action: onOpen) {
                 Text(L10n.promoPhoneCardButton)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.background)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Theme.Spacing.md)
                     .frame(height: 34)
                     .background(Color.white, in: Capsule())
                     .fixedSize()
@@ -159,9 +159,9 @@ struct PhoneAppsCard: View {
             .accessibilityLabel(L10n.close)
         }
         .padding(20)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous)
                 .strokeBorder(Theme.hairline(0.06))
         }
     }

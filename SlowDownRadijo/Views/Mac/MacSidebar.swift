@@ -20,7 +20,7 @@ struct MacSidebar: View {
             // Made at exactly this size (64 pt tall, 1x–3x): scaling the
             // big wordmark down at run time left it soft.
             Image("SidebarLogo")
-                .padding(.leading, 26)
+                .padding(.leading, Theme.Spacing.lg)
                 // Room for the window's buttons above it.
                 .padding(.top, 44)
                 .padding(.bottom, 28)
@@ -70,7 +70,7 @@ struct MacSidebar: View {
                     .frame(width: 22)
                     .foregroundStyle(isSelected ? Theme.liveRed : Theme.mutedText)
                 Text(target.title)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                 Spacer(minLength: 0)
             }
@@ -78,7 +78,7 @@ struct MacSidebar: View {
             .frame(height: 38)
             .contentShape(Rectangle())
         }
-        .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: isSelected))
+        .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("mac.page.\(target.rawValue)")
     }
@@ -89,14 +89,14 @@ struct MacSidebar: View {
         let starts = Array(reminders.nextStarts().prefix(5))
         return VStack(alignment: .leading, spacing: 10) {
             MacKicker(text: L10n.macRemindersTitle)
-                .padding(.horizontal, 26)
+                .padding(.horizontal, Theme.Spacing.lg)
 
             if starts.isEmpty {
                 Text(L10n.macRemindersHint)
-                    .font(Theme.Typography.Manrope.medium(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.lavender)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 26)
+                    .padding(.horizontal, Theme.Spacing.lg)
             } else {
                 VStack(spacing: 2) {
                     ForEach(starts, id: \.show.id) { item in
@@ -104,24 +104,24 @@ struct MacSidebar: View {
                             select(.program)
                         } label: {
                             HStack(spacing: 10) {
-                                MacShowImage(show: item.show, cornerRadius: 7)
+                                MacShowImage(show: item.show, cornerRadius: Theme.Radius.tile)
                                     .frame(width: 32, height: 32)
-                                VStack(alignment: .leading, spacing: 1) {
+                                VStack(alignment: .leading, spacing: 2) {
                                     Text(item.show.localizedName)
-                                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .subheadline))
+                                        .font(Theme.Typography.Copy.labelBold)
                                         .foregroundStyle(Theme.textPrimary)
                                         .lineLimit(1)
                                     Text(MacFormat.dayAndTime(item.start))
-                                        .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                                        .font(Theme.Typography.Copy.micro)
                                         .foregroundStyle(Theme.lavender)
                                 }
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
+                            .padding(.vertical, 6)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(MacCardButtonStyle(cornerRadius: 10))
+                        .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control))
                     }
                 }
                 .padding(.horizontal, 14)
@@ -143,21 +143,21 @@ struct MacSidebar: View {
                 } label: {
                     HStack(spacing: 10) {
                         avatar
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(account.me?.nickname ?? L10n.tabProfile)
-                                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
+                                .font(Theme.Typography.Copy.labelStrong)
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Text(L10n.macMyProfile)
-                                .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                                .font(Theme.Typography.Copy.micro)
                                 .foregroundStyle(Theme.lavender)
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(8)
+                    .padding(Theme.Spacing.sm)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: page == .profile))
+                .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: page == .profile))
                 .accessibilityIdentifier("mac.page.profile")
 
                 Button {
@@ -169,7 +169,7 @@ struct MacSidebar: View {
                         .frame(width: 40, height: 40)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: page == .settings))
+                .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: page == .settings))
                 .accessibilityLabel(L10n.hubSettingsRow)
                 .accessibilityIdentifier("mac.page.settings")
             }
@@ -183,7 +183,7 @@ struct MacSidebar: View {
             Circle().fill(Theme.brandPurple)
             if let initial = account.me?.nickname?.first {
                 Text(String(initial).uppercased())
-                    .font(Theme.Typography.Manrope.extraBold(size: 14))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(.white)
             } else {
                 Image(systemName: "person.fill")

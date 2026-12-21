@@ -18,14 +18,14 @@ struct HomePromptCard: View {
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Theme.liveRed)
                     .frame(width: 32, height: 32)
-                    .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title)
                         .font(Theme.Typography.Heading.item)
                         .foregroundStyle(Theme.textPrimary)
                     Text(message)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -37,8 +37,8 @@ struct HomePromptCard: View {
                 answerButton(acceptTitle, isPrimary: true) { onAnswer(true) }
             }
         }
-        .padding(16)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.md)
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     private func answerButton(_ title: String, isPrimary: Bool, action: @escaping () -> Void) -> some View {
@@ -50,7 +50,7 @@ struct HomePromptCard: View {
                 .frame(height: 44)
                 .background(
                     isPrimary ? Theme.liveRed : Theme.hairline(0.08),
-                    in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                 )
         }
         .buttonStyle(.plain)

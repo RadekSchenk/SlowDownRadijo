@@ -96,7 +96,7 @@ fun ShowSheet(show: Show, followed: Set<String>, onBell: (Show) -> Unit, onDismi
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.background,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         BackHandler(enabled = stack.size > 1, onBack = back)
         ToastHost {
@@ -157,20 +157,20 @@ fun ShowDetailContent(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
-            ShowArtwork(show, Modifier.size(112.dp).clip(RoundedCornerShape(12.dp)))
+            ShowArtwork(show, Modifier.size(112.dp).clip(RoundedCornerShape(Theme.Radius.toast)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(show.displayTitle, style = Theme.Typography.Heading.page, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
-                show.hostName?.let { Text(it, style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.mutedText) }
+                show.hostName?.let { Text(it, style = Theme.Typography.Copy.row, color = Theme.mutedText) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
                         if (isOnAir) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Box(Modifier.size(8.dp).background(Theme.liveRed, CircleShape))
-                                Text(stringResource(R.string.showOnAirNow), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.liveRed)
+                                Text(stringResource(R.string.showOnAirNow), style = Theme.Typography.Copy.labelStrong, color = Theme.liveText)
                             }
                         } else {
                             ShowSlots.nextAiring(show.id, days, now, today, tomorrow, english)?.let {
-                                Text(stringResource(R.string.showNextAiring, it), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.subtleText)
+                                Text(stringResource(R.string.showNextAiring, it), style = Theme.Typography.Copy.labelBold, color = Theme.subtleText)
                             }
                         }
                     }
@@ -190,14 +190,14 @@ fun ShowDetailContent(
                 if (slots.size > 4) {
                     Text(stringResource(R.string.showEveryDay), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                 } else {
-                    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(12.dp))) {
+                    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.toast))) {
                         slots.forEachIndexed { index, slot ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) {},
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
-                                Text(ShowSlots.timeLabel(slot), style = Theme.Typography.manrope(15f, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
+                                Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.Copy.row, color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                                Text(ShowSlots.timeLabel(slot), style = Theme.Typography.Copy.row.copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
                             }
                             if (index < slots.size - 1) HorizontalDivider(color = Theme.statsCardRaised)
                         }
@@ -209,7 +209,7 @@ fun ShowDetailContent(
         val hosts = info.hosts(show)
         if (hosts.isNotEmpty()) {
             Column {
-                SectionTitle(stringResource(R.string.showHostsTitle), Modifier.padding(bottom = 4.dp))
+                SectionTitle(stringResource(R.string.showHostsTitle), Modifier.padding(bottom = Theme.Spacing.xs))
                 val hint = stringResource(R.string.hostOpenHint)
                 hosts.forEach { host ->
                     ListDivider()
@@ -219,9 +219,9 @@ fun ShowDetailContent(
                         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
                     ) {
                         HostAvatar(host, 52.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                             Text(host.name, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
-                            Text(host.role.text(english), style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
+                            Text(host.role.text(english), style = Theme.Typography.Copy.text, color = Theme.subtleText)
                         }
                         ListRowChevron()
                     }
@@ -248,9 +248,9 @@ fun HostProfileContent(
         HeaderIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.close), onBack)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
             HostAvatar(host, 96.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Text(host.name, style = Theme.Typography.Heading.page, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
-                Text(host.role.text(english), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(host.role.text(english), style = Theme.Typography.Copy.row, color = Theme.mutedText)
             }
         }
         host.bio?.let {
@@ -259,7 +259,7 @@ fun HostProfileContent(
         if (host.links.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionTitle(stringResource(R.string.hostLinksTitle))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     host.links.forEach { link ->
                         Row(
                             Modifier
@@ -281,7 +281,7 @@ fun HostProfileContent(
         val shows = info.shows(host, days)
         if (shows.isNotEmpty()) {
             Column {
-                SectionTitle(stringResource(R.string.hostShowsTitle), Modifier.padding(bottom = 4.dp))
+                SectionTitle(stringResource(R.string.hostShowsTitle), Modifier.padding(bottom = Theme.Spacing.xs))
                 val hint = stringResource(R.string.showOpenHint)
                 val everyDay = stringResource(R.string.showEveryDay)
                 shows.forEach { show ->
@@ -291,13 +291,13 @@ fun HostProfileContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
                     ) {
-                        ShowArtwork(show, Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ShowArtwork(show, Modifier.size(56.dp).clip(RoundedCornerShape(Theme.Radius.tile)))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                             Text(show.displayTitle, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
                             val slots = ShowSlots.slots(show.id, days)
                             Text(
                                 if (slots.size > 4) everyDay else slots.joinToString(" · ") { "${ShowSlots.daysLabel(it.weekdays, english)} ${ShowSlots.timeLabel(it)}" },
-                                style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText, maxLines = 2,
+                                style = Theme.Typography.Copy.text, color = Theme.subtleText, maxLines = 2,
                             )
                         }
                         ListRowChevron()
@@ -333,8 +333,8 @@ private fun PageColumn(content: @Composable () -> Unit) {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 4.dp, bottom = Theme.Spacing.xl)
+            .padding(horizontal = Theme.Spacing.page)
+            .padding(top = Theme.Spacing.xs, bottom = Theme.Spacing.xl)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) { content() }

@@ -13,34 +13,40 @@ import UIKit
 /// is used sparingly as a secondary tint. Backgrounds follow the site's
 /// dark theme (`#101010` / `#111618`).
 enum Theme {
+    /// The colours come from `design/tokens.json` through the generated
+    /// `DesignTokens` (tools/design/generate_tokens.py). The app is dark
+    /// only, so Theme is `DesignTokens.dark`; `DesignTokens.light` is
+    /// prepared for a light mode that isn't switched on.
+    static let colors = DesignTokens.dark
+
     // Backgrounds — the app is dark-only (there is no light mode and no
     // appearance toggle; `UIUserInterfaceStyle` is pinned to Dark too).
     // The page background matches the "Co hrálo" card redesign's frame
     // background (`#120e25`, updated 2026-08-23 from the earlier `#1a1535`) —
     // reused as the one background across the whole app rather than just
     // that one screen.
-    static let background = Color(hex: 0x120E25)
-    static let surface = Color(hex: 0x1A1A1E)
-    static let surfaceElevated = Color(hex: 0x222226)
+    static let background = colors.background
+    static let surface = colors.surface
+    static let surfaceElevated = colors.surfaceElevated
     /// The tab bar deliberately did **not** follow `background`'s
     /// 2026-08-23 update (`#1a1535` → `#120e25`) — Figma's `bottom-nav`
     /// spec still uses the old `#1a1535` for a subtle visual separation
     /// from the page content above it. Light-mode value matches
     /// `background`'s own light value, unchanged.
-    static let tabBarBackground = Color(hex: 0x1A1535)
+    static let tabBarBackground = colors.tabBarBackground
     /// Home screen's secondary text (`#b8afdc`) — "Pořad končí za…",
     /// progress times, disclosure links, subtitles. Brighter than `lavender`.
-    static let mutedText = Color(hex: 0xB8AFDC)
+    static let mutedText = colors.mutedText
     /// Quieter tertiary text (`#a699b8`) — names/details under a row title.
-    static let subtleText = Color(hex: 0xA699B8)
+    static let subtleText = colors.subtleText
     /// Solid list-row divider (`#332b4d`).
-    static let divider = Color(hex: 0x332B4D)
+    static let divider = colors.divider
     /// Statistiky cards (`#1a1535` in Figma).
-    static let statsCard = Color(hex: 0x1A1535)
+    static let statsCard = colors.statsCard
     /// The smaller metric tiles on the home screen's stats block (`#241c3a`).
-    static let statsCardRaised = Color(hex: 0x241C3A)
+    static let statsCardRaised = colors.statsCardRaised
     /// Non-peak bars of the weekly chart (`#665781`).
-    static let statsBarMuted = Color(hex: 0x665781)
+    static let statsBarMuted = colors.statsBarMuted
     /// The unselected tab label/icon color stayed at the old `lavender`
     /// dark value (`#b8afdc`) even after `lavender` itself moved to `#8f89a9`.
     static let tabBarUnselected = mutedText
@@ -48,50 +54,44 @@ enum Theme {
     // Brand
     /// Matches the Figma splash screen's background exactly (`#433785`) —
     /// slightly deeper than the logo mark's own flat purple.
-    static let brandPurple = Color(hex: 0x433785)
-    static let sunYellow = Color(hex: 0xFAB817)
+    static let brandPurple = colors.brandPurple
+    static let sunYellow = colors.sunYellow
     /// Updated to the exact flat-redesign value (`#e8652b`, was `#ed8235`) —
     /// close enough to be the "same" orange, but this is now the source of
     /// truth for the single-color flat accent (play button, ON-AIR badge,
     /// progress fill).
-    static let sunOrange = Color(hex: 0xE8652B)
-    static let sunRed = Color(hex: 0xE04A4F)
+    static let sunOrange = colors.sunOrange
+    static let sunRed = colors.sunRed
     /// The action color (`#db304e`): play button, progress fill, selected
     /// tab, and every primary control on Vzkaz and Podpora. `sunOrange` is
     /// legacy — only screens not yet restyled to the home screen still use it.
-    static let liveRed = Color(hex: 0xDB304E)
+    static let liveRed = colors.liveRed
+    /// `liveRed` for text under 19 pt, light enough to read on the dark surfaces.
+    static let liveText = colors.liveText
     /// Flat, muted fill for the *unplayed* bars of the Vzkaz recording
     /// waveform (`#2a263b`).
-    static let waveformMuted = Color(hex: 0x2A263B)
+    static let waveformMuted = colors.waveformMuted
     /// The *unplayed* part of the Pořady list's progress track
     /// (`ShowProgressTrack`, `#b8afdc`).
-    static let equalizerUnplayed = Color(hex: 0xB8AFDC)
+    static let equalizerUnplayed = colors.equalizerUnplayed
 
-    static let accentGradient = LinearGradient(
-        colors: [sunYellow, sunOrange, sunRed],
-        startPoint: .leading,
-        endPoint: .trailing
-    )
+    static let accentGradient = DesignTokens.Gradients.accentGradient
 
     /// Same three stops as `accentGradient`, rotated vertical — red grounded
     /// at the bottom rising to yellow at the top.
-    static let accentGradientVertical = LinearGradient(
-        colors: [sunYellow, sunOrange, sunRed],
-        startPoint: .top,
-        endPoint: .bottom
-    )
+    static let accentGradientVertical = DesignTokens.Gradients.accentGradientVertical
 
     /// Muted lavender used for secondary text in the flat redesign — a
     /// tinted alternative to a plain white-opacity gray, giving text a
     /// warmer, more "branded" look than generic gray would. Matches the
     /// "Co hrálo" card redesign's muted text (`#8f89a9`, updated 2026-08-23
     /// from the brighter `#b8afdc`).
-    static let lavender = Color(hex: 0x8F89A9)
+    static let lavender = colors.lavender
     /// Warm gold used for small "not the main accent" highlights — the
     /// "PRÁVĚ HRAJE" kicker label and the Spotify CTA. Deliberately not
     /// Spotify's own green: the redesign keeps every accent in-house rather
     /// than borrowing a third party's brand color.
-    static let gold = Color(hex: 0xD4A24C)
+    static let gold = colors.gold
     /// A legible accent purple for text/icons/borders — distinct from
     /// `brandPurple`, which is a *fixed* color deliberately kept constant
     /// for the splash screen background and decorative glows, where it's
@@ -100,7 +100,7 @@ enum Theme {
     /// `surface`/`background`. No longer used by the "Najít na Spotify" pill,
     /// which reverted to `spotifyGreen` as of the 2026-08-23 redesign —
     /// kept in case another screen needs a legible purple.
-    static let purpleAccent = Color(hex: 0xA78BFA)
+    static let purpleAccent = colors.purpleAccent
 
     /// Spotify's brand green, used by the "Najít na Spotify" action chip
     /// (`TrackDetailsRow`) — a filled, 10%-opacity tint chip rather than
@@ -108,16 +108,54 @@ enum Theme {
     /// legibility problem the earlier `purpleAccent` swap was solving.
     /// Updated 2026-08-23 to the "Co hrálo" redesign's exact value
     /// (`#00ca47`, was `#1ed760`).
-    static let spotifyGreen = Color(hex: 0x00CA47)
+    static let spotifyGreen = colors.spotifyGreen
 
     // Text
-    static let textPrimary = Color(hex: 0xFFFFFF)
-    static let textSecondary = Color(hex: 0xFFFFFF, alpha: 0.6)
-    static let textTertiary = Color(hex: 0xFFFFFF, alpha: 0.4)
+    static let textPrimary = colors.textPrimary
+    static let textSecondary = colors.textSecondary
+    static let textTertiary = colors.textTertiary
 
     // Status
-    static let statusError = Color(hex: 0xE04A4F)
-    static let statusLive = Color(hex: 0xFAB817)
+    static let statusError = colors.statusError
+    static let statusLive = colors.statusLive
+    /// The ON-AIR / Živě badge and the live show's tint (`#d91f1f`).
+    static let onAirRed = colors.onAirRed
+    /// "Odesláno" confirmations on Vzkaz and Podpora (`#28c840`).
+    static let successGreen = colors.successGreen
+
+    // Selection and charts (were written out in the screens before 1.7)
+    /// A selected segment or time chip (`#3a2f5c`).
+    static let selectedFill = colors.selectedFill
+    /// The selected day in the home programme (`#29213f`).
+    static let selectedFillSubtle = colors.selectedFillSubtle
+    /// Unselected day numbers in the home programme (`#807894`).
+    static let dayUnselected = colors.dayUnselected
+    /// The "Co hrálo" equalizer bars (`#8c839c`).
+    static let equalizerBar = colors.equalizerBar
+    /// The dots on the listening timeline (`#6f6694`).
+    static let timelineDot = colors.timelineDot
+    /// The reply thread line in chat (`#5a507c`).
+    static let chatThread = colors.chatThread
+    /// The red glow on the Statistiky / member cards (`#ff3b4e`).
+    static let glowRed = colors.glowRed
+    /// The label on those glow cards (`#ffd0d5`).
+    static let glowLabel = colors.glowLabel
+
+    // Síň slávy: the purple card, its text and the badges.
+    static let hofText = colors.hofText
+    static let hofLabel = colors.hofLabel
+    static let hofGoldLight = colors.hofGoldLight
+    static let hofGoldInk = colors.hofGoldInk
+    static let hofRedLight = colors.hofRedLight
+    static let hofRedRing = colors.hofRedRing
+    static let hofLockedRing = colors.hofLockedRing
+    static let hofLockedText = colors.hofLockedText
+    static let hofCardTop = colors.hofCardTop
+    static let hofCardMiddle = colors.hofCardMiddle
+    /// Faint purple glow behind the contest icon (`#6a5bc2`).
+    static let contestGlow = DesignTokens.Palette.violet500
+    /// The contest icon on a dark card (`#cfc6ff`).
+    static let contestIcon = DesignTokens.Palette.violet200
 
     /// Faint hairline overlay — card borders, unfilled progress tracks,
     /// translucent pill backgrounds: white at the given opacity.
@@ -126,12 +164,14 @@ enum Theme {
     }
 
     enum Spacing {
-        static let xs: CGFloat = 4
-        static let sm: CGFloat = 8
-        static let md: CGFloat = 16
-        static let lg: CGFloat = 24
-        static let xl: CGFloat = 32
-        static let xxl: CGFloat = 48
+        static let xs = DesignTokens.Spacing.xs
+        static let sm = DesignTokens.Spacing.sm
+        static let md = DesignTokens.Spacing.md
+        static let lg = DesignTokens.Spacing.lg
+        static let xl = DesignTokens.Spacing.xl
+        static let xxl = DesignTokens.Spacing.xxl
+        /// The side margin of every page (20).
+        static let page = DesignTokens.Spacing.page
     }
 
     /// Tablets (1.4, Figma "Tablety"): every page's content sits in a
@@ -140,13 +180,29 @@ enum Theme {
     /// On a phone the column is simply the whole screen.
     enum Layout {
         /// The Mac (larger text, a wider window): a little wider.
-        static let contentColumnWidth: CGFloat = Platform.isMac ? 720 : 640
+        static let contentColumnWidth = Platform.isMac
+            ? DesignTokens.Layout.contentColumnWidthMac
+            : DesignTokens.Layout.contentColumnWidth
     }
 
     enum Radius {
-        static let card: CGFloat = 20
-        static let button: CGFloat = 16
-        static let pill: CGFloat = 100
+        /// Text badges (6).
+        static let badge = DesignTokens.Radius.badge
+        /// Small tiles (8).
+        static let tile = DesignTokens.Radius.tile
+        /// Buttons, fields and chips as the screens draw them (10).
+        static let control = DesignTokens.Radius.control
+        /// Toasts (12).
+        static let toast = DesignTokens.Radius.toast
+        /// Option rows in sheets and forms (14).
+        static let option = DesignTokens.Radius.option
+        static let card = DesignTokens.Radius.card
+        static let button = DesignTokens.Radius.button
+        /// Statistiky glow cards (22).
+        static let glowCard = DesignTokens.Radius.glowCard
+        /// Sheets (24).
+        static let sheet = DesignTokens.Radius.sheet
+        static let pill = DesignTokens.Radius.pill
     }
 
     enum Typography {
@@ -166,7 +222,7 @@ enum Theme {
             /// The Mac app (docs/mac.md) sets every text 15 % larger: it is
             /// read from a desk, not held in the hand, and the Mac has no
             /// Dynamic Type setting to make it larger. 1 on iPhone and iPad.
-            static let scale: CGFloat = Platform.isMac ? 1.15 : 1
+            static let scale: CGFloat = Platform.isMac ? DesignTokens.Typography.macScale : 1
 
             /// Static wght-300 instance cut from Google Fonts' `Manrope[wght].ttf`
             /// (same naming scheme as the other weights) — for Figma's big
@@ -216,10 +272,12 @@ enum Theme {
         /// * `item` 17 — an entry in a list: a show in the programme, a
         ///   news post, a menu row.
         enum Heading {
-            static let page = Manrope.extraBold(size: 24, relativeTo: .title2)
-            static let hero = Manrope.extraBold(size: 21, relativeTo: .title3)
-            static let section = Manrope.extraBold(size: 19, relativeTo: .headline)
-            static let item = Manrope.extraBold(size: 17, relativeTo: .headline)
+            /// 32 — one big line on a celebratory screen: a winner, a rank, a timer tile.
+            static let display = DesignTokens.Typography.headingDisplay.font(scale: Manrope.scale)
+            static let page = DesignTokens.Typography.headingPage.font(scale: Manrope.scale)
+            static let hero = DesignTokens.Typography.headingHero.font(scale: Manrope.scale)
+            static let section = DesignTokens.Typography.headingSection.font(scale: Manrope.scale)
+            static let item = DesignTokens.Typography.headingItem.font(scale: Manrope.scale)
         }
 
         /// The app's text styles under the headings, the same on every
@@ -234,11 +292,35 @@ enum Theme {
         ///   "Zrušit nahrávání").
         /// * `button` 15 ExtraBold — full-width and sheet buttons.
         enum Copy {
-            static let body = Manrope.semibold(size: 14, relativeTo: .subheadline)
-            static let reading = Manrope.regular(size: 16, relativeTo: .body)
-            static let label = Manrope.semibold(size: 13, relativeTo: .footnote)
-            static let link = Manrope.bold(size: 14, relativeTo: .subheadline)
-            static let button = Manrope.extraBold(size: 15, relativeTo: .headline)
+            static let body = DesignTokens.Typography.copyBody.font(scale: Manrope.scale)
+            static let reading = DesignTokens.Typography.copyReading.font(scale: Manrope.scale)
+            static let label = DesignTokens.Typography.copyLabel.font(scale: Manrope.scale)
+            static let link = DesignTokens.Typography.copyLink.font(scale: Manrope.scale)
+            static let button = DesignTokens.Typography.copyButton.font(scale: Manrope.scale)
+            /// 12 SemiBold — small captions under charts and tiles.
+            static let caption = DesignTokens.Typography.copyCaption.font(scale: Manrope.scale)
+            /// 11 Bold — the smallest labels (badges, chart axes).
+            static let micro = DesignTokens.Typography.copyMicro.font(scale: Manrope.scale)
+            // Heavier and lighter cuts of the same sizes.
+            static let labelStrong = DesignTokens.Typography.copyLabelStrong.font(scale: Manrope.scale)
+            static let labelBold = DesignTokens.Typography.copyLabelBold.font(scale: Manrope.scale)
+            static let bodyStrong = DesignTokens.Typography.copyBodyStrong.font(scale: Manrope.scale)
+            static let row = DesignTokens.Typography.copyRow.font(scale: Manrope.scale)
+            static let lead = DesignTokens.Typography.copyLead.font(scale: Manrope.scale)
+            static let leadStrong = DesignTokens.Typography.copyLeadStrong.font(scale: Manrope.scale)
+            static let captionStrong = DesignTokens.Typography.copyCaptionStrong.font(scale: Manrope.scale)
+            static let microStrong = DesignTokens.Typography.copyMicroStrong.font(scale: Manrope.scale)
+            /// 14 Regular — running text: descriptions, subtitles of list rows.
+            static let text = DesignTokens.Typography.copyText.font(scale: Manrope.scale)
+            /// 13 Regular — notes and explanations under a control.
+            static let textSmall = DesignTokens.Typography.copyTextSmall.font(scale: Manrope.scale)
+        }
+
+        /// Figures: programme times and day-picker dates (22), big statistics (48).
+        enum Numeral {
+            static let day = DesignTokens.Typography.numeralDay.font(scale: Manrope.scale)
+            static let dayStrong = DesignTokens.Typography.numeralDayStrong.font(scale: Manrope.scale)
+            static let display = DesignTokens.Typography.numeralDisplay.font(scale: Manrope.scale)
         }
     }
 }
@@ -248,7 +330,7 @@ extension View {
     /// Manrope, whose natural line box is 1.366× the font size: trims or adds
     /// the difference evenly above and below, the way CSS half-leading does.
     func manropeLineHeight(_ lineHeight: CGFloat, fontSize: CGFloat) -> some View {
-        padding(.vertical, (lineHeight - fontSize * 1.366) / 2)
+        padding(.vertical, (lineHeight - fontSize * DesignTokens.Typography.naturalLineHeight) / 2)
     }
 }
 

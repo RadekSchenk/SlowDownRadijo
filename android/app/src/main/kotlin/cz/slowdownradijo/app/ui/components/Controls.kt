@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.ui.theme.Theme
@@ -65,10 +64,10 @@ fun ListRow(
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         leading?.invoke()
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(title, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
             if (subtitle != null) {
-                Text(subtitle, style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
+                Text(subtitle, style = Theme.Typography.Copy.text, color = Theme.subtleText)
             }
         }
         trailing()
@@ -86,7 +85,7 @@ fun ListRowIcon(icon: ImageVector) {
     Box(
         Modifier
             .size(44.dp)
-            .background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(8.dp)),
+            .background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(22.dp))
@@ -116,7 +115,7 @@ fun HeaderIconButton(icon: ImageVector, description: String, onClick: () -> Unit
     Box(
         Modifier
             .size(34.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(Theme.Radius.control))
             .background(Theme.hairline(0.08f))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
@@ -143,7 +142,7 @@ fun PrimaryActionButton(title: String, enabled: Boolean = true, modifier: Modifi
         modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(Theme.Radius.control))
             .background(Theme.liveRed.copy(alpha = if (enabled) 1f else 0.4f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center,
@@ -164,7 +163,7 @@ fun SecondaryActionButton(title: String, modifier: Modifier = Modifier, onClick:
         modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(Theme.Radius.control))
             .background(Theme.hairline(0.08f))
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

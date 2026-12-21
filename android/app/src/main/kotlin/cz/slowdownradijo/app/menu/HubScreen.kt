@@ -165,7 +165,7 @@ fun HubRoot(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xl),
     ) {
@@ -221,8 +221,8 @@ private fun LanguageSwitch(onLanguage: (AppLanguage) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .background(Theme.statsCard, RoundedCornerShape(12.dp))
-            .padding(3.dp)
+            .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.toast))
+            .padding(Theme.Spacing.xs)
             .semantics { contentDescription = title },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -231,16 +231,16 @@ private fun LanguageSwitch(onLanguage: (AppLanguage) -> Unit) {
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.tile))
                     .background(if (isSelected) Theme.statsCardRaised else Theme.statsCard)
                     .clickable(role = Role.RadioButton) { if (!isSelected) onLanguage(language) }
                     .semantics { selected = isSelected }
-                    .padding(vertical = 9.dp),
+                    .padding(vertical = Theme.Spacing.sm),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     if (language == AppLanguage.CS) "Čeština" else "English",
-                    style = Theme.Typography.manrope(14f, if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold),
+                    style = (if (isSelected) Theme.Typography.Copy.bodyStrong else Theme.Typography.Copy.body),
                     color = if (isSelected) Theme.textPrimary else Theme.mutedText, maxLines = 1,
                 )
             }
@@ -262,7 +262,7 @@ private fun SocialLinks(open: (label: String, url: String) -> Unit) {
             Box(
                 Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.control))
                     .background(Theme.hairline(0.08f))
                     .clickable(role = Role.Button) { open(label, url) }
                     .semantics { contentDescription = label },

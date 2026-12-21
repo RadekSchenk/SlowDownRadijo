@@ -23,8 +23,8 @@ struct AdminPage<Content: View>: View {
                 BackHeaderView(title: title, onBack: { dismiss() })
                 content()
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -42,7 +42,7 @@ private func adminBody(_ text: String) -> some View {
 private func adminRow(_ title: String, _ subtitle: String?, subtitleColor: Color = Theme.subtleText, chevron: Bool = true, badge: Bool = false) -> some View {
     HStack(spacing: 12) {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
@@ -106,7 +106,7 @@ struct AdminModeratorsView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -172,9 +172,9 @@ struct AdminInviteView: View {
                     TextField(L10n.adminGuestNamePlaceholder, text: $guestName)
                         .font(Theme.Typography.Copy.reading)
                         .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, Theme.Spacing.md)
                         .frame(height: 50)
-                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                         .padding(.top, 12)
                         .transition(.reveal)
                 }
@@ -258,18 +258,18 @@ struct AdminInviteReadyView: View {
     var body: some View {
         AdminPage(title: L10n.adminInviteReady) {
             adminBody(L10n.adminInviteReadyBody(name))
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(invite.url.absoluteString.replacingOccurrences(of: "https://", with: ""))
-                    .font(Theme.Typography.Manrope.bold(size: 16, relativeTo: .body))
+                    .font(Theme.Typography.Copy.leadStrong)
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
                 Text(L10n.adminInviteValidity(shortDate(invite.expiresAt)))
                     .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Theme.subtleText)
             }
-            .padding(16)
+            .padding(Theme.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
             .scaleEffect(appeared ? 1 : 0.97)
             .opacity(appeared ? 1 : 0)
             ShareLink(item: invite.url, message: Text(L10n.adminInviteShareMessage(name))) {
@@ -278,7 +278,7 @@ struct AdminInviteReadyView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .simultaneousGesture(TapGesture().onEnded { Analytics.shared.track(.adminInviteShared(via: "share")) })
             Button {
@@ -296,7 +296,7 @@ struct AdminInviteReadyView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -335,7 +335,7 @@ struct AdminModeratorDetailView: View {
                 if host?.linked == true {
                     Button { isConfirmingUnlink = true } label: {
                         HStack {
-                            Text(L10n.adminUnlink).font(Theme.Typography.Heading.item).foregroundStyle(Theme.liveRed)
+                            Text(L10n.adminUnlink).font(Theme.Typography.Heading.item).foregroundStyle(Theme.liveText)
                             Spacer()
                         }
                         .padding(.vertical, 12)
@@ -419,7 +419,7 @@ struct AdminAdminsView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -453,7 +453,7 @@ struct AdminAddAdminView: View {
     var body: some View {
         AdminPage(title: L10n.adminAddAdmin) {
             adminBody(L10n.adminAddAdminBody)
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.mutedText)
                 TextField(L10n.adminSearchPlaceholder, text: $query)
                     .font(Theme.Typography.Copy.reading)
@@ -461,9 +461,9 @@ struct AdminAddAdminView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Theme.Spacing.md)
             .frame(height: 50)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             VStack(spacing: 0) {
                 ForEach(results) { user in
                     let disabled = user.registeredAt == nil || user.isAdmin

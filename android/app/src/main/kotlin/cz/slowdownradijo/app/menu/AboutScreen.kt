@@ -55,7 +55,7 @@ fun AboutScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -89,7 +89,7 @@ fun AboutScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
             PARTNERS.forEach { (name, url) ->
                 ListDivider()
                 Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { open(url, "partner") }.padding(vertical = 16.dp),
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { open(url, "partner") }.padding(vertical = Theme.Spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(name, style = Theme.Typography.Heading.item, color = Theme.textPrimary, modifier = Modifier.weight(1f))

@@ -42,7 +42,6 @@ import cz.slowdownradijo.app.hof.HofCongratsContent
 import cz.slowdownradijo.app.hof.HofHomeRow
 import cz.slowdownradijo.app.hof.HofKind
 import cz.slowdownradijo.app.hof.HofRace
-import cz.slowdownradijo.app.hof.HofTheme
 import cz.slowdownradijo.app.hof.HofUserCard
 import cz.slowdownradijo.app.hof.MyHallOfFame
 import cz.slowdownradijo.app.hof.StoryRenderer
@@ -227,7 +226,7 @@ class HallOfFameScreenshotTest {
         Column { HofHomeRow(monthCard, viewerId = "jazzova_sova", onOpen = {}) }
     }
 
-    @Test fun badgeSheetOther() = capture("hof_badge_sheet_cs", background = HofTheme.purple) {
+    @Test fun badgeSheetOther() = capture("hof_badge_sheet_cs", background = Theme.brandPurple) {
         HofBadgeSheetContent(
             HofBadge("u1", "listener_month", "2026-11-01", 96 * 3600 + 1200), "jazzova_sova",
             HofUserCard("u1", "jazzova_sova", listOf(hall.awards[0], award("listener_month", "2026-08-01", 1, "jazzova_sova", 77 * 3600), award("chat_month", "2026-05-01", 1, "jazzova_sova", 120))),
@@ -235,15 +234,15 @@ class HallOfFameScreenshotTest {
         )
     }
 
-    @Test fun badgeSheetSelf() = capture("hof_badge_sheet_self_cs", background = HofTheme.purple) {
+    @Test fun badgeSheetSelf() = capture("hof_badge_sheet_self_cs", background = Theme.brandPurple) {
         HofBadgeSheetContent(HofBadge("u1", "listener_year", "2025-01-01", 820 * 3600), "night_owl", null, isSelf = true, onSaveStory = {}, onOpenHallOfFame = {})
     }
 
-    @Test fun congrats() = capture("hof_congrats_cs", background = HofTheme.purple) {
+    @Test fun congrats() = capture("hof_congrats_cs", background = Theme.brandPurple) {
         HofCongratsContent(hall.awards[0], "jazzova_sova", onSaveStory = {}, onLater = {})
     }
 
-    @Test fun congratsEnglish() = capture("hof_congrats_en", AppLanguage.EN, background = HofTheme.purple) {
+    @Test fun congratsEnglish() = capture("hof_congrats_en", AppLanguage.EN, background = Theme.brandPurple) {
         HofCongratsContent(hall.awards[3], "karolina.pivnivila", onSaveStory = {}, onLater = {})
     }
 

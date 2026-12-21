@@ -186,7 +186,7 @@ struct ProfileView: View {
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.mutedText)
                     }
-                    .padding(.vertical, 16)
+                    .padding(.vertical, Theme.Spacing.md)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -334,7 +334,7 @@ struct ProfileView: View {
 
     private func identity(name: String, subtitle: String, isHost: Bool, isSuperadmin: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Text(name)
                     .font(Theme.Typography.Heading.hero)
                     .foregroundStyle(Theme.textPrimary)
@@ -342,11 +342,11 @@ struct ProfileView: View {
                 if isHost { ChatHostTag() }
                 if isSuperadmin {
                     Text(L10n.adminSuperadmin)
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
-                        .foregroundStyle(Theme.liveRed)
+                        .font(Theme.Typography.Copy.captionStrong)
+                        .foregroundStyle(Theme.liveText)
                         .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .padding(.vertical, 2)
+                        .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
                 }
             }
             Text(subtitle)
@@ -409,11 +409,11 @@ private struct ProfileColumn: ViewModifier {
     func body(content: Content) -> some View {
         if Platform.isMac {
             content
-                .padding(.top, 32)
+                .padding(.top, Theme.Spacing.xl)
                 .macPageColumn()
         } else {
             content
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 .contentColumn()
         }
     }

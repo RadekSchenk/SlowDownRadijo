@@ -301,7 +301,7 @@ final class HofStoryFrame {
                     .minimumScaleFactor(0.5)
                 Text("\(HofFormat.periodTitle(content.period, year: content.kind.isYear)) · \(HofFormat.valueLine(content.kind, content.value))")
                     .font(.custom("ManropeExtraLight-Bold", fixedSize: 15))
-                    .foregroundStyle(Color(hex: 0xDCD3F5))
+                    .foregroundStyle(Theme.hofLabel)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

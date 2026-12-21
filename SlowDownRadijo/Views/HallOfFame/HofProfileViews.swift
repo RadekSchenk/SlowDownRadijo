@@ -14,13 +14,13 @@ struct HofAwardsSection: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(L10n.hofAwards)
-                        .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                        .font(Theme.Typography.Copy.leadStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     NavigationLink(value: ProfileView.Route.hallOfFame) {
                         Text("\(L10n.hofTitle) ›")
-                            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.link)
                             .foregroundStyle(Theme.mutedText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -57,8 +57,8 @@ struct HofAwardsSection: View {
                         }
                     }
                 Text(kind.title)
-                    .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
-                    .foregroundStyle(count > 0 ? Theme.textPrimary : Color(hex: 0x8C82A8))
+                    .font(Theme.Typography.Copy.captionStrong)
+                    .foregroundStyle(count > 0 ? Theme.textPrimary : Theme.hofLockedText)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -85,7 +85,7 @@ struct HofShowMeRow: View {
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.hofShowMeHint)
-                    .font(Theme.Typography.Manrope.medium(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.textSmall)
                     .foregroundStyle(Theme.mutedText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -126,7 +126,7 @@ struct HofBadgeDetailView: View {
     var body: some View {
         let wins = hof.mine?.wins(kind) ?? []
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                 BackHeaderView(title: L10n.hofAwards, onBack: { dismiss() })
 
                 VStack(spacing: 12) {
@@ -134,15 +134,15 @@ struct HofBadgeDetailView: View {
                              ringWidth: 2, kickerSize: 14, numberSize: 38,
                              popDelay: 0.1, shineDelay: wins.isEmpty ? nil : 1.0)
                     Text(kind.title)
-                        .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
+                        .font(Theme.Typography.Heading.page)
                         .foregroundStyle(Theme.textPrimary)
                         .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     Text(wins.isEmpty ? L10n.hofNotYet : L10n.hofEarnedTimes(wins.count))
-                        .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.row)
                         .foregroundStyle(wins.isEmpty ? Theme.mutedText : kind.palette.fill)
                     Text(kind.about)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -157,27 +157,27 @@ struct HofBadgeDetailView: View {
                             HStack(spacing: 14) {
                                 HofMiniBadge(kind: kind, width: 28)
                                 Text(HofFormat.periodTitle(win.period, year: kind.isYear))
-                                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .body))
+                                    .font(Theme.Typography.Copy.leadStrong)
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer()
                                 Text(HofFormat.value(kind, win.value))
-                                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.body)
                                     .foregroundStyle(Theme.mutedText)
                             }
                             .padding(.vertical, 14)
                             .accessibilityElement(children: .combine)
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
                     .padding(.vertical, 6)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
                 }
 
                 races
 
                 if let latest = wins.first, let name = account.me?.nickname {
                     let content = HofStoryContent(kind: kind, period: latest.period, name: name, value: latest.value)
-                    VStack(spacing: 8) {
+                    VStack(spacing: Theme.Spacing.sm) {
                         HofStoryButton(
                             title: L10n.hofSaveStoryFor(HofFormat.periodInSentence(kind, latest.period)),
                             isSaving: story.saving == content
@@ -185,15 +185,15 @@ struct HofBadgeDetailView: View {
                             story.save(content, source: "profile")
                         }
                         Text(L10n.hofSaveStoryHint)
-                            .font(Theme.Typography.Manrope.medium(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.textSmall)
                             .foregroundStyle(Theme.mutedText)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 40)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -210,45 +210,45 @@ struct HofBadgeDetailView: View {
             if let month = race.month(listening: kind.isListening) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(HofFormat.periodTitle(race.month)) · \(L10n.hofSoFar)".uppercased())
-                        .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .tracking(0.8)
                         .foregroundStyle(kind.palette.fill)
                     Text([L10n.hofYouAre(month.rank), HofFormat.gapLine(month, listening: kind.isListening)].compactMap { $0 }.joined(separator: " "))
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(16)
+                .padding(Theme.Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
             if kind.isListening || HofRules.hasChatYear(race.year.year), let year = race.year(listening: kind.isListening) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(L10n.hofYearPeriod(race.year.year).uppercased())
-                            .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                            .font(Theme.Typography.Copy.captionStrong)
                             .tracking(0.8)
                             .foregroundStyle(Theme.mutedText)
                         Spacer()
                         Text(HofFormat.value(kind, year.value))
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(Theme.mutedText)
                     }
                     HStack(spacing: 14) {
                         Text("#\(year.rank)")
-                            .font(Theme.Typography.Manrope.extraBold(size: 32, relativeTo: .title))
+                            .font(Theme.Typography.Heading.display)
                             .foregroundStyle(Theme.liveRed)
                         Text([HofFormat.gapLine(year, listening: kind.isListening), L10n.hofYearAnnounced].compactMap { $0 }.joined(separator: " "))
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(16)
+                .padding(Theme.Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.statsCardRaised, lineWidth: 1))
+                .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous).strokeBorder(Theme.statsCardRaised, lineWidth: 1))
                 .accessibilityElement(children: .combine)
             }
         }
@@ -272,11 +272,11 @@ struct HofCongratsSheet: View {
                     .padding(.top, 28)
                 VStack(spacing: 2) {
                     Text(L10n.hofCongratulations(content.name).uppercased())
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .tracking(2)
                         .foregroundStyle(Theme.sunYellow)
                     Text(HofFormat.title(content.kind, content.period).uppercased())
-                        .font(Theme.Typography.Manrope.extraBold(size: 30, relativeTo: .largeTitle))
+                        .font(Theme.Typography.Heading.display)
                         .tracking(-0.5)
                         .foregroundStyle(Theme.textPrimary)
                         .minimumScaleFactor(0.6)
@@ -288,8 +288,8 @@ struct HofCongratsSheet: View {
                 .accessibilityAddTraits(.isHeader)
                 Text(L10n.hofCongratsBody(HofFormat.periodInSentence(content.kind, content.period),
                                           HofFormat.valueSentence(content.kind, content.value)))
-                    .font(Theme.Typography.Manrope.medium(size: 15, relativeTo: .body))
-                    .foregroundStyle(Color(hex: 0xE4DDF7))
+                    .font(Theme.Typography.Copy.row)
+                    .foregroundStyle(Theme.hofText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 HofStoryButton(title: L10n.hofSaveStory, isSaving: story.saving == content) {
@@ -297,21 +297,21 @@ struct HofCongratsSheet: View {
                 }
                 .padding(.top, 6)
                 Text(L10n.hofSaveStoryHint)
-                    .font(Theme.Typography.Manrope.medium(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Color(hex: 0xDCD3F5))
+                    .font(Theme.Typography.Copy.textSmall)
+                    .foregroundStyle(Theme.hofLabel)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { dismiss() } label: {
                     Text(L10n.hofLater)
-                        .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .body))
-                        .foregroundStyle(Color(hex: 0xE4DDF7))
-                        .padding(.horizontal, 16)
+                        .font(Theme.Typography.Copy.button)
+                        .foregroundStyle(Theme.hofText)
+                        .padding(.horizontal, Theme.Spacing.md)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Theme.Spacing.lg)
             .padding(.bottom, 28)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)

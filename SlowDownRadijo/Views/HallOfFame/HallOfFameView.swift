@@ -14,13 +14,13 @@ struct HofStatsPreview: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(L10n.hofTitle)
-                        .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+                        .font(Theme.Typography.Heading.section)
                         .foregroundStyle(Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     Button(action: onOpen) {
                         Text("\(L10n.hofSeeAll) ›")
-                            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.link)
                             .foregroundStyle(Theme.mutedText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -39,8 +39,8 @@ struct HofStatsPreview: View {
                         }
                     }
                     .padding(.horizontal, Platform.isMac ? 0 : 20)
-                    .padding(.vertical, 4)
-                    .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .padding(.vertical, Theme.Spacing.xs)
+                    .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -52,23 +52,23 @@ struct HofStatsPreview: View {
     private func row(_ award: HofAward) -> some View {
         HStack(spacing: 14) {
             Text("1")
-                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelStrong)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 28, height: 28)
                 .background(Theme.liveRed, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(HofFormat.title(award.kind, award.period))
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.mutedText)
                 Text(award.displayName)
-                    .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                    .font(Theme.Typography.Heading.item)
                     .foregroundStyle(award.name == nil ? Theme.subtleText : Theme.textPrimary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
             Text(HofFormat.value(award.kind, award.value))
-                .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.row)
                 .foregroundStyle(Theme.mutedText)
                 .lineLimit(1)
         }
@@ -106,7 +106,7 @@ struct HallOfFameView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                 BackHeaderView(title: L10n.hofTitle, onBack: onBack)
                     .padding(.top, Platform.isMac ? 32 : 16)
 
@@ -119,10 +119,10 @@ struct HallOfFameView: View {
                         .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                 } else {
-                    ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.top, 24)
+                    ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.top, Theme.Spacing.lg)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.bottom, 40)
             .contentColumn()
         }
@@ -135,23 +135,23 @@ struct HallOfFameView: View {
     // MARK: - Tabs
 
     private var categoryPicker: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             tab(L10n.hofTabListeners, selected: listening) { listening = true }
             tab(L10n.hofTabChat, selected: !listening) { listening = false }
         }
-        .padding(4)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.xs)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     private func tab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(selected
-                      ? Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
-                      : Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                      ? Theme.Typography.Copy.labelStrong
+                      : Theme.Typography.Copy.label)
                 .foregroundStyle(selected ? Theme.textPrimary : Theme.mutedText)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(selected ? Color(hex: 0x3A2F5C) : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(selected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -187,9 +187,9 @@ struct HallOfFameView: View {
                     yearRow(award)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 4)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.vertical, Theme.Spacing.xs)
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
         }
 
         let months = hall.awards.filter { $0.kind == monthKind }
@@ -213,7 +213,7 @@ struct HallOfFameView: View {
                         } label: {
                             HStack {
                                 Text(L10n.hofMonthsOf(other))
-                                    .font(Theme.Typography.Manrope.bold(size: 16, relativeTo: .body))
+                                    .font(Theme.Typography.Copy.leadStrong)
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer()
                                 Image(systemName: "chevron.right")
@@ -226,22 +226,22 @@ struct HallOfFameView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 4)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Theme.Spacing.page)
+                .padding(.vertical, Theme.Spacing.xs)
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
             }
         } else if hero == nil {
             Text(L10n.hofEmpty)
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, Theme.Spacing.sm)
         }
     }
 
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
-            .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+            .font(Theme.Typography.Heading.section)
             .foregroundStyle(Theme.textPrimary)
             .padding(.top, 12)
             .accessibilityAddTraits(.isHeader)
@@ -260,12 +260,12 @@ struct HallOfFameView: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+            .font(Theme.Typography.Copy.label)
             .foregroundStyle(Theme.mutedText)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(16)
+            .padding(Theme.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
     }
 
     // MARK: - The year just announced
@@ -279,29 +279,29 @@ struct HallOfFameView: View {
     private func heroCard(_ winner: HofAward, all: [HofAward]) -> some View {
         let runners = all.filter { $0.kind == winner.kind && $0.period == winner.period && $0.place > 1 }.sorted { $0.place < $1.place }
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Circle().fill(Theme.liveRed).frame(width: 7, height: 7)
                 Text(L10n.hofAnnouncedJanuary.uppercased())
-                    .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.captionStrong)
                     .tracking(1.2)
-                    .foregroundStyle(Color(hex: 0xFFC2CD))
+                    .foregroundStyle(Theme.hofRedLight)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color.white.opacity(0.08), in: Capsule())
 
             Text(HofFormat.title(winner.kind, winner.period))
-                .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
-                .foregroundStyle(Color(hex: 0xDCD3F5))
+                .font(Theme.Typography.Copy.row)
+                .foregroundStyle(Theme.hofLabel)
             Text(winner.displayName)
-                .font(Theme.Typography.Manrope.extraBold(size: 36, relativeTo: .largeTitle))
+                .font(Theme.Typography.Heading.display)
                 .tracking(-0.6)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
             Text(HofFormat.valueSentence(winner.kind, winner.value))
-                .font(Theme.Typography.Manrope.bold(size: 18, relativeTo: .headline))
-                .foregroundStyle(Color(hex: 0xDCD3F5))
+                .font(Theme.Typography.Heading.item)
+                .foregroundStyle(Theme.hofLabel)
             if !runners.isEmpty {
                 VStack(spacing: 6) {
                     ForEach(runners) { runner in
@@ -310,8 +310,8 @@ struct HallOfFameView: View {
                             Spacer()
                             Text(HofFormat.value(runner.kind, runner.value))
                         }
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(Color(hex: 0xDCD3F5))
+                        .font(Theme.Typography.Copy.body)
+                        .foregroundStyle(Theme.hofLabel)
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -319,18 +319,18 @@ struct HallOfFameView: View {
                 .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1) }
             }
         }
-        .padding(22)
+        .padding(Theme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
-                LinearGradient(colors: [Color(hex: 0x4A2C8F), Color(hex: 0x2A1B52), Color(hex: 0x1A1535)],
+                LinearGradient(colors: [Theme.hofCardTop, Theme.hofCardMiddle, Theme.statsCard],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 RadialGradient(colors: [Theme.liveRed.opacity(0.5), Theme.liveRed.opacity(0)],
                                center: .topTrailing, startRadius: 0, endRadius: 220)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.sheet, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.sheet, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
     }
 
     // MARK: - The listener's race
@@ -347,24 +347,24 @@ struct HallOfFameView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(L10n.hofYouAndYear(race.year.year))
-                            .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                            .font(Theme.Typography.Copy.leadStrong)
                             .foregroundStyle(Theme.textPrimary)
                         Spacer()
                         Text(L10n.hofSoFar)
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(Theme.mutedText)
                     }
                     ForEach(shown, id: \.label) { row in
                         if let r = row.race { raceRow(row.label, r) }
                     }
                     Text(race.month.month == 12 ? "\(L10n.hofMonthAnnounced) \(L10n.hofYearAnnounced)" : L10n.hofMonthAnnounced)
-                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.caption)
                         .foregroundStyle(Theme.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 18)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Theme.Spacing.page)
+                .padding(.vertical, Theme.Spacing.md)
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
             }
         }
     }
@@ -372,15 +372,15 @@ struct HallOfFameView: View {
     private func raceRow(_ label: String, _ race: HofRace) -> some View {
         HStack(alignment: .center, spacing: 12) {
             Text("#\(race.rank)")
-                .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+                .font(Theme.Typography.Heading.section)
                 .foregroundStyle(Theme.liveRed)
                 .frame(minWidth: 44, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(label) · \(HofFormat.value(listening ? .listenerMonth : .chatMonth, race.value))")
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
                 Text(HofFormat.gapLine(race, listening: listening) ?? L10n.statsFirstPlace)
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Theme.mutedText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -394,16 +394,16 @@ struct HallOfFameView: View {
     private func yearRow(_ award: HofAward) -> some View {
         HStack(spacing: 14) {
             Text("\(award.period.year)")
-                .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.button)
                 .foregroundStyle(Theme.mutedText)
                 .frame(minWidth: 44, alignment: .leading)
             Text(award.displayName)
-                .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(award.name == nil ? Theme.subtleText : Theme.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(HofFormat.value(award.kind, award.value))
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.mutedText)
         }
         .padding(.vertical, 14)
@@ -412,17 +412,17 @@ struct HallOfFameView: View {
 
     private func monthCard(_ period: HofPeriod, awards: [HofAward]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Text(HofFormat.periodTitle(period))
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
                 if hof.isNew(period) {
                     Text(L10n.hofNew)
-                        .font(Theme.Typography.Manrope.extraBold(size: 10, relativeTo: .caption2))
+                        .font(Theme.Typography.Copy.microStrong)
                         .tracking(1)
-                        .foregroundStyle(Color(hex: 0xFFC2CD))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
+                        .foregroundStyle(Theme.hofRedLight)
+                        .padding(.horizontal, Theme.Spacing.sm)
+                        .padding(.vertical, Theme.Spacing.xs)
                         .background(Theme.liveRed.opacity(0.18), in: Capsule())
                         .overlay(Capsule().strokeBorder(Theme.liveRed.opacity(0.5), lineWidth: 1))
                 }
@@ -432,27 +432,27 @@ struct HallOfFameView: View {
             ForEach(awards) { award in
                 HStack(spacing: 12) {
                     Text("\(award.place)")
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 26, height: 26)
-                        .background(award.place == 1 ? Theme.liveRed : Color(hex: 0x3A2F5C), in: Circle())
+                        .background(award.place == 1 ? Theme.liveRed : Theme.selectedFill, in: Circle())
                     Text(award.displayName)
                         .font(award.place == 1
-                              ? Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline)
-                              : Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(award.name == nil ? Theme.subtleText : award.place == 1 ? Theme.textPrimary : Color(hex: 0xDCD3F5))
+                              ? Theme.Typography.Heading.item
+                              : Theme.Typography.Copy.row)
+                        .foregroundStyle(award.name == nil ? Theme.subtleText : award.place == 1 ? Theme.textPrimary : Theme.hofLabel)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     Text(HofFormat.value(award.kind, award.value))
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .padding(.horizontal, Theme.Spacing.page)
+        .padding(.vertical, Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }

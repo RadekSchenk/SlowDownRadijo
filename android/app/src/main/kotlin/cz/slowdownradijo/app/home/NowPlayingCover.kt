@@ -50,7 +50,7 @@ import kotlin.math.sin
 fun NowPlayingCover(show: Show?, isPlaying: Boolean, modifier: Modifier = Modifier) {
     Box(modifier.size(140.dp, 108.dp), contentAlignment = Alignment.Center) {
         CardSideEqualizer(isActive = isPlaying)
-        val shape = RoundedCornerShape(10.dp)
+        val shape = RoundedCornerShape(Theme.Radius.control)
         val bundled = SharedImages.drawable(show?.artworkName)
         val photo = Modifier
             .size(96.dp)
@@ -78,7 +78,7 @@ private const val INSET = 1.7f
 private const val COVER = 96f
 private const val MAX_PEAK = 60f
 private const val FALLOFF = 0.3f
-private val BAR_COLOR = Color(0xFF8C839C)
+private val BAR_COLOR = Theme.equalizerBar
 
 /** Stable pseudo-random numbers in 0..<1, the same as on iOS. */
 private fun random(seed: Double): Double {
