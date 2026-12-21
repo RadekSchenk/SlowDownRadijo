@@ -257,7 +257,7 @@ struct MacLiveView: View {
 
             Button { openShow(show) } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    MacShowImage(show: show, cornerRadius: 12)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.toast)
                         .frame(width: 52, height: 52)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(show.localizedName)

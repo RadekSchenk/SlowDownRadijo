@@ -12,7 +12,7 @@ struct ContestIllustration: View {
         ZStack {
             Circle()
                 .fill(RadialGradient(
-                    colors: [onYellow ? Color.white.opacity(0.75) : Color(hex: 0x6A5BC2, alpha: 0.6), .clear],
+                    colors: [onYellow ? Color.white.opacity(0.75) : Theme.contestGlow.opacity(0.6), .clear],
                     center: .center, startRadius: 0, endRadius: size * 0.46
                 ))
                 .frame(width: size * 0.92, height: size * 0.92)
@@ -20,7 +20,7 @@ struct ContestIllustration: View {
             Image("ContestSparkles")
                 .resizable()
                 .renderingMode(.template)
-                .foregroundStyle(onYellow ? Theme.brandPurple : Color(hex: 0xCFC6FF))
+                .foregroundStyle(onYellow ? Theme.brandPurple : Theme.contestIcon)
             Image("ContestGift")
                 .resizable()
         }
@@ -353,8 +353,8 @@ struct ContestSheetView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(14)
-                .background(Theme.liveRed.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.liveRed.opacity(0.6), lineWidth: 1))
+                .background(Theme.liveRed.opacity(0.14), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous).stroke(Theme.liveRed.opacity(0.6), lineWidth: 1))
                 .transition(.reveal)
                 .accessibilityElement(children: .combine)
             }
@@ -398,12 +398,12 @@ struct ContestSheetView: View {
             .padding(.leading, 14)
             .padding(.trailing, 16)
             .padding(.vertical, 14)
-            .background(isSelected ? Color(hex: 0x2C1A3A) : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(isSelected ? Color(hex: 0x2C1A3A) : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                     .stroke(isSelected || isError ? Theme.liveRed : Theme.divider, lineWidth: isSelected ? 2 : 1)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -541,9 +541,9 @@ struct ContestTextField: View {
             .textContentType(contentType)
             .autocorrectionDisabled(keyboard != .default)
             .padding(.horizontal, 16)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                     .stroke(error != nil ? Theme.liveRed : Theme.divider, lineWidth: error != nil ? 2 : 1)
             )
             .accessibilityLabel(label)

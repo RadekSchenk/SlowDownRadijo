@@ -12,50 +12,71 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cz.slowdownradijo.app.R
+import cz.slowdownradijo.app.ui.theme.generated.DesignTokens
 
 /**
  * The design system, the same as the iOS app's
- * `SlowDownRadijo/DesignSystem/Theme.swift` (keep the two in step). The app
- * is dark only.
+ * `SlowDownRadijo/DesignSystem/Theme.swift`. The values come from
+ * `design/tokens.json` through the generated [DesignTokens]
+ * (tools/design/generate_tokens.py). The app is dark only, so Theme is
+ * [DesignTokens.Dark]; [DesignTokens.Light] is prepared but not switched on.
  */
 object Theme {
+    val colors = DesignTokens.Dark
+
     // Backgrounds
-    val background = Color(0xFF120E25)
-    val surface = Color(0xFF1A1A1E)
-    val surfaceElevated = Color(0xFF222226)
-    val tabBarBackground = Color(0xFF1A1535)
-    val mutedText = Color(0xFFB8AFDC)
-    val subtleText = Color(0xFFA699B8)
-    val divider = Color(0xFF332B4D)
-    val statsCard = Color(0xFF1A1535)
-    val statsCardRaised = Color(0xFF241C3A)
-    val statsBarMuted = Color(0xFF665781)
+    val background = colors.background
+    val surface = colors.surface
+    val surfaceElevated = colors.surfaceElevated
+    val tabBarBackground = colors.tabBarBackground
+    val mutedText = colors.mutedText
+    val subtleText = colors.subtleText
+    val divider = colors.divider
+    val statsCard = colors.statsCard
+    val statsCardRaised = colors.statsCardRaised
+    val statsBarMuted = colors.statsBarMuted
     val tabBarUnselected = mutedText
 
     // Brand
-    val brandPurple = Color(0xFF433785)
-    val sunYellow = Color(0xFFFAB817)
-    val sunOrange = Color(0xFFE8652B)
-    val sunRed = Color(0xFFE04A4F)
-    val liveRed = Color(0xFFDB304E)
-    val waveformMuted = Color(0xFF2A263B)
-    val equalizerUnplayed = Color(0xFFB8AFDC)
-    val lavender = Color(0xFF8F89A9)
-    val gold = Color(0xFFD4A24C)
-    val purpleAccent = Color(0xFFA78BFA)
-    val spotifyGreen = Color(0xFF00CA47)
+    val brandPurple = colors.brandPurple
+    val sunYellow = colors.sunYellow
+    val sunOrange = colors.sunOrange
+    val sunRed = colors.sunRed
+    val liveRed = colors.liveRed
+    val waveformMuted = colors.waveformMuted
+    val equalizerUnplayed = colors.equalizerUnplayed
+    val lavender = colors.lavender
+    val gold = colors.gold
+    val purpleAccent = colors.purpleAccent
+    val spotifyGreen = colors.spotifyGreen
 
-    val accentGradient = Brush.horizontalGradient(listOf(sunYellow, sunOrange, sunRed))
-    val accentGradientVertical = Brush.verticalGradient(listOf(sunYellow, sunOrange, sunRed))
+    val accentGradient = DesignTokens.Gradients.accentGradient
+    val accentGradientVertical = DesignTokens.Gradients.accentGradientVertical
 
     // Text
-    val textPrimary = Color(0xFFFFFFFF)
-    val textSecondary = Color.White.copy(alpha = 0.6f)
-    val textTertiary = Color.White.copy(alpha = 0.4f)
+    val textPrimary = colors.textPrimary
+    val textSecondary = colors.textSecondary
+    val textTertiary = colors.textTertiary
 
     // Status
-    val statusError = Color(0xFFE04A4F)
-    val statusLive = Color(0xFFFAB817)
+    val statusError = colors.statusError
+    val statusLive = colors.statusLive
+    /** The ON-AIR / Živě badge and the live show's tint (#d91f1f). */
+    val onAirRed = colors.onAirRed
+    /** "Odesláno" confirmations on Vzkaz and Podpora (#28c840). */
+    val successGreen = colors.successGreen
+
+    // Selection and charts (were written out in the screens before 1.7)
+    val selectedFill = colors.selectedFill
+    val selectedFillSubtle = colors.selectedFillSubtle
+    val dayUnselected = colors.dayUnselected
+    val equalizerBar = colors.equalizerBar
+    val timelineDot = colors.timelineDot
+    val chatThread = colors.chatThread
+    val glowRed = colors.glowRed
+    val glowLabel = colors.glowLabel
+    val contestGlow = DesignTokens.Palette.violet500
+    val contestIcon = DesignTokens.Palette.violet200
 
     /** Faint hairline overlay: white at the given opacity. */
     fun hairline(opacity: Float) = Color.White.copy(alpha = opacity)
@@ -67,30 +88,38 @@ object Theme {
      * column is the whole screen. See [contentColumn].
      */
     object Layout {
-        val contentColumnWidth = 640.dp
+        val contentColumnWidth = DesignTokens.Layout.contentColumnWidth
     }
 
     object Spacing {
-        val xs = 4.dp
-        val sm = 8.dp
-        val md = 16.dp
-        val lg = 24.dp
-        val xl = 32.dp
-        val xxl = 48.dp
+        val xs = DesignTokens.Spacing.xs
+        val sm = DesignTokens.Spacing.sm
+        val md = DesignTokens.Spacing.md
+        val lg = DesignTokens.Spacing.lg
+        val xl = DesignTokens.Spacing.xl
+        val xxl = DesignTokens.Spacing.xxl
+        /** The side margin of every page (20). */
+        val page = DesignTokens.Spacing.page
     }
 
     object Radius {
-        val card = 20.dp
-        val button = 16.dp
-        val pill = 100.dp
+        val tile = DesignTokens.Radius.tile
+        val control = DesignTokens.Radius.control
+        val toast = DesignTokens.Radius.toast
+        val option = DesignTokens.Radius.option
+        val card = DesignTokens.Radius.card
+        val button = DesignTokens.Radius.button
+        val glowCard = DesignTokens.Radius.glowCard
+        val sheet = DesignTokens.Radius.sheet
+        val pill = DesignTokens.Radius.pill
     }
 
     /** Bottom navigation, as `RootTabView` on iOS. */
     object TabBar {
-        val iconSize = 22.dp
-        val labelSize = 11.sp
-        val topPadding = 10.dp
-        val iconLabelSpacing = 6.dp
+        val iconSize = DesignTokens.Layout.tabBarIconSize
+        val labelSize = DesignTokens.Layout.tabBarLabelSize.value.sp
+        val topPadding = DesignTokens.Layout.tabBarTopPadding
+        val iconLabelSpacing = DesignTokens.Layout.tabBarIconLabelSpacing
     }
 
     object Typography {
@@ -110,6 +139,9 @@ object Theme {
             fontSize = size.sp,
         )
 
+        /** A text style from design/tokens.json (size and weight, as [manrope]). */
+        fun manrope(style: DesignTokens.Typography.Style) = manrope(style.size, style.weight)
+
         /**
          * The four heading levels, all Manrope ExtraBold:
          * `page` 24 (a screen's title), `hero` 21 (the one big title of a
@@ -117,10 +149,10 @@ object Theme {
          * (an entry in a list).
          */
         object Heading {
-            val page = manrope(24f, FontWeight.ExtraBold)
-            val hero = manrope(21f, FontWeight.ExtraBold)
-            val section = manrope(19f, FontWeight.ExtraBold)
-            val item = manrope(17f, FontWeight.ExtraBold)
+            val page = manrope(DesignTokens.Typography.headingPage)
+            val hero = manrope(DesignTokens.Typography.headingHero)
+            val section = manrope(DesignTokens.Typography.headingSection)
+            val item = manrope(DesignTokens.Typography.headingItem)
         }
 
         /**
@@ -129,11 +161,15 @@ object Theme {
          * `button` 15 ExtraBold.
          */
         object Copy {
-            val body = manrope(14f, FontWeight.SemiBold)
-            val reading = manrope(16f, FontWeight.Normal)
-            val label = manrope(13f, FontWeight.SemiBold)
-            val link = manrope(14f, FontWeight.Bold)
-            val button = manrope(15f, FontWeight.ExtraBold)
+            val body = manrope(DesignTokens.Typography.copyBody)
+            val reading = manrope(DesignTokens.Typography.copyReading)
+            val label = manrope(DesignTokens.Typography.copyLabel)
+            val link = manrope(DesignTokens.Typography.copyLink)
+            val button = manrope(DesignTokens.Typography.copyButton)
+            /** 12 SemiBold — small captions under charts and tiles. */
+            val caption = manrope(DesignTokens.Typography.copyCaption)
+            /** 11 Bold — the smallest labels (badges, chart axes). */
+            val micro = manrope(DesignTokens.Typography.copyMicro)
         }
     }
 }

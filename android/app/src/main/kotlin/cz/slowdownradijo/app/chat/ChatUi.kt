@@ -98,7 +98,7 @@ fun chatNameColor(role: String): Color = when (role) {
 }
 
 /** The curved line from a quote to the replier's name. */
-val CHAT_SPINE = Color(0xFF5A507C)
+val CHAT_SPINE = Theme.chatThread
 
 val CHAT_QUICK_EMOJI = listOf("🔥", "❤️", "😂", "🎵", "👏", "💜", "🎧")
 
@@ -291,7 +291,7 @@ fun ChatHomeSection(
             Modifier
                 .fillMaxWidth()
                 .height(44.dp)
-                .background(Theme.statsCardRaised, RoundedCornerShape(22.dp))
+                .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.glowCard))
                 .clickable { onOpen(true) }
                 .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

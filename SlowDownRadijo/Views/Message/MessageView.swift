@@ -19,7 +19,7 @@ struct MessageView: View {
     var onBack: () -> Void
     @State private var isConfirmingDiscard = false
 
-    private static let successGreen = Color(hex: 0x28C840)
+    private static let successGreen = Theme.successGreen
 
     init(viewModel: VoiceMessageViewModel, onBack: @escaping () -> Void = {}) {
         self.viewModel = viewModel
@@ -239,7 +239,7 @@ struct MessageView: View {
         .foregroundStyle(Theme.mutedText)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
     }
 
     /// Same geometry as the home screen's `OnAirBadge`, in success green.
@@ -254,7 +254,7 @@ struct MessageView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
     }
 
     /// Same treatment as the home screen's "Nastavit časovač vypnutí" link.

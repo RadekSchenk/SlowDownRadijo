@@ -146,7 +146,7 @@ struct LanguageSwitch: View {
             }
         }
         .padding(3)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L10n.settingsLanguageTitle)
     }

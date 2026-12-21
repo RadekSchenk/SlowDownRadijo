@@ -422,7 +422,7 @@ private fun MenuButton(onClick: () -> Unit) {
     }
 }
 
-private val onAirRed = Color(0xFFD91F1F)
+private val onAirRed = Theme.onAirRed
 
 /** The red dot breathing next to ON-AIR, shown while a hosted show is on (`OnAirBadge`). */
 @Composable

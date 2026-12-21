@@ -100,7 +100,7 @@ struct PhoneAppsSheet: View {
         VStack(spacing: 14) {
             QRCodeImage(url: url)
                 .padding(14)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.white, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
                 .frame(width: 200, height: 200)
                 .accessibilityLabel("\(label) QR")
             Label(label, systemImage: symbol)
@@ -109,7 +109,7 @@ struct PhoneAppsSheet: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }
 
@@ -124,7 +124,7 @@ struct PhoneAppsCard: View {
                 .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(Theme.lavender)
                 .frame(width: 48, height: 48)
-                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.promoPhoneCardTitle)
@@ -159,9 +159,9 @@ struct PhoneAppsCard: View {
             .accessibilityLabel(L10n.close)
         }
         .padding(20)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous)
                 .strokeBorder(Theme.hairline(0.06))
         }
     }

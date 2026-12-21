@@ -254,7 +254,7 @@ struct SleepTimerSheet: View {
             .frame(height: 72)
             .background(
                 isActive ? Theme.liveRed : Theme.statsCardRaised,
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
             )
         }
         .buttonStyle(TilePressStyle())
@@ -286,7 +286,7 @@ struct SleepTimerSheet: View {
             .frame(height: 52)
             .background(
                 isActive ? Theme.liveRed : Theme.statsCardRaised,
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
             )
             .opacity(isEnabled ? 1 : 0.4)
         }

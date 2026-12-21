@@ -380,7 +380,7 @@ fun ChatContent(
                 else replyTarget?.let { ReplyBar(it, onCancelReply) }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
-                        Modifier.weight(1f).heightIn(min = 44.dp).background(Theme.statsCardRaised, RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
+                        Modifier.weight(1f).heightIn(min = 44.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.glowCard)).padding(start = 16.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(Modifier.weight(1f).padding(vertical = 11.dp)) {
@@ -449,8 +449,8 @@ private fun ReplyBar(message: ChatMessage, onCancel: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp)),
+            .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
+            .clip(RoundedCornerShape(Theme.Radius.toast)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(color))

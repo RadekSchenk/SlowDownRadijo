@@ -165,15 +165,15 @@ struct HomeProgramSection: View {
                             ? Theme.Typography.Manrope.extraBold(size: 22)
                             : Theme.Typography.Manrope.light(size: 22)
                     )
-                    .foregroundStyle(isSelected ? .white : Color(hex: 0x807894))
+                    .foregroundStyle(isSelected ? .white : Theme.dayUnselected)
                     .manropeLineHeight(28, fontSize: 22)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 58)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color(hex: 0x29213F))
+                    RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
+                        .fill(Theme.selectedFillSubtle)
                         .matchedGeometryEffect(id: "dayPill", in: dayPill)
                 }
             }
@@ -255,7 +255,7 @@ struct HomeProgramSection: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: 8)
+                ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: Theme.Radius.tile)
                     .opensShow { onOpen(show) }
             }
 

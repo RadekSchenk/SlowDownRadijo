@@ -98,14 +98,14 @@ fun ContestIllustration(onYellow: Boolean = false, size: Dp = 96.dp, modifier: M
                 .offset(y = size * 0.04f)
                 .background(
                     Brush.radialGradient(
-                        listOf(if (onYellow) Color.White.copy(alpha = 0.75f) else Color(0xFF6A5BC2).copy(alpha = 0.6f), Color.Transparent),
+                        listOf(if (onYellow) Color.White.copy(alpha = 0.75f) else Theme.contestGlow.copy(alpha = 0.6f), Color.Transparent),
                     ),
                     CircleShape,
                 ),
         )
         Image(
             painterResource(R.drawable.contest_sparkles), contentDescription = null,
-            colorFilter = ColorFilter.tint(if (onYellow) Theme.brandPurple else Color(0xFFCFC6FF)),
+            colorFilter = ColorFilter.tint(if (onYellow) Theme.brandPurple else Theme.contestIcon),
             modifier = Modifier.size(size),
         )
         Image(painterResource(R.drawable.contest_gift), contentDescription = null, modifier = Modifier.size(size))
@@ -340,8 +340,8 @@ private fun Form(contest: ContestService.Contest, form: ContestForm, actions: Co
         Row(
             Modifier
                 .fillMaxWidth()
-                .background(Theme.liveRed.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
-                .border(1.dp, Theme.liveRed.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                .background(Theme.liveRed.copy(alpha = 0.14f), RoundedCornerShape(Theme.Radius.option))
+                .border(1.dp, Theme.liveRed.copy(alpha = 0.6f), RoundedCornerShape(Theme.Radius.option))
                 .padding(14.dp)
                 .semantics(mergeDescendants = true) {},
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -383,7 +383,7 @@ private fun Form(contest: ContestService.Contest, form: ContestForm, actions: Co
 
 @Composable
 private fun OptionRow(letter: String, text: String, selected: Boolean, error: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(Theme.Radius.option)
     Row(
         Modifier
             .fillMaxWidth()
@@ -461,7 +461,7 @@ fun ContestTextField(
     imeAction: ImeAction = ImeAction.Default,
     onDone: () -> Unit = {},
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(Theme.Radius.option)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
         BasicTextField(

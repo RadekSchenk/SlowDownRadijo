@@ -83,7 +83,7 @@ struct ShowDetailView: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: Theme.Spacing.md) {
-            ShowArtworkView(show: show, size: 112, cornerRadius: 12)
+            ShowArtworkView(show: show, size: 112, cornerRadius: Theme.Radius.toast)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(show.displayTitle)
@@ -153,7 +153,7 @@ struct ShowDetailView: View {
                             }
                         }
                     }
-                    .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
                 }
             }
         }
@@ -236,7 +236,7 @@ struct HostProfileView: View {
                                 ShowDetailView(show: show, scheduleStore: scheduleStore, isRoot: false)
                             } label: {
                                 HStack(spacing: Theme.Spacing.md) {
-                                    ShowArtworkView(show: show, size: 56, cornerRadius: 8)
+                                    ShowArtworkView(show: show, size: 56, cornerRadius: Theme.Radius.tile)
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(show.displayTitle)
                                             .font(Theme.Typography.Heading.item)

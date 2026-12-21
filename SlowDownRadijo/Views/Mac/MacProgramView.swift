@@ -131,7 +131,7 @@ struct MacProgramView: View {
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
                     .frame(minWidth: 40, maxWidth: 52, minHeight: 46, maxHeight: 46)
-                    .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(MacHoverStyle())
@@ -178,7 +178,7 @@ struct MacProgramView: View {
                         .lineLimit(1)
                         .fixedSize()
                         .frame(width: 46, alignment: .leading)
-                    MacShowImage(show: show, cornerRadius: 8)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.tile)
                         .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(show.localizedName)
@@ -213,7 +213,7 @@ struct MacProgramView: View {
         .padding(.vertical, 8)
         .opacity(isPast ? 0.5 : 1)
         .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
                 .fill(isSelected ? Theme.statsCardRaised : .clear)
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])

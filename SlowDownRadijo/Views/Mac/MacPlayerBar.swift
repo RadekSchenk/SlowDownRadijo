@@ -38,7 +38,7 @@ struct MacPlayerBar: View {
         HStack(spacing: 14) {
             cover
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {

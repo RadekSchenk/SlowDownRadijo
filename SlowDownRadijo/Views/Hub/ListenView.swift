@@ -47,7 +47,7 @@ struct ListenView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.liveRed)
                     .frame(width: 32, height: 32)
-                    .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                     .accessibilityHidden(true)
                 Text(title)
                     .font(Theme.Typography.Heading.section)
@@ -228,10 +228,10 @@ struct DabCoverageMap: View {
             }
             .aspectRatio(Self.aspect, contentMode: .fit)
             .padding(12)
-            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
 
             HStack(spacing: 16) {
-                legend(Color(hex: 0xDB304E), L10n.listenMapGood)
+                legend(Theme.liveRed, L10n.listenMapGood)
                 legend(Color(hex: 0x8E2E58), L10n.listenMapWeak)
             }
             Text(L10n.listenMapCaption)

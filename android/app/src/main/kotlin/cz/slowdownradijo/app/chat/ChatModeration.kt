@@ -312,7 +312,7 @@ fun HostInviteContent(
 @Composable
 private fun InviteSample(name: String) {
     Column(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(14.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         ChatAuthorLine(name, "dj")

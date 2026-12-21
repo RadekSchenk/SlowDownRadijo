@@ -106,7 +106,7 @@ struct AdminModeratorsView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -174,7 +174,7 @@ struct AdminInviteView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .padding(.horizontal, 16)
                         .frame(height: 50)
-                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                         .padding(.top, 12)
                         .transition(.reveal)
                 }
@@ -269,7 +269,7 @@ struct AdminInviteReadyView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
             .scaleEffect(appeared ? 1 : 0.97)
             .opacity(appeared ? 1 : 0)
             ShareLink(item: invite.url, message: Text(L10n.adminInviteShareMessage(name))) {
@@ -278,7 +278,7 @@ struct AdminInviteReadyView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .simultaneousGesture(TapGesture().onEnded { Analytics.shared.track(.adminInviteShared(via: "share")) })
             Button {
@@ -296,7 +296,7 @@ struct AdminInviteReadyView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -419,7 +419,7 @@ struct AdminAdminsView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 48)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -463,7 +463,7 @@ struct AdminAddAdminView: View {
             }
             .padding(.horizontal, 16)
             .frame(height: 50)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             VStack(spacing: 0) {
                 ForEach(results) { user in
                     let disabled = user.registeredAt == nil || user.isAdmin

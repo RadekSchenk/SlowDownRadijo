@@ -78,7 +78,7 @@ struct MacSidebar: View {
             .frame(height: 38)
             .contentShape(Rectangle())
         }
-        .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: isSelected))
+        .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("mac.page.\(target.rawValue)")
     }
@@ -121,7 +121,7 @@ struct MacSidebar: View {
                             .padding(.vertical, 5)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(MacCardButtonStyle(cornerRadius: 10))
+                        .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control))
                     }
                 }
                 .padding(.horizontal, 14)
@@ -157,7 +157,7 @@ struct MacSidebar: View {
                     .padding(8)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: page == .profile))
+                .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: page == .profile))
                 .accessibilityIdentifier("mac.page.profile")
 
                 Button {
@@ -169,7 +169,7 @@ struct MacSidebar: View {
                         .frame(width: 40, height: 40)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(MacCardButtonStyle(cornerRadius: 10, isSelected: page == .settings))
+                .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: page == .settings))
                 .accessibilityLabel(L10n.hubSettingsRow)
                 .accessibilityIdentifier("mac.page.settings")
             }

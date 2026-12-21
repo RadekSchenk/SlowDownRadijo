@@ -64,6 +64,6 @@ struct ShowCardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(isLive ? Color(hex: 0xD91F1F).opacity(0.12) : Color.clear)
+        .background(isLive ? Theme.onAirRed.opacity(0.12) : Color.clear)
     }
 }

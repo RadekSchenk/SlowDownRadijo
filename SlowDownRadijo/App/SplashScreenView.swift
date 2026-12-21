@@ -44,7 +44,7 @@ struct SplashScreenView: View {
             if winter {
                 Group {
                     LinearGradient(
-                        colors: [Color(hex: 0x1F1749), Color(hex: 0x433785)],
+                        colors: [Color(hex: 0x1F1749), Theme.brandPurple],
                         startPoint: .top,
                         endPoint: .bottom
                     )

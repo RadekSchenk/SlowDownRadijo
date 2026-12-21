@@ -34,7 +34,7 @@ struct SupportCardView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }

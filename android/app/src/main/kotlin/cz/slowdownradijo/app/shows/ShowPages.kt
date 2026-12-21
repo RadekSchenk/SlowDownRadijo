@@ -157,7 +157,7 @@ fun ShowDetailContent(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
-            ShowArtwork(show, Modifier.size(112.dp).clip(RoundedCornerShape(12.dp)))
+            ShowArtwork(show, Modifier.size(112.dp).clip(RoundedCornerShape(Theme.Radius.toast)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(show.displayTitle, style = Theme.Typography.Heading.page, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
                 show.hostName?.let { Text(it, style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.mutedText) }
@@ -190,7 +190,7 @@ fun ShowDetailContent(
                 if (slots.size > 4) {
                     Text(stringResource(R.string.showEveryDay), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                 } else {
-                    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(12.dp))) {
+                    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.toast))) {
                         slots.forEachIndexed { index, slot ->
                             Row(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) {},
@@ -291,7 +291,7 @@ fun HostProfileContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
                     ) {
-                        ShowArtwork(show, Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)))
+                        ShowArtwork(show, Modifier.size(56.dp).clip(RoundedCornerShape(Theme.Radius.tile)))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(show.displayTitle, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
                             val slots = ShowSlots.slots(show.id, days)

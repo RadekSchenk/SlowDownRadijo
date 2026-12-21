@@ -98,7 +98,7 @@ struct ShowRemindersView: View {
             .buttonStyle(.plain)
         }
         .padding(16)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     /// Only a refusal counts as blocked; "not asked yet" is asked on the

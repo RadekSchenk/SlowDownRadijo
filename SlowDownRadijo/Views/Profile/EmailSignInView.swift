@@ -69,7 +69,7 @@ struct EmailSignInView: View {
                     .onSubmit(sendCode)
                     .padding(.horizontal, 16)
                     .frame(height: 50)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 if let emailError {
                     Text(emailError)
                         .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
@@ -181,9 +181,9 @@ struct EmailSignInView: View {
             .foregroundStyle(Theme.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: 58)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                     .strokeBorder(codeInvalid ? Theme.liveRed : (isCurrent ? Theme.mutedText.opacity(0.8) : .clear), lineWidth: 1.5)
             )
     }

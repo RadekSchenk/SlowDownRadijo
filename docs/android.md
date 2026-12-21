@@ -64,6 +64,10 @@ Phase 0 is done (10 Nov 2026):
   a restart, as on iOS.
 - Theme: `ui/theme/Theme.kt` mirrors `Theme.swift` (colours, Heading
   page/hero/section/item, Copy body/reading/label/link/button, tab bar).
+  Since 1.7 both read `design/tokens.json` through the generated
+  `DesignTokens` (`tools/design/generate_tokens.py`, `docs/design-system-report.md`):
+  change a value there and regenerate, not in Theme. CI fails when the
+  generated files are stale or a screen writes out a colour that has a token.
 - Launcher icon from the iOS AppIcon: `tools/android/icons.py`.
 - CI: `.github/workflows/android.yml` (string check, build, unit and
   screenshot tests, debug APK and screenshots as artifacts). Robolectric
@@ -210,6 +214,7 @@ android:required="false" />`.
 | Analytics consent, PostHog | 1.0 | 2 (PostHog's capture API, no SDK) |
 | Language switch (cs / en) | 1.0 | 2 |
 | Heading scale, typography | 1.1 | 0 (theme); text size capped as on iOS |
+| Design tokens (`design/tokens.json` → `DesignTokens`, read by Theme; colours, spacing, radii, text styles, motion) | 1.7 | 1.7 (the same values; the Statistiky glow now has iOS's opacity 0.35/0.40, was 0.38/0.42) |
 | Home screen widget | 1.0 | 3 (Glance; system font, widgets cannot use Manrope) |
 | In the car: CarPlay / Android Auto (live stream item, Now Playing; opening the app in the car plays at once) | 1.2 | 1.2 (`MediaLibraryService` with one item, `CarLibrary`; Now Playing is the media session; trigger `android_auto`. Opening the app plays from `onGetLibraryRoot` for Android Auto, not for the system's recent/suggested queries; iOS also pushes Now Playing, Android Auto decides its own screen. Not tried in a car or the Desktop Head Unit yet) |
 | Review prompt (system) | 1.0 | 3 (Play In-App Review; the iOS rules: a week, 3 days of 10+ min in 60, 120 days apart, at most 3) |

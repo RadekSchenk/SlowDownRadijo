@@ -75,7 +75,7 @@ struct SlowriderCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }
 
@@ -135,7 +135,7 @@ struct SlowrideDashboard: View {
             .foregroundStyle(Color.glowLabel)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             .fixedSize()
     }
 
@@ -190,7 +190,7 @@ struct SlowrideDashboard: View {
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 9)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .contentShape(Rectangle())
     }
 
@@ -218,7 +218,7 @@ struct SlowrideDashboard: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay { ShowShareArtwork(share: share) }
                 .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [.clear, Color(hex: 0x120E25).opacity(0.85)], startPoint: .center, endPoint: .bottom)
+                    LinearGradient(colors: [.clear, Theme.background.opacity(0.85)], startPoint: .center, endPoint: .bottom)
                 }
                 .overlay(alignment: .topLeading) {
                     Text("\(rank)")
@@ -226,7 +226,7 @@ struct SlowrideDashboard: View {
                         .foregroundStyle(Theme.textPrimary)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(rank == 1 ? Theme.liveRed : Color(hex: 0x120E25).opacity(0.75), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .background(rank == 1 ? Theme.liveRed : Theme.background.opacity(0.75), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                         .padding(8)
                 }
                 .overlay(alignment: .bottomLeading) {
@@ -235,7 +235,7 @@ struct SlowrideDashboard: View {
                         .foregroundStyle(Theme.textPrimary)
                         .padding(10)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
             Text(share.name)
                 .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
                 .foregroundStyle(Theme.textPrimary)

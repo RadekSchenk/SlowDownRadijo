@@ -191,7 +191,7 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
 private fun ListenSection(title: String, icon: ImageVector, text: String) {
     Column(Modifier.padding(top = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(32.dp).background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).background(Theme.liveRed.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(18.dp))
             }
             Text(title, style = Theme.Typography.Heading.section, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
@@ -201,7 +201,7 @@ private fun ListenSection(title: String, icon: ImageVector, text: String) {
 }
 
 private const val MAP_ASPECT = 1400f / 802f
-private val goodColor = Color(0xFFDB304E)
+private val goodColor = Theme.liveRed
 private val weakColor = Color(0xFF8E2E58)
 
 /** The coverage map with its transmitters: tap a pin (or a name below) and it lights up with its name. */
@@ -214,7 +214,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
-                .background(Theme.statsCard, RoundedCornerShape(14.dp))
+                .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.option))
                 .padding(12.dp)
                 .aspectRatio(MAP_ASPECT),
         ) {
