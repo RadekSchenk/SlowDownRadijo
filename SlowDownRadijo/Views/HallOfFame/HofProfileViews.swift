@@ -58,7 +58,7 @@ struct HofAwardsSection: View {
                     }
                 Text(kind.title)
                     .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
-                    .foregroundStyle(count > 0 ? Theme.textPrimary : Color(hex: 0x8C82A8))
+                    .foregroundStyle(count > 0 ? Theme.textPrimary : Theme.hofLockedText)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -289,7 +289,7 @@ struct HofCongratsSheet: View {
                 Text(L10n.hofCongratsBody(HofFormat.periodInSentence(content.kind, content.period),
                                           HofFormat.valueSentence(content.kind, content.value)))
                     .font(Theme.Typography.Manrope.medium(size: 15, relativeTo: .body))
-                    .foregroundStyle(Color(hex: 0xE4DDF7))
+                    .foregroundStyle(Theme.hofText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 HofStoryButton(title: L10n.hofSaveStory, isSaving: story.saving == content) {
@@ -298,13 +298,13 @@ struct HofCongratsSheet: View {
                 .padding(.top, 6)
                 Text(L10n.hofSaveStoryHint)
                     .font(Theme.Typography.Manrope.medium(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Color(hex: 0xDCD3F5))
+                    .foregroundStyle(Theme.hofLabel)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { dismiss() } label: {
                     Text(L10n.hofLater)
                         .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .body))
-                        .foregroundStyle(Color(hex: 0xE4DDF7))
+                        .foregroundStyle(Theme.hofText)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

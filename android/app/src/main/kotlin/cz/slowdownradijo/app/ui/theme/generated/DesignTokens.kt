@@ -24,6 +24,7 @@ object DesignTokens {
         val purple200 = Color(0xFFB8AFDC)
         val purple300 = Color(0xFFA699B8)
         val purple400 = Color(0xFF8F89A9)
+        val purple410 = Color(0xFF8C82A8)
         val purple425 = Color(0xFF8C839C)
         val purple450 = Color(0xFF807894)
         val purple475 = Color(0xFF6F6694)
@@ -31,15 +32,20 @@ object DesignTokens {
         val purple525 = Color(0xFF5A507C)
         val purple600 = Color(0xFF433785)
         val purple650 = Color(0xFF3A2F5C)
+        val purple675 = Color(0xFF3A3253)
         val purple700 = Color(0xFF332B4D)
         val purple750 = Color(0xFF29213F)
         val purple800 = Color(0xFF2A263B)
         val purple850 = Color(0xFF241C3A)
         val purple900 = Color(0xFF1A1535)
         val purple950 = Color(0xFF120E25)
+        val violet50 = Color(0xFFE4DDF7)
+        val violet100 = Color(0xFFDCD3F5)
         val violet200 = Color(0xFFCFC6FF)
         val violet400 = Color(0xFFA78BFA)
         val violet500 = Color(0xFF6A5BC2)
+        val violet800 = Color(0xFF4A2C8F)
+        val violet900 = Color(0xFF2A1B52)
         val gray850 = Color(0xFF222226)
         val gray900 = Color(0xFF1A1A1E)
         val white = Color(0xFFFFFFFF)
@@ -51,8 +57,12 @@ object DesignTokens {
         val redOnAir = Color(0xFFD91F1F)
         val redGlow = Color(0xFFFF3B4E)
         val pink100 = Color(0xFFFFD0D5)
+        val pink200 = Color(0xFFFFC2CD)
+        val pink300 = Color(0xFFFFB3C0)
+        val gold100 = Color(0xFFFFE3A3)
         val gold500 = Color(0xFFD4A24C)
         val gold700 = Color(0xFF9A6F1F)
+        val gold950 = Color(0xFF2A1E06)
         val greenSpotify = Color(0xFF00CA47)
         val greenSuccess = Color(0xFF28C840)
         val greenSuccessDark = Color(0xFF1F9E33)
@@ -134,6 +144,26 @@ object DesignTokens {
         val timelineDot: Color,
         /** `chat/thread` */
         val chatThread: Color,
+        /** `hof/text` */
+        val hofText: Color,
+        /** `hof/label` */
+        val hofLabel: Color,
+        /** `hof/gold-light` */
+        val hofGoldLight: Color,
+        /** `hof/gold-ink` */
+        val hofGoldInk: Color,
+        /** `hof/red-light` */
+        val hofRedLight: Color,
+        /** `hof/red-ring` */
+        val hofRedRing: Color,
+        /** `hof/locked-ring` */
+        val hofLockedRing: Color,
+        /** `hof/locked-text` */
+        val hofLockedText: Color,
+        /** `hof/card-top` */
+        val hofCardTop: Color,
+        /** `hof/card-middle` */
+        val hofCardMiddle: Color,
         /** `status/error` */
         val statusError: Color,
         /** `status/live` — deprecated: Unused in both apps. */
@@ -182,6 +212,16 @@ object DesignTokens {
         dayUnselected = Palette.purple450,
         timelineDot = Palette.purple475,
         chatThread = Palette.purple525,
+        hofText = Palette.violet50,
+        hofLabel = Palette.violet100,
+        hofGoldLight = Palette.gold100,
+        hofGoldInk = Palette.gold950,
+        hofRedLight = Palette.pink200,
+        hofRedRing = Palette.pink300,
+        hofLockedRing = Palette.purple675,
+        hofLockedText = Palette.purple410,
+        hofCardTop = Palette.violet800,
+        hofCardMiddle = Palette.violet900,
         statusError = Palette.sunRed,
         statusLive = Palette.sunYellow,
         onAirRed = Palette.redOnAir,
@@ -226,6 +266,16 @@ object DesignTokens {
         dayUnselected = Palette.purple450,
         timelineDot = Palette.purple475,
         chatThread = Palette.purple200,
+        hofText = Palette.violet50,
+        hofLabel = Palette.violet100,
+        hofGoldLight = Palette.gold100,
+        hofGoldInk = Palette.gold950,
+        hofRedLight = Palette.pink200,
+        hofRedRing = Palette.pink300,
+        hofLockedRing = Palette.purple675,
+        hofLockedText = Palette.purple410,
+        hofCardTop = Palette.violet800,
+        hofCardMiddle = Palette.violet900,
         statusError = Palette.sunRed,
         statusLive = Palette.sunYellow,
         onAirRed = Palette.redOnAir,

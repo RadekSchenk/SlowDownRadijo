@@ -138,6 +138,18 @@ enum Theme {
     static let glowRed = colors.glowRed
     /// The label on those glow cards (`#ffd0d5`).
     static let glowLabel = colors.glowLabel
+
+    // Síň slávy: the purple card, its text and the badges.
+    static let hofText = colors.hofText
+    static let hofLabel = colors.hofLabel
+    static let hofGoldLight = colors.hofGoldLight
+    static let hofGoldInk = colors.hofGoldInk
+    static let hofRedLight = colors.hofRedLight
+    static let hofRedRing = colors.hofRedRing
+    static let hofLockedRing = colors.hofLockedRing
+    static let hofLockedText = colors.hofLockedText
+    static let hofCardTop = colors.hofCardTop
+    static let hofCardMiddle = colors.hofCardMiddle
     /// Faint purple glow behind the contest icon (`#6a5bc2`).
     static let contestGlow = DesignTokens.Palette.violet500
     /// The contest icon on a dark card (`#cfc6ff`).

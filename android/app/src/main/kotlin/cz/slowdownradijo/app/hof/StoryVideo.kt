@@ -28,6 +28,7 @@ import androidx.core.content.res.ResourcesCompat
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.stats.StatsFormat
+import cz.slowdownradijo.app.ui.theme.Theme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -117,7 +118,7 @@ class StoryRenderer(context: Context, private val texts: StoryTexts, private val
         canvas.save()
         canvas.translate(0f, (1 - headline) * 24f)
         canvas.rotate(-4f, W / 2, top + 44f)
-        text(canvas, texts.kicker, W / 2, top + 13f, 13f, extraBold, HofTheme.yellow.toArgb(), headline, spacing = 2.5f)
+        text(canvas, texts.kicker, W / 2, top + 13f, 13f, extraBold, Theme.sunYellow.toArgb(), headline, spacing = 2.5f)
         text(canvas, texts.line1, W / 2, top + 13f + 4f + 32f, 34f, extraBold, WHITE, headline, spacing = -0.8f)
         if (texts.line2.isNotEmpty()) text(canvas, texts.line2, W / 2, top + 13f + 4f + 32f + 34f, 34f, extraBold, WHITE, headline, spacing = -0.8f)
         canvas.restore()
@@ -140,13 +141,13 @@ class StoryRenderer(context: Context, private val texts: StoryTexts, private val
     }
 
     private fun drawBackground(canvas: Canvas) {
-        canvas.drawColor(HofTheme.purple.toArgb())
+        canvas.drawColor(Theme.brandPurple.toArgb())
         paint.reset(); paint.isAntiAlias = true
         paint.style = Paint.Style.STROKE
         paint.color = 0xFF3A2F75.toInt()
         paint.strokeWidth = 90f
         canvas.drawLine(-20f, 560f, 380f, 470f, paint)
-        paint.color = HofTheme.yellow.toArgb()
+        paint.color = Theme.sunYellow.toArgb()
         paint.strokeWidth = 4f
         canvas.drawLine(0f, 120f, 70f, 110f, paint)
         canvas.drawLine(290f, 600f, 360f, 590f, paint)
@@ -247,13 +248,13 @@ class StoryRenderer(context: Context, private val texts: StoryTexts, private val
         val width = paint.measureText(texts.domain)
         val total = 30f + 10f + width + 10f + 30f
         var x = (W - total) / 2
-        paint.color = HofTheme.yellow.toArgb()
+        paint.color = Theme.sunYellow.toArgb()
         canvas.drawRect(x, baseline - 6.5f, x + 30f, baseline - 3.5f, paint)
         x += 40f
         paint.color = WHITE
         canvas.drawText(texts.domain, x, baseline, paint)
         x += width + 10f
-        paint.color = HofTheme.yellow.toArgb()
+        paint.color = Theme.sunYellow.toArgb()
         canvas.drawRect(x, baseline - 6.5f, x + 30f, baseline - 3.5f, paint)
     }
 
@@ -295,7 +296,7 @@ class StoryRenderer(context: Context, private val texts: StoryTexts, private val
         /** Headline 88, gap 18 + 4, medal, gap 18, name and period 65. */
         private const val GROUP_H = 88f + 22f + MEDAL_H + 18f + 65f
         private const val WHITE = -0x1
-        private val LILAC = HofTheme.lilac.toArgb()
+        private val LILAC = Theme.hofLabel.toArgb()
 
         private fun ease(u: Double): Float {
             val x = u.coerceIn(0.0, 1.0)

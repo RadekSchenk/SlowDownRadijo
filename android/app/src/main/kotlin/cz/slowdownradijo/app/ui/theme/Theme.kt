@@ -75,6 +75,18 @@ object Theme {
     val chatThread = colors.chatThread
     val glowRed = colors.glowRed
     val glowLabel = colors.glowLabel
+
+    // Síň slávy: the purple card, its text and the badges.
+    val hofText = colors.hofText
+    val hofLabel = colors.hofLabel
+    val hofGoldLight = colors.hofGoldLight
+    val hofGoldInk = colors.hofGoldInk
+    val hofRedLight = colors.hofRedLight
+    val hofRedRing = colors.hofRedRing
+    val hofLockedRing = colors.hofLockedRing
+    val hofLockedText = colors.hofLockedText
+    val hofCardTop = colors.hofCardTop
+    val hofCardMiddle = colors.hofCardMiddle
     val contestGlow = DesignTokens.Palette.violet500
     val contestIcon = DesignTokens.Palette.violet200
 

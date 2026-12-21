@@ -77,7 +77,7 @@ fun HofAwardsSection(mine: MyHallOfFame, onOpenBadge: (HofKind) -> Unit, onOpenH
                     }
                     Text(
                         title, style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(lineHeight = 15.sp), textAlign = TextAlign.Center,
-                        color = if (count > 0) Theme.textPrimary else Color(0xFF8C82A8),
+                        color = if (count > 0) Theme.textPrimary else Theme.hofLockedText,
                     )
                 }
             }

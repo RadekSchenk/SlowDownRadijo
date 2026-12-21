@@ -878,7 +878,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         ModalBottomSheet(
             onDismissRequest = { badgeTarget = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = cz.slowdownradijo.app.hof.HofTheme.purple,
+            containerColor = Theme.brandPurple,
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         ) {
             cz.slowdownradijo.app.ui.components.ToastHost {

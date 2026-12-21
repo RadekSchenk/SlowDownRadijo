@@ -23,10 +23,10 @@ struct HofChatCard: View {
     /// The five stars of the design (x from the card's right edge, y, size,
     /// colour, period, delay).
     private static let stars: [(right: CGFloat, y: CGFloat, size: CGFloat, color: Color, period: Double, delay: Double)] = [
-        (50, 128, 14, Color(hex: 0xFFE3A3), 2.2, 0),
+        (50, 128, 14, Theme.hofGoldLight, 2.2, 0),
         (88, 96, 8, .white, 1.8, 0.7),
         (32, 176, 8, Theme.sunYellow, 2.6, 1.3),
-        (100, 250, 10, Color(hex: 0xFFE3A3), 2.4, 0.4),
+        (100, 250, 10, Theme.hofGoldLight, 2.4, 0.4),
         (38, 300, 7, .white, 1.9, 1.1),
     ]
 
@@ -135,7 +135,7 @@ struct HofChatCard: View {
                     .foregroundStyle(Theme.sunYellow)
                 Text(HofFormat.periodTitle(announcement.period, year: isYear))
                     .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Color(hex: 0xDCD3F5))
+                    .foregroundStyle(Theme.hofLabel)
             }
             .padding(.leading, 12)
             .overlay(alignment: .leading) {
@@ -153,7 +153,7 @@ struct HofChatCard: View {
                 .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
                 .tracking(-0.3)
                 .foregroundStyle(Theme.textPrimary)
-                .shadow(color: Color(hex: 0x120E25).opacity(0.35), radius: 0, x: 0, y: 2)
+                .shadow(color: Theme.background.opacity(0.35), radius: 0, x: 0, y: 2)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
@@ -185,7 +185,7 @@ struct HofChatCard: View {
                     .lineLimit(1)
                 Text(HofFormat.valueLine(award.kind, award.value))
                     .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Color(hex: 0xDCD3F5))
+                    .foregroundStyle(Theme.hofLabel)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
@@ -200,7 +200,7 @@ struct HofChatCard: View {
                 Text(award.kind.title.uppercased())
                     .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
                     .tracking(1.4)
-                    .foregroundStyle(Color(hex: 0xDCD3F5))
+                    .foregroundStyle(Theme.hofLabel)
                 Text(award.displayName)
                     .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .body))
                     .foregroundStyle(Theme.textPrimary)
@@ -209,7 +209,7 @@ struct HofChatCard: View {
             Spacer(minLength: 8)
             Text(HofFormat.value(award.kind, award.value))
                 .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
-                .foregroundStyle(Color(hex: 0xDCD3F5))
+                .foregroundStyle(Theme.hofLabel)
         }
         .accessibilityElement(children: .combine)
     }
@@ -315,7 +315,7 @@ struct HofBadgeSheet: View {
                 .foregroundStyle(Theme.textPrimary)
             Text(isSelf ? L10n.hofCongratsBody(period, value) : L10n.hofBadgeSheetBody(period, value))
                 .font(Theme.Typography.Manrope.medium(size: 15, relativeTo: .body))
-                .foregroundStyle(Color(hex: 0xDCD3F5))
+                .foregroundStyle(Theme.hofLabel)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .multilineTextAlignment(.center)
@@ -336,7 +336,7 @@ struct HofBadgeSheet: View {
                         Spacer()
                         Text("×\(count)")
                             .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
-                            .foregroundStyle(Color(hex: 0xDCD3F5))
+                            .foregroundStyle(Theme.hofLabel)
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)

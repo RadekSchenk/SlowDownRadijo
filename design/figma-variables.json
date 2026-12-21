@@ -7,6 +7,7 @@
     "purple/200": "#B8AFDC",
     "purple/300": "#A699B8",
     "purple/400": "#8F89A9",
+    "purple/410": "#8C82A8",
     "purple/425": "#8C839C",
     "purple/450": "#807894",
     "purple/475": "#6F6694",
@@ -14,15 +15,20 @@
     "purple/525": "#5A507C",
     "purple/600": "#433785",
     "purple/650": "#3A2F5C",
+    "purple/675": "#3A3253",
     "purple/700": "#332B4D",
     "purple/750": "#29213F",
     "purple/800": "#2A263B",
     "purple/850": "#241C3A",
     "purple/900": "#1A1535",
     "purple/950": "#120E25",
+    "violet/50": "#E4DDF7",
+    "violet/100": "#DCD3F5",
     "violet/200": "#CFC6FF",
     "violet/400": "#A78BFA",
     "violet/500": "#6A5BC2",
+    "violet/800": "#4A2C8F",
+    "violet/900": "#2A1B52",
     "gray/850": "#222226",
     "gray/900": "#1A1A1E",
     "white": "#FFFFFF",
@@ -34,8 +40,12 @@
     "red/onAir": "#D91F1F",
     "red/glow": "#FF3B4E",
     "pink/100": "#FFD0D5",
+    "pink/200": "#FFC2CD",
+    "pink/300": "#FFB3C0",
+    "gold/100": "#FFE3A3",
     "gold/500": "#D4A24C",
     "gold/700": "#9A6F1F",
+    "gold/950": "#2A1E06",
     "green/spotify": "#00CA47",
     "green/success": "#28C840",
     "green/successDark": "#1F9E33"
@@ -559,6 +569,146 @@
         "alias": "purple/200",
         "alpha": 1.0,
         "hex": "#B8AFDC"
+      }
+    },
+    "hof/text": {
+      "code": "hofText",
+      "scope": "text",
+      "dark": {
+        "alias": "violet/50",
+        "alpha": 1.0,
+        "hex": "#E4DDF7"
+      },
+      "light": {
+        "alias": "violet/50",
+        "alpha": 1.0,
+        "hex": "#E4DDF7"
+      }
+    },
+    "hof/label": {
+      "code": "hofLabel",
+      "scope": "text",
+      "dark": {
+        "alias": "violet/100",
+        "alpha": 1.0,
+        "hex": "#DCD3F5"
+      },
+      "light": {
+        "alias": "violet/100",
+        "alpha": 1.0,
+        "hex": "#DCD3F5"
+      }
+    },
+    "hof/gold-light": {
+      "code": "hofGoldLight",
+      "scope": "any",
+      "dark": {
+        "alias": "gold/100",
+        "alpha": 1.0,
+        "hex": "#FFE3A3"
+      },
+      "light": {
+        "alias": "gold/100",
+        "alpha": 1.0,
+        "hex": "#FFE3A3"
+      }
+    },
+    "hof/gold-ink": {
+      "code": "hofGoldInk",
+      "scope": "any",
+      "dark": {
+        "alias": "gold/950",
+        "alpha": 1.0,
+        "hex": "#2A1E06"
+      },
+      "light": {
+        "alias": "gold/950",
+        "alpha": 1.0,
+        "hex": "#2A1E06"
+      }
+    },
+    "hof/red-light": {
+      "code": "hofRedLight",
+      "scope": "text",
+      "dark": {
+        "alias": "pink/200",
+        "alpha": 1.0,
+        "hex": "#FFC2CD"
+      },
+      "light": {
+        "alias": "pink/200",
+        "alpha": 1.0,
+        "hex": "#FFC2CD"
+      }
+    },
+    "hof/red-ring": {
+      "code": "hofRedRing",
+      "scope": "any",
+      "dark": {
+        "alias": "pink/300",
+        "alpha": 1.0,
+        "hex": "#FFB3C0"
+      },
+      "light": {
+        "alias": "pink/300",
+        "alpha": 1.0,
+        "hex": "#FFB3C0"
+      }
+    },
+    "hof/locked-ring": {
+      "code": "hofLockedRing",
+      "scope": "any",
+      "dark": {
+        "alias": "purple/675",
+        "alpha": 1.0,
+        "hex": "#3A3253"
+      },
+      "light": {
+        "alias": "purple/675",
+        "alpha": 1.0,
+        "hex": "#3A3253"
+      }
+    },
+    "hof/locked-text": {
+      "code": "hofLockedText",
+      "scope": "text",
+      "dark": {
+        "alias": "purple/410",
+        "alpha": 1.0,
+        "hex": "#8C82A8"
+      },
+      "light": {
+        "alias": "purple/410",
+        "alpha": 1.0,
+        "hex": "#8C82A8"
+      }
+    },
+    "hof/card-top": {
+      "code": "hofCardTop",
+      "scope": "fill",
+      "dark": {
+        "alias": "violet/800",
+        "alpha": 1.0,
+        "hex": "#4A2C8F"
+      },
+      "light": {
+        "alias": "violet/800",
+        "alpha": 1.0,
+        "hex": "#4A2C8F"
+      }
+    },
+    "hof/card-middle": {
+      "code": "hofCardMiddle",
+      "scope": "fill",
+      "dark": {
+        "alias": "violet/900",
+        "alpha": 1.0,
+        "hex": "#2A1B52"
+      },
+      "light": {
+        "alias": "violet/900",
+        "alpha": 1.0,
+        "hex": "#2A1B52"
       }
     },
     "status/error": {

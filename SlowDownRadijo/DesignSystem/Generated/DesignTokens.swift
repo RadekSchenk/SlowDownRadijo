@@ -14,6 +14,7 @@ enum DesignTokens {
         static let purple200 = Color(hex: 0xB8AFDC)
         static let purple300 = Color(hex: 0xA699B8)
         static let purple400 = Color(hex: 0x8F89A9)
+        static let purple410 = Color(hex: 0x8C82A8)
         static let purple425 = Color(hex: 0x8C839C)
         static let purple450 = Color(hex: 0x807894)
         static let purple475 = Color(hex: 0x6F6694)
@@ -21,15 +22,20 @@ enum DesignTokens {
         static let purple525 = Color(hex: 0x5A507C)
         static let purple600 = Color(hex: 0x433785)
         static let purple650 = Color(hex: 0x3A2F5C)
+        static let purple675 = Color(hex: 0x3A3253)
         static let purple700 = Color(hex: 0x332B4D)
         static let purple750 = Color(hex: 0x29213F)
         static let purple800 = Color(hex: 0x2A263B)
         static let purple850 = Color(hex: 0x241C3A)
         static let purple900 = Color(hex: 0x1A1535)
         static let purple950 = Color(hex: 0x120E25)
+        static let violet50 = Color(hex: 0xE4DDF7)
+        static let violet100 = Color(hex: 0xDCD3F5)
         static let violet200 = Color(hex: 0xCFC6FF)
         static let violet400 = Color(hex: 0xA78BFA)
         static let violet500 = Color(hex: 0x6A5BC2)
+        static let violet800 = Color(hex: 0x4A2C8F)
+        static let violet900 = Color(hex: 0x2A1B52)
         static let gray850 = Color(hex: 0x222226)
         static let gray900 = Color(hex: 0x1A1A1E)
         static let white = Color(hex: 0xFFFFFF)
@@ -41,8 +47,12 @@ enum DesignTokens {
         static let redOnAir = Color(hex: 0xD91F1F)
         static let redGlow = Color(hex: 0xFF3B4E)
         static let pink100 = Color(hex: 0xFFD0D5)
+        static let pink200 = Color(hex: 0xFFC2CD)
+        static let pink300 = Color(hex: 0xFFB3C0)
+        static let gold100 = Color(hex: 0xFFE3A3)
         static let gold500 = Color(hex: 0xD4A24C)
         static let gold700 = Color(hex: 0x9A6F1F)
+        static let gold950 = Color(hex: 0x2A1E06)
         static let greenSpotify = Color(hex: 0x00CA47)
         static let greenSuccess = Color(hex: 0x28C840)
         static let greenSuccessDark = Color(hex: 0x1F9E33)
@@ -124,6 +134,26 @@ enum DesignTokens {
         let timelineDot: Color
         /// `chat/thread`
         let chatThread: Color
+        /// `hof/text`
+        let hofText: Color
+        /// `hof/label`
+        let hofLabel: Color
+        /// `hof/gold-light`
+        let hofGoldLight: Color
+        /// `hof/gold-ink`
+        let hofGoldInk: Color
+        /// `hof/red-light`
+        let hofRedLight: Color
+        /// `hof/red-ring`
+        let hofRedRing: Color
+        /// `hof/locked-ring`
+        let hofLockedRing: Color
+        /// `hof/locked-text`
+        let hofLockedText: Color
+        /// `hof/card-top`
+        let hofCardTop: Color
+        /// `hof/card-middle`
+        let hofCardMiddle: Color
         /// `status/error`
         let statusError: Color
         /// `status/live` — deprecated: Unused in both apps.
@@ -172,6 +202,16 @@ enum DesignTokens {
         dayUnselected: Palette.purple450,
         timelineDot: Palette.purple475,
         chatThread: Palette.purple525,
+        hofText: Palette.violet50,
+        hofLabel: Palette.violet100,
+        hofGoldLight: Palette.gold100,
+        hofGoldInk: Palette.gold950,
+        hofRedLight: Palette.pink200,
+        hofRedRing: Palette.pink300,
+        hofLockedRing: Palette.purple675,
+        hofLockedText: Palette.purple410,
+        hofCardTop: Palette.violet800,
+        hofCardMiddle: Palette.violet900,
         statusError: Palette.sunRed,
         statusLive: Palette.sunYellow,
         onAirRed: Palette.redOnAir,
@@ -216,6 +256,16 @@ enum DesignTokens {
         dayUnselected: Palette.purple450,
         timelineDot: Palette.purple475,
         chatThread: Palette.purple200,
+        hofText: Palette.violet50,
+        hofLabel: Palette.violet100,
+        hofGoldLight: Palette.gold100,
+        hofGoldInk: Palette.gold950,
+        hofRedLight: Palette.pink200,
+        hofRedRing: Palette.pink300,
+        hofLockedRing: Palette.purple675,
+        hofLockedText: Palette.purple410,
+        hofCardTop: Palette.violet800,
+        hofCardMiddle: Palette.violet900,
         statusError: Palette.sunRed,
         statusLive: Palette.sunYellow,
         onAirRed: Palette.redOnAir,

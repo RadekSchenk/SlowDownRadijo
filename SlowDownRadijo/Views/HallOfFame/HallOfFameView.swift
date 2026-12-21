@@ -151,7 +151,7 @@ struct HallOfFameView: View {
                       : Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
                 .foregroundStyle(selected ? Theme.textPrimary : Theme.mutedText)
                 .frame(maxWidth: .infinity, minHeight: 36)
-                .background(selected ? Color(hex: 0x3A2F5C) : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .background(selected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -284,7 +284,7 @@ struct HallOfFameView: View {
                 Text(L10n.hofAnnouncedJanuary.uppercased())
                     .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
                     .tracking(1.2)
-                    .foregroundStyle(Color(hex: 0xFFC2CD))
+                    .foregroundStyle(Theme.hofRedLight)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -292,7 +292,7 @@ struct HallOfFameView: View {
 
             Text(HofFormat.title(winner.kind, winner.period))
                 .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
-                .foregroundStyle(Color(hex: 0xDCD3F5))
+                .foregroundStyle(Theme.hofLabel)
             Text(winner.displayName)
                 .font(Theme.Typography.Manrope.extraBold(size: 36, relativeTo: .largeTitle))
                 .tracking(-0.6)
@@ -301,7 +301,7 @@ struct HallOfFameView: View {
                 .minimumScaleFactor(0.6)
             Text(HofFormat.valueSentence(winner.kind, winner.value))
                 .font(Theme.Typography.Manrope.bold(size: 18, relativeTo: .headline))
-                .foregroundStyle(Color(hex: 0xDCD3F5))
+                .foregroundStyle(Theme.hofLabel)
             if !runners.isEmpty {
                 VStack(spacing: 6) {
                     ForEach(runners) { runner in
@@ -311,7 +311,7 @@ struct HallOfFameView: View {
                             Text(HofFormat.value(runner.kind, runner.value))
                         }
                         .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(Color(hex: 0xDCD3F5))
+                        .foregroundStyle(Theme.hofLabel)
                         .accessibilityElement(children: .combine)
                     }
                 }
@@ -323,7 +323,7 @@ struct HallOfFameView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
-                LinearGradient(colors: [Color(hex: 0x4A2C8F), Color(hex: 0x2A1B52), Color(hex: 0x1A1535)],
+                LinearGradient(colors: [Theme.hofCardTop, Theme.hofCardMiddle, Theme.statsCard],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 RadialGradient(colors: [Theme.liveRed.opacity(0.5), Theme.liveRed.opacity(0)],
                                center: .topTrailing, startRadius: 0, endRadius: 220)
@@ -420,7 +420,7 @@ struct HallOfFameView: View {
                     Text(L10n.hofNew)
                         .font(Theme.Typography.Manrope.extraBold(size: 10, relativeTo: .caption2))
                         .tracking(1)
-                        .foregroundStyle(Color(hex: 0xFFC2CD))
+                        .foregroundStyle(Theme.hofRedLight)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Theme.liveRed.opacity(0.18), in: Capsule())
@@ -435,12 +435,12 @@ struct HallOfFameView: View {
                         .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 26, height: 26)
-                        .background(award.place == 1 ? Theme.liveRed : Color(hex: 0x3A2F5C), in: Circle())
+                        .background(award.place == 1 ? Theme.liveRed : Theme.selectedFill, in: Circle())
                     Text(award.displayName)
                         .font(award.place == 1
                               ? Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline)
                               : Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(award.name == nil ? Theme.subtleText : award.place == 1 ? Theme.textPrimary : Color(hex: 0xDCD3F5))
+                        .foregroundStyle(award.name == nil ? Theme.subtleText : award.place == 1 ? Theme.textPrimary : Theme.hofLabel)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     Text(HofFormat.value(award.kind, award.value))

@@ -107,7 +107,7 @@ private fun WinnerRow(award: HofAward) {
 @Composable
 private fun PlaceChip(place: Int, size: Int) {
     Box(
-        Modifier.size(size.dp).background(if (place == 1) Theme.liveRed else HofTheme.tabSelected, CircleShape),
+        Modifier.size(size.dp).background(if (place == 1) Theme.liveRed else Theme.selectedFill, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text("$place", style = Theme.Typography.manrope(if (size >= 28) 13f else 12f, FontWeight.ExtraBold), color = Theme.textPrimary)
@@ -272,7 +272,7 @@ private fun CategoryPicker(selected: HofCategory, onSelect: (HofCategory) -> Uni
                 Modifier
                     .weight(1f)
                     .heightIn(min = 40.dp)
-                    .background(if (isSelected) HofTheme.tabSelected else Color.Transparent, RoundedCornerShape(9.dp))
+                    .background(if (isSelected) Theme.selectedFill else Color.Transparent, RoundedCornerShape(9.dp))
                     .clickable(role = Role.Tab) { onSelect(category) }
                     .semantics { this.selected = isSelected },
                 contentAlignment = Alignment.Center,
@@ -316,7 +316,7 @@ private fun YearHero(kind: HofKind, year: LocalDate, places: List<HofAward>) {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(Brush.linearGradient(listOf(Color(0xFF4A2C8F), Color(0xFF2A1B52), Color(0xFF1A1535)), start = Offset(0f, 0f), end = Offset(400f, 900f)), shape)
+            .background(Brush.linearGradient(listOf(Theme.hofCardTop, Theme.hofCardMiddle, Theme.statsCard), start = Offset(0f, 0f), end = Offset(400f, 900f)), shape)
             .background(Brush.radialGradient(listOf(Theme.liveRed.copy(alpha = 0.5f), Color.Transparent), center = Offset(1000f, 0f), radius = 700f), shape)
             .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
             .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 24.dp)
@@ -328,11 +328,11 @@ private fun YearHero(kind: HofKind, year: LocalDate, places: List<HofAward>) {
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(Modifier.size(7.dp).background(Theme.liveRed, CircleShape))
-            Text(stringResource(R.string.hofAnnouncedJanuary).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = HofTheme.pinkLabel)
+            Text(stringResource(R.string.hofAnnouncedJanuary).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = Theme.hofRedLight)
         }
-        Text(kindTitle(kind, year), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = HofTheme.lilac)
+        Text(kindTitle(kind, year), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.hofLabel)
         Text(winner.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.manrope(36f, FontWeight.ExtraBold).copy(lineHeight = 38.sp), color = Theme.textPrimary)
-        Text(longValue(kind, winner.value), style = Theme.Typography.manrope(18f, FontWeight.Bold), color = HofTheme.lilac)
+        Text(longValue(kind, winner.value), style = Theme.Typography.manrope(18f, FontWeight.Bold), color = Theme.hofLabel)
         val runners = places.filter { it.place > 1 }
         if (runners.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -340,8 +340,8 @@ private fun YearHero(kind: HofKind, year: LocalDate, places: List<HofAward>) {
                 Spacer(Modifier.height(6.dp))
                 runners.forEach { award ->
                     Row(Modifier.fillMaxWidth()) {
-                        Text("${award.place}. ${award.name ?: stringResource(R.string.hofHiddenName)}", style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = HofTheme.lilac, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(shortValue(kind, award.value), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = HofTheme.lilac)
+                        Text("${award.place}. ${award.name ?: stringResource(R.string.hofHiddenName)}", style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.hofLabel, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(shortValue(kind, award.value), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.hofLabel)
                     }
                 }
             }
@@ -408,7 +408,7 @@ private fun MonthCard(kind: HofKind, month: LocalDate, places: List<HofAward>, i
                 Text(periodTitle(month, year = false), style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
                 if (isNew) {
                     Text(
-                        stringResource(R.string.hofNew), style = Theme.Typography.manrope(10f, FontWeight.ExtraBold).copy(letterSpacing = 1.sp), color = HofTheme.pinkLabel,
+                        stringResource(R.string.hofNew), style = Theme.Typography.manrope(10f, FontWeight.ExtraBold).copy(letterSpacing = 1.sp), color = Theme.hofRedLight,
                         modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.18f), CircleShape).border(1.dp, Theme.liveRed.copy(alpha = 0.5f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
@@ -420,7 +420,7 @@ private fun MonthCard(kind: HofKind, month: LocalDate, places: List<HofAward>, i
                     Text(
                         award.name ?: stringResource(R.string.hofHiddenName),
                         style = Theme.Typography.manrope(if (first) 17f else 15f, if (first) FontWeight.ExtraBold else FontWeight.SemiBold),
-                        color = if (first) Theme.textPrimary else HofTheme.lilac, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                        color = if (first) Theme.textPrimary else Theme.hofLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
                     Text(shortValue(kind, award.value), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
                 }

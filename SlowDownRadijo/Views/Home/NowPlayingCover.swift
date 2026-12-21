@@ -109,7 +109,7 @@ struct CardSideEqualizer: View {
         /// the phone's look a size up.
         static let mac = Style(
             coverWidth: 200, barsPerSide: 7, barWidth: 3, spacing: 7, inset: 6,
-            height: 200, maxPeak: 120, color: Color(hex: 0x8C839C),
+            height: 200, maxPeak: 120, color: Theme.equalizerBar,
             opacity: 0.6, falloff: 0.4, id: 2
         )
 

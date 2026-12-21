@@ -48,23 +48,12 @@ import kotlinx.coroutines.launch
 /** A badge's colours: listening gold, chat red, not won yet grey. */
 data class HofColors(val fill: Color, val ring: Color, val ink: Color) {
     companion object {
-        val gold = HofColors(Color(0xFFD4A24C), Color(0xFFFFE3A3), Color(0xFF2A1E06))
-        val red = HofColors(Color(0xFFDB304E), Color(0xFFFFB3C0), Color.White)
-        val locked = HofColors(Color(0xFF241C3A), Color(0xFF3A3253), Color(0xFFA699B8))
+        val gold = HofColors(Theme.gold, Theme.hofGoldLight, Theme.hofGoldInk)
+        val red = HofColors(Theme.liveRed, Theme.hofRedRing, Color.White)
+        val locked = HofColors(Theme.statsCardRaised, Theme.hofLockedRing, Theme.subtleText)
 
         fun of(kind: HofKind) = if (kind.isListening) gold else red
     }
-}
-
-/** The Síň slávy palette from the designs. */
-object HofTheme {
-    /** The announcement card, the congratulation sheet and the story. */
-    val purple = Color(0xFF433785)
-    val yellow = Color(0xFFFAB817)
-    val lilac = Color(0xFFDCD3F5)
-    val pinkLabel = Color(0xFFFFC2CD)
-    val goldLabel = Color(0xFFFFE3A3)
-    val tabSelected = Color(0xFF3A2F5C)
 }
 
 /** The hexagon (viewBox 96 × 104) and its inner ring, as the designs draw them. */
