@@ -83,7 +83,7 @@ struct StatsHomeBlock: View {
         PopNumberText(
             text: "#\(rank)",
             font: Theme.Typography.Copy.button,
-            color: Theme.liveRed
+            color: Theme.liveText
         )
         .padding(.horizontal, Theme.Spacing.sm)
         .padding(.vertical, Theme.Spacing.xs)

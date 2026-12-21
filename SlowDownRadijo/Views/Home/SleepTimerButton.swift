@@ -219,7 +219,7 @@ struct SleepTimerSheet: View {
                         PopNumberText(
                             text: L10n.turnsOffIn(SleepTimerButton.remainingLabel(until: fireDate, now: context.date)),
                             font: Theme.Typography.Copy.body.monospacedDigit(),
-                            color: Theme.liveRed
+                            color: Theme.liveText
                         )
                     }
                 } else {

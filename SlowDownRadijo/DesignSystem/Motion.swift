@@ -67,6 +67,7 @@ struct PopNumberText: View {
     var color: Color = Theme.textPrimary
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.minimumScaleFactor) private var minimumScaleFactor
 
     private struct Piece: Identifiable {
         let id: Int
@@ -100,10 +101,33 @@ struct PopNumberText: View {
     }
 
     var body: some View {
+        Group {
+            if minimumScaleFactor < 1 {
+                // The pieces can't shrink on their own: the digits would come
+                // out smaller than the "h" next to them, even just because
+                // a stack offers the line a little less height. Where they
+                // don't fit, one plain text shrinks as a whole (no pop).
+                ViewThatFits(in: .horizontal) {
+                    row
+                    Text(text)
+                        .font(font)
+                        .foregroundStyle(color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                row
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+    }
+
+    private var row: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             ForEach(pieces) { piece in
                 if piece.isDigit {
                     digit(piece)
+                        .fixedSize(horizontal: minimumScaleFactor < 1, vertical: true)
                 } else {
                     Text(piece.text)
                         .font(font)
@@ -112,8 +136,6 @@ struct PopNumberText: View {
                 }
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
     }
 
     /// One digit slot: a new character replaces the old one in place (the
