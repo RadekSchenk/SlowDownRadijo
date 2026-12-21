@@ -49,6 +49,14 @@ class TracklistTest {
         assertNull(line(listOf(first, long), "2026-12-21T14:20:00Z", show = "next"))
     }
 
+    @Test fun aShowOnTwiceCountsOnce() {
+        val sunday = ScheduleStore.parse(java.io.File("../../SlowDownRadijo/Resources/schedule.json").readText()).first { it.weekday == 1 }.shows
+        val best = sunday.filter { it.id == "the-best-of-slow-down" }
+        assertEquals(4, best.size)
+        assertEquals(1, Tracklist.showsCount(best))
+        assertEquals(sunday.size - 3, Tracklist.showsCount(sunday))
+    }
+
     @Test fun thumbnailIsSmall() {
         val cover = track("A", "00", "01", artwork = "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/600x600bb.jpg")
         assertEquals("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/200x200bb.jpg", cover.thumbnailUrl)

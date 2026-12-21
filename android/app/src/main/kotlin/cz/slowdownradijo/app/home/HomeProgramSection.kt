@@ -128,7 +128,7 @@ fun HomeProgramSection(
         if (past.isNotEmpty()) {
             // Covers from the shows that were on last.
             val covers = past.asReversed().flatMap { Tracklist.covers(tracksOf(it)) }.distinct().take(3)
-            PlayedTodayRow(showingPast, past.size, covers) { showingPast = !showingPast }
+            PlayedTodayRow(showingPast, Tracklist.showsCount(past), covers) { showingPast = !showingPast }
             ListDivider()
             if (showingPast) {
                 past.forEachIndexed { index, show ->

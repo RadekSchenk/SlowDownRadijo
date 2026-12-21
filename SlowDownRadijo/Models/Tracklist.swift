@@ -87,6 +87,10 @@ enum Tracklist {
         return newestFirst ? rows.reversed() : rows
     }
 
+    /// How many shows, not broadcasts: The Best of Slow Down is on several
+    /// times a day.
+    static func showsCount(_ broadcasts: [Show]) -> Int { Set(broadcasts.map(\.id)).count }
+
     /// The first three different artists for "Hráli A, B, C a další"; `nil`
     /// when there are fewer and the show keeps its description.
     static func leadArtists(_ tracks: [RecognizedTrack]) -> [String]? {

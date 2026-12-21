@@ -93,6 +93,9 @@ object Tracklist {
         return if (newestFirst) rows.reversed() else rows
     }
 
+    /** How many shows, not broadcasts: The Best of Slow Down is on several times a day. */
+    fun showsCount(broadcasts: List<Show>): Int = broadcasts.distinctBy { it.id }.size
+
     /**
      * The first three different artists for "Hráli A, B, C a další"; `null`
      * when there are fewer and the show keeps its description.

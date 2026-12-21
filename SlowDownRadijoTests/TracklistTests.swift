@@ -50,6 +50,14 @@ final class TracklistTests: XCTestCase {
         XCTAssertNil(line([first, long], show: "next", at: date("2026-12-21T14:20:00Z")))
     }
 
+    @MainActor func testAShowOnTwiceCountsOnce() {
+        let sunday = ScheduleStore().days.first { $0.weekday == 1 }!.shows
+        let best = sunday.filter { $0.id == "the-best-of-slow-down" }
+        XCTAssertGreaterThan(best.count, 1)
+        XCTAssertEqual(Tracklist.showsCount(best), 1)
+        XCTAssertEqual(Tracklist.showsCount(sunday), sunday.count - best.count + 1)
+    }
+
     func testThumbnailIsSmall() {
         let cover = track("A", "00", "01", artwork: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/600x600bb.jpg")
         XCTAssertEqual(cover.thumbnailURL?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/200x200bb.jpg")

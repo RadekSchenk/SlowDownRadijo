@@ -234,7 +234,7 @@ struct HomeProgramSection: View {
                     Text(L10n.tracklistTodayTitle)
                         .font(Theme.Typography.Copy.button)
                         .foregroundStyle(Theme.textPrimary)
-                    Text(L10n.showsCount(pastShows.count))
+                    Text(L10n.showsCount(Tracklist.showsCount(pastShows)))
                         .font(Theme.Typography.Copy.textSmall)
                         .foregroundStyle(Theme.subtleText)
                 }
