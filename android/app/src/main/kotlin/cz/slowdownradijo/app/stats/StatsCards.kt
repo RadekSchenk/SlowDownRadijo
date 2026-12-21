@@ -56,7 +56,7 @@ enum class GlowStyle { STATS, MEMBER }
 @Composable
 fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val member = style == GlowStyle.MEMBER
-    val radius = if (member) 24.dp else 22.dp
+    val radius = if (member) Theme.Radius.sheet else Theme.Radius.glowCard
     val shape = RoundedCornerShape(radius)
     val colors = if (member) listOf(Color(0xFF150F28), Color(0xFF221437), Color(0xFF3A1430))
     else listOf(Color(0xFF4A2A86), Color(0xFF2A1D52), Theme.statsCard)

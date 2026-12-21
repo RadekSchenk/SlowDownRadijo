@@ -177,7 +177,7 @@ struct RadioAlarmSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(24)
+        .presentationCornerRadius(Theme.Radius.sheet)
         .presentationBackground(Theme.statsCard)
         .onAppear {
             draft = alarm.settings

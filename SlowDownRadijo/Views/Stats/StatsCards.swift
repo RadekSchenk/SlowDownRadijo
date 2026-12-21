@@ -15,9 +15,9 @@ struct GlowCard<Content: View>: View {
             .padding(style == .member ? 22 : 20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { background }
-            .clipShape(RoundedRectangle(cornerRadius: style == .member ? 24 : 22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: style == .member ? Theme.Radius.sheet : Theme.Radius.glowCard, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: style == .member ? 24 : 22, style: .continuous)
+                RoundedRectangle(cornerRadius: style == .member ? Theme.Radius.sheet : Theme.Radius.glowCard, style: .continuous)
                     .strokeBorder(Color.white.opacity(style == .member ? 0.14 : 0.10), lineWidth: 1)
             }
     }

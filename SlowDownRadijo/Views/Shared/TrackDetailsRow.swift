@@ -36,7 +36,7 @@ struct TrackDetailsRow: View {
     let title: String
     let artist: String
     let spotifyURL: URL?
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = Theme.Radius.tile
     /// True once iTunes has confirmed it doesn't recognize this track (a
     /// jingle, station ID, DJ mix block — not a real catalogable song).
     /// Hides the whole action-pill row: a preview genuinely can't work,

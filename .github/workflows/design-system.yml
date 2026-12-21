@@ -1,0 +1,31 @@
+# The design system (design/tokens.json): the generated DesignTokens are
+# current, and no screen of the iOS, Mac or Android app writes out a colour,
+# font or corner radius that belongs to the tokens. Python only, no build.
+name: Design system
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "design/**"
+      - "tools/design/**"
+      - "SlowDownRadijo/**.swift"
+      - "android/app/src/main/kotlin/**"
+      - ".github/workflows/design-system.yml"
+
+concurrency:
+  group: design-system-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tokens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generated files are current with design/tokens.json
+        run: python3 tools/design/generate_tokens.py --check
+
+      - name: Theme and the screens use the tokens
+        run: python3 -m unittest tools/design/test_generate_tokens.py

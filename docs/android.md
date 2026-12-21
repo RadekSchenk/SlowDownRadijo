@@ -67,7 +67,9 @@ Phase 0 is done (10 Nov 2026):
   Since 1.7 both read `design/tokens.json` through the generated
   `DesignTokens` (`tools/design/generate_tokens.py`, `docs/design-system-report.md`):
   change a value there and regenerate, not in Theme. CI fails when the
-  generated files are stale or a screen writes out a colour that has a token.
+  generated files are stale or a screen writes out a colour that has a token,
+  a font outside `Theme.Typography` or a radius outside `Theme.Radius`
+  (`.github/workflows/design-system.yml`, runs for both apps).
 - Launcher icon from the iOS AppIcon: `tools/android/icons.py`.
 - CI: `.github/workflows/android.yml` (string check, build, unit and
   screenshot tests, debug APK and screenshots as artifacts). Robolectric
@@ -213,7 +215,7 @@ android:required="false" />`.
 | Analytics consent, PostHog | 1.0 | 2 (PostHog's capture API, no SDK) |
 | Language switch (cs / en) | 1.0 | 2 |
 | Heading scale, typography | 1.1 | 0 (theme); text size capped as on iOS |
-| Design tokens (`design/tokens.json` → `DesignTokens`, read by Theme; colours, spacing, radii, text styles, motion) | 1.7 | 1.7 (the same values; the Statistiky glow now has iOS's opacity 0.35/0.40, was 0.38/0.42) |
+| Design tokens (`design/tokens.json` → `DesignTokens`, read by Theme; colours, spacing, radii, text styles, motion) | 1.7 | 1.7 (the same values; the Statistiky glow now has iOS's opacity 0.35/0.40, was 0.38/0.42; the same test guards fonts and radii on the screens of both apps, not in the home-screen widgets) |
 | Shared components from tokens: toast (hairline edge, shadow, 350 ms), shadow under the red play / record circle, ON-AIR badge (filled or plain), buttons at least 48 high that grow with the text, `liveText` for small red text | 1.7 | 1.7 (shadows are Material elevation; the tab bar's side padding is 24, on iOS 40; the widget keeps the system font, Glance can't load Manrope; the filled ON-AIR badge isn't on a screen yet) |
 | One scale for text, gaps and radii: in-between sizes (9, 10, 18, 20, 26, 28, 30, 36 pt text; gaps 1, 3, 5, 7, 9, 11, 13, 15, 18, 22, 26; radii 7, 9, 11, 13, 18) moved to the nearest step; new styles Heading/Display, Copy/Text, Copy/TextSmall, Numeral/DayStrong and radius `badge` | 1.7 | 1.7 (the same values; the big listening counters, the badge medals, the story video and the Threads / Facebook letters keep their own sizes) |
 | Home screen widget | 1.0 | 3 (Glance; system font, widgets cannot use Manrope) |

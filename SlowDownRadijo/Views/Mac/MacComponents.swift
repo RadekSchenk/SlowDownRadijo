@@ -9,7 +9,7 @@ import UIKit
 /// hero and cards), unlike `ShowArtworkView`, which is square.
 struct MacShowImage: View {
     let show: Show
-    var cornerRadius: CGFloat = 12
+    var cornerRadius: CGFloat = Theme.Radius.toast
 
     var body: some View {
         Color.clear
@@ -120,7 +120,7 @@ struct MacLivePill: View {
 
 /// A pointer over a button lights it up a little (no finger on the Mac).
 struct MacHoverStyle: ButtonStyle {
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = Theme.Radius.tile
 
     func makeBody(configuration: Configuration) -> some View {
         Hover(label: configuration.label, isPressed: configuration.isPressed)
@@ -143,7 +143,7 @@ struct MacHoverStyle: ButtonStyle {
 
 /// A card that lifts its background on hover (show cards, list rows).
 struct MacCardButtonStyle: ButtonStyle {
-    var cornerRadius: CGFloat = 14
+    var cornerRadius: CGFloat = Theme.Radius.option
     var isSelected = false
 
     func makeBody(configuration: Configuration) -> some View {

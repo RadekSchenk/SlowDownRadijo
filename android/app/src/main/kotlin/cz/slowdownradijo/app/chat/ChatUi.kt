@@ -129,7 +129,7 @@ fun chatNames(names: List<String>): String {
 }
 
 private fun nameSpan(builder: AnnotatedString.Builder, name: String, role: String) {
-    builder.withStyle(SpanStyle(color = chatNameColor(role), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)) {
+    builder.withStyle(SpanStyle(color = chatNameColor(role), fontWeight = FontWeight.ExtraBold, fontSize = Theme.Typography.Copy.labelStrong.fontSize)) {
         append(name)
         if (role == "supporter") append(" ★")
     }
@@ -368,7 +368,7 @@ fun ChatMessageRow(
                     val dy = 6.dp.toPx()
                     drawRoundRect(
                         Color.White.copy(alpha = tint), topLeft = Offset(-dx, -dy),
-                        size = Size(size.width + 2 * dx, size.height + 2 * dy), cornerRadius = CornerRadius(10.dp.toPx()),
+                        size = Size(size.width + 2 * dx, size.height + 2 * dy), cornerRadius = CornerRadius(Theme.Radius.control.toPx()),
                     )
                 }
             }

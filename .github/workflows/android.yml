@@ -31,12 +31,6 @@ jobs:
         working-directory: .
         run: python3 tools/android/l10n_to_strings.py --check
 
-      - name: Design tokens are current with design/tokens.json
-        working-directory: .
-        run: |
-          python3 tools/design/generate_tokens.py --check
-          python3 -m unittest tools/design/test_generate_tokens.py
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

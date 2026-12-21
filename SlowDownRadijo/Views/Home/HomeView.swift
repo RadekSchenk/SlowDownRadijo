@@ -160,7 +160,7 @@ struct HomeView: View {
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
-            .presentationCornerRadius(24)
+            .presentationCornerRadius(Theme.Radius.sheet)
             .presentationBackground(Theme.background)
             .appTextSizeLimit()
             .macLargeSheet()
@@ -170,7 +170,7 @@ struct HomeView: View {
                 .onAppear { Analytics.shared.screen(.chat) }
                 .presentationDetents(Self.chatDetents)
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(24)
+                .presentationCornerRadius(Theme.Radius.sheet)
                 .presentationBackground(Theme.statsCard)
                 .presentationContentInteraction(.scrolls)
                 .appTextSizeLimit()
@@ -181,7 +181,7 @@ struct HomeView: View {
                 .onAppear { Analytics.shared.screen(.contest) }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(24)
+                .presentationCornerRadius(Theme.Radius.sheet)
                 .presentationBackground(Theme.background)
                 .appTextSizeLimit()
                 .macLargeSheet()

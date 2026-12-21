@@ -74,10 +74,12 @@ Po každém kroku: testy tokenů, build iOS a Mac, Android unit, screenshot a ac
 
 ## Stav
 
-Kroky 1–7 jsou hotové (21. 12. 2026). V kroku 6 zůstaly schválně mimo škálu velká
+Všechny kroky 1–8 jsou hotové (21. 12. 2026). V kroku 6 zůstaly schválně mimo škálu velká
 počítadla poslechu (20–64 pt, každé má vlastní výšku řádku), medaile Síně slávy, video do
 story, kresby a grafy, a velké mezery stránek (28 a víc). Krok 7 je popsaný
-v `docs/design-system-report.md`, část „Figma“. Zbývá test (8).
+v `docs/design-system-report.md`, část „Figma“. Krok 8: `tools/design/test_generate_tokens.py`
+hlídá na obrazovkách iOS, Macu a Androidu i písmo a radius; výjimky mají v testu důvod.
+Test nehlídá výšku řádku, prokládání, rozestupy a widgety na ploše.
 
 ## Rozhodnutí
 

@@ -235,7 +235,7 @@ struct HofStoryButton: View {
             .foregroundStyle(Theme.brandPurple)
             .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, 12)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: height > 48 ? 14 : 12, style: .continuous))
+            .background(Color.white, in: RoundedRectangle(cornerRadius: height > 48 ? Theme.Radius.option : Theme.Radius.toast, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -202,7 +202,7 @@ struct SleepTimerSheet: View {
         .animation(Motion.cardResize, value: fireDate != nil)
         .presentationDetents([.height(fireDate == nil ? 368 : 444), .large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(24)
+        .presentationCornerRadius(Theme.Radius.sheet)
         .presentationBackground(Theme.statsCard)
     }
 

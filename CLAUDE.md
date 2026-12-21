@@ -46,4 +46,7 @@ details, App Store vs Google Play metadata, a platform bug) is done on one side.
   accessibility tests). New or changed screens:
   `./gradlew :app:testDebugUnitTest -Proborazzi.test.record=true` and look at the
   images in `android/app/src/test/screenshots/`.
+- Design tokens: `python3 -m unittest tools/design/test_generate_tokens.py`. Fails when a
+  screen writes out a colour, font or corner radius instead of using `Theme`; a real
+  exception (a drawing, an emoji) goes into the lists in that file with its reason.
 - iOS: the GitHub Actions UI tests (`.github/workflows/ui-tests.yml`).

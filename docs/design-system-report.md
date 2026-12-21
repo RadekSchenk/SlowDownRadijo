@@ -82,13 +82,20 @@ na Statistikách (záměr) a Novinky, kde se v novém snímku načetl obrázek �
   Soutěží a Budíku zůstala na místě, protože novou verzi z komponent nemají.
 - Před prací je uložená verze „Před krokem 7 design systému“. Nic se nesmazalo.
 
+## Test písma a radiusů (21. 12. 2026)
+
+`tools/design/test_generate_tokens.py` selže, když obrazovka použije písmo mimo
+`Theme.Typography` nebo radius od 6 výš mimo `Theme.Radius`. Výjimky (medaile, video do
+story, počítadla, loga sítí, emoji) jsou v testu vypsané s počtem a důvodem; selže i tehdy,
+když výjimka přebývá. Na GitHubu běží jako `design-system.yml` při každé změně obrazovek
+iOS i Androidu, dřív jen při změně Androidu. Rozestupy, výška řádku a widgety na ploše se nehlídají.
+
 ## Co zbývá
 
-1. Rozšířit test, aby hlídal i písmo a radius (krok 8 plánu).
-2. Světlý mód: tokeny jsou připravené, podle rozhodnutí se nezapíná.
-3. Ve Figmě z komponent chybí Chat, Soutěže, Budík a vedlejší stavy (Novinky, registrace,
+1. Světlý mód: tokeny jsou připravené, podle rozhodnutí se nezapíná.
+2. Ve Figmě z komponent chybí Chat, Soutěže, Budík a vedlejší stavy (Novinky, registrace,
    správa moderátorů a další; seznam je v poznámkách v Archivu).
-4. iOS UI testy v GitHub Actions (běží po pushnutí větve).
+3. iOS UI testy v GitHub Actions (běží po pushnutí větve).
 
 ## Git — stav, na který jsem nesahal
 

@@ -190,7 +190,7 @@ fun ContestAdminList(
                     .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card))
                     .drawBehind {
                         drawRoundRect(
-                            Theme.divider, cornerRadius = CornerRadius(20.dp.toPx()),
+                            Theme.divider, cornerRadius = CornerRadius(Theme.Radius.card.toPx()),
                             style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))),
                         )
                     }
