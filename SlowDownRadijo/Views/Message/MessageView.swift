@@ -234,7 +234,7 @@ struct MessageView: View {
             Image(systemName: "info.circle")
                 .font(.system(size: 14, weight: .semibold))
             Text(L10n.privacyNote)
-                .font(Theme.Typography.Manrope.medium(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.textSmall)
         }
         .foregroundStyle(Theme.mutedText)
         .padding(12)
@@ -249,7 +249,7 @@ struct MessageView: View {
                 .fill(Self.successGreen)
                 .frame(width: 10, height: 10)
             Text(label)
-                .font(Theme.Typography.Manrope.extraBold(size: 14))
+                .font(Theme.Typography.Copy.bodyStrong)
                 .foregroundStyle(Self.successGreen)
         }
         .padding(.horizontal, 12)

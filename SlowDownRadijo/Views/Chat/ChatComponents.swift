@@ -39,8 +39,8 @@ struct ChatHostTag: View {
             .font(Theme.Typography.Copy.captionStrong)
             .foregroundStyle(Theme.liveText)
             .padding(.horizontal, 6)
-            .padding(.vertical, 1)
-            .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .padding(.vertical, 2)
+            .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
     }
 }
 
@@ -324,7 +324,7 @@ struct ChatReactionChips: View {
                 .monospacedDigit()
                 .foregroundStyle(reaction.isMine ? Theme.textPrimary : Theme.mutedText)
         }
-        .padding(.horizontal, 9)
+        .padding(.horizontal, Theme.Spacing.sm)
         .frame(height: 26)
         .background(
             reaction.isMine ? Theme.liveRed.opacity(0.22) : Theme.statsCardRaised,

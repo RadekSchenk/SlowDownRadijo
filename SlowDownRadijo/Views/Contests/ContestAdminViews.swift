@@ -19,14 +19,14 @@ private func contestChip(_ text: String, fill: Color, color: Color) -> some View
         .tracking(0.6)
         .foregroundStyle(color)
         .padding(.horizontal, Theme.Spacing.sm)
-        .padding(.vertical, 3)
+        .padding(.vertical, Theme.Spacing.xs)
         .background(fill, in: Capsule())
 }
 
 private func contestStat(_ value: Int, _ label: String) -> some View {
     VStack(alignment: .leading, spacing: 2) {
         Text("\(value)")
-            .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+            .font(Theme.Typography.Heading.section)
             .foregroundStyle(Theme.textPrimary)
             .monospacedDigit()
         Text(label)
@@ -42,7 +42,7 @@ private func contestStat(_ value: Int, _ label: String) -> some View {
 
 private func contestRow(_ title: String, _ subtitle: String?, subtitleColor: Color = Theme.subtleText) -> some View {
     HStack(spacing: 12) {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(title)
                 .font(Theme.Typography.Copy.lead)
                 .foregroundStyle(Theme.textPrimary)
@@ -180,7 +180,7 @@ struct ContestAdminListView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, Theme.Spacing.md)
         .padding(.vertical, Theme.Spacing.md)
         .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.sunYellow.opacity(0.45), lineWidth: 1))
@@ -294,7 +294,7 @@ struct ContestAdminNewView: View {
                             .foregroundStyle(draft.isChoice == choice ? .white : Theme.mutedText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
-                            .background(draft.isChoice == choice ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                            .background(draft.isChoice == choice ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(draft.isChoice == choice ? .isSelected : [])
@@ -481,7 +481,7 @@ struct ContestAdminDetailView: View {
             LazyVStack(spacing: 0) {
                 ForEach(d.entries) { e in
                     HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                             Text((e.nickname ?? "—") + (e.isCorrect == true ? "  ✓" : ""))
                                 .font(Theme.Typography.Copy.lead)
                                 .foregroundStyle(Theme.textPrimary)
@@ -529,7 +529,7 @@ struct ContestAdminDetailView: View {
                 .foregroundStyle(Theme.mutedText)
             if let phone = w.phone {
                 Text(ContestFormat.phone(phone))
-                    .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+                    .font(Theme.Typography.Heading.section)
                     .foregroundStyle(Theme.textPrimary)
                     .monospacedDigit()
                     .textSelection(.enabled)

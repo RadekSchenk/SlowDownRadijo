@@ -66,7 +66,7 @@ struct MacSectionHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(Theme.Typography.Manrope.extraBold(size: 20, relativeTo: .title3))
+                .font(Theme.Typography.Heading.section)
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 16)
@@ -77,7 +77,7 @@ struct MacSectionHeader: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 11, weight: .bold))
                     }
-                    .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.labelBold)
                     .foregroundStyle(Theme.mutedText)
                     .contentShape(Rectangle())
                 }
@@ -94,7 +94,7 @@ struct MacKicker: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption))
+            .font(Theme.Typography.Copy.microStrong)
             .tracking(1.1)
             .foregroundStyle(color)
     }
@@ -106,11 +106,11 @@ struct MacLivePill: View {
 
     var body: some View {
         Text(text.uppercased())
-            .font(Theme.Typography.Manrope.extraBold(size: 10, relativeTo: .caption2))
+            .font(Theme.Typography.Copy.microStrong)
             .tracking(0.8)
             .foregroundStyle(.white)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
+            .padding(.horizontal, Theme.Spacing.sm)
+            .padding(.vertical, Theme.Spacing.xs)
             .background(Theme.liveRed, in: Capsule())
             .lineLimit(1)
             // Never squeezed into two lines by a long name beside it.

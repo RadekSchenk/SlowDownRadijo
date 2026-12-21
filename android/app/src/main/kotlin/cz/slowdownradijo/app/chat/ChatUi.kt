@@ -405,10 +405,10 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
             Row(
                 Modifier
                     .height(26.dp)
-                    .clip(RoundedCornerShape(13.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.pill))
                     .background(if (reaction.isMine) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCardRaised)
                     .then(
-                        if (reaction.isMine) Modifier.border(1.dp, Theme.liveRed.copy(alpha = 0.7f), RoundedCornerShape(13.dp))
+                        if (reaction.isMine) Modifier.border(1.dp, Theme.liveRed.copy(alpha = 0.7f), RoundedCornerShape(Theme.Radius.pill))
                         else Modifier,
                     )
                     .combinedClickable(onClick = { onTap?.invoke(reaction.emoji) }, onLongClick = { onHold?.invoke() })
@@ -417,7 +417,7 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
                         selected = reaction.isMine
                         customActions = listOf(CustomAccessibilityAction(namesLabel) { onHold?.invoke(); true })
                     }
-                    .padding(horizontal = 9.dp),
+                    .padding(horizontal = Theme.Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
             ) {

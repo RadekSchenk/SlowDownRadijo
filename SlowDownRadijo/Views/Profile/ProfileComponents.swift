@@ -28,7 +28,7 @@ struct ProfileRow: View {
                     .foregroundStyle(Theme.subtleText)
             }
         }
-        .padding(.vertical, 18)
+        .padding(.vertical, Theme.Spacing.md)
         .contentShape(Rectangle())
     }
 }
@@ -149,7 +149,7 @@ struct ChatRulesView: View {
                     ForEach(Array([L10n.chatRule1, L10n.chatRule2, L10n.chatRule3, L10n.chatRule4, L10n.chatRule5].enumerated()), id: \.offset) { index, rule in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text("\(index + 1)")
-                                .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .body))
+                                .font(Theme.Typography.Copy.leadStrong)
                                 .foregroundStyle(Theme.liveText)
                             Text(rule)
                                 .font(Theme.Typography.Copy.reading)
@@ -199,7 +199,7 @@ struct HiddenUsersView: View {
                                     .font(Theme.Typography.Copy.link)
                                     .foregroundStyle(Theme.liveText)
                             }
-                            .padding(.vertical, 18)
+                            .padding(.vertical, Theme.Spacing.md)
                         }
                         if !users.isEmpty { ListDivider() }
                     }

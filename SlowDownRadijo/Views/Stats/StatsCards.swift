@@ -86,7 +86,7 @@ struct WeekBars: View {
                 VStack(spacing: 6) {
                     PopNumberText(
                         text: StatsFormat.compactDuration(seconds: bar.seconds),
-                        font: Theme.Typography.Manrope.bold(size: 10, relativeTo: .caption2),
+                        font: Theme.Typography.Copy.micro,
                         color: bar.isPeak ? Theme.textPrimary : Theme.mutedText
                     )
                     .lineLimit(1)
@@ -96,7 +96,7 @@ struct WeekBars: View {
                         .frame(height: height)
                         .animation(Motion.cardResize, value: height)
                     Text(isToday ? L10n.today : bar.label)
-                        .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.micro)
                         .foregroundStyle(isToday ? Theme.textPrimary : Theme.mutedText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -147,7 +147,7 @@ struct StatStrip: View {
         .padding(.vertical, Platform.isMac ? 22 : 16)
         .padding(.horizontal, 6)
         // On the Mac between two hairlines instead of on a card.
-        .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .overlay {
             if Platform.isMac {
                 VStack {
@@ -191,7 +191,7 @@ struct ShowBarRow: View {
         HStack(spacing: 14) {
             if let rank {
                 Text("\(rank)")
-                    .font(Theme.Typography.Manrope.extraBold(size: rank == 1 ? 32 : 24, relativeTo: .title2))
+                    .font(rank == 1 ? Theme.Typography.Heading.display : Theme.Typography.Heading.page)
                     .foregroundStyle(rank == 1 ? Theme.liveRed : Theme.mutedText)
                     .frame(width: 26)
             }
@@ -199,7 +199,7 @@ struct ShowBarRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(share.name)
-                            .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.button)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                         if rank == nil, let host = share.hostName {

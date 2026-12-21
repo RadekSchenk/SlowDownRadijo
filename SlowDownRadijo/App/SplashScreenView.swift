@@ -62,7 +62,7 @@ struct SplashScreenView: View {
                     VStack {
                         Spacer()
                         Text(L10n.winterChristmasWish)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(.white.opacity(0.6))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, Theme.Spacing.xl)

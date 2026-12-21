@@ -85,7 +85,7 @@ struct RadioAlarmSheet: View {
                     .datePickerStyle(.wheel)
                     .labelsHidden()
                     .frame(maxWidth: .infinity)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
                     .onChange(of: time) { _, newValue in
                         let parts = Calendar.current.dateComponents([.hour, .minute], from: newValue)
                         draft.hour = parts.hour ?? 6
@@ -269,7 +269,7 @@ struct RadioAlarmCard: View {
             HStack(spacing: Theme.Spacing.sm) {
                 Image(systemName: "sunrise.fill").foregroundStyle(Color(hex: 0xF2C25B))
                 Text(title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .headline))
+                    .font(Theme.Typography.Heading.section)
                     .foregroundStyle(Theme.textPrimary)
             }
             Text(subtitle)
@@ -282,7 +282,7 @@ struct RadioAlarmCard: View {
                 pill(secondary, fill: Color.white.opacity(0.2))
             }
         }
-        .padding(18)
+        .padding(Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .padding(.top, Theme.Spacing.xl)

@@ -48,7 +48,7 @@ struct ContestInfobox: View {
                         .background(Theme.background, in: Capsule())
                     VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(contest.title)
-                            .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .headline))
+                            .font(Theme.Typography.Heading.section)
                             .foregroundStyle(Theme.background)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(L10n.contestUntil(ContestFormat.dayAndTime(contest.endsAt)))
@@ -71,9 +71,9 @@ struct ContestInfobox: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 ContestIllustration(onYellow: true)
             }
-            .padding(.leading, 18)
+            .padding(.leading, Theme.Spacing.md)
             .padding(.trailing, 14)
-            .padding(.vertical, 18)
+            .padding(.vertical, Theme.Spacing.md)
             .background(Theme.sunYellow, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         }
@@ -224,7 +224,7 @@ struct ContestSheetView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.sm) { facts }
         }
         Text(contest.body)
-            .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .body))
+            .font(Theme.Typography.Copy.row)
             .foregroundStyle(Theme.mutedText)
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
@@ -460,11 +460,11 @@ struct ContestSheetView: View {
                 ContestIllustration(size: 150)
                     .opacity(dim ? 0.45 : 1)
                 Text(title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
+                    .font(Theme.Typography.Heading.page)
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.center)
                 Text(body)
-                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .body))
+                    .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.mutedText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -483,7 +483,7 @@ struct ContestSheetView: View {
                     if !sent, let at = entry.createdAt { summaryRow(L10n.contestSummarySent, ContestFormat.dayTimeShort(at)) }
                     summaryRow(L10n.contestSummaryDraw, L10n.contestDrawAfter(ContestFormat.day(contest.endsAt)))
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, Theme.Spacing.md)
                 .padding(.vertical, Theme.Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))

@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,16 +54,16 @@ fun HofCongratsContent(award: HofAward, name: String, onSaveStory: () -> Unit, o
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(stringResource(R.string.hofCongratulations, name).uppercase(), style = Theme.Typography.Copy.captionStrong.copy(letterSpacing = 2.sp), color = Theme.sunYellow, textAlign = TextAlign.Center)
-            Text(kindTitle(kind, award.day).uppercase(), style = Theme.Typography.manrope(30f, FontWeight.ExtraBold).copy(letterSpacing = (-0.5).sp, lineHeight = 31.sp), color = Theme.textPrimary, textAlign = TextAlign.Center)
+            Text(kindTitle(kind, award.day).uppercase(), style = Theme.Typography.Heading.display.copy(letterSpacing = (-0.5).sp, lineHeight = 31.sp), color = Theme.textPrimary, textAlign = TextAlign.Center)
         }
         Text(
             stringResource(R.string.hofCongratsBody, periodInSentence(kind, award.day), longValue(kind, award.value)),
-            style = Theme.Typography.manrope(15f, FontWeight.Medium).copy(lineHeight = 22.sp), color = Theme.hofText, textAlign = TextAlign.Center,
+            style = Theme.Typography.Copy.row.copy(lineHeight = 22.sp), color = Theme.hofText, textAlign = TextAlign.Center,
         )
         WhiteButton(stringResource(R.string.hofSaveStory), modifier = Modifier.padding(top = 6.dp), onClick = onSaveStory)
-        Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.manrope(13f, FontWeight.Medium).copy(lineHeight = 18.sp), color = Theme.hofLabel, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.Copy.textSmall.copy(lineHeight = 18.sp), color = Theme.hofLabel, textAlign = TextAlign.Center)
         Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLater).padding(horizontal = Theme.Spacing.md), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.hofLater), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.hofText)
+            Text(stringResource(R.string.hofLater), style = Theme.Typography.Copy.button, color = Theme.hofText)
         }
     }
 }

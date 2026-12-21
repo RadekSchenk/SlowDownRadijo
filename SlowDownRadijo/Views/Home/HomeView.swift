@@ -408,12 +408,12 @@ struct HomeView: View {
         switch nowPlaying.playbackState {
         case .error(let message):
             Text(message)
-                .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.statusError)
         case .connecting:
             ShimmerText(
                 text: L10n.connecting,
-                font: Theme.Typography.Manrope.regular(size: 12, relativeTo: .footnote),
+                font: Theme.Typography.Copy.caption,
                 base: Theme.lavender
             )
         default:
@@ -501,7 +501,7 @@ struct HomeView: View {
                     .font(Theme.Typography.Heading.section)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.last24h)
-                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.lavender)
             }
 
@@ -513,7 +513,7 @@ struct HomeView: View {
             case .loaded(let tracks):
                 if tracks.isEmpty {
                     Text(L10n.historyBuildingUp)
-                        .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.textSmall)
                         .foregroundStyle(Theme.lavender)
                 } else {
                     // No inter-row spacing here — each row (HistoryRowView,
@@ -540,7 +540,7 @@ struct HomeView: View {
                             .padding(.vertical, Theme.Spacing.md)
                     } else if !history.hasMore {
                         Text(L10n.historyEnd)
-                            .font(Theme.Typography.Manrope.regular(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.caption)
                             .foregroundStyle(Theme.lavender)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, Theme.Spacing.sm)

@@ -113,7 +113,7 @@ struct HomeProgramSection: View {
             // nothing is left to list, but there's no "no programme" to say.
             if displayedShows.isEmpty && currentShowIndex == nil {
                 Text(L10n.noProgramForDay)
-                    .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.textSmall)
                     .foregroundStyle(Theme.lavender)
                     .padding(.vertical, Theme.Spacing.md)
             } else {
@@ -155,15 +155,15 @@ struct HomeProgramSection: View {
                 Text(isToday ? L10n.today : L10n.shortDayName(weekday: weekday))
                     .font(
                         isSelected
-                            ? Theme.Typography.Manrope.extraBold(size: 12)
-                            : Theme.Typography.Manrope.regular(size: 12)
+                            ? Theme.Typography.Copy.captionStrong
+                            : Theme.Typography.Copy.caption
                     )
                     .foregroundStyle(isSelected ? .white : Theme.subtleText)
                 Text("\(ScheduleStore.stationCalendar.component(.day, from: date))")
                     .font(
                         isSelected
-                            ? Theme.Typography.Manrope.extraBold(size: 22)
-                            : Theme.Typography.Manrope.light(size: 22)
+                            ? Theme.Typography.Numeral.dayStrong
+                            : Theme.Typography.Numeral.day
                     )
                     .foregroundStyle(isSelected ? .white : Theme.dayUnselected)
                     .manropeLineHeight(28, fontSize: 22)
@@ -227,7 +227,7 @@ struct HomeProgramSection: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     HStack(alignment: .center, spacing: 0) {
                         Text(show.start)
-                            .font(Theme.Typography.Manrope.light(size: 22, relativeTo: .title3))
+                            .font(Theme.Typography.Numeral.day)
                             .foregroundStyle(Theme.textPrimary)
                             .manropeLineHeight(28, fontSize: 22)
                         // The glyph 10pt after the time (its 44pt tap area

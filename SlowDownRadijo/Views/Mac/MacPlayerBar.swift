@@ -40,16 +40,16 @@ struct MacPlayerBar: View {
                 .frame(width: 56, height: 56)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 HStack(spacing: Theme.Spacing.sm) {
                     Text(title)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
+                        .font(Theme.Typography.Copy.bodyStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     MacLivePill()
                 }
                 Text(subtitle)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(1)
             }
@@ -103,7 +103,7 @@ struct MacPlayerBar: View {
 
     private var controls: some View {
         VStack(spacing: Theme.Spacing.sm) {
-            HStack(spacing: 18) {
+            HStack(spacing: Theme.Spacing.md) {
                 // Keeps play in the middle: the same width as the output.
                 Color.clear.frame(width: 30, height: 30)
                 playButton
@@ -116,7 +116,7 @@ struct MacPlayerBar: View {
                     progress
                     Text(show.end)
                 }
-                .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption).monospacedDigit())
+                .font(Theme.Typography.Copy.micro.monospacedDigit())
                 .foregroundStyle(Theme.lavender)
             }
         }

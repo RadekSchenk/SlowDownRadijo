@@ -60,7 +60,7 @@ struct AppHeaderView: View {
             HStack(spacing: 6) {
                 hamburger
                 Text(L10n.hubTitle.uppercased())
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.textPrimary)
             }
             .padding(.leading, 12)

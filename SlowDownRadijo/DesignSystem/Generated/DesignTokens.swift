@@ -302,6 +302,8 @@ enum DesignTokens {
     }
 
     enum Radius {
+        /// `radius/badge`
+        static let badge: CGFloat = 6
         /// `radius/tile`
         static let tile: CGFloat = 8
         /// `radius/control`
@@ -375,6 +377,8 @@ enum DesignTokens {
 
         /// `Heading/Page`
         static let headingPage = Style(fontName: "ManropeExtraLight-ExtraBold", size: 24, weight: .heavy, relativeTo: .title2, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Heading/Display`
+        static let headingDisplay = Style(fontName: "ManropeExtraLight-ExtraBold", size: 32, weight: .heavy, relativeTo: .largeTitle, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Heading/Hero`
         static let headingHero = Style(fontName: "ManropeExtraLight-ExtraBold", size: 21, weight: .heavy, relativeTo: .title3, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Heading/Section`
@@ -403,6 +407,10 @@ enum DesignTokens {
         static let copyLabelBold = Style(fontName: "ManropeExtraLight-Bold", size: 13, weight: .bold, relativeTo: .footnote, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Copy/BodyStrong`
         static let copyBodyStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 14, weight: .heavy, relativeTo: .subheadline, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/Text`
+        static let copyText = Style(fontName: "ManropeExtraLight-Regular", size: 14, weight: .regular, relativeTo: .subheadline, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/TextSmall`
+        static let copyTextSmall = Style(fontName: "ManropeExtraLight-Regular", size: 13, weight: .regular, relativeTo: .footnote, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Copy/Row`
         static let copyRow = Style(fontName: "ManropeExtraLight-SemiBold", size: 15, weight: .semibold, relativeTo: .subheadline, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Copy/Lead`
@@ -415,6 +423,8 @@ enum DesignTokens {
         static let copyMicroStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 11, weight: .heavy, relativeTo: .caption2, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Numeral/Day`
         static let numeralDay = Style(fontName: "ManropeExtraLight-Light", size: 22, weight: .light, relativeTo: .title3, lineHeight: 28, letterSpacing: 0, uppercase: false)
+        /// `Numeral/DayStrong`
+        static let numeralDayStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 22, weight: .heavy, relativeTo: .title3, lineHeight: 28, letterSpacing: 0, uppercase: false)
         /// `Numeral/Display`
         static let numeralDisplay = Style(fontName: "ManropeExtraLight-ExtraBold", size: 48, weight: .heavy, relativeTo: .largeTitle, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Mac/Display`

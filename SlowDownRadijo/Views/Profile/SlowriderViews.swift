@@ -29,7 +29,7 @@ struct SlowriderBenefits: View {
                             .background(Theme.liveRed.opacity(0.16), in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.0)
-                                .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                                .font(Theme.Typography.Copy.button)
                                 .foregroundStyle(Theme.textPrimary)
                             Text(item.1)
                                 .font(Theme.Typography.Copy.body)
@@ -110,7 +110,7 @@ struct SlowrideDashboard: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(spacing: 10) {
                 Text(me.chatName ?? "")
-                    .font(Theme.Typography.Manrope.extraBold(size: 30, relativeTo: .largeTitle))
+                    .font(Theme.Typography.Heading.display)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -130,11 +130,11 @@ struct SlowrideDashboard: View {
 
     private func pill(_ text: String) -> some View {
         Text(text)
-            .font(Theme.Typography.Manrope.bold(size: 10, relativeTo: .caption2))
+            .font(Theme.Typography.Copy.micro)
             .tracking(1.2)
             .foregroundStyle(Color.glowLabel)
             .padding(.horizontal, Theme.Spacing.sm)
-            .padding(.vertical, 3)
+            .padding(.vertical, Theme.Spacing.xs)
             .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             .fixedSize()
     }
@@ -154,7 +154,7 @@ struct SlowrideDashboard: View {
 
     private func counter(_ value: String, _ label: String) -> some View {
         VStack(spacing: 0) {
-            PopNumberText(text: value, font: Theme.Typography.Manrope.extraBold(size: 22, relativeTo: .title3), color: Theme.textPrimary)
+            PopNumberText(text: value, font: Theme.Typography.Heading.hero, color: Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(label)
@@ -189,7 +189,7 @@ struct SlowrideDashboard: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
+            .padding(.vertical, Theme.Spacing.sm)
             .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .contentShape(Rectangle())
     }
@@ -224,7 +224,7 @@ struct SlowrideDashboard: View {
                     Text("\(rank)")
                         .font(Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 7)
+                        .padding(.horizontal, Theme.Spacing.sm)
                         .padding(.vertical, 2)
                         .background(rank == 1 ? Theme.liveRed : Theme.background.opacity(0.75), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                         .padding(Theme.Spacing.sm)

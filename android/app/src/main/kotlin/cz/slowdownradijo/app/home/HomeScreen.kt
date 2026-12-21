@@ -54,7 +54,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -149,14 +148,14 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                 painterResource(R.drawable.brand_logo), contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 22.dp)
+                    .padding(top = Theme.Spacing.lg)
                     .size(80.dp, 67.dp),
             )
             if (ui.winter) {
                 WinterBauble(
                     Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = 22.dp)
+                        .padding(top = Theme.Spacing.lg)
                         .size(80.dp, 67.dp),
                 )
             }
@@ -394,7 +393,7 @@ private fun SongLink(track: NowPlayingTrack, onClick: () -> Unit) {
 
 @Composable
 private fun StatusLabel(state: PlaybackState) {
-    val style = Theme.Typography.manrope(12f, FontWeight.Normal)
+    val style = Theme.Typography.Copy.caption
     when (state) {
         PlaybackState.Error -> Text(stringResource(R.string.streamInterrupted), style = style, color = Theme.statusError)
         PlaybackState.Connecting -> Text(stringResource(R.string.connecting), style = style, color = Theme.lavender)

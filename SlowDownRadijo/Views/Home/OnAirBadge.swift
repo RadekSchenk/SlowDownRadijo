@@ -23,7 +23,7 @@ struct OnAirBadge: View {
                 .opacity(pulse || reduceMotion ? 1 : 0.35)
 
             Text(L10n.onAir)
-                .font(Theme.Typography.Manrope.extraBold(size: 14))
+                .font(Theme.Typography.Copy.bodyStrong)
                 .foregroundStyle(Self.red)
         }
         .padding(.horizontal, 12)

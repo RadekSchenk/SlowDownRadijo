@@ -40,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
@@ -88,7 +87,7 @@ fun MessageContent(ui: MessageUi, actions: MessageActions) {
                     horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
                 ) {
                     Icon(Icons.Rounded.Info, null, tint = Theme.mutedText, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.privacyNote), style = Theme.Typography.manrope(13f, FontWeight.Medium), color = Theme.mutedText)
+                    Text(stringResource(R.string.privacyNote), style = Theme.Typography.Copy.textSmall, color = Theme.mutedText)
                 }
                 ActionRow(stringResource(R.string.startRecording), stringResource(R.string.maxOneMinute), actions.start) {
                     Icon(Icons.Rounded.Mic, null, tint = Theme.textPrimary, modifier = Modifier.size(20.dp))

@@ -222,7 +222,7 @@ private fun LanguageSwitch(onLanguage: (AppLanguage) -> Unit) {
         Modifier
             .fillMaxWidth()
             .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.toast))
-            .padding(3.dp)
+            .padding(Theme.Spacing.xs)
             .semantics { contentDescription = title },
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -231,16 +231,16 @@ private fun LanguageSwitch(onLanguage: (AppLanguage) -> Unit) {
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
+                    .clip(RoundedCornerShape(Theme.Radius.tile))
                     .background(if (isSelected) Theme.statsCardRaised else Theme.statsCard)
                     .clickable(role = Role.RadioButton) { if (!isSelected) onLanguage(language) }
                     .semantics { selected = isSelected }
-                    .padding(vertical = 9.dp),
+                    .padding(vertical = Theme.Spacing.sm),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     if (language == AppLanguage.CS) "Čeština" else "English",
-                    style = Theme.Typography.manrope(14f, if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold),
+                    style = (if (isSelected) Theme.Typography.Copy.bodyStrong else Theme.Typography.Copy.body),
                     color = if (isSelected) Theme.textPrimary else Theme.mutedText, maxLines = 1,
                 )
             }

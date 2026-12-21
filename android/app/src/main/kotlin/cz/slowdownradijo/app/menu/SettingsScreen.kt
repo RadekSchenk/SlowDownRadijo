@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import cz.slowdownradijo.app.BuildConfig
@@ -134,7 +133,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
         }
         Text(
             stringResource(R.string.settingsAbout, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
-            style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText,
+            style = Theme.Typography.Copy.text, color = Theme.subtleText,
         )
     }
 

@@ -104,7 +104,7 @@ struct TrackDetailsRow: View {
     }
 
     private var expandedBody: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             headerRow
 
             // A confirmed iTunes non-match means this isn't a real,
@@ -289,7 +289,7 @@ private struct ActionPillButton: View {
                         .tint(tint)
                 }
                 Text(label)
-                    .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.captionStrong)
                     .lineLimit(1)
                     .fixedSize()
             }

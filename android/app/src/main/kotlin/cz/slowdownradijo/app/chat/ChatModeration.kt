@@ -128,7 +128,7 @@ fun ChatMessageMenu(
     // Scrolls, so a moderator's long menu never pushes the reactions off the top.
     Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding()) {
         if (myReaction != null) {
-            ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = 18.dp))
+            ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = Theme.Spacing.md))
         }
         Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ChatAuthorLine(name, message.role)

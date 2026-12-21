@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,7 +54,7 @@ val PROFILE_BADGES = listOf(HofKind.LISTENER_MONTH, HofKind.CHAT_MONTH, HofKind.
 fun HofAwardsSection(mine: MyHallOfFame, onOpenBadge: (HofKind) -> Unit, onOpenHallOfFame: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = Theme.Spacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.hofAwards), style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
+            Text(stringResource(R.string.hofAwards), style = Theme.Typography.Heading.section, color = Theme.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
             Text(
                 stringResource(R.string.hofTitle) + " ›", style = Theme.Typography.Copy.link, color = Theme.mutedText,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpenHallOfFame).padding(vertical = 14.dp),
@@ -76,7 +75,7 @@ fun HofAwardsSection(mine: MyHallOfFame, onOpenBadge: (HofKind) -> Unit, onOpenH
                         if (count > 0) CountChip(count, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = (-2).dp))
                     }
                     Text(
-                        title, style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(lineHeight = 15.sp), textAlign = TextAlign.Center,
+                        title, style = Theme.Typography.Copy.captionStrong.copy(lineHeight = 15.sp), textAlign = TextAlign.Center,
                         color = if (count > 0) Theme.textPrimary else Theme.hofLockedText,
                     )
                 }
@@ -91,8 +90,8 @@ private fun CountChip(count: Int, modifier: Modifier = Modifier) {
         modifier
             .heightIn(min = 22.dp)
             .widthIn(min = 26.dp)
-            .background(Theme.liveRed, RoundedCornerShape(11.dp))
-            .border(2.dp, Theme.background, RoundedCornerShape(11.dp))
+            .background(Theme.liveRed, RoundedCornerShape(Theme.Radius.pill))
+            .border(2.dp, Theme.background, RoundedCornerShape(Theme.Radius.pill))
             .padding(horizontal = 6.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -113,19 +112,19 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
     val colors = if (wins.isNotEmpty()) HofColors.of(kind) else HofColors.locked
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).navigationBarsPadding().padding(bottom = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         Text(
-            "‹ " + stringResource(R.string.profileTitle), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary,
+            "‹ " + stringResource(R.string.profileTitle), style = Theme.Typography.Copy.button, color = Theme.textPrimary,
             modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onBack).padding(vertical = 14.dp, horizontal = 2.dp),
         )
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HofMedal(kind, "#1", 160.dp, colors = colors, kickerSize = 14f, bigSize = 38f, pop = wins.isNotEmpty(), shine = wins.isNotEmpty(), description = kindTitle(kind))
-            Text(kindTitle(kind), style = Theme.Typography.manrope(26f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+            Text(kindTitle(kind), style = Theme.Typography.Heading.page, color = Theme.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
             Text(
                 if (wins.isNotEmpty()) stringResource(R.string.hofEarnedTimes, wins.size) else stringResource(R.string.hofNotYet),
-                style = Theme.Typography.manrope(15f, FontWeight.Bold), color = if (wins.isNotEmpty()) colors.fill else Theme.mutedText,
+                style = Theme.Typography.Copy.row, color = if (wins.isNotEmpty()) colors.fill else Theme.mutedText,
             )
             Text(aboutText(kind), style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, textAlign = TextAlign.Center)
         }
@@ -155,7 +154,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
                         val monthName = L10nLogic.hofMonth(english, month.monthValue, genitive = false)
                         Text(
                             "$monthName ${month.year} · ${stringResource(R.string.hofSoFar)}".uppercase(),
-                            style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 0.8.sp), color = HofColors.of(kind).fill,
+                            style = Theme.Typography.Copy.captionStrong.copy(letterSpacing = 0.8.sp), color = HofColors.of(kind).fill,
                         )
                         Text(
                             stringResource(R.string.hofYouAre, race.rank) + (HofLogic.gap(race)?.let { " " + gapText(race, kind) } ?: ""),
@@ -171,11 +170,11 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(stringResource(R.string.hofYearPeriod, year.year).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 0.8.sp), color = Theme.mutedText, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.hofYearPeriod, year.year).uppercase(), style = Theme.Typography.Copy.captionStrong.copy(letterSpacing = 0.8.sp), color = Theme.mutedText, modifier = Modifier.weight(1f))
                         Text(shortValue(yearKind, race.value), style = Theme.Typography.Copy.label, color = Theme.mutedText)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text("#${race.rank}", style = Theme.Typography.manrope(32f, FontWeight.ExtraBold), color = Theme.liveRed, maxLines = 1)
+                        Text("#${race.rank}", style = Theme.Typography.Heading.display, color = Theme.liveRed, maxLines = 1)
                         Text(
                             gapText(race, yearKind) + " " + stringResource(R.string.hofYearAnnounced),
                             style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.textPrimary,
@@ -187,7 +186,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
         wins.firstOrNull()?.let { latest ->
             Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 WhiteButton(stringResource(R.string.hofSaveStoryFor, periodInSentence(kind, latest.day))) { onSaveStory(latest) }
-                Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.manrope(13f, FontWeight.Medium).copy(lineHeight = 18.sp), color = Theme.mutedText, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.Copy.textSmall.copy(lineHeight = 18.sp), color = Theme.mutedText, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }
         }
     }

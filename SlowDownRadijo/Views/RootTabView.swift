@@ -338,7 +338,7 @@ struct RootTabView: View {
                     .scaledToFit()
                     .frame(width: 22, height: 22)
                 Text(title)
-                    .font(Theme.Typography.Manrope.bold(size: 11))
+                    .font(Theme.Typography.Copy.micro)
                     .frame(height: 15)
             }
             .foregroundStyle(isSelected ? Theme.liveRed : Theme.tabBarUnselected)

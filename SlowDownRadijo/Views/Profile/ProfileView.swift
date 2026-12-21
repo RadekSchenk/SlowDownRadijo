@@ -345,8 +345,8 @@ struct ProfileView: View {
                         .font(Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(Theme.liveText)
                         .padding(.horizontal, 6)
-                        .padding(.vertical, 1)
-                        .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .padding(.vertical, 2)
+                        .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
                 }
             }
             Text(subtitle)

@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -127,7 +126,7 @@ fun ContestInfobox(contest: ContestService.Contest, onOpen: () -> Unit, onClose:
                 .background(Theme.sunYellow, RoundedCornerShape(Theme.Radius.card))
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.contestJoin), onClick = onOpen)
                 .semantics(mergeDescendants = true) { contentDescription = "$badge, ${contest.title}, $until" }
-                .padding(start = 18.dp, end = 14.dp, top = 18.dp, bottom = 18.dp),
+                .padding(start = Theme.Spacing.md, end = 14.dp, top = Theme.Spacing.md, bottom = Theme.Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
         ) {
@@ -137,7 +136,7 @@ fun ContestInfobox(contest: ContestService.Contest, onOpen: () -> Unit, onClose:
                     modifier = Modifier.background(Theme.background, CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = Theme.Spacing.xs),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
-                    Text(contest.title, style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.background)
+                    Text(contest.title, style = Theme.Typography.Heading.section, color = Theme.background)
                     Text(until, style = Theme.Typography.Copy.label, color = Theme.background.copy(alpha = 0.7f))
                 }
                 Row(
@@ -419,12 +418,12 @@ private fun Result(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ContestIllustration(size = 150.dp, modifier = Modifier.alpha(if (dim) 0.45f else 1f))
-        Text(title, style = Theme.Typography.manrope(26f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center)
+        Text(title, style = Theme.Typography.Heading.page, color = Theme.textPrimary, textAlign = TextAlign.Center)
         Text(body, style = Theme.Typography.Copy.row, color = Theme.mutedText, textAlign = TextAlign.Center)
     }
     if (entry != null) {
         Column(
-            Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card)).padding(horizontal = 18.dp, vertical = Theme.Spacing.md),
+            Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card)).padding(horizontal = Theme.Spacing.md, vertical = Theme.Spacing.md),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(contest.title, style = Theme.Typography.Copy.button, color = Theme.textPrimary)

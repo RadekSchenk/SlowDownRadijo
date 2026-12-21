@@ -221,13 +221,13 @@ struct SettingsView: View {
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
         HStack(alignment: .center, spacing: Theme.Spacing.lg) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Copy.link)
                     .foregroundStyle(titleColor)
                 if let subtitle {
                     Text(subtitle)
-                        .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.caption)
                         .foregroundStyle(Theme.subtleText)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -286,7 +286,7 @@ struct SettingsView: View {
     private var debugLine: some View {
         #if DEBUG
         Text("DEBUG · \(UserDefaults.standard.string(forKey: ListeningStatsStore.debugKey) ?? "no stats line yet")")
-            .font(Theme.Typography.Manrope.regular(size: 11, relativeTo: .caption2))
+            .font(Theme.Typography.Copy.caption)
             .foregroundStyle(Theme.subtleText)
         #endif
     }
@@ -322,7 +322,7 @@ struct SettingsView: View {
             row(L10n.streamQualityTitle, L10n.streamQualityDescription) {
                 HStack(spacing: Theme.Spacing.xs) {
                     Text(streamQuality.title)
-                        .font(Theme.Typography.Manrope.semibold(size: Platform.isMac ? 13 : 15, relativeTo: .subheadline))
+                        .font(Platform.isMac ? Theme.Typography.Copy.label : Theme.Typography.Copy.row)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.footnote.weight(.semibold))
                 }
@@ -398,7 +398,7 @@ struct SettingsView: View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         return Text(L10n.settingsAbout(version: version, build: build))
-            .font(Theme.Typography.Manrope.regular(size: Platform.isMac ? 12 : 14, relativeTo: .footnote))
+            .font(Platform.isMac ? Theme.Typography.Copy.caption : Theme.Typography.Copy.text)
             .foregroundStyle(Theme.subtleText)
     }
 }

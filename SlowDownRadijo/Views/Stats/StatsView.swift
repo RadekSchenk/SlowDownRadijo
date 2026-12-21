@@ -259,7 +259,7 @@ struct StatsView: View {
     private func leaderboard(_ summary: ListeningStatsSummary) -> some View {
         let period = selectedPeriod
         let standing = summary.period(period)
-        return StatsPanel(spacing: 18) {
+        return StatsPanel(spacing: Theme.Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
                 Text(standing.rank == nil && stats.communityUnlocked ? L10n.statsPersonalTitle : L10n.statsLeaderboardTitle)
                     .font(Theme.Typography.Copy.leadStrong)
@@ -348,7 +348,7 @@ struct StatsView: View {
         HStack(alignment: .center, spacing: 14) {
             PopNumberText(
                 text: "#\(rank)",
-                font: Theme.Typography.Manrope.extraBold(size: 48, relativeTo: .largeTitle),
+                font: Theme.Typography.Numeral.display,
                 color: Theme.liveRed
             )
             .lineLimit(1)
@@ -383,7 +383,7 @@ struct StatsView: View {
             Text(period == .week ? L10n.statsNeighboursWeek
                  : period == .month ? L10n.statsNeighboursMonth
                  : period == .year ? L10n.statsNeighboursYear : L10n.statsNeighbours)
-                .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.captionStrong)
                 .foregroundStyle(Theme.mutedText)
             NeighboursTrack(mine: standing.seconds, rank: rank, ahead: standing.aheadSeconds, behind: standing.behindSeconds)
             // 1.7: how much is missing to the place above. The leaderboard
@@ -443,10 +443,10 @@ struct StatsView: View {
                 .foregroundStyle(Theme.mutedText)
             if let comparison = Self.comparison(standing, period: period) {
                 Text(comparison)
-                    .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.captionStrong)
                     .foregroundStyle(Color.glowLabel)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 6)
                     .background(Theme.liveRed.opacity(0.18), in: Capsule())
                     .padding(.top, 2)
             }
@@ -480,7 +480,7 @@ struct StatsView: View {
                     .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Color.glowLabel)
                 Text(place.map(L10n.statsLastWeekPlace) ?? L10n.statsWithRadio(StatsFormat.duration(seconds: summary.lastWeekSeconds)))
-                    .font(Theme.Typography.Manrope.extraBold(size: 22, relativeTo: .title2))
+                    .font(Theme.Typography.Heading.hero)
                     .foregroundStyle(Theme.textPrimary)
                 if place != nil {
                     Text(L10n.statsWithRadio(StatsFormat.duration(seconds: summary.lastWeekSeconds)))
@@ -519,7 +519,7 @@ struct StatsView: View {
             // Still working it out (library P15 — shimmer on text).
             ShimmerText(
                 text: L10n.statsRankCalculating,
-                font: Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline),
+                font: Theme.Typography.Copy.text,
                 base: Theme.mutedText
             )
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -568,7 +568,7 @@ struct StatsView: View {
             StatsHeading(L10n.statsExplainTitle)
             StatsBodyText(L10n.statsExplainBody)
             Text(L10n.statsPrivacyNote)
-                .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.subtleText)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -594,7 +594,7 @@ private struct PeriodPicker: View {
                         .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, Theme.Spacing.sm)
-                        .background(isSelected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .background(isSelected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

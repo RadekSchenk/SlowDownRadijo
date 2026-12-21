@@ -82,11 +82,11 @@ struct StatsHomeBlock: View {
     private func rankPill(_ rank: Int) -> some View {
         PopNumberText(
             text: "#\(rank)",
-            font: Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline),
+            font: Theme.Typography.Copy.button,
             color: Theme.liveRed
         )
         .padding(.horizontal, Theme.Spacing.sm)
         .padding(.vertical, Theme.Spacing.xs)
-        .background(Theme.liveRed.opacity(0.08), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .background(Theme.liveRed.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
     }
 }

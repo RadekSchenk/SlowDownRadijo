@@ -24,7 +24,7 @@ struct HistoryRowView: View {
                         Text("--:--")
                     }
                 }
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.lavender)
                 .frame(width: 44, height: 80, alignment: .center)
 

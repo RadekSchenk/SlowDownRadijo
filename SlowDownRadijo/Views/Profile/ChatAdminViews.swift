@@ -260,7 +260,7 @@ struct AdminInviteReadyView: View {
             adminBody(L10n.adminInviteReadyBody(name))
             VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(invite.url.absoluteString.replacingOccurrences(of: "https://", with: ""))
-                    .font(Theme.Typography.Manrope.bold(size: 16, relativeTo: .body))
+                    .font(Theme.Typography.Copy.leadStrong)
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
                 Text(L10n.adminInviteValidity(shortDate(invite.expiresAt)))

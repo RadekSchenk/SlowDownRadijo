@@ -41,7 +41,7 @@ struct MacProgramView: View {
                             showsNarrowDetail = false
                         } label: {
                             Label(L10n.tabProgram, systemImage: "chevron.left")
-                                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .headline))
+                                .font(Theme.Typography.Copy.link)
                                 .foregroundStyle(Theme.mutedText)
                                 .contentShape(Rectangle())
                         }
@@ -122,11 +122,11 @@ struct MacProgramView: View {
                     dayOffset = offset
                     selection = offset == 0 ? (nowPlaying.currentShow ?? shows(for: 0).first) : shows(for: offset).first
                 } label: {
-                    VStack(spacing: 1) {
+                    VStack(spacing: 2) {
                         Text(offset == 0 ? L10n.today : L10n.shortDayName(weekday: calendar.component(.weekday, from: day)))
-                            .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.labelStrong)
                         Text("\(calendar.component(.day, from: day)).")
-                            .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                            .font(Theme.Typography.Copy.micro)
                             .opacity(0.75)
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
@@ -173,7 +173,7 @@ struct MacProgramView: View {
             } label: {
                 HStack(spacing: 12) {
                     Text(show.start)
-                        .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
+                        .font(Theme.Typography.Copy.labelStrong.monospacedDigit())
                         .foregroundStyle(isOnAir ? Theme.liveText : Theme.mutedText)
                         .lineLimit(1)
                         .fixedSize()

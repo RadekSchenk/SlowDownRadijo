@@ -28,7 +28,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -78,7 +77,7 @@ fun NewsListScreen(state: NewsStore.State, notificationsOn: Boolean, onNotificat
                             RemoteImage(post.imageUrl, Modifier.size(72.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                                 Text(post.title, style = Theme.Typography.Heading.item, color = Theme.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                                Text(post.dateLabel(english), style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
+                                Text(post.dateLabel(english), style = Theme.Typography.Copy.text, color = Theme.subtleText)
                             }
                         }
                     }

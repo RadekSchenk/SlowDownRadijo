@@ -137,7 +137,7 @@ struct ShowDetailView: View {
                         ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
                             HStack {
                                 Text(ShowSlots.daysLabel(slot.weekdays))
-                                    .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.row)
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer(minLength: Theme.Spacing.sm)
                                 Text(ShowSlots.timeLabel(slot))
@@ -242,7 +242,7 @@ struct HostProfileView: View {
                                             .font(Theme.Typography.Heading.item)
                                             .foregroundStyle(Theme.textPrimary)
                                         Text(slotsSummary(show))
-                                            .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                                            .font(Theme.Typography.Copy.text)
                                             .foregroundStyle(Theme.subtleText)
                                             .lineLimit(2)
                                     }
@@ -288,7 +288,7 @@ struct HostRow: View {
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                 Text(host.role.text)
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.subtleText)
             }
             Spacer(minLength: Theme.Spacing.sm)

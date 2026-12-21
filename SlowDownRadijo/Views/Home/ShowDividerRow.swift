@@ -15,13 +15,13 @@ struct ShowDividerRow: View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 Text(show.start)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.lavender)
                     .frame(width: 44, height: 44, alignment: .center)
 
                 VStack(alignment: .center, spacing: Theme.Spacing.xs) {
                     Text(L10n.showStartingKicker)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.lavender)
                     Text(show.localizedName)
                         .font(Theme.Typography.Heading.item)

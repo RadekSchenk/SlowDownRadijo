@@ -107,7 +107,7 @@ private struct NewsRowView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(3)
                 Text(L10n.formattedDate(post.date))
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.subtleText)
             }
 

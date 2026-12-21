@@ -103,7 +103,7 @@ fun HofChatCard(
             .background(Theme.brandPurple)
             .drawBehind { drawGlowAndStars(if (animate) clock.value - start else 2.0) }
             .semantics { contentDescription = sectionLabel }
-            .padding(start = 18.dp, end = 18.dp, top = Theme.Spacing.md, bottom = Theme.Spacing.xs),
+            .padding(start = Theme.Spacing.md, end = Theme.Spacing.md, top = Theme.Spacing.md, bottom = Theme.Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -116,7 +116,7 @@ fun HofChatCard(
                 }
             }
         }
-        SlantedHeadline(winnersTitle(card), Modifier.padding(top = 18.dp, bottom = Theme.Spacing.sm))
+        SlantedHeadline(winnersTitle(card), Modifier.padding(top = Theme.Spacing.md, bottom = Theme.Spacing.sm))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             leading.forEachIndexed { index, award ->
                 val kind = award.type ?: return@forEachIndexed
@@ -127,7 +127,7 @@ fun HofChatCard(
                         pop = true, popDelay = 350 + index * 150, shine = true, shineDelay = 1.75 + index * 0.15,
                         description = kindTitle(kind),
                     )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                         Text(
                             kindTitle(kind).uppercase(), style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 1.4.sp),
                             color = if (kind.isListening) Theme.hofGoldLight else Theme.hofRedLight, maxLines = 1,
@@ -153,7 +153,7 @@ fun HofChatCard(
                     val kind = award.type ?: return@forEach
                     Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         HofHexIcon(kind, 16.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(kindTitle(kind).uppercase(), style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 1.4.sp), color = Theme.hofLabel, maxLines = 1)
                             Text(award.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
@@ -166,11 +166,11 @@ fun HofChatCard(
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (year) stringResource(R.string.hofThanksForYear, card.day.year) else stringResource(R.string.hofCongratsSlowriders),
-                style = Theme.Typography.manrope(16f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.weight(1f),
+                style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary, modifier = Modifier.weight(1f),
             )
             Text(
                 stringResource(R.string.hofTitle) + " ›", style = Theme.Typography.Copy.labelBold, color = Theme.textPrimary,
-                modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpenHallOfFame).padding(start = 12.dp, top = 15.dp, bottom = 15.dp),
+                modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpenHallOfFame).padding(start = 12.dp, top = Theme.Spacing.md, bottom = Theme.Spacing.md),
             )
         }
     }
@@ -275,7 +275,7 @@ fun HofNameBadge(kind: HofKind, onClick: () -> Unit) {
     val label = kindTitle(kind)
     Box(
         Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(Theme.Radius.badge))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label }
             .padding(horizontal = Theme.Spacing.xs, vertical = 2.dp),
@@ -317,7 +317,7 @@ fun HofHomeRow(card: HofAnnouncement, viewerId: String?, onOpen: () -> Unit, mod
         Canvas(Modifier.size(22.dp, 24.dp)) { with(Hexagon) { drawBadge(HofColors.gold) } }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = Theme.Typography.Copy.button, color = Theme.sunYellow, maxLines = 1)
-            Text(text, style = Theme.Typography.manrope(15f, FontWeight.Medium), color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text, style = Theme.Typography.Copy.row, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
     }
@@ -349,10 +349,10 @@ fun HofBadgeSheetContent(
         )
         Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(kindTitle(kind, badge.day).uppercase(), style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 1.4.sp), color = Theme.sunYellow, textAlign = TextAlign.Center)
-            Text(if (isSelf) stringResource(R.string.hofThatsYou) else name, style = Theme.Typography.manrope(26f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center)
+            Text(if (isSelf) stringResource(R.string.hofThatsYou) else name, style = Theme.Typography.Heading.page, color = Theme.textPrimary, textAlign = TextAlign.Center)
             Text(
                 stringResource(R.string.hofBadgeSheetBody, periodInSentence(kind, badge.day), longValue(kind, badge.value)).replaceFirstChar { it.uppercase() },
-                style = Theme.Typography.manrope(15f, FontWeight.Medium).copy(lineHeight = 22.sp), color = Theme.hofLabel, textAlign = TextAlign.Center,
+                style = Theme.Typography.Copy.row.copy(lineHeight = 22.sp), color = Theme.hofLabel, textAlign = TextAlign.Center,
             )
         }
         // Their wins by title, the shown one only when there's more of it.
@@ -363,7 +363,7 @@ fun HofBadgeSheetContent(
                 others.forEach { other ->
                     Row(Modifier.fillMaxWidth().padding(vertical = Theme.Spacing.sm).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         HofHexIcon(other, 24.dp)
-                        Text(kindTitle(other), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                        Text(kindTitle(other), style = Theme.Typography.Copy.button, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                         Text("×${counts[other]}", style = Theme.Typography.Copy.labelBold, color = Theme.hofLabel)
                     }
                 }
@@ -375,7 +375,7 @@ fun HofBadgeSheetContent(
         } else {
             Text(
                 aboutText(kind) + " " + stringResource(R.string.hofYourPlaceInStats),
-                style = Theme.Typography.manrope(13f, FontWeight.Medium).copy(lineHeight = 19.sp), color = Theme.mutedText, textAlign = TextAlign.Center,
+                style = Theme.Typography.Copy.textSmall.copy(lineHeight = 19.sp), color = Theme.mutedText, textAlign = TextAlign.Center,
             )
         }
         Box(
@@ -383,7 +383,7 @@ fun HofBadgeSheetContent(
                 .clickable(role = Role.Button, onClick = onOpenHallOfFame),
             contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(R.string.hofTitle), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary)
+            Text(stringResource(R.string.hofTitle), style = Theme.Typography.Copy.button, color = Theme.textPrimary)
         }
     }
 }

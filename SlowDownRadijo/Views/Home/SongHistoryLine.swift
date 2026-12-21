@@ -134,7 +134,7 @@ struct SongHistoryLine: View {
             }
         } else {
             Text(L10n.noEarlierSongs)
-                .font(isCompact ? Theme.Typography.Copy.body : Theme.Typography.Manrope.semibold(size: 16, relativeTo: .callout))
+                .font(isCompact ? Theme.Typography.Copy.body : Theme.Typography.Copy.lead)
                 .foregroundStyle(Theme.mutedText)
                 .multilineTextAlignment(textAlignment)
                 .manropeLineHeight(isCompact ? 20.3 : 22.4, fontSize: isCompact ? 14 : 16)
@@ -200,7 +200,7 @@ struct SongHistoryLine: View {
             // line of its own, and it's lowered 4pt to sit centred on the
             // text.
             Text("\(Text(verbatim: "\(artist) – \(title)\u{2060}"))\(Text(Image(uiImage: Self.spotifyMark).renderingMode(.original)).baselineOffset(-4))")
-                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .callout))
+                .font(Theme.Typography.Copy.lead)
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.center)
                 // Three lines rather than two: a truncated song would lose

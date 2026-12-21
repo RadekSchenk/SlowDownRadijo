@@ -694,7 +694,7 @@ struct ChatSheetView: View {
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1...4)
                             .focused($isComposerFocused)
-                            .padding(.vertical, 11)
+                            .padding(.vertical, 12)
                             .onChange(of: isComposerFocused) { _, focused in
                                 if focused { isShowingEmoji = false }
                             }
@@ -741,7 +741,7 @@ struct ChatSheetView: View {
             Rectangle()
                 .fill(ChatStyle.nameColor(message.role))
                 .frame(width: 3)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 (Text(L10n.chatReplyingTo("")).foregroundColor(Theme.subtleText)
                  + Text(name).font(bold).foregroundColor(ChatStyle.nameColor(message.role)))
                     .font(Theme.Typography.Copy.label)
@@ -751,7 +751,7 @@ struct ChatSheetView: View {
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(1)
             }
-            .padding(.vertical, 7)
+            .padding(.vertical, Theme.Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 withAnimation(Motion.smoothOut(Motion.fast)) { replyTarget = nil }
@@ -776,7 +776,7 @@ struct ChatSheetView: View {
             Rectangle()
                 .fill(Theme.textPrimary)
                 .frame(width: 3)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 Label(L10n.chatEditing, systemImage: "pencil")
                     .labelStyle(.titleAndIcon)
                     .font(Theme.Typography.Copy.labelStrong)
@@ -787,7 +787,7 @@ struct ChatSheetView: View {
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(1)
             }
-            .padding(.vertical, 7)
+            .padding(.vertical, Theme.Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { cancelEdit() } label: {
                 Image(systemName: "xmark")
@@ -827,7 +827,7 @@ struct ChatSheetView: View {
                         .font(.system(size: 17))
                         .frame(maxWidth: .infinity)
                         .frame(height: 36)
-                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.pill, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -872,12 +872,12 @@ struct ChatSheetView: View {
         VStack(alignment: .leading, spacing: 6) {
             if isBlocked {
                 Text(L10n.blockedBanner)
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
             } else if let mutedUntil {
                 let (day, time) = ProfileFormat.dayAndTime(mutedUntil)
                 Text(L10n.mutedBanner(day: day, time: time))
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
             }
             HStack(spacing: Theme.Spacing.xs) {

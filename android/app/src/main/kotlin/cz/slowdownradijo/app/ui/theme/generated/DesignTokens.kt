@@ -312,6 +312,8 @@ object DesignTokens {
     }
 
     object Radius {
+        /** `radius/badge` */
+        val badge: Dp = 6.dp
         /** `radius/tile` */
         val tile: Dp = 8.dp
         /** `radius/control` */
@@ -386,6 +388,8 @@ object DesignTokens {
 
         /** `Heading/Page` */
         val headingPage = Style(size = 24f, weight = FontWeight.ExtraBold)
+        /** `Heading/Display` */
+        val headingDisplay = Style(size = 32f, weight = FontWeight.ExtraBold)
         /** `Heading/Hero` */
         val headingHero = Style(size = 21f, weight = FontWeight.ExtraBold)
         /** `Heading/Section` */
@@ -414,6 +418,10 @@ object DesignTokens {
         val copyLabelBold = Style(size = 13f, weight = FontWeight.Bold)
         /** `Copy/BodyStrong` */
         val copyBodyStrong = Style(size = 14f, weight = FontWeight.ExtraBold)
+        /** `Copy/Text` */
+        val copyText = Style(size = 14f, weight = FontWeight.Normal)
+        /** `Copy/TextSmall` */
+        val copyTextSmall = Style(size = 13f, weight = FontWeight.Normal)
         /** `Copy/Row` */
         val copyRow = Style(size = 15f, weight = FontWeight.SemiBold)
         /** `Copy/Lead` */
@@ -426,6 +434,8 @@ object DesignTokens {
         val copyMicroStrong = Style(size = 11f, weight = FontWeight.ExtraBold)
         /** `Numeral/Day` */
         val numeralDay = Style(size = 22f, weight = FontWeight.Light, lineHeight = 28f)
+        /** `Numeral/DayStrong` */
+        val numeralDayStrong = Style(size = 22f, weight = FontWeight.ExtraBold, lineHeight = 28f)
         /** `Numeral/Display` */
         val numeralDisplay = Style(size = 48f, weight = FontWeight.ExtraBold)
         /** `Mac/Display` */

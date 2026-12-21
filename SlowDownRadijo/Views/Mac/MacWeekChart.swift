@@ -75,7 +75,7 @@ struct MacWeekChart: View {
                     let isToday = index == bars.count - 1
                     let isLit = hovered == nil ? isToday : hovered == bar.id
                     Text(isToday ? L10n.today : bar.label)
-                        .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.micro)
                         .foregroundStyle(isLit ? Theme.textPrimary : Theme.lavender)
                         .lineLimit(1)
                         .fixedSize()
@@ -110,7 +110,7 @@ struct MacWeekChart: View {
                 let nearAverage = average >= 60 && abs(lineY - y(average, plotHeight: plotHeight)) < 14
                 if tick > 0, !nearAverage {
                     Text(Self.tickLabel(seconds: Int(tick)))
-                        .font(Theme.Typography.Manrope.semibold(size: 10, relativeTo: .caption2).monospacedDigit())
+                        .font(Theme.Typography.Copy.micro.monospacedDigit())
                         .foregroundStyle(Theme.lavender.opacity(0.7))
                         .fixedSize()
                         .frame(width: gutter - 8, alignment: .trailing)
@@ -144,7 +144,7 @@ struct MacWeekChart: View {
         return VStack(spacing: 6) {
             Spacer(minLength: 0)
             Text(StatsFormat.duration(seconds: bar.seconds))
-                .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption).monospacedDigit())
+                .font(Theme.Typography.Copy.microStrong.monospacedDigit())
                 .foregroundStyle(isToday || isHovered ? Theme.textPrimary : Theme.lavender)
                 .lineLimit(1)
                 .fixedSize()
@@ -179,7 +179,7 @@ struct MacWeekChart: View {
 
             // In the gutter, where the hours are: "⌀ 3 h 24 m", clear of the bars.
             Text("⌀ \(StatsFormat.duration(seconds: Int(average)))")
-                .font(Theme.Typography.Manrope.extraBold(size: 10, relativeTo: .caption2).monospacedDigit())
+                .font(Theme.Typography.Copy.microStrong.monospacedDigit())
                 .foregroundStyle(Theme.textPrimary.opacity(0.85))
                 .fixedSize()
                 .frame(width: gutter - 6, alignment: .trailing)

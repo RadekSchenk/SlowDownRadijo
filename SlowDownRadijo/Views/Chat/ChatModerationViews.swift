@@ -85,7 +85,7 @@ struct ChatMessageMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             if let reactions {
                 ChatReactionStrip(mine: reactions.isEmpty ? nil : reactions, onPick: onReact)
-                    .padding(.bottom, 18)
+                    .padding(.bottom, Theme.Spacing.md)
             }
             VStack(alignment: .leading, spacing: 6) {
                 ChatAuthorLine(name: ChatStyle.name(message), role: message.role)

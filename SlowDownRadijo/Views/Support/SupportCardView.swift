@@ -22,7 +22,7 @@ struct SupportCardView: View {
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                 Text(option.price)
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.subtleText)
             }
 
@@ -30,7 +30,7 @@ struct SupportCardView: View {
 
             Button(action: action) {
                 Text(L10n.support)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, Theme.Spacing.sm)

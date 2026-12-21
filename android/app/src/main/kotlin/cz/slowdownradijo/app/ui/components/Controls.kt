@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.ui.theme.Theme
@@ -68,7 +67,7 @@ fun ListRow(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(title, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
             if (subtitle != null) {
-                Text(subtitle, style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
+                Text(subtitle, style = Theme.Typography.Copy.text, color = Theme.subtleText)
             }
         }
         trailing()

@@ -32,7 +32,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
                     .foregroundStyle(Theme.textPrimary)
                 if let subtitle {
                     Text(subtitle)
-                        .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.text)
                         .foregroundStyle(Theme.subtleText)
                 }
             }

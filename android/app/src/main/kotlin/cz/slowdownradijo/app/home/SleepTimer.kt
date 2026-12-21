@@ -38,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.l10n.L10nLogic
@@ -221,7 +220,7 @@ private fun DurationTile(option: SleepTimerOption, isActive: Boolean, modifier: 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(option.tileValue, style = Theme.Typography.manrope(28f, FontWeight.ExtraBold), color = Theme.textPrimary)
+        Text(option.tileValue, style = Theme.Typography.Heading.display, color = Theme.textPrimary)
         Text(
             stringResource(if (option == SleepTimerOption.HOUR1) R.string.hoursUnit else R.string.minutesUnit),
             style = Theme.Typography.Copy.caption,

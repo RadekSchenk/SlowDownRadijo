@@ -62,7 +62,7 @@ struct ProgramView: View {
                             }
                         } else {
                             Text(L10n.noProgramForDay)
-                                .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.textSmall)
                                 .foregroundStyle(Theme.lavender)
                                 .padding(.top, Theme.Spacing.xl)
                         }
@@ -95,8 +95,8 @@ struct ProgramView: View {
                             Text(L10n.shortDayName(weekday: weekday))
                                 .font(
                                     isSelected
-                                        ? Theme.Typography.Manrope.extraBold(size: 14)
-                                        : Theme.Typography.Manrope.semibold(size: 14)
+                                        ? Theme.Typography.Copy.bodyStrong
+                                        : Theme.Typography.Copy.body
                                 )
                                 .foregroundStyle(isSelected ? .white : Theme.textPrimary)
                                 .frame(width: 42, height: 42)

@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -116,7 +115,7 @@ fun HomeProgramSection(
         // nothing is left to list, but there's no "no programme" to say.
         if (displayed.isEmpty() && currentIndex == null) {
             Text(
-                stringResource(R.string.noProgramForDay), style = Theme.Typography.manrope(13f, FontWeight.Normal),
+                stringResource(R.string.noProgramForDay), style = Theme.Typography.Copy.textSmall,
                 color = Theme.lavender, modifier = Modifier.padding(vertical = Theme.Spacing.md),
             )
         } else {
@@ -142,12 +141,12 @@ private fun DayChip(label: String, day: Int, isSelected: Boolean, modifier: Modi
     ) {
         Text(
             label,
-            style = Theme.Typography.manrope(12f, if (isSelected) FontWeight.ExtraBold else FontWeight.Normal),
+            style = (if (isSelected) Theme.Typography.Copy.captionStrong else Theme.Typography.Copy.caption),
             color = if (isSelected) Theme.textPrimary else Theme.subtleText, maxLines = 1,
         )
         Text(
             "$day",
-            style = Theme.Typography.manrope(22f, if (isSelected) FontWeight.ExtraBold else FontWeight.Light).copy(lineHeight = 28.sp),
+            style = (if (isSelected) Theme.Typography.Numeral.dayStrong else Theme.Typography.Numeral.day).copy(lineHeight = 28.sp),
             color = if (isSelected) Theme.textPrimary else Theme.dayUnselected,
         )
     }
@@ -185,7 +184,7 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        show.start, style = Theme.Typography.manrope(22f, FontWeight.Light).copy(lineHeight = 28.sp),
+                        show.start, style = Theme.Typography.Numeral.day.copy(lineHeight = 28.sp),
                         color = Theme.textPrimary,
                     )
                     ReminderBell(show, isFollowing, onBell)

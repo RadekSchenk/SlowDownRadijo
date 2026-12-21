@@ -186,7 +186,9 @@ enum Theme {
     }
 
     enum Radius {
-        /// Small tiles and badges (8).
+        /// Text badges (6).
+        static let badge = DesignTokens.Radius.badge
+        /// Small tiles (8).
         static let tile = DesignTokens.Radius.tile
         /// Buttons, fields and chips as the screens draw them (10).
         static let control = DesignTokens.Radius.control
@@ -270,6 +272,8 @@ enum Theme {
         /// * `item` 17 — an entry in a list: a show in the programme, a
         ///   news post, a menu row.
         enum Heading {
+            /// 32 — one big line on a celebratory screen: a winner, a rank, a timer tile.
+            static let display = DesignTokens.Typography.headingDisplay.font(scale: Manrope.scale)
             static let page = DesignTokens.Typography.headingPage.font(scale: Manrope.scale)
             static let hero = DesignTokens.Typography.headingHero.font(scale: Manrope.scale)
             static let section = DesignTokens.Typography.headingSection.font(scale: Manrope.scale)
@@ -306,6 +310,17 @@ enum Theme {
             static let leadStrong = DesignTokens.Typography.copyLeadStrong.font(scale: Manrope.scale)
             static let captionStrong = DesignTokens.Typography.copyCaptionStrong.font(scale: Manrope.scale)
             static let microStrong = DesignTokens.Typography.copyMicroStrong.font(scale: Manrope.scale)
+            /// 14 Regular — running text: descriptions, subtitles of list rows.
+            static let text = DesignTokens.Typography.copyText.font(scale: Manrope.scale)
+            /// 13 Regular — notes and explanations under a control.
+            static let textSmall = DesignTokens.Typography.copyTextSmall.font(scale: Manrope.scale)
+        }
+
+        /// Figures: programme times and day-picker dates (22), big statistics (48).
+        enum Numeral {
+            static let day = DesignTokens.Typography.numeralDay.font(scale: Manrope.scale)
+            static let dayStrong = DesignTokens.Typography.numeralDayStrong.font(scale: Manrope.scale)
+            static let display = DesignTokens.Typography.numeralDisplay.font(scale: Manrope.scale)
         }
     }
 }

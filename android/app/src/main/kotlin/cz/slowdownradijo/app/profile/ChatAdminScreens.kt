@@ -49,7 +49,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
@@ -189,7 +188,7 @@ fun AdminInviteReadyScreen(invite: ChatAdmin.Invite, name: String, onShare: () -
         AdminBody(stringResource(R.string.adminInviteReadyBody, name))
         AnimatedVisibility(appeared, enter = fadeIn(Motion.smoothOut(Motion.CARD)) + scaleIn(Motion.smoothOut(Motion.CARD), initialScale = 0.97f)) {
             Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
-                Text(invite.url.removePrefix("https://"), style = Theme.Typography.manrope(16f, FontWeight.Bold), color = Theme.textPrimary)
+                Text(invite.url.removePrefix("https://"), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
                 Text(stringResource(R.string.adminInviteValidity, shortDate(invite.expiresAt)), style = Theme.Typography.Copy.label, color = Theme.subtleText)
             }
         }

@@ -813,6 +813,10 @@
       "code": "page",
       "value": 20
     },
+    "radius/badge": {
+      "code": "badge",
+      "value": 6
+    },
     "radius/tile": {
       "code": "tile",
       "value": 8
@@ -906,6 +910,14 @@
       "letterSpacing": 0,
       "uppercase": false,
       "code": "headingPage"
+    },
+    "Heading/Display": {
+      "style": "ExtraBold",
+      "size": 32,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "headingDisplay"
     },
     "Heading/Hero": {
       "style": "ExtraBold",
@@ -1019,6 +1031,22 @@
       "uppercase": false,
       "code": "copyBodyStrong"
     },
+    "Copy/Text": {
+      "style": "Regular",
+      "size": 14,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyText"
+    },
+    "Copy/TextSmall": {
+      "style": "Regular",
+      "size": 13,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyTextSmall"
+    },
     "Copy/Row": {
       "style": "SemiBold",
       "size": 15,
@@ -1066,6 +1094,14 @@
       "letterSpacing": 0,
       "uppercase": false,
       "code": "numeralDay"
+    },
+    "Numeral/DayStrong": {
+      "style": "ExtraBold",
+      "size": 22,
+      "lineHeight": 28,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "numeralDayStrong"
     },
     "Numeral/Display": {
       "style": "ExtraBold",

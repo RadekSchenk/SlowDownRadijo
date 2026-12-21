@@ -60,7 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -155,7 +154,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
         Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    me.chatName.orEmpty(), style = Theme.Typography.manrope(30f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                    me.chatName.orEmpty(), style = Theme.Typography.Heading.display, color = Theme.textPrimary,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 MemberPill(if (me.isHost) stringResource(R.string.chatHostBadge).uppercase() else stringResource(R.string.memberKicker))
@@ -194,15 +193,15 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
 @Composable
 private fun MemberPill(text: String) {
     Text(
-        text, style = Theme.Typography.manrope(10f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = GlowLabel, maxLines = 1,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = Theme.Spacing.sm, vertical = 3.dp),
+        text, style = Theme.Typography.Copy.micro.copy(letterSpacing = 1.2.sp), color = GlowLabel, maxLines = 1,
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = Theme.Spacing.sm, vertical = Theme.Spacing.xs),
     )
 }
 
 @Composable
 private fun Counter(value: String, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = Theme.Typography.manrope(22f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1)
+        Text(value, style = Theme.Typography.Heading.hero, color = Theme.textPrimary, maxLines = 1)
         Text(label, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
     }
 }
@@ -210,7 +209,7 @@ private fun Counter(value: String, label: String, modifier: Modifier) {
 @Composable
 private fun ProfileButton(title: String, onClick: () -> Unit, modifier: Modifier) {
     Box(
-        modifier.clip(RoundedCornerShape(Theme.Radius.control)).background(Theme.statsCardRaised).clickable(onClick = onClick).padding(vertical = 9.dp),
+        modifier.clip(RoundedCornerShape(Theme.Radius.control)).background(Theme.statsCardRaised).clickable(onClick = onClick).padding(vertical = Theme.Spacing.sm),
         contentAlignment = Alignment.Center,
     ) {
         Text(title, style = Theme.Typography.Copy.link, color = Theme.textPrimary, maxLines = 1)
@@ -233,7 +232,7 @@ private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifie
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Theme.background.copy(alpha = 0.85f))))
             Text(
                 "$rank", style = Theme.Typography.Copy.captionStrong, color = Theme.textPrimary,
-                modifier = Modifier.padding(Theme.Spacing.sm).background(if (rank == 1) Theme.liveRed else Theme.background.copy(alpha = 0.75f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 7.dp, vertical = 2.dp),
+                modifier = Modifier.padding(Theme.Spacing.sm).background(if (rank == 1) Theme.liveRed else Theme.background.copy(alpha = 0.75f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = Theme.Spacing.sm, vertical = 2.dp),
             )
             Text(
                 StatsFormat.compactDuration(english, share.seconds), style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary,
@@ -251,7 +250,7 @@ private fun Tile(label: String, number: String, unit: String?, modifier: Modifie
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         Text(label, style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
             AnimatedContent(
                 targetState = number,
@@ -261,9 +260,9 @@ private fun Tile(label: String, number: String, unit: String?, modifier: Modifie
                 },
                 label = "tile",
             ) { value ->
-                Text(value, style = Theme.Typography.manrope(22f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                Text(value, style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
             }
-            if (unit != null) Text(unit, style = Theme.Typography.Copy.label, color = Theme.mutedText, modifier = Modifier.padding(bottom = 3.dp))
+            if (unit != null) Text(unit, style = Theme.Typography.Copy.label, color = Theme.mutedText, modifier = Modifier.padding(bottom = Theme.Spacing.xs))
         }
     }
 }

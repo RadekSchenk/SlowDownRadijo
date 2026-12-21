@@ -25,7 +25,7 @@ struct FeedbackView: View {
                         feedbackForm
                         if feedbackViewModel.state == .failed {
                             Text(L10n.settingsFeedbackFailed)
-                                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.body)
                                 .foregroundStyle(Theme.statusError)
                         }
                     }
@@ -50,7 +50,7 @@ struct FeedbackView: View {
                     Text(L10n.settingsFeedbackPlaceholder)
                         .font(Theme.Typography.Copy.reading)
                         .foregroundStyle(Theme.subtleText)
-                        .padding(.horizontal, 13)
+                        .padding(.horizontal, 12)
                         .padding(.vertical, Theme.Spacing.md)
                         .allowsHitTesting(false)
                 }
@@ -102,7 +102,7 @@ struct FeedbackView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .disabled(feedbackViewModel.state == .sending)
-                    .padding(.horizontal, 13)
+                    .padding(.horizontal, 12)
                     .frame(height: 48)
                     .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     .accessibilityLabel(L10n.settingsFeedbackEmailLabel)
@@ -131,7 +131,7 @@ struct FeedbackView: View {
                     .fill(Self.successGreen)
                     .frame(width: 10, height: 10)
                 Text(L10n.sentBadge)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(Self.successGreen)
             }
             .padding(.horizontal, 12)

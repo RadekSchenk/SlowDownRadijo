@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -85,7 +84,7 @@ fun GlowCard(style: GlowStyle = GlowStyle.STATS, modifier: Modifier = Modifier, 
                 radius = r, center = c,
             )
         }
-        Column(Modifier.fillMaxWidth().padding(if (member) 22.dp else 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
+        Column(Modifier.fillMaxWidth().padding(Theme.Spacing.page), verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
     }
 }
 
@@ -112,7 +111,7 @@ fun WeekBars(bars: List<StatsSummary.DayBar>) {
             val height by animateFloatAsState(target, label = "bar")
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    StatsFormat.compactDuration(english, bar.seconds), style = Theme.Typography.manrope(10f, FontWeight.Bold),
+                    StatsFormat.compactDuration(english, bar.seconds), style = Theme.Typography.Copy.micro,
                     color = if (bar.isPeak) Theme.textPrimary else Theme.mutedText, maxLines = 1,
                 )
                 Box(Modifier.fillMaxWidth().height(height.dp).background(if (bar.isPeak) Theme.liveRed else Color.White.copy(alpha = 0.22f), RoundedCornerShape(5.dp)))
@@ -131,7 +130,7 @@ data class StripItem(val value: String, val label: String, val accent: Boolean =
 @Composable
 fun StatStrip(items: List<StripItem>) {
     Row(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(18.dp)).padding(vertical = Theme.Spacing.md, horizontal = 6.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.card)).padding(vertical = Theme.Spacing.md, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { index, item ->
@@ -160,7 +159,7 @@ fun ShowBarRow(name: String, host: String?, seconds: Int, fraction: Double, rank
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         if (rank != null) {
             Text(
-                "$rank", style = Theme.Typography.manrope(if (rank == 1) 32f else 24f, FontWeight.ExtraBold),
+                "$rank", style = (if (rank == 1) Theme.Typography.Heading.display else Theme.Typography.Heading.page),
                 color = if (rank == 1) Theme.liveRed else Theme.mutedText, modifier = Modifier.width(26.dp),
             )
         }

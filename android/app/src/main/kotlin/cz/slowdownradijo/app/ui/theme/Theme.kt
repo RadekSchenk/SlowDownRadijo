@@ -117,6 +117,7 @@ object Theme {
     }
 
     object Radius {
+        val badge = DesignTokens.Radius.badge
         val tile = DesignTokens.Radius.tile
         val control = DesignTokens.Radius.control
         val toast = DesignTokens.Radius.toast
@@ -164,6 +165,8 @@ object Theme {
          * (an entry in a list).
          */
         object Heading {
+            /** 32: one big line on a celebratory screen, a winner, a rank, a timer tile. */
+            val display = manrope(DesignTokens.Typography.headingDisplay)
             val page = manrope(DesignTokens.Typography.headingPage)
             val hero = manrope(DesignTokens.Typography.headingHero)
             val section = manrope(DesignTokens.Typography.headingSection)
@@ -194,6 +197,17 @@ object Theme {
             val leadStrong = manrope(DesignTokens.Typography.copyLeadStrong)
             val captionStrong = manrope(DesignTokens.Typography.copyCaptionStrong)
             val microStrong = manrope(DesignTokens.Typography.copyMicroStrong)
+            /** 14 Regular — running text: descriptions, subtitles of list rows. */
+            val text = manrope(DesignTokens.Typography.copyText)
+            /** 13 Regular — notes and explanations under a control. */
+            val textSmall = manrope(DesignTokens.Typography.copyTextSmall)
+        }
+
+        /** Figures: programme times and day-picker dates (22), big statistics (48). */
+        object Numeral {
+            val day = manrope(DesignTokens.Typography.numeralDay)
+            val dayStrong = manrope(DesignTokens.Typography.numeralDayStrong)
+            val display = manrope(DesignTokens.Typography.numeralDisplay)
         }
     }
 }

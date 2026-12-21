@@ -72,6 +72,12 @@ prostrkání stylu Overline), 14 ExtraBold (22 / 13), 13 Bold (14 / 13), 16 Semi
 Po každém kroku: testy tokenů, build iOS a Mac, Android unit, screenshot a accessibility testy.
 Řádek v tabulce shody v `docs/android.md` se upraví v krocích, které mění vzhled nebo tokeny.
 
+## Stav
+
+Kroky 1–6 jsou hotové (21. 12. 2026). V kroku 6 zůstaly schválně mimo škálu velká
+počítadla poslechu (20–64 pt, každé má vlastní výšku řádku), medaile Síně slávy, video do
+story, kresby a grafy, a velké mezery stránek (28 a víc). Zbývá Figma (7) a test (8).
+
 ## Rozhodnutí
 
 1. **Světlý režim:** doporučuju nezapínat. Tokeny zůstanou připravené.

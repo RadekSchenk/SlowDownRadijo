@@ -145,7 +145,7 @@ struct LanguageSwitch: View {
                 languageOption(language)
             }
         }
-        .padding(3)
+        .padding(Theme.Spacing.xs)
         .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L10n.settingsLanguageTitle)
@@ -165,10 +165,10 @@ struct LanguageSwitch: View {
                 .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 9)
+                .padding(.vertical, Theme.Spacing.sm)
                 .background(
                     isSelected ? Theme.statsCardRaised : .clear,
-                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
                 )
                 .contentShape(Rectangle())
         }

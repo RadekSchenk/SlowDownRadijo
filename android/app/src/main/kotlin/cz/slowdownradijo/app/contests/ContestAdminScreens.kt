@@ -63,7 +63,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -97,7 +96,7 @@ private fun english() = LocalAppLanguage.current == AppLanguage.EN
 @Composable
 private fun Chip(text: String, fill: Color, color: Color) = Text(
     text, style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 0.6.sp), color = color,
-    modifier = Modifier.background(fill, CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = 3.dp),
+    modifier = Modifier.background(fill, CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = Theme.Spacing.xs),
 )
 
 @Composable
@@ -106,7 +105,7 @@ private fun Stat(value: Int, label: String, modifier: Modifier) {
         modifier.background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(horizontal = 12.dp, vertical = 10.dp).semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text("$value", style = Theme.Typography.manrope(20f, FontWeight.ExtraBold), color = Theme.textPrimary)
+        Text("$value", style = Theme.Typography.Heading.section, color = Theme.textPrimary)
         Text(label, style = Theme.Typography.Copy.caption, color = Theme.subtleText)
     }
 }
@@ -118,7 +117,7 @@ private fun ListEntry(title: String, subtitle: String?, subtitleColor: Color = T
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(title, style = Theme.Typography.Copy.lead, color = Theme.textPrimary)
             if (subtitle != null) Text(subtitle, style = Theme.Typography.Copy.label, color = subtitleColor)
         }
@@ -152,7 +151,7 @@ fun ContestAdminList(
                     .fillMaxWidth()
                     .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card))
                     .border(1.dp, Theme.sunYellow.copy(alpha = 0.45f), RoundedCornerShape(Theme.Radius.card))
-                    .padding(horizontal = 18.dp, vertical = Theme.Spacing.md),
+                    .padding(horizontal = Theme.Spacing.md, vertical = Theme.Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Chip(stringResource(R.string.adminContestRunningBadge), Theme.sunYellow, Theme.background)
@@ -263,7 +262,7 @@ fun ContestAdminNew(
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .weight(1f)
-                        .background(if (on) Theme.liveRed else Color.Transparent, RoundedCornerShape(11.dp))
+                        .background(if (on) Theme.liveRed else Color.Transparent, RoundedCornerShape(Theme.Radius.control))
                         .clickable(role = Role.Tab) { onDraft(draft.copy(isChoice = choice)) }
                         .semantics { selected = on }
                         .padding(vertical = 10.dp),
@@ -354,7 +353,7 @@ fun ContestAdminNew(
                 .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option))
                 .border(if (endError) 2.dp else 1.dp, if (endError) Theme.liveRed else Theme.divider, RoundedCornerShape(Theme.Radius.option))
                 .clickable(role = Role.Button, onClick = onPickEnd)
-                .padding(horizontal = Theme.Spacing.md, vertical = 15.dp),
+                .padding(horizontal = Theme.Spacing.md, vertical = Theme.Spacing.md),
         )
         Text(
             stringResource(if (endError) R.string.adminContestErrorEnd else R.string.adminContestFieldEndHint),
@@ -426,7 +425,7 @@ fun ContestAdminDetail(
                         Box {
                             SelectionContainer {
                                 Text(
-                                    ContestFormat.phone(phone), style = Theme.Typography.manrope(20f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                                    ContestFormat.phone(phone), style = Theme.Typography.Heading.section, color = Theme.textPrimary,
                                     modifier = Modifier.combinedClickable(onClick = { menu = true }, onLongClick = { menu = true }),
                                 )
                             }
@@ -484,7 +483,7 @@ fun ContestAdminDetail(
                 Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text((e.nickname ?: "—") + if (e.isCorrect == true) "  ✓" else "", style = Theme.Typography.Copy.lead, color = Theme.textPrimary)
                     SelectionContainer {
                         Text(listOfNotNull(detail.answerLabel(e.answer), e.phone?.let(ContestFormat::phone)).joinToString(" · "), style = Theme.Typography.Copy.label, color = Theme.subtleText)

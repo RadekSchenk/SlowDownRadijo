@@ -371,7 +371,7 @@ fun ChatContent(
                     Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                         CHAT_QUICK_EMOJI.forEach { emoji ->
                             Box(
-                                Modifier.weight(1f).height(36.dp).background(Theme.statsCardRaised, RoundedCornerShape(18.dp)).clickable { onSend(emoji, false) },
+                                Modifier.weight(1f).height(36.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.pill)).clickable { onSend(emoji, false) },
                                 contentAlignment = Alignment.Center,
                             ) { Text(emoji, fontSize = 17.sp) }
                         }
@@ -384,7 +384,7 @@ fun ChatContent(
                         Modifier.weight(1f).heightIn(min = 44.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.glowCard)).padding(start = Theme.Spacing.md, end = Theme.Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.weight(1f).padding(vertical = 11.dp)) {
+                        Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
                             if (draft.isEmpty()) Text(stringResource(R.string.chatPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
                             BasicTextField(
                                 value = draft,
@@ -455,7 +455,7 @@ private fun ReplyBar(message: ChatMessage, onCancel: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(color))
-        Column(Modifier.weight(1f).padding(start = 10.dp, top = 7.dp, bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(Modifier.weight(1f).padding(start = 10.dp, top = Theme.Spacing.sm, bottom = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = Theme.subtleText)) { append(stringResource(R.string.chatReplyingTo, "")) }
@@ -489,7 +489,7 @@ private fun EditBar(message: ChatMessage, onCancel: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(Theme.textPrimary))
-        Column(Modifier.weight(1f).padding(start = 10.dp, top = 7.dp, bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(Modifier.weight(1f).padding(start = 10.dp, top = Theme.Spacing.sm, bottom = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Icon(Icons.Outlined.Edit, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(14.dp))
                 Text(

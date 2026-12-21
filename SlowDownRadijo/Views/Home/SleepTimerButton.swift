@@ -243,7 +243,7 @@ struct SleepTimerSheet: View {
         } label: {
             VStack(spacing: 2) {
                 Text(option.tileValue)
-                    .font(Theme.Typography.Manrope.extraBold(size: 28, relativeTo: .title))
+                    .font(Theme.Typography.Heading.display)
                     .manropeLineHeight(34, fontSize: 28)
                 Text(option.tileUnit)
                     .font(Theme.Typography.Copy.caption)

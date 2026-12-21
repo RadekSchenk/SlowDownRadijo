@@ -196,7 +196,7 @@ fun ShowDetailContent(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) {},
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                                Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.Copy.row, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                                 Text(ShowSlots.timeLabel(slot), style = Theme.Typography.Copy.row.copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
                             }
                             if (index < slots.size - 1) HorizontalDivider(color = Theme.statsCardRaised)
@@ -221,7 +221,7 @@ fun ShowDetailContent(
                         HostAvatar(host, 52.dp)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                             Text(host.name, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
-                            Text(host.role.text(english), style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
+                            Text(host.role.text(english), style = Theme.Typography.Copy.text, color = Theme.subtleText)
                         }
                         ListRowChevron()
                     }
@@ -297,7 +297,7 @@ fun HostProfileContent(
                             val slots = ShowSlots.slots(show.id, days)
                             Text(
                                 if (slots.size > 4) everyDay else slots.joinToString(" · ") { "${ShowSlots.daysLabel(it.weekdays, english)} ${ShowSlots.timeLabel(it)}" },
-                                style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText, maxLines = 2,
+                                style = Theme.Typography.Copy.text, color = Theme.subtleText, maxLines = 2,
                             )
                         }
                         ListRowChevron()

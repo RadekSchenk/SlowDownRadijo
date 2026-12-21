@@ -191,7 +191,7 @@ private fun Identity(name: String, subtitle: String, isHost: Boolean = false, is
 private fun Tag(text: String) {
     Text(
         text, style = Theme.Typography.Copy.captionStrong, color = Theme.liveText,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.badge)).padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
 
@@ -296,7 +296,7 @@ fun DjTag() {
     Text(
         stringResource(R.string.chatHostBadge),
         style = Theme.Typography.Copy.captionStrong, color = Theme.liveText,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.badge)).padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }
 
@@ -324,7 +324,7 @@ fun ProfileRow(title: String, value: String? = null, chevron: Boolean = true, de
         Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .padding(vertical = 18.dp),
+            .padding(vertical = Theme.Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
@@ -746,7 +746,7 @@ fun HiddenUsersScreen(users: List<AccountService.HiddenUser>?, onShow: (AccountS
             Column {
                 for (user in users) {
                     ListDivider()
-                    Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = Theme.Spacing.md), verticalAlignment = Alignment.CenterVertically) {
                         Text(user.name ?: stringResource(R.string.deletedAccount), style = Theme.Typography.Heading.item, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                         Text(stringResource(R.string.hiddenUsersShow), style = Theme.Typography.Copy.link, color = Theme.liveText, modifier = Modifier.clickable(role = Role.Button) { onShow(user) })
                     }

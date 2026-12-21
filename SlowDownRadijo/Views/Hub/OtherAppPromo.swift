@@ -73,7 +73,7 @@ struct PhoneAppsSheet: View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             HStack(alignment: .top) {
                 Text(L10n.promoPhoneSheetTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
+                    .font(Theme.Typography.Heading.page)
                     .foregroundStyle(Theme.textPrimary)
                 Spacer(minLength: 0)
                 HeaderIconButton(systemName: "xmark") { dismiss() }
@@ -81,7 +81,7 @@ struct PhoneAppsSheet: View {
             }
 
             Text(L10n.promoPhoneSheetBody)
-                .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .body))
+                .font(Theme.Typography.Copy.text)
                 .foregroundStyle(Theme.textPrimary.opacity(0.75))
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -131,7 +131,7 @@ struct PhoneAppsCard: View {
                     .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.promoPhoneCardBody)
-                    .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.textSmall)
                     .foregroundStyle(Theme.textPrimary.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -139,7 +139,7 @@ struct PhoneAppsCard: View {
 
             Button(action: onOpen) {
                 Text(L10n.promoPhoneCardButton)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.background)
                     .padding(.horizontal, Theme.Spacing.md)
                     .frame(height: 34)

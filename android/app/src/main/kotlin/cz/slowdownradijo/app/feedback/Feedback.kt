@@ -208,7 +208,7 @@ fun FeedbackScreen(
             }
             Column(Modifier.offset(x = shake.value.dp), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 13.dp, vertical = Theme.Spacing.md)) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 160.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp, vertical = Theme.Spacing.md)) {
                         val placeholder = stringResource(R.string.settingsFeedbackPlaceholder)
                         if (message.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
                         BasicTextField(
@@ -239,7 +239,7 @@ fun FeedbackScreen(
 private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail: String?, enabled: Boolean) {
     if (accountEmail != null) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
-            Icon(Icons.Outlined.Email, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(16.dp).padding(top = 1.dp))
+            Icon(Icons.Outlined.Email, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(16.dp).padding(top = 2.dp))
             Text(stringResource(R.string.settingsFeedbackEmailAccount, accountEmail), style = Theme.Typography.Copy.label, color = Theme.mutedText)
         }
         return
@@ -248,7 +248,7 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
     Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(label, style = Theme.Typography.Copy.link, color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 13.dp),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             if (email.isEmpty()) Text(stringResource(R.string.settingsFeedbackEmailPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.clearAndSetSemantics {})
