@@ -31,6 +31,24 @@ class TracklistTest {
         assertEquals(listOf("A", "B", "C"), Tracklist.leadArtists(listOf(track("C", "06", "07"), track("A", "00", "01"), track("B", "02", "03"), track("D", "08", "09"))))
     }
 
+    @Test fun theHeadersSongLine() {
+        val (first, long, blip) = listOf(track("A", "00", "04"), track("B", "05", "10"), track("C", "07", "08"))
+        fun line(tracks: List<RecognizedTrack>, now: String, show: String = "x") =
+            Tracklist.songLine(tracks, show, Instant.parse("2026-12-21T14:00:00Z"), Instant.parse(now))
+        assertNull(line(emptyList(), "2026-12-21T14:10:00Z"))
+        // The song still heard, not the one that started last.
+        assertEquals(
+            SongLine(RecentSong(long), true, listOf(RecentSong(blip), RecentSong(first))),
+            line(listOf(blip, long, first), "2026-12-21T14:10:30Z"),
+        )
+        // Nothing recognised for a while: the last one stays, as an earlier song.
+        val quiet = line(listOf(first, long), "2026-12-21T14:20:00Z")!!
+        assertEquals("B" to false, quiet.song.artist to quiet.isPlaying)
+        // The last show's song running into the next one is shown while heard, its others aren't.
+        assertEquals(SongLine(RecentSong(long), true, emptyList()), line(listOf(first, long), "2026-12-21T14:10:30Z", show = "next"))
+        assertNull(line(listOf(first, long), "2026-12-21T14:20:00Z", show = "next"))
+    }
+
     @Test fun thumbnailIsSmall() {
         val cover = track("A", "00", "01", artwork = "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/600x600bb.jpg")
         assertEquals("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/200x200bb.jpg", cover.thumbnailUrl)

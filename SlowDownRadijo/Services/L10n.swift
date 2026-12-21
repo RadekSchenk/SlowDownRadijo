@@ -1012,6 +1012,21 @@ enum L10n {
         }
     }
 
+    /// The arrows beside the song on the Mac, where a mouse can't swipe.
+    static var songEarlier: String {
+        switch lang {
+        case .cs: return "Předchozí skladba"
+        case .en: return "Previous song"
+        }
+    }
+
+    static var songLater: String {
+        switch lang {
+        case .cs: return "Novější skladba"
+        case .en: return "Newer song"
+        }
+    }
+
     /// After the last earlier song on the home screen.
     static var noEarlierSongs: String {
         switch lang {

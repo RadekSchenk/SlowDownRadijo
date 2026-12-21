@@ -128,6 +128,8 @@
     <string name="favoriteAddAction">Přidat do oblíbených</string>
     <string name="favoriteRemoveAction">Odebrat z oblíbených</string>
     <string name="spotifyFindAction">Najít na Spotify</string>
+    <string name="songEarlier">Předchozí skladba</string>
+    <string name="songLater">Novější skladba</string>
     <string name="noEarlierSongs">Starší skladby z tohoto pořadu tu nemáme</string>
     <string name="settingsTitle">Nastavení</string>
     <string name="settingsAutoplayTitle">Automatické přehrávání</string>

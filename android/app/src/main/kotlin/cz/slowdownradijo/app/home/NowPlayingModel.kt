@@ -1,9 +1,14 @@
 package cz.slowdownradijo.app.home
 
 import cz.slowdownradijo.app.data.NowPlayingTrack
+import cz.slowdownradijo.app.data.RecentSong
+import cz.slowdownradijo.app.data.RecognizedTrack
 import cz.slowdownradijo.app.data.ScheduleStore
 import cz.slowdownradijo.app.data.Show
+import cz.slowdownradijo.app.data.SongLine
 import cz.slowdownradijo.app.data.TrackTrust
+import cz.slowdownradijo.app.data.Tracklist
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -25,8 +30,10 @@ data class OnAir(
     val showEnd: Instant? = null,
     /** When it began (yesterday for one that started before midnight). */
     val showStart: Instant? = null,
-    /** The song, only while [TrackTrust] vouches for it. */
+    /** The song playing: recognised in the broadcast (1.8), or the stream's while [TrackTrust] vouches for it. */
     val verifiedTrack: NowPlayingTrack? = null,
+    /** What the header shows: [verifiedTrack], or the last song recognised in the show, and the ones before it. */
+    val songLine: SongLine? = verifiedTrack?.let { SongLine(RecentSong(it.artist, it.title, Instant.EPOCH)) },
 )
 
 /**
@@ -37,6 +44,8 @@ data class OnAir(
  * after launch waits for the server log (`played_tracks`) to say when it
  * started, asked at most once a minute.
  *
+ * Songs recognised in the broadcast ([recognized]) go before the stream's.
+ *
  * [publish] gets the notification's and lock screen's title and subtitle.
  */
 class NowPlayingModel(
@@ -44,6 +53,8 @@ class NowPlayingModel(
     private val scope: CoroutineScope,
     /** The server's latest logged song in the last three hours, if any. */
     private val latestLogged: suspend () -> Pair<NowPlayingTrack, Instant>?,
+    /** The last songs recognised in the broadcast, newest first; `null` when nobody sees or hears them. */
+    private val recognized: suspend () -> List<RecognizedTrack>? = { null },
     private val publish: (title: String, subtitle: String, show: Show?) -> Unit = { _, _, _ -> },
     private val hostedByKicker: () -> String = { "Moderuje" },
     private val now: () -> Instant = Instant::now,
@@ -56,6 +67,9 @@ class NowPlayingModel(
     private var trackConfirmedStart: Instant? = null
     private var lastServerCheck: Instant = Instant.EPOCH
     private var serverCheck: Job? = null
+    private var heard: List<RecognizedTrack> = emptyList()
+    private var heardAt: Instant = Instant.EPOCH
+    private var heardJob: Job? = null
 
     /** Ticks every 20 s (and when the week changes); [refreshSchedule] runs on each tick. */
     fun start(trackFlow: StateFlow<NowPlayingTrack?>, refreshSchedule: suspend () -> Unit) {
@@ -64,6 +78,7 @@ class NowPlayingModel(
         scope.launch {
             while (isActive) {
                 update()
+                refreshRecognized()
                 refreshSchedule()
                 delay(TICK.toMillis())
             }
@@ -85,17 +100,46 @@ class NowPlayingModel(
         val at = now()
         val show = schedule.currentShow(at)
         val start = show?.let { schedule.startDate(it, at) }?.let { if (it.isAfter(at)) it.minus(Duration.ofDays(1)) else it }
-        val verified = verifiedTrack(at, show)
+        // What was heard goes before what the stream says.
+        var line = if (show != null && start != null) Tracklist.songLine(heard, show.id, start, at) else null
+        val verified = line?.takeIf { it.isPlaying }?.song?.track ?: verifiedTrack(at, show)?.also { song ->
+            val earlier = line?.let { listOf(it.song) + it.earlier.orEmpty() }?.filterNot { TrackTrust.matches(song, it.artist, it.title) }
+            line = SongLine(RecentSong(song.artist, song.title, trackConfirmedStart ?: at), true, earlier)
+        }
         val next = OnAir(
             show = show,
             progress = show?.let { schedule.progress(it, at) } ?: 0.0,
             showEnd = show?.let { schedule.endDate(it, at) },
             showStart = start,
             verifiedTrack = verified,
+            songLine = line,
         )
         val changed = next.show != _onAir.value.show || next.verifiedTrack != _onAir.value.verifiedTrack
         _onAir.value = next
         if (changed) publishNowPlaying()
+    }
+
+    /** Reads the last recognised songs; on failure what was read stays, it ages by itself. */
+    fun refreshRecognized() {
+        if (Duration.between(heardAt, now()) < RECOGNIZED_INTERVAL) return
+        heardAt = now()
+        heardJob?.cancel()
+        heardJob = scope.launch {
+            val songs = try {
+                recognized()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (songs == null) {
+                // Nobody looked, or it failed: the next one needn't wait.
+                heardAt = Instant.EPOCH
+                return@launch
+            }
+            heard = songs
+            update()
+        }
     }
 
     fun publishNowPlaying() {
@@ -136,6 +180,8 @@ class NowPlayingModel(
     companion object {
         const val STATION = "Slow Down Rádijo"
         val TICK: Duration = Duration.ofSeconds(20)
+        /** Every other tick. */
+        val RECOGNIZED_INTERVAL: Duration = Duration.ofSeconds(30)
         val SERVER_CHECK_INTERVAL: Duration = Duration.ofSeconds(60)
     }
 }

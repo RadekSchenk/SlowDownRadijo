@@ -128,6 +128,8 @@
     <string name="favoriteAddAction">Add to favorites</string>
     <string name="favoriteRemoveAction">Remove from favorites</string>
     <string name="spotifyFindAction">Find on Spotify</string>
+    <string name="songEarlier">Previous song</string>
+    <string name="songLater">Newer song</string>
     <string name="noEarlierSongs">No earlier songs from this show here</string>
     <string name="settingsTitle">Settings</string>
     <string name="settingsAutoplayTitle">Autoplay</string>

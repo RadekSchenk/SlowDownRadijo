@@ -98,7 +98,7 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     /** A show's Tracklist (1.8). [source]: home ("Hráli …" under a show that was on), tab. */
     class TracklistOpened(showId: String, source: String) : AnalyticsEvent("tracklist_opened", mapOf("show_id" to showId, "source" to source))
     /** A song of a tracklist opened in Apple Music. */
-    class AppleMusicOpened(showId: String) : AnalyticsEvent("apple_music_opened", mapOf("show_id" to showId))
+    class AppleMusicOpened(showId: String?, source: String) : AnalyticsEvent("apple_music_opened", mapOf("show_id" to (showId ?: "_"), "source" to source))
     class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */
     class ChatNicknamePromptShown : AnalyticsEvent("chat_nickname_prompt_shown", emptyMap())

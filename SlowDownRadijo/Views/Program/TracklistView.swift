@@ -186,26 +186,10 @@ private struct TracklistSongRow: View {
     var body: some View {
         HStack(spacing: 0) {
             spotifyButton
-            appleMusicButton
+            if let url = track.appleMusicLink {
+                AppleMusicButton(url: url, artist: track.artist, title: track.title, showID: showID, source: "tracklist")
+            }
         }
-    }
-
-    private var appleMusicButton: some View {
-        Button {
-            guard let url = track.appleMusicLink else { return }
-            Analytics.shared.track(.appleMusicOpened(showID: showID))
-            openURL(url)
-        } label: {
-            Image(systemName: "music.note")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Theme.subtleText)
-                .frame(width: 44, height: 44, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Apple Music, \(track.artist), \(track.title)")
-        .accessibilityHint(L10n.tracklistAppleMusicHint)
-        .accessibilityAddTraits(.isLink)
     }
 
     private var spotifyButton: some View {
@@ -253,6 +237,35 @@ private struct TracklistSongRow: View {
         .accessibilityLabel([isPlaying ? L10n.tracklistPlaying : TracklistTime.text(track.playedAt), track.artist, track.title].joined(separator: ", "))
         .accessibilityHint(L10n.spotifyFindAction)
         .accessibilityAddTraits([.isButton, .isLink])
+    }
+}
+
+/// The note beside a recognised song: opens it in Apple Music.
+struct AppleMusicButton: View {
+    let url: URL
+    let artist: String
+    let title: String
+    let showID: String?
+    /// For `appleMusicOpened`: "tracklist" / "now_playing".
+    let source: String
+
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button {
+            Analytics.shared.track(.appleMusicOpened(showID: showID, source: source))
+            openURL(url)
+        } label: {
+            Image(systemName: "music.note")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Theme.subtleText)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Apple Music, \(artist), \(title)")
+        .accessibilityHint(L10n.tracklistAppleMusicHint)
+        .accessibilityAddTraits(.isLink)
     }
 }
 

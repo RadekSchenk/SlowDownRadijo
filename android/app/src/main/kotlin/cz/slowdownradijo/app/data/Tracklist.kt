@@ -104,8 +104,29 @@ object Tracklist {
     fun covers(tracks: List<RecognizedTrack>): List<String> =
         tracks.sortedBy { it.playedAt }.mapNotNull { it.thumbnailUrl }.distinct().take(3)
 
-    /** Whether the song is what's playing: heard within the last minute or so. */
-    fun isPlaying(track: RecognizedTrack, now: Instant): Boolean = Duration.between(track.lastHeardAt, now).seconds < 75
+    /** How many songs the home page's header reads: the one playing and ten before. */
+    const val HEADER_LIMIT = 11
+
+    /**
+     * The header's song line from the last songs recognised: the one playing
+     * (even one the last show began and that runs into this one), or else
+     * the show's last one (a mix has stretches ShazamKit doesn't know), and
+     * the show's ones before it, newest first.
+     */
+    fun songLine(tracks: List<RecognizedTrack>, showId: String, startsAt: Instant, now: Instant): SongLine? {
+        val newestFirst = tracks.sortedByDescending { it.playedAt }
+        // Two at once in a mix: the one heard last.
+        val playing = newestFirst.filter { isPlaying(it, now) }.maxByOrNull { it.lastHeardAt }
+        val ofShow = newestFirst.filter { it.showId == showId && it.startsAt == startsAt }
+        val current = playing ?: ofShow.firstOrNull() ?: return null
+        return SongLine(RecentSong(current), playing != null, (ofShow - current).take(HEADER_LIMIT - 1).map { RecentSong(it) })
+    }
+
+    /**
+     * Whether the song is what's playing: heard within the last minute and a
+     * half (it is listened to every 16 s and read here every 40 s).
+     */
+    fun isPlaying(track: RecognizedTrack, now: Instant): Boolean = Duration.between(track.lastHeardAt, now).seconds < 90
 
     /** When a show of [day] started; counted from midnight as on iOS and in the listener. */
     fun startOf(show: Show, day: LocalDate): Instant? {
@@ -134,6 +155,11 @@ class TracklistService(
     /** One broadcast's songs. */
     suspend fun tracks(showId: String, startsAt: Instant): List<RecognizedTrack> = get(
         "recognized_tracks", "select" to COLUMNS, "show_id" to "eq.$showId", "starts_at" to "eq.$startsAt", "order" to "played_at.asc",
+    )
+
+    /** The last songs recognised, whatever the show, for the home page's header. */
+    suspend fun latest(): List<RecognizedTrack> = get(
+        "recognized_tracks", "select" to COLUMNS, "order" to "played_at.desc", "limit" to "${Tracklist.HEADER_LIMIT}",
     )
 
     /** The show's broadcasts with songs, newest first. */

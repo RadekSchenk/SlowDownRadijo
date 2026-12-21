@@ -29,6 +29,27 @@ final class TracklistTests: XCTestCase {
         XCTAssertEqual(Tracklist.leadArtists([track("C", "06", "07"), track("A", "00", "01"), track("B", "02", "03"), track("D", "08", "09")]), ["A", "B", "C"])
     }
 
+    func testTheHeadersSongLine() {
+        let first = track("A", "00", "04"), long = track("B", "05", "10"), blip = track("C", "07", "08")
+        let start = date("2026-12-21T14:00:00Z")
+        func line(_ tracks: [RecognizedTrack], show: String = "x", at now: Date) -> SongLine? {
+            Tracklist.songLine(tracks, showID: show, startsAt: start, at: now)
+        }
+        XCTAssertNil(line([], at: date("2026-12-21T14:10:00Z")))
+        // The song still heard, not the one that started last.
+        let playing = line([blip, long, first], at: date("2026-12-21T14:10:30Z"))
+        XCTAssertEqual(playing?.song, RecentSong(long))
+        XCTAssertEqual(playing?.isPlaying, true)
+        XCTAssertEqual(playing?.earlier, [RecentSong(blip), RecentSong(first)])
+        // Nothing recognised for a while: the last one stays, as an earlier song.
+        let quiet = line([first, long], at: date("2026-12-21T14:20:00Z"))
+        XCTAssertEqual(quiet?.song.artist, "B")
+        XCTAssertEqual(quiet?.isPlaying, false)
+        // The last show's song running into the next one is shown while heard, its others aren't.
+        XCTAssertEqual(line([first, long], show: "next", at: date("2026-12-21T14:10:30Z")), SongLine(song: RecentSong(long), isPlaying: true, earlier: []))
+        XCTAssertNil(line([first, long], show: "next", at: date("2026-12-21T14:20:00Z")))
+    }
+
     func testThumbnailIsSmall() {
         let cover = track("A", "00", "01", artwork: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/600x600bb.jpg")
         XCTAssertEqual(cover.thumbnailURL?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/a.jpg/200x200bb.jpg")

@@ -21,6 +21,13 @@ enum TracklistService {
         ])
     }
 
+    /// The last songs recognised, whatever the show, for the home page's header.
+    static func latest() async throws -> [RecognizedTrack] {
+        try await get("recognized_tracks", [
+            ("select", columns), ("order", "played_at.desc"), ("limit", "\(Tracklist.headerLimit)"),
+        ])
+    }
+
     /// The show's broadcasts with songs, newest first.
     static func broadcasts(showID: String) async throws -> [TracklistBroadcast] {
         try await get("tracklist_broadcasts", [

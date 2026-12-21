@@ -149,7 +149,7 @@ fun ShowSheet(
                                     }
                                 },
                                 onAppleMusic = { track ->
-                                    app.analytics.track(AnalyticsEvent.AppleMusicOpened(page.show.id))
+                                    app.analytics.track(AnalyticsEvent.AppleMusicOpened(page.show.id, "tracklist"))
                                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(track.appleMusicLink))) }
                                 },
                                 onRetry = { attempt++ },

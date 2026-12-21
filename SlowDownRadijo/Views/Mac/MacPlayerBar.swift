@@ -59,7 +59,7 @@ struct MacPlayerBar: View {
 
     @ViewBuilder
     private var cover: some View {
-        if let url = nowPlaying.trackArtworkURL {
+        if let url = nowPlaying.songArtworkURL ?? nowPlaying.trackArtworkURL {
             AsyncImage(url: url) { phase in
                 if case .success(let image) = phase {
                     image.resizable().scaledToFill()
@@ -83,19 +83,22 @@ struct MacPlayerBar: View {
         }
     }
 
+    /// The song recognised or vouched for, else the stream's title.
+    private var song: NowPlayingTrack? { nowPlaying.verifiedTrack ?? nowPlaying.track }
+
     /// The song, or the show while the stream doesn't say.
     private var title: String {
-        if let track = nowPlaying.track {
+        if let track = song {
             return track.title.isEmpty ? track.artist : track.title
         }
         return nowPlaying.showName
     }
 
     private var subtitle: String {
-        if let track = nowPlaying.track, !track.title.isEmpty, !track.artist.isEmpty {
+        if let track = song, !track.title.isEmpty, !track.artist.isEmpty {
             return "\(track.artist) · \(nowPlaying.showName)"
         }
-        if nowPlaying.track != nil { return nowPlaying.showName }
+        if song != nil { return nowPlaying.showName }
         return nowPlaying.currentShow?.hostName ?? "Slow Down Rádijo"
     }
 

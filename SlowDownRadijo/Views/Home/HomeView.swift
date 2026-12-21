@@ -270,9 +270,9 @@ struct HomeView: View {
                 .fadesOutUnderTopEdge()
                 .padding(.top, 10)
 
-            if let track = nowPlaying.verifiedTrack {
+            if let line = nowPlaying.songLine {
                 SongHistoryLine(
-                    current: track,
+                    line: line,
                     showStart: currentShowStart,
                     shows: scheduleStore.days.flatMap(\.shows),
                     showID: nowPlaying.currentShow?.id,
@@ -286,7 +286,7 @@ struct HomeView: View {
             playerControls
                 .padding(.top, Theme.Spacing.md)
         }
-        .animation(Motion.cardResize, value: nowPlaying.verifiedTrack)
+        .animation(Motion.cardResize, value: nowPlaying.songLine)
         // Figma "Značka a navigace" (89pt): the 66pt `AppHeaderView` bar,
         // and the logo 22pt below its top edge.
         .padding(.top, Self.logoTop - AppHeaderView.topInset - Self.headerHeight)
@@ -351,11 +351,7 @@ struct HomeView: View {
 
     /// When the show on air began — yesterday's date for one that started
     /// before midnight.
-    private var currentShowStart: Date? {
-        guard let show = nowPlaying.currentShow,
-              let start = scheduleStore.startDate(for: show) else { return nil }
-        return start > Date() ? start.addingTimeInterval(-24 * 3600) : start
-    }
+    private var currentShowStart: Date? { nowPlaying.currentShowStart }
 
     /// "Listening controls": progress with times, then the player row.
     private var playerControls: some View {

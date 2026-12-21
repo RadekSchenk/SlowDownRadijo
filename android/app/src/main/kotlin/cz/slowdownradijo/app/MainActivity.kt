@@ -389,9 +389,10 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
             delay(2_000)
         }
     }
-    val earlierSongs by produceState(emptyList<cz.slowdownradijo.app.data.RecentSong>(), onAir.verifiedTrack, onAir.showStart) {
+    val earlierSongs by produceState(emptyList<cz.slowdownradijo.app.data.RecentSong>(), onAir.verifiedTrack, onAir.showStart, onAir.songLine?.earlier == null) {
         value = emptyList()
-        val track = onAir.verifiedTrack ?: return@produceState
+        // Recognised songs bring theirs with them.
+        val track = onAir.verifiedTrack?.takeIf { onAir.songLine?.earlier == null } ?: return@produceState
         value = app.earlierSongs(track, onAir.showStart)
     }
     val winterLook by app.settings.winterLook.collectAsStateWithLifecycle()
@@ -408,6 +409,10 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(onAir.show?.id, onAir.show?.start) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.todayTracks()?.let { todayTracks = it } }
     }
+    // Back in the app: the song now, not at the next tick.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.nowPlaying.refreshRecognized() }
+    }
     val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
         HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
@@ -422,6 +427,10 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 spotifySearchUrl(track.artist, track.title)?.let {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
                 }
+            },
+            openAppleMusic = { url ->
+                app.analytics.track(AnalyticsEvent.AppleMusicOpened(onAir.show?.id, "now_playing"))
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             },
             openMenu = onOpenMenu,
             openShow = { openedShow = it },

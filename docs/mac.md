@@ -44,7 +44,7 @@ The pages:
 
 | Page | Mac | Phone counterpart |
 |---|---|---|
-| Živě (`MacLiveView`) | the show on air as a stage (its picture, blurred, as the light behind it; title, host, about; "Pustit rádio" and how far the show is), "Dál dnes" as a timeline of the next three shows with their bells, "Tvůj týden": today large, the week and the rank under it, beside the week's bars (`MacWeekChart`), which grow to fill the window; the contest card and the analytics question when they apply | Rádio |
+| Živě (`MacLiveView`) | the show on air as a stage (its picture, blurred, as the light behind it; title, host, about, the song with the ones before it, 1.8; "Pustit rádio" and how far the show is), "Dál dnes" as a timeline of the next three shows with their bells, "Tvůj týden": today large, the week and the rank under it, beside the week's bars (`MacWeekChart`), which grow to fill the window; the contest card and the analytics question when they apply | Rádio |
 | Program (`MacProgramView`) | the week's days, the day's shows on the left, the chosen show's page on the right; on a page under 760 pt one at a time (the show's page with "‹ Program") | Pořady on the home page (with "Co dnes hrálo", 1.8, which the Mac has only as the Tracklist tab on the show's page), the show sheet |
 | Statistiky | `StatsView`'s Mac branch: open, without cards; today beside the chart, the numbers between two lines (plus the number of shows heard), the leaderboard beside the shows | Statistiky |
 | Vzkaz, Novinky | the phone's pages, in a column | the same |

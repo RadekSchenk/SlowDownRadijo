@@ -103,9 +103,29 @@ enum Tracklist {
             .filter { seen.insert($0).inserted }.prefix(3))
     }
 
-    /// Whether the song is what's playing: heard within the last minute or so.
+    /// How many songs the home page's header reads: the one playing and ten before.
+    static let headerLimit = 11
+
+    /// The header's song line from the last songs recognised: the one
+    /// playing (even one the last show began and that runs into this one),
+    /// or else the show's last one (a mix has stretches ShazamKit doesn't
+    /// know), and the show's ones before it, newest first.
+    static func songLine(_ tracks: [RecognizedTrack], showID: String, startsAt: Date, at now: Date) -> SongLine? {
+        let newestFirst = tracks.sorted { $0.playedAt > $1.playedAt }
+        // Two at once in a mix: the one heard last.
+        let playing = newestFirst.filter { isPlaying($0, at: now) }.max { $0.lastHeardAt < $1.lastHeardAt }
+        let ofShow = newestFirst.filter { $0.showID == showID && $0.startsAt == startsAt }
+        guard let current = playing ?? ofShow.first else { return nil }
+        return SongLine(
+            song: RecentSong(current), isPlaying: playing != nil,
+            earlier: ofShow.filter { $0.id != current.id }.prefix(headerLimit - 1).map { RecentSong($0) }
+        )
+    }
+
+    /// Whether the song is what's playing: heard within the last minute and
+    /// a half (it is listened to every 16 s and read here every 40 s).
     static func isPlaying(_ track: RecognizedTrack, at now: Date) -> Bool {
-        now.timeIntervalSince(track.lastHeardAt) < 75
+        now.timeIntervalSince(track.lastHeardAt) < 90
     }
 
     static func decoder() -> JSONDecoder {

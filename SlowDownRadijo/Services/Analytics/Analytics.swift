@@ -223,7 +223,7 @@ enum AnalyticsEvent {
     /// was on), tab (on the show's page).
     case tracklistOpened(showID: String, source: String)
     /// A song of a tracklist opened in Apple Music.
-    case appleMusicOpened(showID: String)
+    case appleMusicOpened(showID: String?, source: String)
     case hostOpened(hostID: String)
     /// "Tvoje přezdívka" before the first message.
     case chatNicknamePromptShown
@@ -379,7 +379,7 @@ enum AnalyticsEvent {
             return ["show_id": showID, "on": isOn, "source": source]
         case .showNotificationOpened(let showID, let listen):
             return ["show_id": showID ?? "_", "listen": listen]
-        case .spotifyOpened(let showID, let source):
+        case .spotifyOpened(let showID, let source), .appleMusicOpened(let showID, let source):
             return ["show_id": showID ?? "_", "source": source]
         case .linkOpened(let target):
             return ["target": target]
@@ -405,7 +405,7 @@ enum AnalyticsEvent {
             return ["from": from, "to": to, "source": source]
         case .crossAppPromo(let action, let target, let placement):
             return ["action": action, "target": target, "placement": placement]
-        case .showOpened(let showID), .appleMusicOpened(let showID):
+        case .showOpened(let showID):
             return ["show_id": showID]
         case .tracklistOpened(let showID, let source):
             return ["show_id": showID, "source": source]

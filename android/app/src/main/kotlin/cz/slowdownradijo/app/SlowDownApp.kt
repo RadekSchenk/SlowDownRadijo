@@ -97,6 +97,12 @@ class SlowDownApp : Application() {
                 remoteHistory.fetchPage(before = null, windowStart = Instant.now().minus(Duration.ofHours(3)), limit = 1)
                     .firstOrNull()?.let { NowPlayingTrack(it.artist, it.title) to it.playedAt }
             },
+            recognized = {
+                // In front, or playing (a foreground service).
+                val process = android.app.ActivityManager.RunningAppProcessInfo().also(android.app.ActivityManager::getMyMemoryState)
+                val used = process.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+                if (used || radio.state.value == PlaybackState.Playing) tracklists.latest() else null
+            },
             publish = { title, subtitle, show -> radio.updateNowPlaying(title, subtitle, artworkUri(show)) },
             hostedByKicker = { inLanguage(language.language.value).getString(R.string.hostedByKicker) },
         )

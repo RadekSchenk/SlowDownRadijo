@@ -187,6 +187,19 @@ struct MacLiveView: View {
                             .frame(maxWidth: 520, alignment: .leading)
                             .padding(.top, 10)
                     }
+
+                    // As in the phone's header: the song, the ones before it.
+                    if let line = nowPlaying.songLine {
+                        SongHistoryLine(
+                            line: line,
+                            showStart: nowPlaying.currentShowStart,
+                            shows: scheduleStore.days.flatMap(\.shows),
+                            showID: show.id,
+                            layout: .compact
+                        )
+                        .frame(maxWidth: 520, alignment: .leading)
+                        .padding(.top, Theme.Spacing.md)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

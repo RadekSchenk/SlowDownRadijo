@@ -222,7 +222,7 @@ Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`.
 | událost | kdy | vlastnosti |
 |---|---|---|
 | `tracklist_opened` | otevřený Tracklist pořadu | `show_id`; `source`: `home` („Hráli …“ u pořadu v „Co dnes hrálo“) / `tab` (záložka na stránce pořadu) |
-| `apple_music_opened` | nota u skladby v tracklistu: otevře ji v Apple Music | `show_id`. Nikdy která skladba |
+| `apple_music_opened` | nota u skladby v tracklistu nebo v hlavičce: otevře ji v Apple Music | `show_id`; `source`: `now_playing` / `tracklist`. Nikdy která skladba |
 
 | otázka | jak |
 |---|---|
