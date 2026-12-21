@@ -105,6 +105,7 @@ struct MacLiveView: View {
         .background(Theme.background)
         .task { await contests.refresh() }
         .task { await stats.refreshAll() }
+        .followsLiveListeners()
         .sheet(isPresented: $showsPhoneApps) {
             PhoneAppsSheet()
         }
@@ -158,8 +159,12 @@ struct MacLiveView: View {
                 .padding(.leading, -style.sideWidth)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    MacLivePill(text: L10n.macOnAirNow)
-                        .padding(.bottom, 14)
+                    HStack(spacing: Theme.Spacing.sm) {
+                        MacLivePill(text: L10n.macOnAirNow)
+                        // Admins only: how many listen now (1.8).
+                        LiveListenersChip(onOpen: { openPage(.stats) })
+                    }
+                    .padding(.bottom, 14)
 
                     Button { openShow(show) } label: {
                         Text(show.localizedName)

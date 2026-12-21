@@ -713,6 +713,12 @@
     <string name="hostShowsTitle">Shows</string>
     <string name="hostLinksTitle">Online</string>
     <string name="hostOpenHint">Opens the host\'s profile</string>
+    <string name="liveListenersTitle">Listening now</string>
+    <string name="liveListenersAdminsOnly">Admins only</string>
+    <string name="liveListenersApple">iPhone and iPad</string>
+    <string name="liveListenersStation">The whole station with the web: %1$s · as of %2$s</string>
+    <string name="liveListenersNote">Without people who turned their stats off. On versions before 1.8 a listener leaves the count a few minutes after stopping.</string>
+    <string name="liveListenersOpenHint">Opens Statistics</string>
     <string name="tracklistTodayTitle">Played today</string>
     <string name="tracklistStillToday">Still to come today</string>
     <string name="tracklistArtistsLead">We played</string>

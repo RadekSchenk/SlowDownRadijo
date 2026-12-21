@@ -211,6 +211,7 @@ android:required="false" />`.
 | Programme with photos, reminder bell | 1.1 | 2 |
 | Show reminders (notifications) | 1.0 | 2 (one alarm at a time, exact when allowed, else within a minute) |
 | Listening stats (Supabase) | 1.0 | 2 |
+| "Právě poslouchá" for admins and the superadmin only (040_live_listeners.sql): how many people listen in the apps now, by platform, and the whole station from play.cz, as a card with a yellow dashed edge and "Vidí jen admini" at the top of Statistiky, and a small number with a lock on the home page opposite Menu (under ON-AIR when a host is on) that opens Statistiky; since 1.8 the app says when it starts, every minute and when it stops (`listening_ping`), older versions count for 6 minutes after an upload; nothing with stats off | 1.8 | 1.8 (the same; on the Mac the number sits beside "Právě ve vysílání") |
 | Voice message | 1.0 | 2 |
 | Menu, news, settings, feedback | 1.0 | 2 |
 | Analytics consent, PostHog | 1.0 | 2 (PostHog's capture API, no SDK) |

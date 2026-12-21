@@ -72,6 +72,17 @@ actor StatsAPIClient {
         _ = try await authenticatedRPC("record_listening", body: body, creatingAnonymous: true)
     }
 
+    /// "I'm listening now" / "I stopped" (`listening_ping`, 040). Without a
+    /// session, before the first upload, nothing is sent.
+    func pingListening(session: UUID, playing: Bool) async throws {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "statsDryRun") { return }
+        #endif
+        struct Body: Encodable { let p_session: UUID; let p_playing: Bool; let p_platform: String }
+        let body = try JSONEncoder().encode(Body(p_session: session, p_playing: playing, p_platform: Platform.isMac ? "mac" : "ios"))
+        _ = try await authenticatedRPC("listening_ping", body: body, creatingAnonymous: false)
+    }
+
     /// The raw `get_my_stats` JSON, or `nil` when this phone has no session
     /// yet — i.e. it never listened long enough to upload anything and never
     /// signed in. Opening the stats screen must not create an account.

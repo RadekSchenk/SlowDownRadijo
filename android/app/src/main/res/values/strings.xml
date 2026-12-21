@@ -713,6 +713,12 @@
     <string name="hostShowsTitle">Pořady</string>
     <string name="hostLinksTitle">Na sítích</string>
     <string name="hostOpenHint">Otevře profil moderátora</string>
+    <string name="liveListenersTitle">Právě poslouchá</string>
+    <string name="liveListenersAdminsOnly">Vidí jen admini</string>
+    <string name="liveListenersApple">iPhone a iPad</string>
+    <string name="liveListenersStation">Celé rádio i s webem: %1$s · stav %2$s</string>
+    <string name="liveListenersNote">Bez lidí, kteří mají vypnuté statistiky. U verzí starších než 1.8 zmizí posluchač z počtu až pár minut po vypnutí rádia.</string>
+    <string name="liveListenersOpenHint">Otevře Statistiky</string>
     <string name="tracklistTodayTitle">Co dnes hrálo</string>
     <string name="tracklistStillToday">Dnes ještě uslyšíte</string>
     <string name="tracklistArtistsLead">Hráli</string>

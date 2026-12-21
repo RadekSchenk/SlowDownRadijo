@@ -447,6 +447,17 @@ hide / report, account deletion leaving messages as "Smazaný účet".
 is in `tracklist_writers`; without a row there nobody can write. The Mac
 listener that fills it: `tools/tracklist/README.md`.
 
+### Právě poslouchá (app 1.8)
+
+`supabase/sql/040_live_listeners.sql` (after 039; on production since 21 Dec 2026):
+`live_listening`, one row per listener while they play, readable by nobody.
+`listening_ping(p_session, p_playing, p_platform)` (signed-in listeners who
+already have a `listeners` row) writes it at the start, every minute and at the
+end; a stop counts only from the launch that started it. `live_listeners()`
+answers admins and the superadmin only: playing in the last 150 s, plus apps
+before 1.8 seen in the last 6 minutes, by platform, and the whole station's
+latest play.cz count. Rows older than an hour are deleted on the next ping.
+
 ## Local development
 
 ```

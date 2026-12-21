@@ -64,6 +64,10 @@ class ListeningTracker(
     private var ticker: Job? = null
     private var flushJob: Job? = null
     private var lastFlushAttempt = Instant.EPOCH
+    /** This launch, so that this device's "stopped" can't end another one's listening. */
+    private val pingSession = UUID.randomUUID().toString()
+    private var lastPing = Instant.EPOCH
+    private var pingJob: Job? = null
 
     val unsyncedRows: List<ListeningRow> get() = queue.inflight?.rows.orEmpty() + queue.pending
     val hasUnconfirmedBatch: Boolean get() = queue.inflight != null
@@ -119,12 +123,33 @@ class ListeningTracker(
                     delay(tickMillis)
                     accrue()
                     flush(immediate = false)
+                    if (now().epochSecond - lastPing.epochSecond >= PING_GAP) ping(playing = true)
                 }
             }
         } else {
             lastTick = null
             ticker?.cancel()
             ticker = null
+        }
+        ping(should)
+    }
+
+    /**
+     * Tells the server that this device plays, or stopped (1.8, 040_live_listeners.sql).
+     * Only the present counts, so a ping that fails is not kept; one after another, so
+     * that a quick stop and start arrive in that order.
+     */
+    private fun ping(playing: Boolean) {
+        lastPing = now()
+        val previous = pingJob
+        pingJob = scope.launch {
+            previous?.join()
+            try {
+                api.pingListening(pingSession, playing)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -190,6 +215,8 @@ class ListeningTracker(
         private const val IMMEDIATE_THRESHOLD = 10
         private const val IMMEDIATE_FLUSH_GAP = 30L
         private const val MAX_ROWS_PER_BATCH = 200
+        /** Seconds between "I'm listening now"; the server forgets after 150. */
+        private const val PING_GAP = 60L
 
         /** "2026-11-10" in the phone's time zone, as on iOS. */
         fun dayString(at: Instant, zone: ZoneId): String = at.atZone(zone).toLocalDate().toString()

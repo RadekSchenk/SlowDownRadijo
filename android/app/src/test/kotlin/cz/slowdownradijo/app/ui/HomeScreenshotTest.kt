@@ -75,6 +75,14 @@ class HomeScreenshotTest {
         }
     }
 
+    /** Admins (1.8): how many listen now, under ON-AIR with a host, else in its place. */
+    @Test fun liveListenersUnderOnAir() {
+        val (onAir, now) = onAir("2026-11-09T12:30:00Z")
+        capture("home_live_listeners_cs", AppLanguage.CS) {
+            HomeScreen(HomeUi(onAir, PlaybackState.Playing, null, now, liveListeners = cz.slowdownradijo.app.stats.LiveListeners.Snapshot(9, 6, 1, 2)), HomeActions())
+        }
+    }
+
     /** Monday 13:30: Show podle Majkla, hosted, a song verified, playing, a sleep timer running. */
     @Test fun playingHostedShowWithSong() {
         val (onAir, now) = onAir("2026-11-09T12:30:00Z", NowPlayingTrack("Khruangbin", "Maria También"))

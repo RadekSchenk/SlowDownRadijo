@@ -5228,6 +5228,59 @@ extension L10n {
         }
     }
 
+    // MARK: - Právě poslouchá (1.8, admins only)
+
+    static var liveListenersTitle: String {
+        switch lang {
+        case .cs: return "Právě poslouchá"
+        case .en: return "Listening now"
+        }
+    }
+
+    static var liveListenersAdminsOnly: String {
+        switch lang {
+        case .cs: return "Vidí jen admini"
+        case .en: return "Admins only"
+        }
+    }
+
+    /// After the number: "9 lidí v appkách".
+    static func liveListenersPeople(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(czechPlural(count, "člověk", "lidé", "lidí")) v appkách"
+        case .en: return count == 1 ? "person in the apps" : "people in the apps"
+        }
+    }
+
+    static var liveListenersApple: String {
+        switch lang {
+        case .cs: return "iPhone a iPad"
+        case .en: return "iPhone and iPad"
+        }
+    }
+
+    /// The whole station from play.cz, and when it was counted.
+    static func liveListenersStation(_ count: String, _ time: String) -> String {
+        switch lang {
+        case .cs: return "Celé rádio i s webem: \(count) · stav \(time)"
+        case .en: return "The whole station with the web: \(count) · as of \(time)"
+        }
+    }
+
+    static var liveListenersNote: String {
+        switch lang {
+        case .cs: return "Bez lidí, kteří mají vypnuté statistiky. U verzí starších než 1.8 zmizí posluchač z počtu až pár minut po vypnutí rádia."
+        case .en: return "Without people who turned their stats off. On versions before 1.8 a listener leaves the count a few minutes after stopping."
+        }
+    }
+
+    static var liveListenersOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře Statistiky"
+        case .en: return "Opens Statistics"
+        }
+    }
+
     // MARK: - Tracklist (1.8)
 
     /// Home page: the row that opens today's earlier shows.

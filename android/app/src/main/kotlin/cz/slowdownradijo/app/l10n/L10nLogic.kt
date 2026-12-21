@@ -148,6 +148,10 @@ object L10nLogic {
     fun showsCount(english: Boolean, count: Int): String =
         if (english) (if (count == 1) "1 show" else "$count shows") else "$count ${czechPlural(count, "pořad", "pořady", "pořadů")}"
 
+    /** After the number of people listening now: "9 lidí v appkách". */
+    fun liveListenersPeople(english: Boolean, count: Int): String =
+        if (english) (if (count == 1) "person in the apps" else "people in the apps") else "${czechPlural(count, "člověk", "lidé", "lidí")} v appkách"
+
     /** "34 skladeb". */
     fun songsCount(english: Boolean, count: Int): String =
         if (english) (if (count == 1) "1 song" else "$count songs") else "$count ${czechPlural(count, "skladba", "skladby", "skladeb")}"

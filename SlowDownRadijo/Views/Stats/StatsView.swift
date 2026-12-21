@@ -55,6 +55,7 @@ struct StatsView: View {
         // the page alive between them.
         .task { await stats.refreshAll() }
         .task { await HallOfFameService.shared.refresh() }
+        .followsLiveListeners()
         .sheet(isPresented: Platform.isMac ? .constant(false) : $isShowingHallOfFame) {
             HallOfFameSheet()
         }
@@ -79,6 +80,9 @@ struct StatsView: View {
     private func macContent(_ summary: ListeningStatsSummary) -> some View {
         VStack(alignment: .leading, spacing: 44) {
             MacPageTitle(title: L10n.statsTitle, subtitle: L10n.statsSubtitle)
+
+            LiveListenersCard()
+                .frame(maxWidth: 560, alignment: .leading)
 
             if statsEnabled {
                 HStack(alignment: .bottom, spacing: 64) {
@@ -179,6 +183,8 @@ struct StatsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 StatsBodyText(L10n.statsSubtitle)
             }
+
+            LiveListenersCard()
 
             if statsEnabled {
                 todayCard(summary)

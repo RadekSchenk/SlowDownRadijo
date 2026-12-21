@@ -82,6 +82,8 @@ data class PublicStats(
 /** The listening stats server, as `StatsAPIClient.swift`. */
 interface StatsApi {
     suspend fun recordListening(batchId: String, rows: List<ListeningRow>, appVersion: String)
+    /** "I'm listening now" / "I stopped" (`listening_ping`, 040); nothing before the first upload. */
+    suspend fun pingListening(session: String, playing: Boolean) {}
     /** `null` when this phone never uploaded anything (no account to ask about). */
     suspend fun fetchMyStats(): StatsSnapshot?
     suspend fun fetchPublicStats(): PublicStats
@@ -117,6 +119,17 @@ class SupabaseStatsApi(
 
     override suspend fun recordListening(batchId: String, rows: List<ListeningRow>, appVersion: String) {
         authenticatedRpc("record_listening", json.encodeToString(RecordBody.serializer(), RecordBody(batchId, rows, appVersion)), createAnonymous = true)
+    }
+
+    @Serializable
+    private data class PingBody(
+        @SerialName("p_session") val session: String,
+        @SerialName("p_playing") val playing: Boolean,
+        @SerialName("p_platform") val platform: String,
+    )
+
+    override suspend fun pingListening(session: String, playing: Boolean) {
+        authenticatedRpc("listening_ping", json.encodeToString(PingBody.serializer(), PingBody(session, playing, "android")), createAnonymous = false)
     }
 
     override suspend fun fetchMyStats(): StatsSnapshot? =

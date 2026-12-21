@@ -92,6 +92,8 @@ data class HomeUi(
     val alarm: cz.slowdownradijo.app.alarm.RadioAlarmSettings = cz.slowdownradijo.app.alarm.RadioAlarmSettings(),
     /** Another device of the account that plays (its kind: iphone, mac…), 1.6. */
     val playingElsewhere: String? = null,
+    /** How many listen now (1.8); set for admins only. */
+    val liveListeners: cz.slowdownradijo.app.stats.LiveListeners.Snapshot? = null,
 )
 
 class HomeActions(
@@ -101,6 +103,7 @@ class HomeActions(
     /** The note beside a recognised song: its Apple Music address. */
     val openAppleMusic: (String) -> Unit = {},
     val openMenu: () -> Unit = {},
+    val openStats: () -> Unit = {},
     val openOutputPicker: () -> Unit = {},
     val openAlarm: () -> Unit = {},
     /** The show on air's page (1.5). */
@@ -157,6 +160,13 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                     .padding(top = Theme.Spacing.lg)
                     .size(80.dp, 67.dp),
             )
+            // Admins only. Under ON-AIR when it's there; the logo leaves no room beside it.
+            ui.liveListeners?.let {
+                cz.slowdownradijo.app.stats.LiveListenersChip(
+                    it, actions.openStats,
+                    Modifier.align(Alignment.TopEnd).padding(top = if (show?.hostName != null) 54.dp else Theme.Spacing.md),
+                )
+            }
             if (ui.winter) {
                 WinterBauble(
                     Modifier

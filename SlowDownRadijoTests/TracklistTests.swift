@@ -50,6 +50,14 @@ final class TracklistTests: XCTestCase {
         XCTAssertNil(line([first, long], show: "next", at: date("2026-12-21T14:20:00Z")))
     }
 
+    /// `live_listeners` as the server answers (040), with and without play.cz.
+    func testLiveListenersAnswer() throws {
+        func decode(_ json: String) throws -> LiveListeners.Snapshot { try JSONDecoder().decode(LiveListeners.Snapshot.self, from: Data(json.utf8)) }
+        let full = try decode(#"{"total": 9, "ios": 6, "android": 1, "mac": 2, "station": 49, "station_at": "2026-12-21T20:55:00+00:00"}"#)
+        XCTAssertEqual(full, .init(total: 9, ios: 6, android: 1, mac: 2, station: 49, stationAt: date("2026-12-21T20:55:00Z")))
+        XCTAssertNil(try decode(#"{"total": 0, "ios": 0, "android": 0, "mac": 0, "station": null, "station_at": null}"#).station)
+    }
+
     @MainActor func testAShowOnTwiceCountsOnce() {
         let sunday = ScheduleStore().days.first { $0.weekday == 1 }!.shows
         let best = sunday.filter { $0.id == "the-best-of-slow-down" }

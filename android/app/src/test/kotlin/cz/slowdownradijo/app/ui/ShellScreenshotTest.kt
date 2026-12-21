@@ -132,6 +132,20 @@ class ShellScreenshotTest {
         }()
     }
 
+    /** Admins (1.8): how many listen now, above their own numbers. */
+    @Test fun statsLiveListeners() = capture("stats_live_listeners_cs") {
+        page {
+            androidx.compose.foundation.layout.Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp)) {
+                StatsContent(
+                    StatsUi(summary, enabled = true, measuring = true, communityUnlocked = true, loadFailed = false), {}, {},
+                    liveListeners = cz.slowdownradijo.app.stats.LiveListenersUi(
+                        cz.slowdownradijo.app.stats.LiveListeners.Snapshot(9, 6, 1, 2, 49, "2026-12-21T20:55:00+00:00"),
+                    ),
+                )
+            }
+        }()
+    }
+
     /** Few listeners this week: no place, the listener's own time against last week (Figma R7). */
     @Test fun statsPersonal() = capture("stats_personal_cs") {
         val few = summary.copy(

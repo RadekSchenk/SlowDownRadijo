@@ -36,6 +36,7 @@ struct HomeView: View {
     @State private var openContest: ContestService.Contest?
     @State private var contestToDismiss: ContestService.Contest?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isHostedShowOnAir) private var isHostedShowOnAir
 
     struct OpenedShow: Identifiable {
         let show: Show
@@ -53,6 +54,13 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 0) {
                 AppHeaderView()
+                    .overlay(alignment: .topTrailing) {
+                        // Admins only: how many listen now. Under ON-AIR
+                        // when it's there; the logo leaves no room beside it.
+                        LiveListenersChip(onOpen: onOpenStats)
+                            .padding(.top, isHostedShowOnAir ? 54 : Theme.Spacing.md)
+                    }
+                    .zIndex(1)
                     .padding(.top, AppHeaderView.topInset)
 
                 nowPlayingHeader
@@ -145,6 +153,7 @@ struct HomeView: View {
         // below the true top edge (see `StatsView`).
         .ignoresSafeArea(edges: .top)
         .background(Theme.background.ignoresSafeArea())
+        .followsLiveListeners()
         .onAppear {
             if FeatureFlags.nowPlayingHistoryAndFavorites { history.loadIfNeeded() }
         }

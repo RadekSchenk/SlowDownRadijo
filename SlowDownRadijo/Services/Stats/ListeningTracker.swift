@@ -48,6 +48,8 @@ final class ListeningTracker {
     private static let immediateThresholdSeconds = 10
     private static let immediateFlushGap: TimeInterval = 30
     private static let maxRowsPerBatch = 200
+    /// "I'm listening now" (1.8, 040_live_listeners.sql), renewed this often.
+    private static let pingGap: TimeInterval = 60
 
     private struct Batch: Codable {
         let id: UUID
@@ -83,6 +85,10 @@ final class ListeningTracker {
     /// cancel it.
     private var flushTask: Task<Void, Never>?
     private var lastFlushAttempt = Date.distantPast
+    /// This launch, so that this device's "stopped" can't end another one's listening.
+    private let pingSession = UUID()
+    private var lastPing = Date.distantPast
+    private var pingTask: Task<Void, Never>?
 
     private init() {
         StatsConfig.restorePreferenceIfNeeded()
@@ -186,6 +192,7 @@ final class ListeningTracker {
             lastTick = nil
             stopTimer()
         }
+        ping(playing: shouldAccrue)
     }
 
     private func startTimer() {
@@ -206,6 +213,27 @@ final class ListeningTracker {
     private func tick() {
         accrue()
         flush(immediate: false)
+        if isAccruing, Date().timeIntervalSince(lastPing) >= Self.pingGap { ping(playing: true) }
+    }
+
+    /// Tells the server that this device plays, or stopped. Only the present
+    /// counts, so a ping that fails is not kept; one after another, so that
+    /// a quick stop and start arrive in that order.
+    private func ping(playing: Bool) {
+        lastPing = Date()
+        let background = BackgroundTask()
+        background.id = UIApplication.shared.beginBackgroundTask(withName: "listening-ping") {
+            UIApplication.shared.endBackgroundTask(background.id)
+            background.id = .invalid
+        }
+        pingTask = Task { [previous = pingTask, pingSession] in
+            await previous?.value
+            try? await StatsAPIClient.shared.pingListening(session: pingSession, playing: playing)
+            if background.id != .invalid {
+                UIApplication.shared.endBackgroundTask(background.id)
+                background.id = .invalid
+            }
+        }
     }
 
     private func accrue(now: Date = Date()) {

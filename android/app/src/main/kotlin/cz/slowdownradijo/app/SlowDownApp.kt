@@ -147,6 +147,8 @@ class SlowDownApp : Application() {
             appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) android",
         )
     }
+    /** How many listen now (1.8), for admins. */
+    val liveListeners by lazy { cz.slowdownradijo.app.stats.LiveListeners.from { supabase } }
     val stats by lazy {
         ListeningStatsStore(
             statsApi, tracker, schedule, getSharedPreferences("stats", MODE_PRIVATE), scope,

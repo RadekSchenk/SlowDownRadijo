@@ -241,6 +241,7 @@ private fun StatsPage(onOpenMenu: () -> Unit) {
                 onPeriodChanged = { period, ranked -> app.analytics.track(AnalyticsEvent.StatsPeriodChanged(period.id, ranked)) },
                 hallOfFame = hall,
                 onOpenHallOfFame = { app.hallOfFame.open("stats") },
+                liveListeners = cz.slowdownradijo.app.stats.liveListenersUi(),
             )
         }
     }
@@ -416,7 +417,7 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
         HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
-            playingElsewhere = playingElsewhere?.kind),
+            playingElsewhere = playingElsewhere?.kind, liveListeners = cz.slowdownradijo.app.stats.liveListenersUi()?.now),
         HomeActions(
             togglePlay = { app.radio.togglePlayPause() },
             listenHere = { app.radio.play(PlayTrigger.HANDOFF) },
@@ -433,6 +434,7 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
             },
             openMenu = onOpenMenu,
+            openStats = onOpenStats,
             openShow = { openedShow = it },
             openOutputPicker = {
                 app.analytics.track(AnalyticsEvent.OutputPickerOpened(output.kind))
