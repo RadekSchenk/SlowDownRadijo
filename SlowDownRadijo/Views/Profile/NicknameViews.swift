@@ -57,7 +57,7 @@ struct NicknameField: View {
             if let message {
                 Text(message)
                     .font(Theme.Typography.Copy.labelBold)
-                    .foregroundStyle(status == .ok ? Theme.spotifyGreen : Theme.liveRed)
+                    .foregroundStyle(status == .ok ? Theme.spotifyGreen : Theme.liveText)
             }
         }
         .task(id: text) { await check() }

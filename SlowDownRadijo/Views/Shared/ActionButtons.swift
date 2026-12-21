@@ -19,7 +19,7 @@ struct PrimaryActionButton: View {
             .font(Theme.Typography.Copy.button)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            .frame(minHeight: DesignTokens.Layout.minTouchTarget)
             .background(Theme.liveRed.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -38,7 +38,7 @@ struct SecondaryActionButton: View {
                 .font(Theme.Typography.Copy.button)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .frame(minHeight: DesignTokens.Layout.minTouchTarget)
                 .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
         }
         .buttonStyle(.plain)

@@ -397,7 +397,7 @@ fun StatsHomeBlock(ui: StatsUi, onOpen: () -> Unit, modifier: Modifier = Modifie
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Text(stringResource(R.string.statsLeaderboardWeekScope), style = Theme.Typography.Copy.body, color = Theme.mutedText, maxLines = 1, modifier = Modifier.weight(1f))
                 Box(Modifier.background(Theme.liveRed.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).padding(horizontal = Theme.Spacing.sm, vertical = Theme.Spacing.xs)) {
-                    Text("#$weekRank", style = Theme.Typography.Copy.button, color = Theme.liveRed)
+                    Text("#$weekRank", style = Theme.Typography.Copy.button, color = Theme.liveText)
                 }
             }
         }
@@ -502,7 +502,7 @@ private fun ShowShareRow(share: StatsSummary.ShowShare, isTop: Boolean = false) 
                 if (isTop) {
                     Text(
                         stringResource(R.string.statsTopShowKicker), style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 0.5.sp),
-                        color = Theme.liveRed, modifier = Modifier.padding(bottom = 2.dp),
+                        color = Theme.liveText, modifier = Modifier.padding(bottom = 2.dp),
                     )
                 }
                 Text(share.name ?: stringResource(R.string.statsUnknownShow), style = Theme.Typography.manrope(if (isTop) 21f else 17f, FontWeight.ExtraBold), color = Theme.textPrimary)

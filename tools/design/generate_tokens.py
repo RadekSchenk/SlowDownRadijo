@@ -59,7 +59,10 @@ def resolve_color(tokens: dict, ref: str) -> tuple[str, float, str]:
     return value.upper(), alpha, ref
 
 
-def resolve_number(tokens: dict, ref) -> float:
+def resolve_number(tokens: dict, ref, platform: str = "ios") -> float:
+    """A number, a reference to a scale, or {"ios": …, "android": …} where the platforms differ."""
+    if isinstance(ref, dict):
+        ref = ref[platform]
     if isinstance(ref, (int, float)):
         return ref
     scale, key = ref.split(".", 1)
@@ -282,7 +285,7 @@ def gen_kotlin(tokens: dict) -> str:
         L.append(f"    object {obj} {{")
         for key, t in sem[section].items():
             L.append(f"        /** `{key}` */")
-            L.append(f"        val {t['code']}: Dp = {fmt(resolve_number(tokens, t['value']))}.dp")
+            L.append(f"        val {t['code']}: Dp = {fmt(resolve_number(tokens, t['value'], 'android'))}.dp")
         L.append("    }")
         L.append("")
 
@@ -369,11 +372,15 @@ def gen_figma(tokens: dict) -> str:
     numbers = {}
     for section in ("spacing", "radius", "layout"):
         for key, t in sem[section].items():
-            numbers[key] = {"code": t["code"], "value": resolve_number(tokens, t["value"])}
+            if isinstance(t["value"], dict):
+                for platform in t["value"]:
+                    numbers[f"{key}-{platform}"] = {"code": t["code"], "value": resolve_number(tokens, t["value"], platform)}
+            else:
+                numbers[key] = {"code": t["code"], "value": resolve_number(tokens, t["value"])}
     styles = {}
     for key, s in tokens["typography"]["styles"].items():
         font = tokens["typography"]["fonts"][s["weight"]]
-        styles[key] = {"style": font["figma"], "size": resolve_number(tokens, s["size"]),
+        styles[key] = {"style": font["figma"], "size": s.get("figmaSize", resolve_number(tokens, s["size"])),
                        "lineHeight": s.get("lineHeight"), "letterSpacing": s.get("letterSpacing", 0),
                        "uppercase": s.get("uppercase", False), "code": s["code"]}
     out = {"$generated": HEADER, "primitives": prim, "colors": colors, "numbers": numbers, "textStyles": styles}

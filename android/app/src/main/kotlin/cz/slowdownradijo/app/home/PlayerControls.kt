@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -49,6 +50,7 @@ import cz.slowdownradijo.app.ui.components.LocalReduceMotion
 import cz.slowdownradijo.app.ui.components.PauseIcon
 import cz.slowdownradijo.app.ui.components.PlayIcon
 import cz.slowdownradijo.app.ui.theme.Theme
+import cz.slowdownradijo.app.ui.theme.generated.DesignTokens
 
 /**
  * How far the show on air has got, as `ShowProgressBar.swift`: start and
@@ -107,6 +109,7 @@ fun PlayButton(state: PlaybackState, onClick: () -> Unit, diameter: Int = 46, ic
     )
     Box(
         Modifier
+            .shadow(DesignTokens.Elevation.button, CircleShape)
             .size(diameter.dp)
             .clip(CircleShape)
             .background(Theme.liveRed)

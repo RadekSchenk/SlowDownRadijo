@@ -113,7 +113,7 @@ struct ShowDetailView: View {
                 Circle().fill(Theme.liveRed).frame(width: 8, height: 8)
                 Text(L10n.showOnAirNow)
                     .font(Theme.Typography.Copy.labelStrong)
-                    .foregroundStyle(Theme.liveRed)
+                    .foregroundStyle(Theme.liveText)
             }
         } else if let next = ShowSlots.nextAiring(for: show.id, in: scheduleStore.days) {
             Text(L10n.showNextAiring(next))

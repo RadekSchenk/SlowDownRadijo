@@ -14,7 +14,7 @@ struct ProfileRow: View {
         HStack(spacing: Theme.Spacing.sm) {
             Text(title)
                 .font(Theme.Typography.Heading.item)
-                .foregroundStyle(isDestructive ? Theme.liveRed : Theme.textPrimary)
+                .foregroundStyle(isDestructive ? Theme.liveText : Theme.textPrimary)
             Spacer(minLength: Theme.Spacing.sm)
             if let value {
                 Text(value)
@@ -150,7 +150,7 @@ struct ChatRulesView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                             Text("\(index + 1)")
                                 .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .body))
-                                .foregroundStyle(Theme.liveRed)
+                                .foregroundStyle(Theme.liveText)
                             Text(rule)
                                 .font(Theme.Typography.Copy.reading)
                                 .foregroundStyle(Theme.textPrimary)
@@ -197,7 +197,7 @@ struct HiddenUsersView: View {
                                 Spacer()
                                 Button(L10n.hiddenUsersShow) { unhide(user) }
                                     .font(Theme.Typography.Copy.link)
-                                    .foregroundStyle(Theme.liveRed)
+                                    .foregroundStyle(Theme.liveText)
                             }
                             .padding(.vertical, 18)
                         }

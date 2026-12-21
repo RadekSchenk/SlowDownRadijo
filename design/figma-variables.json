@@ -37,6 +37,7 @@
     "sun/orange": "#E8652B",
     "sun/red": "#E04A4F",
     "red/live": "#DB304E",
+    "red/liveText": "#EE5C76",
     "red/onAir": "#D91F1F",
     "red/glow": "#FF3B4E",
     "pink/100": "#FFD0D5",
@@ -276,6 +277,20 @@
         "hex": "#120E25"
       },
       "deprecated": "Unused in both apps."
+    },
+    "text/live": {
+      "code": "liveText",
+      "scope": "text",
+      "dark": {
+        "alias": "red/liveText",
+        "alpha": 1.0,
+        "hex": "#EE5C76"
+      },
+      "light": {
+        "alias": "red/live",
+        "alpha": 1.0,
+        "hex": "#DB304E"
+      }
     },
     "text/on-accent": {
       "code": "textOnAccent",
@@ -858,6 +873,14 @@
       "code": "tabBarIconLabelSpacing",
       "value": 6
     },
+    "layout/tab-bar-side-ios": {
+      "code": "tabBarSidePadding",
+      "value": 40
+    },
+    "layout/tab-bar-side-android": {
+      "code": "tabBarSidePadding",
+      "value": 24
+    },
     "layout/min-touch": {
       "code": "minTouchTarget",
       "value": 48
@@ -1062,9 +1085,9 @@
     },
     "Mac/Page": {
       "style": "ExtraBold",
-      "size": 32,
-      "lineHeight": 36.8,
-      "letterSpacing": -1,
+      "size": 39,
+      "lineHeight": null,
+      "letterSpacing": 0,
       "uppercase": false,
       "code": "macPage"
     }

@@ -100,7 +100,7 @@ fun BottomBar(selected: Tab, onSelect: (Tab) -> Unit) = cz.slowdownradijo.app.ui
                 // Tablets: the tabs over the content column, the bar's
                 // background edge to edge.
                 .contentColumn()
-                .padding(horizontal = Theme.Spacing.lg)
+                .padding(horizontal = Theme.TabBar.sidePadding)
                 .padding(top = Theme.TabBar.topPadding, bottom = Theme.TabBar.iconLabelSpacing),
         ) {
             for (tab in Tab.entries) {

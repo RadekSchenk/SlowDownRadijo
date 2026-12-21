@@ -640,7 +640,7 @@ fun ChatOutgoingRow(message: OutgoingChatMessage, name: String, role: String, qu
         if (message.failed) {
             Text(
                 "${stringResource(R.string.chatNotSent)} · ${stringResource(R.string.chatRetry)}",
-                style = Theme.Typography.Copy.labelBold, color = Theme.liveRed,
+                style = Theme.Typography.Copy.labelBold, color = Theme.liveText,
                 modifier = Modifier.clickable(onClick = onRetry),
             )
         } else {
@@ -661,7 +661,7 @@ fun ChatPinnedBar(message: ChatMessage, onLongPress: () -> Unit = {}) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "${stringResource(R.string.chatPinned)} · ${message.authorName ?: stringResource(R.string.deletedAccount)}",
-                style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed,
+                style = Theme.Typography.Copy.labelStrong, color = Theme.liveText,
             )
             Text(message.body.orEmpty(), style = Theme.Typography.Copy.row, color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

@@ -144,7 +144,7 @@ fun ChatMessageMenu(
         if (actions.isNotEmpty()) HorizontalDivider(color = Theme.statsCardRaised)
         Column(Modifier.padding(top = 6.dp)) {
             actions.forEach { action ->
-                val color = if (ChatMenu.isDestructive(action)) Theme.liveRed else Theme.textPrimary
+                val color = if (ChatMenu.isDestructive(action)) Theme.liveText else Theme.textPrimary
                 Row(
                     Modifier.fillMaxWidth().height(52.dp).clickable { onAction(action) },
                     verticalAlignment = Alignment.CenterVertically,
@@ -276,7 +276,7 @@ fun HostInviteContent(
             }
             is InvitePhase.Ready -> {
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
-                    Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed)
+                    Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.liveText)
                     ProfileHeading(
                         phase.info?.let { stringResource(R.string.inviteTitle, it.hostName) } ?: stringResource(R.string.inviteTitleGeneric),
                         stringResource(R.string.inviteBody), hero = true,

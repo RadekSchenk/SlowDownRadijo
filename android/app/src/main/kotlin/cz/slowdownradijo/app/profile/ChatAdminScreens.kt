@@ -236,7 +236,7 @@ fun AdminModeratorDetailScreen(
             AdminRow(stringResource(if (pendingOrLinked) R.string.adminSendNewInvite else R.string.adminCreateInvite), null, onClick = if (working) null else onNewInvite)
             if (host?.linked == true) {
                 Text(
-                    stringResource(R.string.adminUnlink), style = Theme.Typography.Heading.item, color = Theme.liveRed,
+                    stringResource(R.string.adminUnlink), style = Theme.Typography.Heading.item, color = Theme.liveText,
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onUnlink).padding(vertical = 12.dp),
                 )
             }

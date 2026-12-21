@@ -146,7 +146,7 @@ struct ChatMessageMenu: View {
                     .foregroundStyle(Theme.subtleText)
             }
         }
-        .foregroundStyle(Self.isDestructive(action) ? Theme.liveRed : Theme.textPrimary)
+        .foregroundStyle(Self.isDestructive(action) ? Theme.liveText : Theme.textPrimary)
         .frame(height: 52)
         .contentShape(Rectangle())
     }
@@ -337,7 +337,7 @@ struct HostInviteSheet: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     Text(L10n.inviteKicker.uppercased())
                         .font(Theme.Typography.Copy.labelStrong)
-                        .foregroundStyle(Theme.liveRed)
+                        .foregroundStyle(Theme.liveText)
                     ProfileHeading(
                         title: info.map { L10n.inviteTitle($0.hostName) } ?? L10n.inviteTitleGeneric,
                         bodyText: L10n.inviteBody,

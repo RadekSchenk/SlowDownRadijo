@@ -277,7 +277,7 @@ struct RootTabView: View {
                 Spacer(minLength: 0)
                 tabBarButton(tag: Self.profileTab, title: L10n.tabProfile, image: "TabIconProfile")
             }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, DesignTokens.Layout.tabBarSidePadding)
             .padding(.top, 10)
             .padding(.bottom, 6)
             // Tablets: the tabs stay over the content column, the bar's

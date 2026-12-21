@@ -150,7 +150,7 @@ fun SleepTimerSheetContent(
                 if (fireAt != null) {
                     Text(
                         stringResource(R.string.turnsOffIn, sleepRemainingLabel(english, fireAt, now)),
-                        style = Theme.Typography.Copy.body.tabular(), color = Theme.liveRed,
+                        style = Theme.Typography.Copy.body.tabular(), color = Theme.liveText,
                     )
                 } else {
                     Text(stringResource(R.string.sleepTimerHint), style = Theme.Typography.Copy.body, color = Theme.mutedText)

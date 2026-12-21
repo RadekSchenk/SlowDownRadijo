@@ -190,7 +190,7 @@ private fun Identity(name: String, subtitle: String, isHost: Boolean = false, is
 @Composable
 private fun Tag(text: String) {
     Text(
-        text, style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed,
+        text, style = Theme.Typography.Copy.captionStrong, color = Theme.liveText,
         modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
@@ -295,7 +295,7 @@ private fun methodName(method: SignInMethod?): String = when (method) {
 fun DjTag() {
     Text(
         stringResource(R.string.chatHostBadge),
-        style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed,
+        style = Theme.Typography.Copy.captionStrong, color = Theme.liveText,
         modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
@@ -328,7 +328,7 @@ fun ProfileRow(title: String, value: String? = null, chevron: Boolean = true, de
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
-        Text(title, style = Theme.Typography.Heading.item, color = if (destructive) Theme.liveRed else Theme.textPrimary, modifier = Modifier.weight(1f))
+        Text(title, style = Theme.Typography.Heading.item, color = if (destructive) Theme.liveText else Theme.textPrimary, modifier = Modifier.weight(1f))
         if (value != null) Text(value, style = Theme.Typography.Copy.body, color = valueColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (chevron) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Theme.subtleText, modifier = Modifier.size(22.dp))
     }
@@ -503,7 +503,7 @@ fun NicknameField(
             else -> null
         }
         if (message != null && !locked) {
-            Text(stringResource(message), style = Theme.Typography.Copy.labelBold, color = if (status == NicknameStatus.OK) Theme.spotifyGreen else Theme.liveRed)
+            Text(stringResource(message), style = Theme.Typography.Copy.labelBold, color = if (status == NicknameStatus.OK) Theme.spotifyGreen else Theme.liveText)
         }
     }
 }
@@ -665,7 +665,7 @@ fun EmailSignInScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                emailError?.let { Text(stringResource(it), style = Theme.Typography.Copy.labelBold, color = Theme.liveRed) }
+                emailError?.let { Text(stringResource(it), style = Theme.Typography.Copy.labelBold, color = Theme.liveText) }
             }
             PrimaryActionButton(stringResource(R.string.emailSendCode), enabled = !working && email.isNotBlank()) { send() }
             Text(stringResource(R.string.emailNewAccountNote), style = Theme.Typography.Copy.label, color = Theme.subtleText)
@@ -707,7 +707,7 @@ fun EmailSignInScreen(
             if (codeInvalid) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.emailCodeInvalid), style = Theme.Typography.Copy.labelBold, color = Theme.liveRed)
+                    Text(stringResource(R.string.emailCodeInvalid), style = Theme.Typography.Copy.labelBold, color = Theme.liveText)
                 }
             }
             var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -748,7 +748,7 @@ fun HiddenUsersScreen(users: List<AccountService.HiddenUser>?, onShow: (AccountS
                     ListDivider()
                     Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(user.name ?: stringResource(R.string.deletedAccount), style = Theme.Typography.Heading.item, color = Theme.textPrimary, modifier = Modifier.weight(1f))
-                        Text(stringResource(R.string.hiddenUsersShow), style = Theme.Typography.Copy.link, color = Theme.liveRed, modifier = Modifier.clickable(role = Role.Button) { onShow(user) })
+                        Text(stringResource(R.string.hiddenUsersShow), style = Theme.Typography.Copy.link, color = Theme.liveText, modifier = Modifier.clickable(role = Role.Button) { onShow(user) })
                     }
                 }
                 ListDivider()
@@ -764,7 +764,7 @@ fun ChatRulesScreen(back: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             listOf(R.string.chatRule1, R.string.chatRule2, R.string.chatRule3, R.string.chatRule4, R.string.chatRule5).forEachIndexed { index, rule ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("${index + 1}", style = Theme.Typography.Copy.leadStrong, color = Theme.liveRed)
+                    Text("${index + 1}", style = Theme.Typography.Copy.leadStrong, color = Theme.liveText)
                     Text(stringResource(rule), style = Theme.Typography.Copy.reading, color = Theme.textPrimary)
                 }
             }
@@ -792,7 +792,7 @@ fun ConfirmDialog(title: String, body: String, confirm: String, destructive: Boo
         title = { Text(title, style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
         text = { Text(body, style = Theme.Typography.Copy.body, color = Theme.mutedText) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(confirm, style = Theme.Typography.Copy.link, color = if (destructive) Theme.liveRed else Theme.textPrimary) }
+            TextButton(onClick = onConfirm) { Text(confirm, style = Theme.Typography.Copy.link, color = if (destructive) Theme.liveText else Theme.textPrimary) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(cancel ?: stringResource(R.string.cancel), style = Theme.Typography.Copy.link, color = Theme.mutedText) }

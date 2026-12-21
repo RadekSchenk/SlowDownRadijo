@@ -180,7 +180,7 @@ fun ContestAdminList(
                 }
             }
             Text(
-                stringResource(R.string.adminContestEnd), style = Theme.Typography.Copy.button, color = Theme.liveRed, textAlign = TextAlign.Center,
+                stringResource(R.string.adminContestEnd), style = Theme.Typography.Copy.button, color = Theme.liveText, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { onEnd(current) }.padding(vertical = 12.dp),
             )
         }
@@ -316,7 +316,7 @@ fun ContestAdminNew(
             val optionsError = ContestAdmin.Draft.Field.OPTIONS in problems
             Text(
                 stringResource(if (optionsError) R.string.adminContestErrorOptions else R.string.adminContestOptionsHint),
-                style = Theme.Typography.Copy.label, color = if (optionsError) Theme.liveRed else Theme.subtleText,
+                style = Theme.Typography.Copy.label, color = if (optionsError) Theme.liveText else Theme.subtleText,
             )
         }
     } else {
@@ -358,7 +358,7 @@ fun ContestAdminNew(
         )
         Text(
             stringResource(if (endError) R.string.adminContestErrorEnd else R.string.adminContestFieldEndHint),
-            style = Theme.Typography.Copy.label, color = if (endError) Theme.liveRed else Theme.subtleText,
+            style = Theme.Typography.Copy.label, color = if (endError) Theme.liveText else Theme.subtleText,
         )
     }
     ContestTextField(

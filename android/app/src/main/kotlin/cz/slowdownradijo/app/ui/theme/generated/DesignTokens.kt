@@ -54,6 +54,7 @@ object DesignTokens {
         val sunOrange = Color(0xFFE8652B)
         val sunRed = Color(0xFFE04A4F)
         val redLive = Color(0xFFDB304E)
+        val redLiveText = Color(0xFFEE5C76)
         val redOnAir = Color(0xFFD91F1F)
         val redGlow = Color(0xFFFF3B4E)
         val pink100 = Color(0xFFFFD0D5)
@@ -102,6 +103,8 @@ object DesignTokens {
         val textSecondary: Color,
         /** `text/tertiary` — deprecated: Unused in both apps. */
         val textTertiary: Color,
+        /** `text/live` */
+        val liveText: Color,
         /** `text/on-accent` */
         val textOnAccent: Color,
         /** `accent/live` */
@@ -191,6 +194,7 @@ object DesignTokens {
         tabBarUnselected = Palette.purple200,
         textSecondary = Palette.white.copy(alpha = 0.6f),
         textTertiary = Palette.white.copy(alpha = 0.4f),
+        liveText = Palette.redLiveText,
         textOnAccent = Palette.white,
         liveRed = Palette.redLive,
         gold = Palette.gold500,
@@ -245,6 +249,7 @@ object DesignTokens {
         tabBarUnselected = Palette.purple500,
         textSecondary = Palette.purple950.copy(alpha = 0.6f),
         textTertiary = Palette.purple950.copy(alpha = 0.4f),
+        liveText = Palette.redLive,
         textOnAccent = Palette.white,
         liveRed = Palette.redLive,
         gold = Palette.gold700,
@@ -340,6 +345,8 @@ object DesignTokens {
         val tabBarTopPadding: Dp = 10.dp
         /** `layout/tab-bar-gap` */
         val tabBarIconLabelSpacing: Dp = 6.dp
+        /** `layout/tab-bar-side` */
+        val tabBarSidePadding: Dp = 24.dp
         /** `layout/min-touch` */
         val minTouchTarget: Dp = 48.dp
         /** `layout/header-button` */
@@ -424,7 +431,7 @@ object DesignTokens {
         /** `Mac/Display` */
         val macDisplay = Style(size = 44f, weight = FontWeight.ExtraBold, lineHeight = 48.4f, letterSpacing = -1f)
         /** `Mac/Page` */
-        val macPage = Style(size = 32f, weight = FontWeight.ExtraBold, lineHeight = 36.8f, letterSpacing = -1f)
+        val macPage = Style(size = 34f, weight = FontWeight.ExtraBold)
     }
 
     object Motion {
@@ -450,7 +457,7 @@ object DesignTokens {
     /** Material elevation for the shadows iOS draws (Android draws no soft shadow). */
     object Elevation {
         /** `shadow/button` (iOS: black 0.2, radius 4, y 6) */
-        val button: Dp = 2.dp
+        val button: Dp = 6.dp
         /** `shadow/toast` (iOS: black 0.35, radius 16, y 8) */
         val toast: Dp = 6.dp
         /** `shadow/window` (iOS: black 0.45, radius 24, y 14) */

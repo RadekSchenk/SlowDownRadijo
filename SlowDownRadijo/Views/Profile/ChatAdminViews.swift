@@ -335,7 +335,7 @@ struct AdminModeratorDetailView: View {
                 if host?.linked == true {
                     Button { isConfirmingUnlink = true } label: {
                         HStack {
-                            Text(L10n.adminUnlink).font(Theme.Typography.Heading.item).foregroundStyle(Theme.liveRed)
+                            Text(L10n.adminUnlink).font(Theme.Typography.Heading.item).foregroundStyle(Theme.liveText)
                             Spacer()
                         }
                         .padding(.vertical, 12)

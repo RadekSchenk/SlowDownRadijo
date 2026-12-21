@@ -13,7 +13,7 @@ struct AccentCircle<Content: View>: View {
                 .fill(Theme.liveRed)
                 .frame(width: diameter, height: diameter)
                 // CSS `0px 6px 8px rgba(0,0,0,0.2)` — blur roughly halves as a SwiftUI radius.
-                .shadow(color: .black.opacity(0.2), radius: 4, x: 0, y: 6)
+                .shadow(color: .black.opacity(DesignTokens.Shadow.button.opacity), radius: DesignTokens.Shadow.button.radius, x: 0, y: DesignTokens.Shadow.button.y)
             content()
         }
     }

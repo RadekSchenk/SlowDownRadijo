@@ -444,7 +444,7 @@ struct ChatSheetView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(L10n.chatPinned) · \(ChatStyle.name(message))")
                     .font(Theme.Typography.Copy.labelStrong)
-                    .foregroundStyle(Theme.liveRed)
+                    .foregroundStyle(Theme.liveText)
                 Text(message.body ?? "")
                     .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.textPrimary)

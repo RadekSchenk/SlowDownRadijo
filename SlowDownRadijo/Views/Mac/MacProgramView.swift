@@ -174,7 +174,7 @@ struct MacProgramView: View {
                 HStack(spacing: 12) {
                     Text(show.start)
                         .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
-                        .foregroundStyle(isOnAir ? Theme.liveRed : Theme.mutedText)
+                        .foregroundStyle(isOnAir ? Theme.liveText : Theme.mutedText)
                         .lineLimit(1)
                         .fixedSize()
                         .frame(width: 46, alignment: .leading)

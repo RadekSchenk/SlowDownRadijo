@@ -51,6 +51,7 @@ import cz.slowdownradijo.app.ui.components.PlayIcon
 import cz.slowdownradijo.app.ui.components.PrimaryActionButton
 import cz.slowdownradijo.app.ui.components.SecondaryActionButton
 import cz.slowdownradijo.app.ui.theme.Theme
+import cz.slowdownradijo.app.ui.theme.generated.DesignTokens
 
 /** Everything the Vzkaz page shows. */
 data class MessageUi(
@@ -160,7 +161,7 @@ private fun Recorded(ui: MessageUi, seconds: Double, actions: MessageActions) {
             title = { Text(stringResource(R.string.discardMessageConfirm), style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
             confirmButton = {
                 TextButton({ confirmingDiscard = false; actions.discard() }) {
-                    Text(stringResource(R.string.discardMessage), style = Theme.Typography.Copy.link, color = Theme.liveRed)
+                    Text(stringResource(R.string.discardMessage), style = Theme.Typography.Copy.link, color = Theme.liveText)
                 }
             },
             dismissButton = {
@@ -182,7 +183,7 @@ private fun Header(title: String, subtitle: String) {
 private fun AccentCircle(onClick: (() -> Unit)?, label: String? = null, content: @Composable () -> Unit) {
     Box(
         Modifier
-            .shadow(6.dp, CircleShape)
+            .shadow(DesignTokens.Elevation.button, CircleShape)
             .size(46.dp)
             .clip(CircleShape)
             .background(Theme.liveRed)
@@ -253,6 +254,6 @@ fun MessageAlert(title: String, message: String, onDismiss: () -> Unit) {
         containerColor = Theme.statsCard,
         title = { Text(title, style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
         text = { Text(message, style = Theme.Typography.Copy.body, color = Theme.mutedText) },
-        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.ok), color = Theme.liveRed) } },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.ok), color = Theme.liveText) } },
     )
 }

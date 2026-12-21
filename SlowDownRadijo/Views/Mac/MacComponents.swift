@@ -44,7 +44,7 @@ struct MacPageTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(Theme.Typography.Manrope.extraBold(size: 34, relativeTo: .largeTitle))
+                .font(DesignTokens.Typography.macPage.font(scale: Theme.Typography.Manrope.scale))
                 .foregroundStyle(Theme.textPrimary)
             if let subtitle {
                 Text(subtitle)

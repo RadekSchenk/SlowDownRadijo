@@ -90,7 +90,7 @@ private struct ToastView: View {
                 } label: {
                     Text(actionTitle)
                         .font(Theme.Typography.Copy.bodyStrong)
-                        .foregroundStyle(Theme.liveRed)
+                        .foregroundStyle(Theme.liveText)
                 }
                 .buttonStyle(.plain)
             }
@@ -102,7 +102,7 @@ private struct ToastView: View {
             RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
                 .stroke(Theme.hairline(0.08), lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+        .shadow(color: .black.opacity(DesignTokens.Shadow.toast.opacity), radius: DesignTokens.Shadow.toast.radius, y: DesignTokens.Shadow.toast.y)
         .onTapGesture { ToastCenter.shared.dismiss() }
     }
 }

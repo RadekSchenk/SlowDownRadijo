@@ -43,6 +43,8 @@ object Theme {
     val sunOrange = colors.sunOrange
     val sunRed = colors.sunRed
     val liveRed = colors.liveRed
+    /** [liveRed] for text under 19 sp, light enough to read on the dark surfaces. */
+    val liveText = colors.liveText
     val waveformMuted = colors.waveformMuted
     val equalizerUnplayed = colors.equalizerUnplayed
     val lavender = colors.lavender
@@ -130,6 +132,7 @@ object Theme {
     object TabBar {
         val iconSize = DesignTokens.Layout.tabBarIconSize
         val labelSize = DesignTokens.Layout.tabBarLabelSize.value.sp
+        val sidePadding = DesignTokens.Layout.tabBarSidePadding
         val topPadding = DesignTokens.Layout.tabBarTopPadding
         val iconLabelSpacing = DesignTokens.Layout.tabBarIconLabelSpacing
     }

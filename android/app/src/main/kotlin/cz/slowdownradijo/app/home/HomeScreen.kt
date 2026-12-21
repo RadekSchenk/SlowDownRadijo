@@ -15,13 +15,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.LaunchedEffect
 import cz.slowdownradijo.app.ui.components.Motion
+import cz.slowdownradijo.app.ui.components.OnAirBadge
 import cz.slowdownradijo.app.data.RecentSong
 import cz.slowdownradijo.app.l10n.AppLanguage
 import kotlinx.coroutines.delay
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,7 +49,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -275,7 +271,7 @@ fun AppHeader(hostedShowOnAir: Boolean, onMenu: () -> Unit) {
     ) {
         MenuButton(onMenu)
         Spacer(Modifier.weight(1f))
-        if (hostedShowOnAir) OnAirBadge()
+        if (hostedShowOnAir) OnAirBadge(filled = false)
     }
 }
 
@@ -419,31 +415,5 @@ private fun MenuButton(onClick: () -> Unit) {
     ) {
         Hamburger(Theme.textPrimary)
         Text(label.uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary)
-    }
-}
-
-private val onAirRed = Theme.onAirRed
-
-/** The red dot breathing next to ON-AIR, shown while a hosted show is on (`OnAirBadge`). */
-@Composable
-private fun OnAirBadge() {
-    val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
-    val pulse = if (animate) {
-        rememberInfiniteTransition(label = "onair").animateFloat(
-            0.35f, 1f, infiniteRepeatable(Motion.easeInOut(Motion.PULSE), RepeatMode.Reverse), label = "dot",
-        ).value
-    } else 1f
-    Row(
-        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
-    ) {
-        Box(
-            Modifier
-                .size(10.dp)
-                .alpha(pulse)
-                .background(onAirRed, CircleShape)
-        )
-        Text(stringResource(R.string.onAir), style = Theme.Typography.Copy.bodyStrong, color = onAirRed)
     }
 }

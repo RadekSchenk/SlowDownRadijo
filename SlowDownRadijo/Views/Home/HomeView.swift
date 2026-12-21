@@ -448,7 +448,7 @@ struct HomeView: View {
                     }
                 }
                 .font(Theme.Typography.Copy.body)
-                .foregroundStyle(Theme.liveRed)
+                .foregroundStyle(Theme.liveText)
             }
             .frame(width: 44)
 

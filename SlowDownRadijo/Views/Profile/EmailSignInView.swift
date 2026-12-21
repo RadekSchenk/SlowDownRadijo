@@ -73,7 +73,7 @@ struct EmailSignInView: View {
                 if let emailError {
                     Text(emailError)
                         .font(Theme.Typography.Copy.labelBold)
-                        .foregroundStyle(Theme.liveRed)
+                        .foregroundStyle(Theme.liveText)
                 }
             }
 
@@ -140,7 +140,7 @@ struct EmailSignInView: View {
             if codeInvalid {
                 Label(L10n.emailCodeInvalid, systemImage: "exclamationmark.circle")
                     .font(Theme.Typography.Copy.labelBold)
-                    .foregroundStyle(Theme.liveRed)
+                    .foregroundStyle(Theme.liveText)
             }
 
             HStack(spacing: Theme.Spacing.md) {

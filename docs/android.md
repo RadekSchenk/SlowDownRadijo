@@ -127,12 +127,11 @@ Phase 3 (10 Nov 2026):
   message's play button had no label (on iOS too: new L10n keys
   `playRecording` / `pauseRecording`, used by both apps), the switches
   now say what they switch, the reminder bell's touch target is 48 dp.
-- **Contrast (design, both apps):** `liveRed` (#DB304E) as small text on
-  the dark backgrounds is 4.1:1 on `background`, 3.5:1 on
-  `statsCardRaised`, below WCAG's 4.5:1 for small text ("Vypnutí za…",
-  "#7 z 128", "Nastavení" in the blocked-notifications note). The ON-AIR
-  red (#D91F1F) is lower still. Reported by the test, not failed: the
-  colours come from Figma and are the same on iOS.
+- **Contrast (design, both apps):** small red text uses `liveText`
+  (#EE5C76, token `text/live`), at least 4.6:1 on every dark surface;
+  `liveRed` (#DB304E, 3.3–4.1:1) stays for buttons, icons and big numbers.
+  The ON-AIR red (#D91F1F) as text is 3.7:1, below WCAG's 4.5:1. Reported
+  by the test, not failed.
 - Text size: like iOS (Dynamic Type capped at xxxLarge, the tab bar at
   xLarge), the app follows the phone's font size up to 135 % and the
   bottom bar up to 112 %; fixed heights became minimum heights.
@@ -215,6 +214,7 @@ android:required="false" />`.
 | Language switch (cs / en) | 1.0 | 2 |
 | Heading scale, typography | 1.1 | 0 (theme); text size capped as on iOS |
 | Design tokens (`design/tokens.json` → `DesignTokens`, read by Theme; colours, spacing, radii, text styles, motion) | 1.7 | 1.7 (the same values; the Statistiky glow now has iOS's opacity 0.35/0.40, was 0.38/0.42) |
+| Shared components from tokens: toast (hairline edge, shadow, 350 ms), shadow under the red play / record circle, ON-AIR badge (filled or plain), buttons at least 48 high that grow with the text, `liveText` for small red text | 1.7 | 1.7 (shadows are Material elevation; the tab bar's side padding is 24, on iOS 40; the widget keeps the system font, Glance can't load Manrope; the filled ON-AIR badge isn't on a screen yet) |
 | Home screen widget | 1.0 | 3 (Glance; system font, widgets cannot use Manrope) |
 | In the car: CarPlay / Android Auto (live stream item, Now Playing; opening the app in the car plays at once) | 1.2 | 1.2 (`MediaLibraryService` with one item, `CarLibrary`; Now Playing is the media session; trigger `android_auto`. Opening the app plays from `onGetLibraryRoot` for Android Auto, not for the system's recent/suggested queries; iOS also pushes Now Playing, Android Auto decides its own screen. Not tried in a car or the Desktop Head Unit yet) |
 | Review prompt (system) | 1.0 | 3 (Play In-App Review; the iOS rules: a week, 3 days of 10+ min in 60, 120 days apart, at most 3) |

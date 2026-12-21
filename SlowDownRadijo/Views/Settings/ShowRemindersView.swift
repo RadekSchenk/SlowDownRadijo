@@ -93,7 +93,7 @@ struct ShowRemindersView: View {
             } label: {
                 Text(L10n.openSettingsAction)
                     .font(Theme.Typography.Copy.bodyStrong)
-                    .foregroundStyle(Theme.liveRed)
+                    .foregroundStyle(Theme.liveText)
             }
             .buttonStyle(.plain)
         }

@@ -216,7 +216,7 @@ struct ShowShareRow: View {
                         Text(L10n.statsTopShowKicker)
                             .font(Theme.Typography.Copy.microStrong)
                             .tracking(0.5)
-                            .foregroundStyle(Theme.liveRed)
+                            .foregroundStyle(Theme.liveText)
                             .padding(.bottom, 2)
                     }
                     Text(share.name)

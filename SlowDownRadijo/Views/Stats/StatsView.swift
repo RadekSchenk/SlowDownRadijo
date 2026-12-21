@@ -123,7 +123,7 @@ struct StatsView: View {
                                 HStack(alignment: .center, spacing: 12) {
                                     Text("\(index + 1)")
                                         .font(Theme.Typography.Copy.bodyStrong.monospacedDigit())
-                                        .foregroundStyle(index == 0 ? Theme.liveRed : Theme.lavender)
+                                        .foregroundStyle(index == 0 ? Theme.liveText : Theme.lavender)
                                         .frame(width: 18, alignment: .trailing)
                                     ShowBarRow(
                                         share: share,

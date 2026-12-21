@@ -66,6 +66,8 @@ enum Theme {
     /// tab, and every primary control on Vzkaz and Podpora. `sunOrange` is
     /// legacy — only screens not yet restyled to the home screen still use it.
     static let liveRed = colors.liveRed
+    /// `liveRed` for text under 19 pt, light enough to read on the dark surfaces.
+    static let liveText = colors.liveText
     /// Flat, muted fill for the *unplayed* bars of the Vzkaz recording
     /// waveform (`#2a263b`).
     static let waveformMuted = colors.waveformMuted

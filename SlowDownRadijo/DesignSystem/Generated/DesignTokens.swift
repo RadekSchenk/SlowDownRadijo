@@ -44,6 +44,7 @@ enum DesignTokens {
         static let sunOrange = Color(hex: 0xE8652B)
         static let sunRed = Color(hex: 0xE04A4F)
         static let redLive = Color(hex: 0xDB304E)
+        static let redLiveText = Color(hex: 0xEE5C76)
         static let redOnAir = Color(hex: 0xD91F1F)
         static let redGlow = Color(hex: 0xFF3B4E)
         static let pink100 = Color(hex: 0xFFD0D5)
@@ -92,6 +93,8 @@ enum DesignTokens {
         let textSecondary: Color
         /// `text/tertiary` — deprecated: Unused in both apps.
         let textTertiary: Color
+        /// `text/live`
+        let liveText: Color
         /// `text/on-accent`
         let textOnAccent: Color
         /// `accent/live`
@@ -181,6 +184,7 @@ enum DesignTokens {
         tabBarUnselected: Palette.purple200,
         textSecondary: Palette.white.opacity(0.6),
         textTertiary: Palette.white.opacity(0.4),
+        liveText: Palette.redLiveText,
         textOnAccent: Palette.white,
         liveRed: Palette.redLive,
         gold: Palette.gold500,
@@ -235,6 +239,7 @@ enum DesignTokens {
         tabBarUnselected: Palette.purple500,
         textSecondary: Palette.purple950.opacity(0.6),
         textTertiary: Palette.purple950.opacity(0.4),
+        liveText: Palette.redLive,
         textOnAccent: Palette.white,
         liveRed: Palette.redLive,
         gold: Palette.gold700,
@@ -330,6 +335,8 @@ enum DesignTokens {
         static let tabBarTopPadding: CGFloat = 10
         /// `layout/tab-bar-gap`
         static let tabBarIconLabelSpacing: CGFloat = 6
+        /// `layout/tab-bar-side`
+        static let tabBarSidePadding: CGFloat = 40
         /// `layout/min-touch`
         static let minTouchTarget: CGFloat = 48
         /// `layout/header-button`
@@ -413,7 +420,7 @@ enum DesignTokens {
         /// `Mac/Display`
         static let macDisplay = Style(fontName: "ManropeExtraLight-ExtraBold", size: 44, weight: .heavy, relativeTo: .largeTitle, lineHeight: 48.4, letterSpacing: -1, uppercase: false)
         /// `Mac/Page`
-        static let macPage = Style(fontName: "ManropeExtraLight-ExtraBold", size: 32, weight: .heavy, relativeTo: .largeTitle, lineHeight: 36.8, letterSpacing: -1, uppercase: false)
+        static let macPage = Style(fontName: "ManropeExtraLight-ExtraBold", size: 34, weight: .heavy, relativeTo: .largeTitle, lineHeight: nil, letterSpacing: 0, uppercase: false)
     }
 
     enum Motion {

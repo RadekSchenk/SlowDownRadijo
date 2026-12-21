@@ -413,7 +413,7 @@ struct ContestSheetView: View {
     private func errorLine(_ text: String) -> some View {
         Text(text)
             .font(Theme.Typography.Copy.label)
-            .foregroundStyle(Theme.liveRed)
+            .foregroundStyle(Theme.liveText)
             .transition(.opacity)
     }
 
@@ -550,7 +550,7 @@ struct ContestTextField: View {
             if let line = error ?? hint {
                 Text(line)
                     .font(Theme.Typography.Copy.label)
-                    .foregroundStyle(error != nil ? Theme.liveRed : Theme.subtleText)
+                    .foregroundStyle(error != nil ? Theme.liveText : Theme.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

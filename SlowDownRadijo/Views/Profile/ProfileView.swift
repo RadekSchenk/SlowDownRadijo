@@ -343,7 +343,7 @@ struct ProfileView: View {
                 if isSuperadmin {
                     Text(L10n.adminSuperadmin)
                         .font(Theme.Typography.Copy.captionStrong)
-                        .foregroundStyle(Theme.liveRed)
+                        .foregroundStyle(Theme.liveText)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)
                         .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))

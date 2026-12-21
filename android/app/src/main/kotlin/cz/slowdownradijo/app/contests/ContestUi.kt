@@ -316,7 +316,7 @@ private fun Form(contest: ContestService.Contest, form: ContestForm, actions: Co
                         actions.onForm(form.copy(selected = letter))
                     }
                 }
-                if (form.answerError(contest)) Text(stringResource(R.string.contestErrorPickOption), style = Theme.Typography.Copy.label, color = Theme.liveRed)
+                if (form.answerError(contest)) Text(stringResource(R.string.contestErrorPickOption), style = Theme.Typography.Copy.label, color = Theme.liveText)
             }
         } else {
             ContestTextField(
@@ -488,7 +488,7 @@ fun ContestTextField(
             },
         )
         val line = error ?: hint
-        if (line != null) Text(line, style = Theme.Typography.Copy.label, color = if (error != null) Theme.liveRed else Theme.subtleText)
+        if (line != null) Text(line, style = Theme.Typography.Copy.label, color = if (error != null) Theme.liveText else Theme.subtleText)
     }
 }
 

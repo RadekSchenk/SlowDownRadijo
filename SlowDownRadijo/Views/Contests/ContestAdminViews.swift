@@ -90,7 +90,7 @@ struct ContestAdminListView: View {
                 Button { isConfirmingEnd = true } label: {
                     Text(L10n.adminContestEnd)
                         .font(Theme.Typography.Copy.button)
-                        .foregroundStyle(Theme.liveRed)
+                        .foregroundStyle(Theme.liveText)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                 }
@@ -260,7 +260,7 @@ struct ContestAdminNewView: View {
                     .environment(\.locale, Locale(identifier: L10n.isEnglish ? "en_GB" : "cs_CZ"))
                 Text(problems.contains(.endsAt) ? L10n.adminContestErrorEnd : L10n.adminContestFieldEndHint)
                     .font(Theme.Typography.Copy.label)
-                    .foregroundStyle(problems.contains(.endsAt) ? Theme.liveRed : Theme.subtleText)
+                    .foregroundStyle(problems.contains(.endsAt) ? Theme.liveText : Theme.subtleText)
             }
             ContestTextField(label: L10n.adminContestFieldRules, placeholder: "slowdownradijo.cz/pravidla-soutezi", text: $draft.rulesURL,
                              hint: L10n.adminContestFieldRulesHint,
@@ -342,7 +342,7 @@ struct ContestAdminNewView: View {
             }
             Text(problems.contains(.options) ? L10n.adminContestErrorOptions : L10n.adminContestOptionsHint)
                 .font(Theme.Typography.Copy.label)
-                .foregroundStyle(problems.contains(.options) ? Theme.liveRed : Theme.subtleText)
+                .foregroundStyle(problems.contains(.options) ? Theme.liveText : Theme.subtleText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

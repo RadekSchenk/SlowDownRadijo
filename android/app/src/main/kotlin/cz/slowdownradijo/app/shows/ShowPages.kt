@@ -166,7 +166,7 @@ fun ShowDetailContent(
                         if (isOnAir) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Box(Modifier.size(8.dp).background(Theme.liveRed, CircleShape))
-                                Text(stringResource(R.string.showOnAirNow), style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed)
+                                Text(stringResource(R.string.showOnAirNow), style = Theme.Typography.Copy.labelStrong, color = Theme.liveText)
                             }
                         } else {
                             ShowSlots.nextAiring(show.id, days, now, today, tomorrow, english)?.let {

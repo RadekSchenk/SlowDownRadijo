@@ -153,7 +153,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
                     scope.launch {
                         result = if (actions.deleteStats()) deleted to null else failed to failedMessage
                     }
-                }) { Text(stringResource(R.string.statsDeleteConfirmAction), style = Theme.Typography.Copy.link, color = Theme.liveRed) }
+                }) { Text(stringResource(R.string.statsDeleteConfirmAction), style = Theme.Typography.Copy.link, color = Theme.liveText) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmingDeletion = false }) {
@@ -168,7 +168,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
             containerColor = Theme.statsCard,
             title = { Text(title, style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
             text = message?.let { { Text(it, style = Theme.Typography.Copy.body, color = Theme.mutedText) } },
-            confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(R.string.ok), color = Theme.liveRed) } },
+            confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(R.string.ok), color = Theme.liveText) } },
         )
     }
 }
@@ -201,7 +201,7 @@ private fun StreamQualityRow(selected: StreamQuality, onSelect: (StreamQuality) 
                         text = {
                             Text(
                                 option.title(), style = Theme.Typography.Copy.body,
-                                color = if (option == selected) Theme.liveRed else Theme.textPrimary,
+                                color = if (option == selected) Theme.liveText else Theme.textPrimary,
                             )
                         },
                         onClick = {
@@ -249,7 +249,7 @@ fun ShowRemindersScreen(
                 Icon(Icons.Rounded.NotificationsOff, null, tint = Theme.liveRed, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.notificationsBlockedToast), style = Theme.Typography.Copy.body, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                 Text(
-                    stringResource(R.string.openSettingsAction), style = Theme.Typography.Copy.bodyStrong, color = Theme.liveRed,
+                    stringResource(R.string.openSettingsAction), style = Theme.Typography.Copy.bodyStrong, color = Theme.liveText,
                     modifier = Modifier.clickable { openNotificationSettings(context) },
                 )
             }
