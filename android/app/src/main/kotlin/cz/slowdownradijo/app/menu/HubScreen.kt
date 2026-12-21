@@ -165,7 +165,7 @@ fun HubRoot(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xl),
     ) {

@@ -35,7 +35,7 @@ struct FeedbackView: View {
                     sentConfirmation
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -51,7 +51,7 @@ struct FeedbackView: View {
                         .font(Theme.Typography.Copy.reading)
                         .foregroundStyle(Theme.subtleText)
                         .padding(.horizontal, 13)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, Theme.Spacing.md)
                         .allowsHitTesting(false)
                 }
                 TextEditor(text: $feedbackViewModel.message)
@@ -59,7 +59,7 @@ struct FeedbackView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .tint(Theme.liveRed)
                     .scrollContentBackground(.hidden)
-                    .padding(8)
+                    .padding(Theme.Spacing.sm)
                     .frame(minHeight: 160)
                     .disabled(feedbackViewModel.state == .sending)
             }
@@ -89,7 +89,7 @@ struct FeedbackView: View {
             .font(Theme.Typography.Copy.label)
             .foregroundStyle(Theme.mutedText)
         } else {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.settingsFeedbackEmailLabel)
                     .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
@@ -126,7 +126,7 @@ struct FeedbackView: View {
             SuccessCheck()
 
             // Same badge as the Vzkaz tab's "ODESLÁNO".
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Circle()
                     .fill(Self.successGreen)
                     .frame(width: 10, height: 10)

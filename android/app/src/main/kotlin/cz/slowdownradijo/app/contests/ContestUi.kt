@@ -134,14 +134,14 @@ fun ContestInfobox(contest: ContestService.Contest, onOpen: () -> Unit, onClose:
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     badge, style = letterStyle, color = Theme.sunYellow,
-                    modifier = Modifier.background(Theme.background, CircleShape).padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.background(Theme.background, CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = Theme.Spacing.xs),
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text(contest.title, style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.background)
                     Text(until, style = Theme.Typography.Copy.label, color = Theme.background.copy(alpha = 0.7f))
                 }
                 Row(
-                    Modifier.background(Theme.background, CircleShape).padding(start = 16.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+                    Modifier.background(Theme.background, CircleShape).padding(start = Theme.Spacing.md, end = 14.dp, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -215,8 +215,8 @@ fun ContestContent(
         modifier
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
-            .padding(top = 8.dp, bottom = 36.dp),
+            .padding(horizontal = Theme.Spacing.page)
+            .padding(top = Theme.Spacing.sm, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -245,21 +245,21 @@ private fun Details(contest: ContestService.Contest, onRules: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 stringResource(R.string.contestBadge), style = letterStyle, color = Theme.background,
-                modifier = Modifier.background(Theme.sunYellow, CircleShape).padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.background(Theme.sunYellow, CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = Theme.Spacing.xs),
             )
             Text(contest.title, style = Theme.Typography.Heading.page, color = Theme.textPrimary)
         }
         ContestIllustration()
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Fact(stringResource(R.string.contestFactUntil), ContestFormat.dayAndTime(contest.endsAt, en))
         if (contest.prize.isNotEmpty()) Fact(stringResource(R.string.contestFactPrize), contest.prize)
     }
     Text(contest.body, style = Theme.Typography.Copy.row.copy(lineHeight = 22.sp), color = Theme.mutedText)
     if (contest.rulesUrl != null) {
         Row(
-            Modifier.clickable(role = Role.Button, onClick = onRules).padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.clickable(role = Role.Button, onClick = onRules).padding(vertical = Theme.Spacing.xs),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
         ) {
             Text(stringResource(R.string.contestRules), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(18.dp))
@@ -278,7 +278,7 @@ private fun Fact(key: String, value: String) {
         Modifier
             .background(Theme.statsCard, CircleShape)
             .border(1.dp, Theme.divider, CircleShape)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = Theme.Spacing.sm)
             .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -391,7 +391,7 @@ private fun OptionRow(letter: String, text: String, selected: Boolean, error: Bo
             .border(if (selected) 2.dp else 1.dp, if (selected || error) Theme.liveRed else Theme.divider, shape)
             .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .semantics { this.selected = selected }
-            .padding(start = 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
+            .padding(start = 14.dp, end = Theme.Spacing.md, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -424,7 +424,7 @@ private fun Result(
     }
     if (entry != null) {
         Column(
-            Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card)).padding(horizontal = 18.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card)).padding(horizontal = 18.dp, vertical = Theme.Spacing.md),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(contest.title, style = Theme.Typography.Copy.button, color = Theme.textPrimary)
@@ -462,7 +462,7 @@ fun ContestTextField(
     onDone: () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(Theme.Radius.option)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(label, style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         BasicTextField(
             value = value,
@@ -481,7 +481,7 @@ fun ContestTextField(
                 .border(if (error != null) 2.dp else 1.dp, if (error != null) Theme.liveRed else Theme.divider, shape)
                 .semantics { contentDescription = label },
             decorationBox = { inner ->
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart) {
+                Box(Modifier.padding(horizontal = Theme.Spacing.md, vertical = 14.dp), contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart) {
                     if (value.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.lead, color = Theme.subtleText)
                     inner()
                 }
@@ -554,7 +554,7 @@ fun ContestSheet(snapshot: ContestService.Contest, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.background,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         ContestContent(
             contest, page, form,

@@ -83,7 +83,7 @@ struct MacLiveView: View {
                 }
             }
             .padding(.top, 64)
-            .padding(.bottom, 48)
+            .padding(.bottom, Theme.Spacing.xxl)
             // At least the window's height, so the week's chart grows into
             // what would be empty space under it.
             .frame(minHeight: pageHeight, alignment: .top)
@@ -145,7 +145,7 @@ struct MacLiveView: View {
             HStack(alignment: .center, spacing: isCompact ? 8 : 16) {
                 // As on the phone: the picture with the equalizer either side.
                 Button { openShow(show) } label: {
-                    MacShowImage(show: show, cornerRadius: 14)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.option)
                         .frame(width: style.coverWidth, height: style.coverWidth)
                 }
                 .buttonStyle(MacHoverStyle())
@@ -278,7 +278,7 @@ struct MacLiveView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(MacHoverStyle())
-            .padding(.trailing, 16)
+            .padding(.trailing, Theme.Spacing.md)
         }
     }
 
@@ -323,7 +323,7 @@ struct MacLiveView: View {
     /// The week's total and its comparison at the top; today, the run and
     /// the place at the bottom, level with the bars' baseline when `spread`.
     private func weekNumbers(_ summary: ListeningStatsSummary, spread: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             VStack(alignment: .leading, spacing: 6) {
                 MacKicker(text: L10n.macLastSevenDaysTitle)
                 DurationText(seconds: summary.weekSeconds, numberSize: 56, unitSize: 22, lineHeight: 62, hidesZeroHours: true)

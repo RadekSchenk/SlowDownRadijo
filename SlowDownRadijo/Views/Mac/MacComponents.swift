@@ -72,7 +72,7 @@ struct MacSectionHeader: View {
             Spacer(minLength: 16)
             if let link {
                 Button(action: action) {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.Spacing.xs) {
                         Text(link)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 11, weight: .bold))

@@ -70,7 +70,7 @@ struct PhoneAppsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             HStack(alignment: .top) {
                 Text(L10n.promoPhoneSheetTitle)
                     .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
@@ -91,7 +91,7 @@ struct PhoneAppsSheet: View {
                 code(StoreLinks.googlePlay, label: "Android", symbol: "smartphone")
             }
         }
-        .padding(32)
+        .padding(Theme.Spacing.xl)
         .frame(width: 520)
         .background(Theme.background)
     }
@@ -126,7 +126,7 @@ struct PhoneAppsCard: View {
                 .frame(width: 48, height: 48)
                 .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(L10n.promoPhoneCardTitle)
                     .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
@@ -141,7 +141,7 @@ struct PhoneAppsCard: View {
                 Text(L10n.promoPhoneCardButton)
                     .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
                     .foregroundStyle(Theme.background)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Theme.Spacing.md)
                     .frame(height: 34)
                     .background(Color.white, in: Capsule())
                     .fixedSize()

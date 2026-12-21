@@ -224,7 +224,7 @@ struct HomeProgramSection: View {
     private func compactRow(for show: Show) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     HStack(alignment: .center, spacing: 0) {
                         Text(show.start)
                             .font(Theme.Typography.Manrope.light(size: 22, relativeTo: .title3))
@@ -238,7 +238,7 @@ struct HomeProgramSection: View {
                             .frame(height: 28)
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(show.displayTitle)
                             .font(Theme.Typography.Heading.item)
                             .foregroundStyle(Theme.textPrimary)
@@ -269,7 +269,7 @@ struct HomeProgramSection: View {
                     .opensShow { onOpen(show) }
             }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Spacing.md)
     }
 
     private static let thumbnailSize: CGFloat = 80

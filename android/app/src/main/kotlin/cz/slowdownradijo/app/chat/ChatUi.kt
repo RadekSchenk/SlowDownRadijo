@@ -293,7 +293,7 @@ fun ChatHomeSection(
                 .height(44.dp)
                 .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.glowCard))
                 .clickable { onOpen(true) }
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = Theme.Spacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.chatPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText, modifier = Modifier.weight(1f))
@@ -373,7 +373,7 @@ fun ChatMessageRow(
                 }
             }
             .combinedClickable(onClick = {}, onLongClick = onLongPress),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         if (quote != null) ChatQuoteLine(quote, onQuoteTap, Modifier.padding(bottom = 0.dp).offset(y = 2.dp))
         ChatAuthorLine(message.authorName ?: stringResource(R.string.deletedAccount), message.role, message.createdAt, badge, onBadge, message.isEdited)
@@ -419,7 +419,7 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
                     }
                     .padding(horizontal = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
             ) {
                 Text(reaction.emoji, fontSize = 14.sp)
                 Text(
@@ -464,7 +464,7 @@ fun ChatReactionNames(message: ChatMessage) {
     LaunchedEffect(message.id) {
         runCatching { chat.reactionNames(message) }.onSuccess { names = it }.onFailure { failed = true }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding()) {
         Text(stringResource(R.string.chatReactionsTitle), style = Theme.Typography.Heading.section, color = Theme.textPrimary)
         Spacer(Modifier.height(14.dp))
         val list = names
@@ -527,7 +527,7 @@ fun ChatQuoteLine(display: ChatQuote.Display, onClick: (() -> Unit)? = null, mod
             .then(if (tappable) Modifier.clickable(onClick = onClick!!) else Modifier)
             .semantics(mergeDescendants = true) { contentDescription = label },
         verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         ChatSpine(Modifier.size(width = 26.dp, height = 14.dp))
         Text(text, style = Theme.Typography.Copy.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.offset(y = 3.dp))
@@ -614,7 +614,7 @@ fun SwipeToReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () 
 
 @Composable
 fun ChatEmojiRow(emoji: String, count: Int, names: List<String>, time: java.time.Instant? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(emoji, fontSize = 20.sp)
         Text("×$count", style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary)
         Text(chatNames(names), style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
@@ -633,7 +633,7 @@ fun ChatDividerRow(text: String) {
 
 @Composable
 fun ChatOutgoingRow(message: OutgoingChatMessage, name: String, role: String, quote: ChatQuote.Display? = null, onRetry: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
         if (quote != null) ChatQuoteLine(quote, modifier = Modifier.offset(y = 2.dp))
         ChatAuthorLine(name, role)
         Text(message.body, style = Theme.Typography.Copy.reading, color = if (message.failed) Theme.textPrimary else Theme.textPrimary.copy(alpha = 0.6f))
@@ -654,7 +654,7 @@ fun ChatPinnedBar(message: ChatMessage, onLongPress: () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().background(Theme.statsCard)
             .combinedClickable(onClick = {}, onLongClick = onLongPress)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = Theme.Spacing.page, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(Icons.Rounded.PushPin, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.padding(top = 2.dp).size(16.dp))

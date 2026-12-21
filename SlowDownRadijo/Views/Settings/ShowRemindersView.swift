@@ -47,7 +47,7 @@ struct ShowRemindersView: View {
                     .transition(.reveal)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
             .animation(Motion.cardResize, value: reminders.followedIDs.isEmpty)
@@ -97,7 +97,7 @@ struct ShowRemindersView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 

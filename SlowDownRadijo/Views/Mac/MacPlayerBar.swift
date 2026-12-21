@@ -14,7 +14,7 @@ struct MacPlayerBar: View {
     static let height: CGFloat = 88
 
     var body: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: Theme.Spacing.lg) {
             nowPlayingInfo
                 .frame(maxWidth: .infinity, alignment: .leading)
             controls
@@ -22,7 +22,7 @@ struct MacPlayerBar: View {
             volume
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, Theme.Spacing.lg)
         .frame(height: Self.height)
         .background(Theme.tabBarBackground)
         .overlay(alignment: .top) {
@@ -41,7 +41,7 @@ struct MacPlayerBar: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.sm) {
                     Text(title)
                         .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
                         .foregroundStyle(Theme.textPrimary)
@@ -102,7 +102,7 @@ struct MacPlayerBar: View {
     // MARK: Middle: play, the output, the show's progress
 
     private var controls: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Theme.Spacing.sm) {
             HStack(spacing: 18) {
                 // Keeps play in the middle: the same width as the output.
                 Color.clear.frame(width: 30, height: 30)

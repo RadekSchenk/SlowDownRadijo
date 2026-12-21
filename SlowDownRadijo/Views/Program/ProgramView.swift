@@ -29,7 +29,7 @@ struct ProgramView: View {
     var body: some View {
         VStack(spacing: 0) {
             AppHeaderView()
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 // Matches the home screen's header offset exactly (see
                 // `HomeView.heroSection`) — a fixed distance from the true
                 // top edge rather than the system safe-area inset, which
@@ -42,9 +42,9 @@ struct ProgramView: View {
                 .font(Theme.Typography.Heading.page)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Theme.Spacing.md)
                 .padding(.top, 12)
-                .padding(.bottom, 8)
+                .padding(.bottom, Theme.Spacing.sm)
 
             dayPicker
 
@@ -91,7 +91,7 @@ struct ProgramView: View {
                             selectedWeekday = weekday
                         }
                     } label: {
-                        VStack(spacing: 4) {
+                        VStack(spacing: Theme.Spacing.xs) {
                             Text(L10n.shortDayName(weekday: weekday))
                                 .font(
                                     isSelected
@@ -124,8 +124,8 @@ struct ProgramView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 16)
+            .padding(.horizontal, Theme.Spacing.md)
+            .padding(.bottom, Theme.Spacing.md)
         }
         .background(Theme.background)
     }

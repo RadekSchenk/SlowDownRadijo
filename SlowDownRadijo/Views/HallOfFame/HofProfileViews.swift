@@ -168,16 +168,16 @@ struct HofBadgeDetailView: View {
                             .accessibilityElement(children: .combine)
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
                     .padding(.vertical, 6)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
                 }
 
                 races
 
                 if let latest = wins.first, let name = account.me?.nickname {
                     let content = HofStoryContent(kind: kind, period: latest.period, name: name, value: latest.value)
-                    VStack(spacing: 8) {
+                    VStack(spacing: Theme.Spacing.sm) {
                         HofStoryButton(
                             title: L10n.hofSaveStoryFor(HofFormat.periodInSentence(kind, latest.period)),
                             isSaving: story.saving == content
@@ -192,8 +192,8 @@ struct HofBadgeDetailView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 40)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -218,9 +218,9 @@ struct HofBadgeDetailView: View {
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(16)
+                .padding(Theme.Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                 .accessibilityElement(children: .combine)
             }
             if kind.isListening || HofRules.hasChatYear(race.year.year), let year = race.year(listening: kind.isListening) {
@@ -245,10 +245,10 @@ struct HofBadgeDetailView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(16)
+                .padding(Theme.Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.statsCardRaised, lineWidth: 1))
+                .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous).strokeBorder(Theme.statsCardRaised, lineWidth: 1))
                 .accessibilityElement(children: .combine)
             }
         }
@@ -305,13 +305,13 @@ struct HofCongratsSheet: View {
                     Text(L10n.hofLater)
                         .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .body))
                         .foregroundStyle(Theme.hofText)
-                        .padding(.horizontal, 16)
+                        .padding(.horizontal, Theme.Spacing.md)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Theme.Spacing.lg)
             .padding(.bottom, 28)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)

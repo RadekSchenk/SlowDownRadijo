@@ -97,7 +97,7 @@ private fun english() = LocalAppLanguage.current == AppLanguage.EN
 @Composable
 private fun Chip(text: String, fill: Color, color: Color) = Text(
     text, style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 0.6.sp), color = color,
-    modifier = Modifier.background(fill, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
+    modifier = Modifier.background(fill, CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = 3.dp),
 )
 
 @Composable
@@ -152,7 +152,7 @@ fun ContestAdminList(
                     .fillMaxWidth()
                     .background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card))
                     .border(1.dp, Theme.sunYellow.copy(alpha = 0.45f), RoundedCornerShape(Theme.Radius.card))
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                    .padding(horizontal = 18.dp, vertical = Theme.Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Chip(stringResource(R.string.adminContestRunningBadge), Theme.sunYellow, Theme.background)
@@ -165,7 +165,7 @@ fun ContestAdminList(
                     ),
                     style = Theme.Typography.Copy.label, color = Theme.mutedText,
                 )
-                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     Stat(current.entries, stringResource(R.string.adminContestEntries), Modifier.weight(1f))
                     if (current.answerType == "choice") Stat(current.correct, stringResource(R.string.adminContestCorrect), Modifier.weight(1f))
                     Stat(current.dismissed, stringResource(R.string.adminContestDismissed), Modifier.weight(1f))
@@ -206,7 +206,7 @@ fun ContestAdminList(
         }
     }
     if (!overview?.previous.isNullOrEmpty()) {
-        Column(Modifier.padding(top = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.padding(top = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             SectionTitle(stringResource(R.string.adminContestPrevious))
             overview!!.previous.forEach { s ->
                 val date = s.endTime?.let { ContestFormat.day(it, en) }.orEmpty()
@@ -250,11 +250,11 @@ fun ContestAdminNew(
         stringResource(R.string.adminContestFieldQuestion), "", draft.question, { onDraft(draft.copy(question = it)) },
         error = required.takeIf { ContestAdmin.Draft.Field.QUESTION in problems },
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(stringResource(R.string.adminContestAnswerType), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         androidx.compose.foundation.layout.Row(
-            Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(Theme.Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
         ) {
             listOf(true to R.string.adminContestTypeChoice, false to R.string.adminContestTypeText).forEach { (choice, label) ->
                 val on = draft.isChoice == choice
@@ -285,7 +285,7 @@ fun ContestAdminNew(
                         .height(52.dp)
                         .background(Theme.statsCardRaised, shape)
                         .border(1.dp, if (missing) Theme.liveRed else if (correct) Theme.spotifyGreen else Theme.divider, shape)
-                        .padding(start = 14.dp, end = 8.dp),
+                        .padding(start = 14.dp, end = Theme.Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -328,7 +328,7 @@ fun ContestAdminNew(
             hint = stringResource(R.string.adminContestFieldPrizeHint), modifier = Modifier.weight(1f),
             error = required.takeIf { ContestAdmin.Draft.Field.PRIZE in problems },
         )
-        Column(Modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             Text(stringResource(R.string.adminContestFieldWinners), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxWidth().height(52.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).border(1.dp, Theme.divider, RoundedCornerShape(Theme.Radius.option)),
@@ -344,7 +344,7 @@ fun ContestAdminNew(
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(stringResource(R.string.adminContestFieldEnd), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         val endError = ContestAdmin.Draft.Field.END in problems
         Text(
@@ -354,7 +354,7 @@ fun ContestAdminNew(
                 .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option))
                 .border(if (endError) 2.dp else 1.dp, if (endError) Theme.liveRed else Theme.divider, RoundedCornerShape(Theme.Radius.option))
                 .clickable(role = Role.Button, onClick = onPickEnd)
-                .padding(horizontal = 16.dp, vertical = 15.dp),
+                .padding(horizontal = Theme.Spacing.md, vertical = 15.dp),
         )
         Text(
             stringResource(if (endError) R.string.adminContestErrorEnd else R.string.adminContestFieldEndHint),
@@ -372,7 +372,7 @@ fun ContestAdminNew(
 /** S3c: the card as listeners will see it, then start or keep editing. */
 @Composable
 fun ContestLaunchConfirmation(draft: ContestAdmin.Draft, working: Boolean, onLaunch: () -> Unit, onEdit: () -> Unit) {
-    Column(Modifier.padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(R.string.adminContestLaunchTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
         Text(stringResource(R.string.adminContestLaunchPreview), style = Theme.Typography.Copy.body, color = Theme.mutedText)
         ContestInfobox(draft.preview(), onOpen = {}, onClose = {})
@@ -405,7 +405,7 @@ fun ContestAdminDetail(
         Text(s.title, style = Theme.Typography.Heading.page, color = Theme.textPrimary)
         Text(detail.question, style = Theme.Typography.Copy.body, color = Theme.mutedText)
     }
-    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Stat(s.entries, stringResource(R.string.adminContestEntries), Modifier.weight(1f))
         if (s.answerType == "choice") Stat(s.correct, stringResource(R.string.adminContestCorrect), Modifier.weight(1f))
         Stat(s.winners, stringResource(R.string.adminContestWinnersCount), Modifier.weight(1f))
@@ -416,8 +416,8 @@ fun ContestAdminDetail(
             Text(stringResource(R.string.adminContestWinnersBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
             detail.winners.forEach { w ->
                 Column(
-                    Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(horizontal = Theme.Spacing.md, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
                 ) {
                     Text(w.nickname ?: "—", style = Theme.Typography.Copy.link, color = Theme.mutedText)
                     val phone = w.phone
@@ -476,9 +476,9 @@ fun ContestAdminDetail(
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
         SectionTitle(stringResource(R.string.adminContestAnswers))
-        if (detail.entries.isEmpty()) Text(stringResource(R.string.adminContestNoAnswers), style = Theme.Typography.Copy.body, color = Theme.mutedText, modifier = Modifier.padding(vertical = 8.dp))
+        if (detail.entries.isEmpty()) Text(stringResource(R.string.adminContestNoAnswers), style = Theme.Typography.Copy.body, color = Theme.mutedText, modifier = Modifier.padding(vertical = Theme.Spacing.sm))
         detail.entries.take(200).forEach { e ->
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxWidth().padding(vertical = 12.dp).semantics(mergeDescendants = true) {},
@@ -566,7 +566,7 @@ fun ContestAdminFlow(route: ContestAdminRoute, navigate: (ContestAdminRoute?) ->
                     onDismissRequest = { confirming = false },
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                     containerColor = Theme.statsCard,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                    shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
                 ) {
                     ContestLaunchConfirmation(draft, working, onEdit = { confirming = false }, onLaunch = {
                         working = true

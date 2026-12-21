@@ -124,7 +124,7 @@ struct SongHistoryLine: View {
             songLink(artist: current.artist, title: current.title)
         } else if id <= earlier.count {
             let song = earlier[id - 1]
-            VStack(alignment: isCompact ? .leading : .center, spacing: 4) {
+            VStack(alignment: isCompact ? .leading : .center, spacing: Theme.Spacing.xs) {
                 songLink(artist: song.artist, title: song.title)
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     Text(L10n.playedAgo(minutes: Int(context.date.timeIntervalSince(song.playedAt) / 60)))
@@ -158,7 +158,7 @@ struct SongHistoryLine: View {
         Button {
             openSpotify(artist: artist, title: title)
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Text(verbatim: "\(artist) – \(title)")
                     .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.textPrimary)

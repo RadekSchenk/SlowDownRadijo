@@ -89,7 +89,7 @@ struct SleepTimerButton: View {
         } label: {
             // Figma "Sleep timer" (node 12318:5226): text first, the moon
             // after it, 8pt apart.
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 if let fireDate = player.sleepTimerFireDate {
                     // Counts down to the second; each digit that changes
                     // pops in (library P9). Tabular digits keep the line
@@ -171,14 +171,14 @@ struct SleepTimerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var loc = LocalizationManager.shared
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.sm), count: 3)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             header
 
-            VStack(spacing: 8) {
-                LazyVGrid(columns: columns, spacing: 8) {
+            VStack(spacing: Theme.Spacing.sm) {
+                LazyVGrid(columns: columns, spacing: Theme.Spacing.sm) {
                     ForEach(SleepTimerOption.durations) { option in
                         durationTile(option)
                     }
@@ -195,9 +195,9 @@ struct SleepTimerSheet: View {
                 .transition(.reveal)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 28)
-        .padding(.bottom, 16)
+        .padding(.bottom, Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(Motion.cardResize, value: fireDate != nil)
         .presentationDetents([.height(fireDate == nil ? 368 : 444), .large])
@@ -208,7 +208,7 @@ struct SleepTimerSheet: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(L10n.sleepTimerSheetTitle)
                     .font(Theme.Typography.Heading.hero)
                     .foregroundStyle(Theme.textPrimary)
@@ -282,7 +282,7 @@ struct SleepTimerSheet: View {
                         .foregroundStyle(isActive ? Theme.textPrimary : Theme.mutedText)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Theme.Spacing.md)
             .frame(height: 52)
             .background(
                 isActive ? Theme.liveRed : Theme.statsCardRaised,

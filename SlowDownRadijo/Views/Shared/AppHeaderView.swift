@@ -65,7 +65,7 @@ struct AppHeaderView: View {
             }
             .padding(.leading, 12)
             .padding(.trailing, 10)
-            .padding(.vertical, 8)
+            .padding(.vertical, Theme.Spacing.sm)
             // No pill behind it any more (Figma); the padding stays as
             // the tap area.
             .contentShape(Rectangle())

@@ -36,8 +36,8 @@ struct EmailSignInView: View {
                     emailStep
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -53,7 +53,7 @@ struct EmailSignInView: View {
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.emailFieldLabel)
                     .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.mutedText)
@@ -67,7 +67,7 @@ struct EmailSignInView: View {
                     .submitLabel(.send)
                     .focused($focus, equals: .email)
                     .onSubmit(sendCode)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Theme.Spacing.md)
                     .frame(height: 50)
                     .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 if let emailError {
@@ -127,7 +127,7 @@ struct EmailSignInView: View {
                         codeInvalid = false
                         if digits.count == 6 { verify(request) }
                     }
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.sm) {
                     ForEach(0..<6, id: \.self) { index in
                         codeBox(index)
                     }

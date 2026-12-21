@@ -90,7 +90,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -191,7 +191,7 @@ private fun StreamQualityRow(selected: StreamQuality, onSelect: (StreamQuality) 
         onClick = { expanded = true },
     ) {
         Box {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Text(selected.title(), style = Theme.Typography.Copy.row, color = Theme.textPrimary)
                 Icon(Icons.Rounded.UnfoldMore, null, tint = Theme.textPrimary, modifier = Modifier.size(18.dp))
             }
@@ -231,7 +231,7 @@ fun ShowRemindersScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -242,7 +242,7 @@ fun ShowRemindersScreen(
                 Modifier
                     .fillMaxWidth()
                     .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
-                    .padding(16.dp),
+                    .padding(Theme.Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {

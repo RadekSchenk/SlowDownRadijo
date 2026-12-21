@@ -178,11 +178,11 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
     val openLabel = stringResource(R.string.showOpenHint)
     // The bell keeps its own tap; the rest of the row opens the show (1.5).
     Column(
-        Modifier.fillMaxWidth().clickable(onClickLabel = openLabel, onClick = onOpen).padding(vertical = 16.dp),
+        Modifier.fillMaxWidth().clickable(onClickLabel = openLabel, onClick = onOpen).padding(vertical = Theme.Spacing.md),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         show.start, style = Theme.Typography.manrope(22f, FontWeight.Light).copy(lineHeight = 28.sp),
@@ -190,7 +190,7 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
                     )
                     ReminderBell(show, isFollowing, onBell)
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text(show.displayTitle, style = Theme.Typography.Heading.item.copy(lineHeight = 22.sp), color = Theme.textPrimary)
                     show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.textPrimary) }
                 }

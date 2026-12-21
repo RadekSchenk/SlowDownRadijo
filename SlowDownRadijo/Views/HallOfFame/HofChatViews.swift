@@ -78,11 +78,11 @@ struct HofChatCard: View {
             .frame(minHeight: 44)
         }
         .padding(.horizontal, 18)
-        .padding(.top, 16)
-        .padding(.bottom, 4)
+        .padding(.top, Theme.Spacing.md)
+        .padding(.bottom, Theme.Spacing.xs)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { background }
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .offset(y: risen || reduceMotion ? 0 : 18)
         .scaleEffect(risen || reduceMotion ? 1 : 0.97)
         .opacity(risen || reduceMotion ? 1 : 0)
@@ -160,7 +160,7 @@ struct HofChatCard: View {
         }
         .rotationEffect(.degrees(-4), anchor: .leading)
         .padding(.top, 18)
-        .padding(.bottom, 8)
+        .padding(.bottom, Theme.Spacing.sm)
         .accessibilityAddTraits(.isHeader)
     }
 
@@ -258,7 +258,7 @@ struct HofBadgeSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.Spacing.md) {
                 if let card, let win = mainWin(card) {
                     content(card, win: win)
                 } else if isLoaded {
@@ -270,7 +270,7 @@ struct HofBadgeSheet: View {
                     ProgressView().tint(.white).padding(.top, 60)
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Theme.Spacing.lg)
             .padding(.top, 20)
             .padding(.bottom, 28)
             .frame(maxWidth: 520)
@@ -305,7 +305,7 @@ struct HofBadgeSheet: View {
 
         let period = HofFormat.periodInSentence(win.kind, win.period)
         let value = HofFormat.valueSentence(win.kind, win.value)
-        VStack(spacing: 4) {
+        VStack(spacing: Theme.Spacing.xs) {
             Text(HofFormat.title(win.kind, win.period).uppercased() + (win.kind.isYear ? "" : " \(win.period.year)"))
                 .font(Theme.Typography.Copy.microStrong)
                 .tracking(1.4)
@@ -326,7 +326,7 @@ struct HofBadgeSheet: View {
             return count == 0 || (kind == win.kind && count == 1) ? nil : (kind, count)
         }
         if !counts.isEmpty {
-            VStack(spacing: 8) {
+            VStack(spacing: Theme.Spacing.sm) {
                 ForEach(counts, id: \.0) { kind, count in
                     HStack(spacing: 12) {
                         HofMiniBadge(kind: kind, width: 24)
@@ -340,7 +340,7 @@ struct HofBadgeSheet: View {
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
-                    .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(kind.title), \(L10n.hofEarnedTimes(count))")
                 }
@@ -365,7 +365,7 @@ struct HofBadgeSheet: View {
                 .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .body))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -401,7 +401,7 @@ struct HofHomeRow: View {
             }
             .padding(.horizontal, 10)
             .frame(minHeight: Self.height)
-            .background(Theme.brandPurple, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.brandPurple, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

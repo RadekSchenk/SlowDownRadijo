@@ -31,7 +31,7 @@ import cz.slowdownradijo.app.ui.theme.Theme
 @Composable
 fun HomePromptCard(icon: ImageVector, title: String, message: String, decline: String, accept: String, onAnswer: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(16.dp),
+        modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

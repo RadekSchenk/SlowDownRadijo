@@ -154,7 +154,7 @@ struct MacSidebar: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(8)
+                    .padding(Theme.Spacing.sm)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(MacCardButtonStyle(cornerRadius: Theme.Radius.control, isSelected: page == .profile))

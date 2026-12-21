@@ -14,7 +14,7 @@ struct FavoritesView: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 AppHeaderView()
                     .padding(.top, AppHeaderView.topInset)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
 
                 VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                     Text(L10n.favoritesTitle)

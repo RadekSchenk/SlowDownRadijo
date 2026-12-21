@@ -112,7 +112,7 @@ struct HomeView: View {
                         .padding(.top, Theme.Spacing.lg)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             // Tablets: the content in the centred column, the clouds below
             // still across the whole width.
             .contentColumn()
@@ -272,12 +272,12 @@ struct HomeView: View {
                     layout: .compact
                 )
                 .fadesOutUnderTopEdge()
-                .padding(.top, 16)
+                .padding(.top, Theme.Spacing.md)
                 .transition(.reveal)
             }
 
             playerControls
-                .padding(.top, 16)
+                .padding(.top, Theme.Spacing.md)
         }
         .animation(Motion.cardResize, value: nowPlaying.verifiedTrack)
         // Figma "Značka a navigace" (89pt): the 66pt `AppHeaderView` bar,
@@ -358,7 +358,7 @@ struct HomeView: View {
             }
 
             HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     if nowPlaying.currentShow != nil {
                         // Counts down by the minute (the sleep timer below
                         // it goes to the second), each changing digit
@@ -382,7 +382,7 @@ struct HomeView: View {
 
                 // Where it plays, next to whether it plays: a quiet circle
                 // the size of the play button, 16pt left of it.
-                HStack(spacing: 16) {
+                HStack(spacing: Theme.Spacing.md) {
                     OutputPickerButton(diameter: 46)
                     PlayButton(state: nowPlaying.playbackState, action: nowPlaying.togglePlayPause, diameter: 46, iconSize: 17)
                 }
@@ -438,7 +438,7 @@ struct HomeView: View {
     /// history row: title bold/primary, artist secondary underneath.
     private var nowPlayingRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(spacing: 8) {
+            VStack(spacing: Theme.Spacing.sm) {
                 NowPlayingEqualizer(isActive: nowPlaying.playbackState == .playing)
                 Group {
                     if let trackStartedAt = nowPlaying.trackStartedAt {

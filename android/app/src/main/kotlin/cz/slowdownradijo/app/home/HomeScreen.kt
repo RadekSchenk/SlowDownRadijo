@@ -130,7 +130,7 @@ fun HomeScreen(ui: HomeUi, actions: HomeActions, below: @Composable ColumnScope.
                 // In front of the clouds, behind everything else.
                 .winterSnow(ui.winter)
                 .contentColumn()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Theme.Spacing.page)
                 .navigationBarsPadding()
                 .padding(bottom = Theme.Spacing.xl),
         ) {
@@ -175,14 +175,14 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
             exit = fadeOut() + shrinkVertically(),
         ) {
             ui.onAir.verifiedTrack?.let { track ->
-                SongHistoryLine(track, ui.earlierSongs, ui.now, Modifier.padding(top = 16.dp), actions.openSong)
+                SongHistoryLine(track, ui.earlierSongs, ui.now, Modifier.padding(top = Theme.Spacing.md), actions.openSong)
             }
         }
 
-        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(top = Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (show != null) ShowProgressBar(show, ui.onAir.progress, isPlaying)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     if (show != null) {
                         Text(
                             remainingLabel(ui.onAir.showEnd, ui.now),
@@ -194,7 +194,7 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                     cz.slowdownradijo.app.alarm.RadioAlarmLink(ui.alarm, actions.openAlarm)
                 }
                 // Where it plays, next to whether it plays.
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
                     OutputPickerButton(ui.output, actions.openOutputPicker)
                     PlayButton(ui.playback, actions.togglePlay)
                 }
@@ -355,7 +355,7 @@ private fun SongHistoryLine(
             page <= earlier.size -> {
                 val song = earlier[page - 1]
                 val english = LocalAppLanguage.current == AppLanguage.EN
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     SongLink(song.track) { onOpen(song.track) }
                     Text(
                         L10nLogic.playedAgo(english, Duration.between(song.playedAt, now).toMinutes().toInt()),
@@ -384,7 +384,7 @@ private fun SongLink(track: NowPlayingTrack, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .semantics { contentDescription = "${track.artist} – ${track.title}. $hint" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
         Text(
             "${track.artist} – ${track.title}",
@@ -413,7 +413,7 @@ private fun MenuButton(onClick: () -> Unit) {
         Modifier
             .clickable(onClick = onClick)
             .semantics { contentDescription = label }
-            .padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 12.dp, end = 10.dp, top = Theme.Spacing.sm, bottom = Theme.Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -436,7 +436,7 @@ private fun OnAirBadge() {
     Row(
         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
         Box(
             Modifier

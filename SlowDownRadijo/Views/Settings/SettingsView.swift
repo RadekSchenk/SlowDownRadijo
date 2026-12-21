@@ -115,7 +115,7 @@ struct SettingsView: View {
             aboutFooter
             debugLine
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 20)
         .padding(.bottom, Theme.Spacing.xl)
     }
@@ -186,12 +186,12 @@ struct SettingsView: View {
                     aboutFooter
                     debugLine
                 }
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
             }
             .frame(maxWidth: 680, alignment: .leading)
         }
         .padding(.top, 56)
-        .padding(.bottom, 48)
+        .padding(.bottom, Theme.Spacing.xxl)
         .macPageColumn()
     }
 
@@ -199,11 +199,11 @@ struct SettingsView: View {
     private func group<Content: View>(_ title: String, @ViewBuilder rows: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             MacKicker(text: title)
-                .padding(.leading, 4)
+                .padding(.leading, Theme.Spacing.xs)
             VStack(alignment: .leading, spacing: 0) {
                 rows()
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
@@ -220,7 +220,7 @@ struct SettingsView: View {
         titleColor: Color = Theme.textPrimary,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
-        HStack(alignment: .center, spacing: 24) {
+        HStack(alignment: .center, spacing: Theme.Spacing.lg) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(Theme.Typography.Copy.link)
@@ -320,7 +320,7 @@ struct SettingsView: View {
             }
         } label: {
             row(L10n.streamQualityTitle, L10n.streamQualityDescription) {
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Spacing.xs) {
                     Text(streamQuality.title)
                         .font(Theme.Typography.Manrope.semibold(size: Platform.isMac ? 13 : 15, relativeTo: .subheadline))
                     Image(systemName: "chevron.up.chevron.down")

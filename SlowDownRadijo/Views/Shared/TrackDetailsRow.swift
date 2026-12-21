@@ -82,7 +82,7 @@ struct TrackDetailsRow: View {
         HStack(alignment: .center, spacing: 12) {
             artworkWithPreviewBadge
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)

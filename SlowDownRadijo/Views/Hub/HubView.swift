@@ -93,7 +93,7 @@ struct HubView: View {
 
                     socialSection
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 .padding(.top, 20)
                 .padding(.bottom, Theme.Spacing.xl)
             }

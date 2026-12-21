@@ -26,7 +26,7 @@ struct ListRow<Leading: View, Trailing: View>: View {
         HStack(spacing: Theme.Spacing.md) {
             leading
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)

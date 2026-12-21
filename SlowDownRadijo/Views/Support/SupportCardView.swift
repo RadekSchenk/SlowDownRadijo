@@ -17,7 +17,7 @@ struct SupportCardView: View {
                 .scaledToFit()
                 .frame(width: 32, height: 32)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(option.name)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
@@ -33,7 +33,7 @@ struct SupportCardView: View {
                     .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .caption))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Theme.Spacing.sm)
                     .background(Theme.liveRed, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)

@@ -77,7 +77,7 @@ struct WeekBars: View {
 
     var body: some View {
         let peak = bars.map(\.seconds).max() ?? 0
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .bottom, spacing: Theme.Spacing.sm) {
             ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                 let isToday = index == bars.count - 1
                 let height = bar.seconds > 0 && peak > 0
@@ -196,7 +196,7 @@ struct ShowBarRow: View {
                     .frame(width: 26)
             }
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(share.name)
                             .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))

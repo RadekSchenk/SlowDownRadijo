@@ -31,7 +31,7 @@ struct ListenView: View {
 
                 links
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -69,7 +69,7 @@ struct ListenView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, Theme.Spacing.sm)
-                .padding(.bottom, 4)
+                .padding(.bottom, Theme.Spacing.xs)
             ForEach(ListenLink.all) { link in
                 ListDivider()
                 Button {
@@ -230,7 +230,7 @@ struct DabCoverageMap: View {
             .padding(12)
             .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
 
-            HStack(spacing: 16) {
+            HStack(spacing: Theme.Spacing.md) {
                 legend(Theme.liveRed, L10n.listenMapGood)
                 legend(Color(hex: 0x8E2E58), L10n.listenMapWeak)
             }
@@ -288,7 +288,7 @@ struct DabCoverageMap: View {
 
     /// "Vysílače": the names as chips; tapping one shows it on the map.
     private var transmitterNames: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(L10n.listenTransmittersTitle)
                 .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)

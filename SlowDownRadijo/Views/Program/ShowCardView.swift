@@ -38,8 +38,8 @@ struct ShowCardView: View {
                         Text(language)
                             .font(Theme.Typography.Copy.micro)
                             .foregroundStyle(Color(hex: 0xF5D0FE))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
+                            .padding(.horizontal, Theme.Spacing.sm)
+                            .padding(.vertical, Theme.Spacing.xs)
                             .background(Theme.hairline(0.08), in: Capsule())
                     }
 
@@ -62,7 +62,7 @@ struct ShowCardView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Theme.Spacing.md)
         .padding(.vertical, 12)
         .background(isLive ? Theme.onAirRed.opacity(0.12) : Color.clear)
     }

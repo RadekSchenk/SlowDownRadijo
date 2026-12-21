@@ -51,7 +51,7 @@ private struct ToastOverlay: ViewModifier {
             ZStack {
                 if isEnabled, let toast = center.current {
                     ToastView(toast: toast)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, Theme.Spacing.page)
                         .padding(.bottom, 12)
                         .transition(.reveal)
                 }
@@ -95,7 +95,7 @@ private struct ToastView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Theme.Spacing.md)
         .padding(.vertical, 14)
         .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .overlay(

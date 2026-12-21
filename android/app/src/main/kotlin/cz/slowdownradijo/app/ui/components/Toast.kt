@@ -76,7 +76,7 @@ fun ToastHost(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
             exit = fadeOut() + slideOutVertically { it / 2 },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = Theme.Spacing.page, vertical = 12.dp),
         ) {
             last[0]?.let { ToastView(it) }
         }
@@ -89,7 +89,7 @@ private fun ToastView(toast: ToastCenter.Toast) {
         Modifier
             .fillMaxWidth()
             .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Theme.Spacing.md, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

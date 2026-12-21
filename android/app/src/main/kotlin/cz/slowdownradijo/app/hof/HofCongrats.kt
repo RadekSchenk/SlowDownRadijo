@@ -40,14 +40,14 @@ import cz.slowdownradijo.app.ui.theme.Theme
 fun HofCongratsContent(award: HofAward, name: String, onSaveStory: () -> Unit, onLater: () -> Unit) {
     val kind = award.type ?: return
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 4.dp, bottom = 28.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.lg).padding(top = Theme.Spacing.xs, bottom = 28.dp).navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         HofMedal(
             kind, medalBig(kind, award.day, yearNumber = false), 120.dp, kickerSize = 12f, bigSize = 28f,
             pop = true, popDelay = 300, shine = true, shineDelay = 1.4, shinePeriod = 5.0,
-            modifier = Modifier.padding(top = 8.dp), description = kindTitle(kind, award.day),
+            modifier = Modifier.padding(top = Theme.Spacing.sm), description = kindTitle(kind, award.day),
         )
         Column(
             Modifier.graphicsLayer { rotationZ = -3f }.semantics(mergeDescendants = true) { heading() },
@@ -63,7 +63,7 @@ fun HofCongratsContent(award: HofAward, name: String, onSaveStory: () -> Unit, o
         )
         WhiteButton(stringResource(R.string.hofSaveStory), modifier = Modifier.padding(top = 6.dp), onClick = onSaveStory)
         Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.manrope(13f, FontWeight.Medium).copy(lineHeight = 18.sp), color = Theme.hofLabel, textAlign = TextAlign.Center)
-        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLater).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLater).padding(horizontal = Theme.Spacing.md), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.hofLater), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.hofText)
         }
     }

@@ -26,7 +26,7 @@ struct StatsView: View {
                 AppHeaderView()
                     .padding(.top, AppHeaderView.topInset)
 
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                     overview(summary)
 
                     if statsEnabled {
@@ -40,7 +40,7 @@ struct StatsView: View {
                 .padding(.top, Theme.Spacing.md)
                 .padding(.bottom, 36)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .contentColumn()
             .scrollsToTopOnTabReselect()
             }
@@ -82,7 +82,7 @@ struct StatsView: View {
 
             if statsEnabled {
                 HStack(alignment: .bottom, spacing: 64) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                         HStack(spacing: 10) {
                             Text(L10n.today)
                                 .font(Theme.Typography.Copy.button)
@@ -114,7 +114,7 @@ struct StatsView: View {
                 HStack(alignment: .top, spacing: 56) {
                     leaderboard(summary)
                         .frame(maxWidth: .infinity, alignment: .topLeading)
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                         Text(L10n.statsShowsTitle)
                             .font(Theme.Typography.Copy.leadStrong)
                             .foregroundStyle(Theme.textPrimary)
@@ -143,9 +143,9 @@ struct StatsView: View {
                     .frame(maxWidth: 560, alignment: .leading)
 
                 if stats.communityUnlocked {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Rectangle().fill(Theme.hairline(0.08)).frame(height: 1)
-                            .padding(.bottom, 24)
+                            .padding(.bottom, Theme.Spacing.lg)
                         Text(L10n.statsCommunityTitle)
                             .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
@@ -163,7 +163,7 @@ struct StatsView: View {
                 .frame(maxWidth: 640, alignment: .leading)
         }
         .padding(.top, 56)
-        .padding(.bottom, 48)
+        .padding(.bottom, Theme.Spacing.xxl)
         .macPageColumn()
     }
 
@@ -207,7 +207,7 @@ struct StatsView: View {
                             .foregroundStyle(Color.glowLabel)
                     }
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
+                    .padding(.vertical, Theme.Spacing.xs)
                     .background(Color.white.opacity(0.12), in: Capsule())
                     .transition(.opacity)
                 }
@@ -217,7 +217,7 @@ struct StatsView: View {
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
             WeekBars(bars: summary.bars)
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
         }
         .animation(Motion.smoothOut(Motion.medium), value: stats.isMeasuring)
     }
@@ -360,7 +360,7 @@ struct StatsView: View {
                         .tracking(1)
                         .foregroundStyle(Color.glowLabel)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Theme.Spacing.xs)
                         .background(Theme.liveRed.opacity(0.18), in: Capsule())
                         .overlay(Capsule().strokeBorder(Theme.liveRed.opacity(0.5), lineWidth: 1))
                 }
@@ -434,7 +434,7 @@ struct StatsView: View {
     /// ranked): the listener's own time and how it compares with the
     /// period before — never with others.
     private func personal(_ standing: PeriodStanding, period: StatsPeriod) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             DurationText(seconds: standing.seconds, numberSize: 40, unitSize: 18, lineHeight: 48)
             Text(period == .week ? L10n.statsPersonalWeek
                  : period == .month ? L10n.statsPersonalMonth
@@ -475,7 +475,7 @@ struct StatsView: View {
         let weekday = ListeningStatsStore.pragueCalendar.component(.weekday, from: AppClock.now)
         if (weekday == 2 || weekday == 3), summary.lastWeekSeconds >= Self.rankedSeconds {
             let place = summary.lastWeekRank.flatMap { $0 <= 10 ? $0 : nil }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.statsLastWeekTitle)
                     .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Color.glowLabel)
@@ -530,7 +530,7 @@ struct StatsView: View {
 
     private func breakdown(_ summary: ListeningStatsSummary) -> some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-            StatsPanel(spacing: 16) {
+            StatsPanel(spacing: Theme.Spacing.md) {
                 Text(L10n.statsShowsTitle)
                     .font(Theme.Typography.Copy.leadStrong)
                     .foregroundStyle(Theme.textPrimary)
@@ -548,7 +548,7 @@ struct StatsView: View {
             }
 
             if stats.communityUnlocked {
-                StatsPanel(spacing: 4) {
+                StatsPanel(spacing: Theme.Spacing.xs) {
                     Text(L10n.statsCommunityTitle)
                         .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
@@ -581,7 +581,7 @@ private struct PeriodPicker: View {
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             ForEach(StatsPeriod.allCases) { period in
                 let isSelected = selection == period.rawValue
                 Button {
@@ -593,7 +593,7 @@ private struct PeriodPicker: View {
                               : Theme.Typography.Copy.label)
                         .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, Theme.Spacing.sm)
                         .background(isSelected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                         .contentShape(Rectangle())
                 }
@@ -601,7 +601,7 @@ private struct PeriodPicker: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(4)
+        .padding(Theme.Spacing.xs)
         .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 

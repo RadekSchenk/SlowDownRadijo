@@ -331,7 +331,7 @@ struct RootTabView: View {
             // 22pt icons, 11pt Bold labels 4pt below: a step under the
             // page's 13pt labels, so the bar frames the page instead of
             // competing with it.
-            VStack(spacing: 4) {
+            VStack(spacing: Theme.Spacing.xs) {
                 Image(image)
                     .renderingMode(.template)
                     .resizable()

@@ -89,7 +89,7 @@ private fun AdminRow(title: String, subtitle: String?, subtitleColor: Color = Th
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     Text(title, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
                     if (tag) DjTag()
                 }
@@ -158,7 +158,7 @@ fun AdminInviteScreen(
                 BasicTextField(
                     value = guestName, onValueChange = { guestName = it.take(60) },
                     textStyle = Theme.Typography.Copy.reading.copy(color = Theme.textPrimary), cursorBrush = SolidColor(Theme.textPrimary), singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = Theme.Spacing.md, vertical = 14.dp),
                     decorationBox = { inner ->
                         if (guestName.isEmpty()) Text(stringResource(R.string.adminGuestNamePlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
                         inner()
@@ -188,7 +188,7 @@ fun AdminInviteReadyScreen(invite: ChatAdmin.Invite, name: String, onShare: () -
     SubPage(stringResource(R.string.adminInviteReady), back) {
         AdminBody(stringResource(R.string.adminInviteReadyBody, name))
         AnimatedVisibility(appeared, enter = fadeIn(tween(300)) + scaleIn(tween(300), initialScale = 0.97f)) {
-            Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Text(invite.url.removePrefix("https://"), style = Theme.Typography.manrope(16f, FontWeight.Bold), color = Theme.textPrimary)
                 Text(stringResource(R.string.adminInviteValidity, shortDate(invite.expiresAt)), style = Theme.Typography.Copy.label, color = Theme.subtleText)
             }
@@ -199,7 +199,7 @@ fun AdminInviteReadyScreen(invite: ChatAdmin.Invite, name: String, onShare: () -
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedContent(copied, transitionSpec = { (fadeIn(tween(200)) + scaleIn(tween(200), initialScale = 0.6f)) togetherWith fadeOut(tween(120)) }, label = "copy") { done ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     Icon(if (done) Icons.Rounded.Check else Icons.Rounded.ContentCopy, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(18.dp))
                     Text(stringResource(if (done) R.string.adminCopied else R.string.adminCopyLink), style = Theme.Typography.Copy.button, color = Theme.textPrimary)
                 }
@@ -248,7 +248,7 @@ fun AdminModeratorDetailScreen(
 @Composable
 private fun InfoRow(title: String, value: String) {
     Column {
-        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
             Text(title, style = Theme.Typography.Heading.item, color = Theme.textPrimary, modifier = Modifier.weight(1f))
             Text(value, style = Theme.Typography.Copy.body, color = Theme.mutedText)
         }
@@ -289,8 +289,8 @@ fun AdminAddAdminScreen(
     SubPage(stringResource(R.string.adminAddAdmin), back) {
         AdminBody(stringResource(R.string.adminAddAdminBody))
         Row(
-            Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = Theme.Spacing.md, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
         ) {
             Icon(Icons.Rounded.Search, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(18.dp))
             BasicTextField(

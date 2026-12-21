@@ -80,7 +80,7 @@ struct ChatHomeSection: View {
                         .font(.system(size: 19))
                         .foregroundStyle(Theme.mutedText)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Theme.Spacing.md)
                 .frame(height: 44)
                 .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.glowCard, style: .continuous))
             }

@@ -73,7 +73,7 @@ struct SlowriderCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             PrimaryActionButton(title: L10n.slowriderRegister, action: onRegister)
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
@@ -107,7 +107,7 @@ struct SlowrideDashboard: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(spacing: 10) {
                 Text(me.chatName ?? "")
                     .font(Theme.Typography.Manrope.extraBold(size: 30, relativeTo: .largeTitle))
@@ -133,7 +133,7 @@ struct SlowrideDashboard: View {
             .font(Theme.Typography.Manrope.bold(size: 10, relativeTo: .caption2))
             .tracking(1.2)
             .foregroundStyle(Color.glowLabel)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, Theme.Spacing.sm)
             .padding(.vertical, 3)
             .background(Theme.liveRed.opacity(0.16), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
             .fixedSize()
@@ -168,7 +168,7 @@ struct SlowrideDashboard: View {
     }
 
     private var buttons: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.sm) {
             if !me.isHost {
                 NavigationLink(value: ProfileView.Route.nickname) {
                     buttonLabel(L10n.profileEditNickname)
@@ -200,7 +200,7 @@ struct SlowrideDashboard: View {
             Text(L10n.profileFavouriteShows)
                 .font(Theme.Typography.Copy.leadStrong)
                 .foregroundStyle(Theme.textPrimary)
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: Theme.Spacing.sm) {
                 ForEach(0..<3, id: \.self) { index in
                     if index < summary.shows.count {
                         tile(summary.shows[index], rank: index + 1)
@@ -227,7 +227,7 @@ struct SlowrideDashboard: View {
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(rank == 1 ? Theme.liveRed : Theme.background.opacity(0.75), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
-                        .padding(8)
+                        .padding(Theme.Spacing.sm)
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(StatsFormat.compactDuration(seconds: share.seconds))
@@ -304,9 +304,9 @@ struct RegisterSheet: View {
                         .foregroundStyle(Theme.mutedText)
                         .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 .padding(.top, 28)
-                .padding(.bottom, 24)
+                .padding(.bottom, Theme.Spacing.lg)
             }
             .background(Theme.statsCard.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)

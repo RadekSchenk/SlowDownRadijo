@@ -65,7 +65,7 @@ struct SplashScreenView: View {
                             .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
                             .foregroundStyle(.white.opacity(0.6))
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, 32)
+                            .padding(.horizontal, Theme.Spacing.xl)
                             .padding(.bottom, 72)
                     }
                     .opacity(Double(max(0, progress * 2 - 1)))

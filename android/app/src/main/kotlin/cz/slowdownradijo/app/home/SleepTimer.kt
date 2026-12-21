@@ -88,7 +88,7 @@ fun SleepTimerLink(fireAt: Instant?, now: Instant, onClick: () -> Unit) {
     Row(
         Modifier.clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
         val text = if (fireAt != null) {
             stringResource(R.string.turnsOffIn, sleepRemainingLabel(english, fireAt, now))
@@ -120,7 +120,7 @@ fun SleepTimerSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         SleepTimerSheetContent(activeOption, fireAt, showEnd, now, onSelect, onCancel)
     }
@@ -139,13 +139,13 @@ fun SleepTimerSheetContent(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 16.dp)
+            .padding(horizontal = Theme.Spacing.page)
+            .padding(top = 12.dp, bottom = Theme.Spacing.md)
             .navigationBarsPadding(),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Text(stringResource(R.string.sleepTimerSheetTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
                 if (fireAt != null) {
                     Text(
@@ -159,9 +159,9 @@ fun SleepTimerSheetContent(
             SleepMoon(isOn = fireAt != null)
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             SleepTimerOption.durations.chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     row.forEach { option ->
                         DurationTile(option, isActive = option == activeOption && fireAt != null, Modifier.weight(1f)) { onSelect(option) }
                     }
@@ -176,7 +176,7 @@ fun SleepTimerSheetContent(
                     .background(if (endActive) Theme.liveRed else Theme.statsCardRaised)
                     .clickable(enabled = showEnd != null) { onSelect(SleepTimerOption.END_OF_SHOW) }
                     .alpha(if (showEnd != null) 1f else 0.4f)
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Theme.Spacing.md)
                     .semantics { selected = endActive },
                 verticalAlignment = Alignment.CenterVertically,
             ) {

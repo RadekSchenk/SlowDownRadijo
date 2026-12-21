@@ -55,7 +55,7 @@ struct RadioAlarmSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(L10n.alarmTitle)
                         .font(Theme.Typography.Heading.hero)
                         .foregroundStyle(Theme.textPrimary)
@@ -77,7 +77,7 @@ struct RadioAlarmSheet: View {
                             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                         }
                     }
-                    .padding(16)
+                    .padding(Theme.Spacing.md)
                     .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                 }
 
@@ -110,7 +110,7 @@ struct RadioAlarmSheet: View {
                                 ForEach(RadioAlarmSettings.snoozeChoices, id: \.self) { Text(L10n.alarmMinutes($0)).tag($0) }
                             }
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Theme.Spacing.xs) {
                                 Text(L10n.alarmMinutes(draft.snoozeMinutes))
                                     .font(Theme.Typography.Copy.row)
                                 Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
@@ -119,7 +119,7 @@ struct RadioAlarmSheet: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Theme.Spacing.md)
                 .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
 
                 if let fire = RadioAlarmStore.nextFire(after: Date(), settings: draft),
@@ -171,9 +171,9 @@ struct RadioAlarmSheet: View {
 
                 StatsBodyText(isOn ? L10n.alarmTurnOffNote : L10n.alarmFootnoteIOS, color: Theme.subtleText)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 28)
-            .padding(.bottom, 24)
+            .padding(.bottom, Theme.Spacing.lg)
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -266,7 +266,7 @@ struct RadioAlarmCard: View {
 
     private func card(title: String, subtitle: String, colors: [Color], primary: Action?, secondary: Action) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Image(systemName: "sunrise.fill").foregroundStyle(Color(hex: 0xF2C25B))
                 Text(title)
                     .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .headline))
@@ -294,7 +294,7 @@ struct RadioAlarmCard: View {
             Text(action.title)
                 .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Theme.Spacing.md)
                 .padding(.vertical, 10)
                 .background(fill, in: Capsule())
         }
@@ -313,7 +313,7 @@ private struct ShowArtworkThumb: View {
             } else if let url = show.imageURL {
                 AsyncImage(url: url) { $0.resizable().scaledToFill() } placeholder: { Color.white.opacity(0.06) }
             } else {
-                Image("BrandLogo").resizable().scaledToFit().padding(8)
+                Image("BrandLogo").resizable().scaledToFit().padding(Theme.Spacing.sm)
             }
         }
         .frame(width: 52, height: 52)

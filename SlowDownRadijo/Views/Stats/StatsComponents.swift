@@ -133,7 +133,7 @@ struct WeeklyChartCard: View {
     private static let peakBarHeight: CGFloat = 105
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
                 PopNumberText(
                     text: StatsFormat.duration(seconds: summary.weekSeconds),
@@ -158,7 +158,7 @@ struct WeeklyChartCard: View {
                 }
             }
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
@@ -167,7 +167,7 @@ struct WeeklyChartCard: View {
         let height: CGFloat = bar.seconds > 0 && peak > 0
             ? max(2, CGFloat(bar.seconds) / CGFloat(peak) * Self.peakBarHeight)
             : 2
-        return VStack(spacing: 8) {
+        return VStack(spacing: Theme.Spacing.sm) {
             PopNumberText(
                 text: StatsFormat.compactDuration(seconds: bar.seconds),
                 font: Theme.Typography.Manrope.semibold(size: 9, relativeTo: .caption2),
@@ -211,7 +211,7 @@ struct ShowShareRow: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     if isTop {
                         Text(L10n.statsTopShowKicker)
                             .font(Theme.Typography.Copy.microStrong)
@@ -229,7 +229,7 @@ struct ShowShareRow: View {
                     }
                 }
                 Spacer(minLength: Theme.Spacing.sm)
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: Theme.Spacing.xs) {
                     PopNumberText(
                         text: StatsFormat.duration(seconds: share.seconds),
                         font: Theme.Typography.Manrope.extraBold(size: isTop ? 17 : 15, relativeTo: .subheadline)
@@ -253,7 +253,7 @@ struct ShowShareRow: View {
             }
             .frame(height: barHeight)
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Spacing.md)
         .accessibilityElement(children: .combine)
     }
 

@@ -18,7 +18,7 @@ private func contestChip(_ text: String, fill: Color, color: Color) -> some View
         .font(Theme.Typography.Copy.microStrong)
         .tracking(0.6)
         .foregroundStyle(color)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, Theme.Spacing.sm)
         .padding(.vertical, 3)
         .background(fill, in: Capsule())
 }
@@ -130,7 +130,7 @@ struct ContestAdminListView: View {
             }
 
             if let previous = admin.overview?.previous, !previous.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(L10n.adminContestPrevious)
                         .font(Theme.Typography.Heading.section)
                         .foregroundStyle(Theme.textPrimary)
@@ -161,7 +161,7 @@ struct ContestAdminListView: View {
             Text(L10n.adminContestRunningInfo(s.startsAt.map(ContestFormat.day) ?? "", s.endsAt.map(ContestFormat.dayAndTime) ?? ""))
                 .font(Theme.Typography.Copy.label)
                 .foregroundStyle(Theme.mutedText)
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 contestStat(s.entries, L10n.adminContestEntries)
                 if s.answerType == "choice" { contestStat(s.correct, L10n.adminContestCorrect) }
                 contestStat(s.dismissed, L10n.adminContestDismissed)
@@ -181,7 +181,7 @@ struct ContestAdminListView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Spacing.md)
         .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).stroke(Theme.sunYellow.opacity(0.45), lineWidth: 1))
     }
@@ -232,7 +232,7 @@ struct ContestAdminNewView: View {
                 ContestTextField(label: L10n.adminContestFieldPrize, placeholder: "", text: $draft.prize,
                                  hint: L10n.adminContestFieldPrizeHint,
                                  error: problems.contains(.prize) ? L10n.adminContestErrorRequired : nil)
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     Text(L10n.adminContestFieldWinners)
                         .font(Theme.Typography.Copy.link)
                         .foregroundStyle(Theme.textPrimary)
@@ -249,7 +249,7 @@ struct ContestAdminNewView: View {
                 }
                 .frame(width: 150)
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.adminContestFieldEnd)
                     .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
@@ -282,11 +282,11 @@ struct ContestAdminNewView: View {
     }
 
     private var typePicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(L10n.adminContestAnswerType)
                 .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.Spacing.xs) {
                 ForEach([true, false], id: \.self) { choice in
                     Button { draft.isChoice = choice } label: {
                         Text(choice ? L10n.adminContestTypeChoice : L10n.adminContestTypeText)
@@ -300,7 +300,7 @@ struct ContestAdminNewView: View {
                     .accessibilityAddTraits(draft.isChoice == choice ? .isSelected : [])
                 }
             }
-            .padding(4)
+            .padding(Theme.Spacing.xs)
             .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         }
     }
@@ -366,9 +366,9 @@ struct ContestAdminNewView: View {
                     .accessibilityIdentifier("contests.launch")
                 SecondaryActionButton(title: L10n.adminContestEdit) { isConfirming = false }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 28)
-            .padding(.bottom, 24)
+            .padding(.bottom, Theme.Spacing.lg)
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
@@ -436,7 +436,7 @@ struct ContestAdminDetailView: View {
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
         }
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.sm) {
             contestStat(s.entries, L10n.adminContestEntries)
             if s.answerType == "choice" { contestStat(s.correct, L10n.adminContestCorrect) }
             contestStat(s.winners, L10n.adminContestWinnersCount)
@@ -468,7 +468,7 @@ struct ContestAdminDetailView: View {
             }
         }
 
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(L10n.adminContestAnswers)
                 .font(Theme.Typography.Heading.section)
                 .foregroundStyle(Theme.textPrimary)
@@ -476,7 +476,7 @@ struct ContestAdminDetailView: View {
                 Text(L10n.adminContestNoAnswers)
                     .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Theme.Spacing.sm)
             }
             LazyVStack(spacing: 0) {
                 ForEach(d.entries) { e in
@@ -523,7 +523,7 @@ struct ContestAdminDetailView: View {
     }
 
     private func winnerCard(_ w: ContestAdmin.Person, _ d: ContestAdmin.Detail) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(w.nickname ?? "—")
                 .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.mutedText)
@@ -555,7 +555,7 @@ struct ContestAdminDetailView: View {
                     .foregroundStyle(Theme.subtleText)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Theme.Spacing.md)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))

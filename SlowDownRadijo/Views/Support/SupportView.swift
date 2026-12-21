@@ -26,7 +26,7 @@ struct SupportView: View {
                 }
                 .padding(.top, Theme.Spacing.sm)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.bottom, Theme.Spacing.xl)
             .scrollsToTopOnTabReselect()
         }

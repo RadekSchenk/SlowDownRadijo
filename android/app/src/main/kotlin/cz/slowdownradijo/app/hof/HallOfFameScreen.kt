@@ -66,7 +66,7 @@ fun HallOfFamePreview(hall: HallOfFame, onOpen: () -> Unit) {
     val period = (listener ?: chatter)!!.day
     val seeAll = stringResource(R.string.hofSeeAll)
     val cardLabel = stringResource(R.string.hofTitle) + ", " + periodTitle(period, year = false)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.hofTitle), style = Theme.Typography.manrope(20f, FontWeight.ExtraBold), color = Theme.textPrimary,
@@ -79,8 +79,8 @@ fun HallOfFamePreview(hall: HallOfFame, onOpen: () -> Unit) {
             )
         }
         Column(
-            Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onOpen)
-                .semantics { contentDescription = cardLabel }.padding(horizontal = 20.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).clickable(role = Role.Button, onClick = onOpen)
+                .semantics { contentDescription = cardLabel }.padding(horizontal = Theme.Spacing.page, vertical = Theme.Spacing.xs),
         ) {
             val rows = listOfNotNull(listener, chatter)
             rows.forEachIndexed { index, award ->
@@ -138,7 +138,7 @@ fun HallOfFamePage(ui: HallOfFameUi, source: String, onBack: () -> Unit) {
             .background(Theme.background)
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .navigationBarsPadding()
             .padding(bottom = 40.dp),
     ) {
@@ -173,7 +173,7 @@ fun HallOfFameContent(ui: HallOfFameUi) {
     val monthKind = if (category == HofCategory.LISTENERS) HofKind.LISTENER_MONTH else HofKind.CHAT_MONTH
     val yearKind = if (category == HofCategory.LISTENERS) HofKind.LISTENER_YEAR else HofKind.CHAT_YEAR
     val hall = ui.hall
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.hofTitle), style = Theme.Typography.manrope(30f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.hofMonthAnnounced), style = Theme.Typography.manrope(15f, FontWeight.Medium).copy(lineHeight = 21.sp), color = Theme.mutedText)
@@ -263,8 +263,8 @@ fun HallOfFameContent(ui: HallOfFameUi) {
 @Composable
 private fun CategoryPicker(selected: HofCategory, onSelect: (HofCategory) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp)).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         HofCategory.entries.forEach { category ->
             val isSelected = category == selected
@@ -291,7 +291,7 @@ private fun CategoryPicker(selected: HofCategory, onSelect: (HofCategory) -> Uni
 private fun Note(text: String) {
     Text(
         text, style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText,
-        modifier = Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(horizontal = Theme.Spacing.page, vertical = Theme.Spacing.md),
     )
 }
 
@@ -302,7 +302,7 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun Card(vertical: Int = 16, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp, vertical = vertical.dp)) { content() }
+    Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(horizontal = Theme.Spacing.page, vertical = vertical.dp)) { content() }
 }
 
 @Composable
@@ -312,20 +312,20 @@ private fun Hairline() = Box(Modifier.fillMaxWidth().height(1.dp).background(The
 @Composable
 private fun YearHero(kind: HofKind, year: LocalDate, places: List<HofAward>) {
     val winner = places.firstOrNull { it.place == 1 } ?: return
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(Theme.Radius.sheet)
     Column(
         Modifier
             .fillMaxWidth()
             .background(Brush.linearGradient(listOf(Theme.hofCardTop, Theme.hofCardMiddle, Theme.statsCard), start = Offset(0f, 0f), end = Offset(400f, 900f)), shape)
             .background(Brush.radialGradient(listOf(Theme.liveRed.copy(alpha = 0.5f), Color.Transparent), center = Offset(1000f, 0f), radius = 700f), shape)
             .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
-            .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 24.dp)
+            .padding(start = 22.dp, end = 22.dp, top = 22.dp, bottom = Theme.Spacing.lg)
             .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(
             Modifier.background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
         ) {
             Box(Modifier.size(7.dp).background(Theme.liveRed, CircleShape))
             Text(stringResource(R.string.hofAnnouncedJanuary).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = Theme.hofRedLight)
@@ -404,12 +404,12 @@ fun gapAmount(kind: HofKind, missing: Long): String {
 private fun MonthCard(kind: HofKind, month: LocalDate, places: List<HofAward>, isNew: Boolean) {
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Text(periodTitle(month, year = false), style = Theme.Typography.Copy.button, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
                 if (isNew) {
                     Text(
                         stringResource(R.string.hofNew), style = Theme.Typography.manrope(10f, FontWeight.ExtraBold).copy(letterSpacing = 1.sp), color = Theme.hofRedLight,
-                        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.18f), CircleShape).border(1.dp, Theme.liveRed.copy(alpha = 0.5f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
+                        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.18f), CircleShape).border(1.dp, Theme.liveRed.copy(alpha = 0.5f), CircleShape).padding(horizontal = Theme.Spacing.sm, vertical = 3.dp),
                     )
                 }
             }

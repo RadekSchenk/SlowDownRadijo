@@ -19,7 +19,7 @@ struct ShowDividerRow: View {
                     .foregroundStyle(Theme.lavender)
                     .frame(width: 44, height: 44, alignment: .center)
 
-                VStack(alignment: .center, spacing: 4) {
+                VStack(alignment: .center, spacing: Theme.Spacing.xs) {
                     Text(L10n.showStartingKicker)
                         .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
                         .foregroundStyle(Theme.lavender)

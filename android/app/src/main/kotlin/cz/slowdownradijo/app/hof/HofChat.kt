@@ -87,7 +87,7 @@ fun HofChatCard(
     val year = card.withYear
     val leading = if (year) card.yearWinners else card.monthWinners
     val own = (card.yearWinners + card.monthWinners).firstOrNull { viewerId != null && it.userId == viewerId }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(Theme.Radius.card)
     val periodLabel = if (year) periodTitle(card.day.withDayOfYear(1), year = true) else periodTitle(card.day, year = false)
     val sectionLabel = winnersTitle(card) + " " + card.day.year
     Column(
@@ -103,7 +103,7 @@ fun HofChatCard(
             .background(Theme.brandPurple)
             .drawBehind { drawGlowAndStars(if (animate) clock.value - start else 2.0) }
             .semantics { contentDescription = sectionLabel }
-            .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 4.dp),
+            .padding(start = 18.dp, end = 18.dp, top = Theme.Spacing.md, bottom = Theme.Spacing.xs),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -116,7 +116,7 @@ fun HofChatCard(
                 }
             }
         }
-        SlantedHeadline(winnersTitle(card), Modifier.padding(top = 18.dp, bottom = 8.dp))
+        SlantedHeadline(winnersTitle(card), Modifier.padding(top = 18.dp, bottom = Theme.Spacing.sm))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             leading.forEachIndexed { index, award ->
                 val kind = award.type ?: return@forEachIndexed
@@ -205,7 +205,7 @@ fun WhiteButton(title: String, minHeight: Dp = 52.dp, modifier: Modifier = Modif
         modifier
             .fillMaxWidth()
             .heightIn(min = minHeight)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Theme.Radius.toast))
             .background(Color.White)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
@@ -278,7 +278,7 @@ fun HofNameBadge(kind: HofKind, onClick: () -> Unit) {
             .clip(RoundedCornerShape(6.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label }
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(horizontal = Theme.Spacing.xs, vertical = 2.dp),
     ) {
         HofHexIcon(kind, 14.dp)
     }
@@ -306,7 +306,7 @@ fun HofHomeRow(card: HofAnnouncement, viewerId: String?, onOpen: () -> Unit, mod
         modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(Theme.Radius.toast))
             .background(Theme.brandPurple)
             .clickable(role = Role.Button, onClick = onOpen)
             .semantics(mergeDescendants = true) { contentDescription = label }
@@ -339,15 +339,15 @@ fun HofBadgeSheetContent(
 ) {
     val kind = badge.type ?: return
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 4.dp, bottom = 28.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.lg).padding(top = Theme.Spacing.xs, bottom = 28.dp).navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         HofMedal(
             kind, medalBig(kind, badge.day, yearNumber = true), 104.dp, kickerSize = 11f, bigSize = 22f,
             pop = true, popDelay = 150, shine = true, shineDelay = 1.0, description = kindTitle(kind, badge.day),
         )
-        Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(kindTitle(kind, badge.day).uppercase(), style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 1.4.sp), color = Theme.sunYellow, textAlign = TextAlign.Center)
             Text(if (isSelf) stringResource(R.string.hofThatsYou) else name, style = Theme.Typography.manrope(26f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center)
             Text(
@@ -359,9 +359,9 @@ fun HofBadgeSheetContent(
         val counts = card?.wins.orEmpty().mapNotNull { it.type }.groupingBy { it }.eachCount()
         val others = HofKind.precedence.filter { (counts[it] ?: 0) > (if (it == kind) 1 else 0) }
         if (others.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 4.dp)) {
+            Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.option)).padding(horizontal = 14.dp, vertical = Theme.Spacing.xs)) {
                 others.forEach { other ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = Theme.Spacing.sm).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         HofHexIcon(other, 24.dp)
                         Text(kindTitle(other), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
                         Text("×${counts[other]}", style = Theme.Typography.Copy.labelBold, color = Theme.hofLabel)
@@ -379,7 +379,7 @@ fun HofBadgeSheetContent(
             )
         }
         Box(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.1f))
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(Theme.Radius.option)).background(Color.White.copy(alpha = 0.1f))
                 .clickable(role = Role.Button, onClick = onOpenHallOfFame),
             contentAlignment = Alignment.Center,
         ) {

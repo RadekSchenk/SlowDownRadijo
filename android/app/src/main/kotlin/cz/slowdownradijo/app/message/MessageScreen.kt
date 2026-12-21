@@ -200,7 +200,7 @@ private fun ActionRow(title: String, subtitle: String?, onClick: (() -> Unit)?, 
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         AccentCircle(null, content = icon)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(title, style = Theme.Typography.Heading.item.tabular(), color = Theme.textPrimary)
             subtitle?.let { Text(it, style = Theme.Typography.Copy.body, color = Theme.mutedText) }
         }
@@ -212,7 +212,7 @@ private fun StatusBadge(label: String) {
     Row(
         Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
         Box(Modifier.size(10.dp).background(successGreen, CircleShape))
         Text(label, style = Theme.Typography.Copy.bodyStrong, color = successGreen)

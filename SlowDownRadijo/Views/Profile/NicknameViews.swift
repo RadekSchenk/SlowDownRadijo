@@ -21,7 +21,7 @@ struct NicknameField: View {
     private static let pattern = /^[A-Za-z0-9._]{3,20}$/
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             HStack {
                 Text(L10n.profileNickname)
                     .font(Theme.Typography.Copy.labelStrong)
@@ -35,7 +35,7 @@ struct NicknameField: View {
                 }
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 TextField(L10n.nicknamePlaceholder, text: $text)
                     .font(Theme.Typography.Copy.reading)
                     .foregroundStyle(isLocked ? Theme.subtleText : Theme.textPrimary)
@@ -46,7 +46,7 @@ struct NicknameField: View {
                     .disabled(isLocked)
                 statusMark
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Theme.Spacing.md)
             .frame(height: 50)
             .background(isLocked ? Theme.statsCard : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .overlay(
@@ -133,7 +133,7 @@ struct NicknameSetupView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             ProfileHeading(title: L10n.nicknameSetupTitle, bodyText: L10n.nicknameSetupBody)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 NicknameField(text: $nickname, status: $status)
                 Text(L10n.nicknameRules)
                     .font(Theme.Typography.Copy.label)
@@ -194,8 +194,8 @@ struct NicknameEditView: View {
                     isConfirming = true
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())

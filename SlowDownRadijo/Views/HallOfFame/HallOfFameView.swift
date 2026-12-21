@@ -39,8 +39,8 @@ struct HofStatsPreview: View {
                         }
                     }
                     .padding(.horizontal, Platform.isMac ? 0 : 20)
-                    .padding(.vertical, 4)
-                    .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .padding(.vertical, Theme.Spacing.xs)
+                    .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -106,7 +106,7 @@ struct HallOfFameView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.md) {
                 BackHeaderView(title: L10n.hofTitle, onBack: onBack)
                     .padding(.top, Platform.isMac ? 32 : 16)
 
@@ -119,10 +119,10 @@ struct HallOfFameView: View {
                         .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                 } else {
-                    ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.top, 24)
+                    ProgressView().tint(.white).frame(maxWidth: .infinity).padding(.top, Theme.Spacing.lg)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.bottom, 40)
             .contentColumn()
         }
@@ -135,12 +135,12 @@ struct HallOfFameView: View {
     // MARK: - Tabs
 
     private var categoryPicker: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             tab(L10n.hofTabListeners, selected: listening) { listening = true }
             tab(L10n.hofTabChat, selected: !listening) { listening = false }
         }
-        .padding(4)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.xs)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     private func tab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -187,9 +187,9 @@ struct HallOfFameView: View {
                     yearRow(award)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 4)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.vertical, Theme.Spacing.xs)
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
         }
 
         let months = hall.awards.filter { $0.kind == monthKind }
@@ -226,16 +226,16 @@ struct HallOfFameView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 4)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, Theme.Spacing.page)
+                .padding(.vertical, Theme.Spacing.xs)
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
             }
         } else if hero == nil {
             Text(L10n.hofEmpty)
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, Theme.Spacing.sm)
         }
     }
 
@@ -263,9 +263,9 @@ struct HallOfFameView: View {
             .font(Theme.Typography.Copy.label)
             .foregroundStyle(Theme.mutedText)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(16)
+            .padding(Theme.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
     }
 
     // MARK: - The year just announced
@@ -279,7 +279,7 @@ struct HallOfFameView: View {
     private func heroCard(_ winner: HofAward, all: [HofAward]) -> some View {
         let runners = all.filter { $0.kind == winner.kind && $0.period == winner.period && $0.place > 1 }.sorted { $0.place < $1.place }
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Circle().fill(Theme.liveRed).frame(width: 7, height: 7)
                 Text(L10n.hofAnnouncedJanuary.uppercased())
                     .font(Theme.Typography.Manrope.bold(size: 12, relativeTo: .caption))
@@ -329,8 +329,8 @@ struct HallOfFameView: View {
                                center: .topTrailing, startRadius: 0, endRadius: 220)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.sheet, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.sheet, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1))
     }
 
     // MARK: - The listener's race
@@ -362,9 +362,9 @@ struct HallOfFameView: View {
                         .foregroundStyle(Theme.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 .padding(.vertical, 18)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
             }
         }
     }
@@ -412,7 +412,7 @@ struct HallOfFameView: View {
 
     private func monthCard(_ period: HofPeriod, awards: [HofAward]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Text(HofFormat.periodTitle(period))
                     .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
                     .foregroundStyle(Theme.textPrimary)
@@ -421,7 +421,7 @@ struct HallOfFameView: View {
                         .font(Theme.Typography.Manrope.extraBold(size: 10, relativeTo: .caption2))
                         .tracking(1)
                         .foregroundStyle(Theme.hofRedLight)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, Theme.Spacing.sm)
                         .padding(.vertical, 3)
                         .background(Theme.liveRed.opacity(0.18), in: Capsule())
                         .overlay(Capsule().strokeBorder(Theme.liveRed.opacity(0.5), lineWidth: 1))
@@ -450,9 +450,9 @@ struct HallOfFameView: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .padding(.horizontal, Theme.Spacing.page)
+        .padding(.vertical, Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }

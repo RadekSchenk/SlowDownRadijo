@@ -126,7 +126,7 @@ fun ChatMessageMenu(
     val words = chatWords()
     val name = message.authorName ?: stringResource(R.string.deletedAccount)
     // Scrolls, so a moderator's long menu never pushes the reactions off the top.
-    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding()) {
         if (myReaction != null) {
             ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = 18.dp))
         }
@@ -200,7 +200,7 @@ fun ChatMuteContent(name: String, onMute: (Int) -> Unit, onCancel: () -> Unit, i
     var minutes by remember { mutableIntStateOf(initialMinutes) }
     val options = listOf(60 to R.string.chatMuteHour, 1440 to R.string.chatMuteDay, 10080 to R.string.chatMuteWeek)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         ProfileHeading(stringResource(R.string.chatMuteTitle, name), stringResource(R.string.chatMuteBody), hero = true)
@@ -233,7 +233,7 @@ fun ChatMuteContent(name: String, onMute: (Int) -> Unit, onCancel: () -> Unit, i
 @Composable
 fun ChatBlockContent(name: String, onBlock: () -> Unit, onCancel: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         ProfileHeading(stringResource(R.string.chatBlockTitle, name), stringResource(R.string.chatBlockBody), hero = true)
@@ -259,11 +259,11 @@ fun HostInviteContent(
     onClose: () -> Unit,
 ) {
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         when (phase) {
-            InvitePhase.Loading -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+            InvitePhase.Loading -> Box(Modifier.fillMaxWidth().padding(Theme.Spacing.xl), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Theme.textPrimary, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
             }
             is InvitePhase.Invalid -> {
@@ -275,7 +275,7 @@ fun HostInviteContent(
                 SecondaryActionButton(stringResource(R.string.inviteClose), onClick = onClose)
             }
             is InvitePhase.Ready -> {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed)
                     ProfileHeading(
                         phase.info?.let { stringResource(R.string.inviteTitle, it.hostName) } ?: stringResource(R.string.inviteTitleGeneric),
@@ -311,8 +311,8 @@ fun HostInviteContent(
 @Composable
 private fun InviteSample(name: String) {
     Column(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(Theme.Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         ChatAuthorLine(name, "dj")
         Text(stringResource(R.string.inviteSample), style = Theme.Typography.Copy.reading, color = Theme.textPrimary)

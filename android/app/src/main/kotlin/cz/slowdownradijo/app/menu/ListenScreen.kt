@@ -151,7 +151,7 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -166,7 +166,7 @@ fun ListenScreen(back: () -> Unit, onLinkOpened: (String) -> Unit = {}) {
         Column {
             Text(
                 stringResource(R.string.listenLinksTitle), style = Theme.Typography.Heading.section, color = Theme.textPrimary,
-                modifier = Modifier.padding(top = Theme.Spacing.sm, bottom = 4.dp).semantics { heading() },
+                modifier = Modifier.padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.xs).semantics { heading() },
             )
             ListenLink.ALL.forEach { link ->
                 ListDivider()
@@ -269,13 +269,13 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                     Box(Modifier.offset(x = x, y = y).size(half * 2, 26.dp), contentAlignment = Alignment.Center) {
                         Text(
                             current.name, style = Theme.Typography.Copy.labelStrong, color = Theme.background, maxLines = 1,
-                            modifier = Modifier.shadow(4.dp, CircleShape).background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.shadow(4.dp, CircleShape).background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = Theme.Spacing.xs),
                         )
                     }
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
             Legend(goodColor, stringResource(R.string.listenMapGood))
             Legend(weakColor, stringResource(R.string.listenMapWeak))
         }

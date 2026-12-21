@@ -15,7 +15,7 @@ struct OnAirBadge: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.sm) {
             Circle()
                 .fill(Self.red)
                 .frame(width: 10, height: 10)

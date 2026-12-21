@@ -37,7 +37,7 @@ struct HomePromptCard: View {
                 answerButton(acceptTitle, isPrimary: true) { onAnswer(true) }
             }
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 

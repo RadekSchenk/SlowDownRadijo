@@ -106,7 +106,7 @@ struct ChatMessageRow: View {
     var onBadgeTap: (() -> Void)? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             if let quote {
                 ChatQuoteLine(display: quote, onTap: onQuoteTap)
                     .padding(.bottom, -2)
@@ -144,7 +144,7 @@ struct ChatQuoteLine: View {
 
     var body: some View {
         Button { onTap?() } label: {
-            HStack(alignment: .bottom, spacing: 4) {
+            HStack(alignment: .bottom, spacing: Theme.Spacing.xs) {
                 ChatSpine()
                     .stroke(ChatStyle.spine, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .frame(width: 26, height: 14)
@@ -209,7 +209,7 @@ struct ChatEmojiGroupRow: View {
     var time: Date? = nil
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
             Text(emoji)
                 .font(.system(size: 20))
             Text("×\(count)")
@@ -267,7 +267,7 @@ struct ChatOutgoingRow: View {
     let onRetry: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             if let quote {
                 ChatQuoteLine(display: quote)
                     .padding(.bottom, -2)
@@ -316,7 +316,7 @@ struct ChatReactionChips: View {
     }
 
     private func chip(_ reaction: ChatService.ReactionCount) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             Text(reaction.emoji)
                 .font(.system(size: 14))
             Text("\(reaction.count)")
@@ -411,8 +411,8 @@ struct ChatReactionNamesSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 24)
+        .padding(.horizontal, Theme.Spacing.page)
+        .padding(.top, Theme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .task {
             do { names = try await chat.reactionNames(for: message) } catch { failed = true }

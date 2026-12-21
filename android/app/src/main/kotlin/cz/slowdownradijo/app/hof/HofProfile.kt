@@ -53,7 +53,7 @@ val PROFILE_BADGES = listOf(HofKind.LISTENER_MONTH, HofKind.CHAT_MONTH, HofKind.
  */
 @Composable
 fun HofAwardsSection(mine: MyHallOfFame, onOpenBadge: (HofKind) -> Unit, onOpenHallOfFame: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = 4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(top = Theme.Spacing.xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.hofAwards), style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
             Text(
@@ -112,7 +112,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
     val wins = mine.wins(kind)
     val colors = if (wins.isNotEmpty()) HofColors.of(kind) else HofColors.locked
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).navigationBarsPadding().padding(bottom = 40.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).navigationBarsPadding().padding(bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
@@ -130,7 +130,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
             Text(aboutText(kind), style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, textAlign = TextAlign.Center)
         }
         if (wins.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(20.dp)).padding(horizontal = 20.dp, vertical = 6.dp)) {
+            Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card)).padding(horizontal = Theme.Spacing.page, vertical = 6.dp)) {
                 wins.forEachIndexed { index, win ->
                     if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.divider))
                     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -149,7 +149,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
             if (!kind.isYear && month != null) {
                 races.of(kind)?.let { race ->
                     Column(
-                        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(16.dp)).padding(16.dp).semantics(mergeDescendants = true) {},
+                        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md).semantics(mergeDescendants = true) {},
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         val monthName = L10nLogic.hofMonth(english, month.monthValue, genitive = false)
@@ -167,7 +167,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
             val yearKind = if (kind.isListening) HofKind.LISTENER_YEAR else HofKind.CHAT_YEAR
             if (year != null) races.of(yearKind)?.let { race ->
                 Column(
-                    Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(16.dp).semantics(mergeDescendants = true) {},
+                    Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md).semantics(mergeDescendants = true) {},
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
@@ -185,7 +185,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
             }
         }
         wins.firstOrNull()?.let { latest ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 WhiteButton(stringResource(R.string.hofSaveStoryFor, periodInSentence(kind, latest.day))) { onSaveStory(latest) }
                 Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.manrope(13f, FontWeight.Medium).copy(lineHeight = 18.sp), color = Theme.mutedText, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             }

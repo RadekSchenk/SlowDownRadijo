@@ -112,7 +112,7 @@ fun WidgetContent(entry: WidgetEntry, photo: Bitmap?) {
             .cornerRadius(20.dp)
             .clickable(actionStartActivity<MainActivity>())
             .semantics { contentDescription = description }
-            .padding(16.dp),
+            .padding(Theme.Spacing.md),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (medium) Medium(entry, photo) else Small(entry)

@@ -52,7 +52,7 @@ private fun NewsPost.dateLabel(english: Boolean) = L10nLogic.formattedDate(engli
 fun NewsListScreen(state: NewsStore.State, notificationsOn: Boolean, onNotifications: (Boolean) -> Unit, onOpen: (NewsPost) -> Unit, back: () -> Unit) {
     val english = LocalAppLanguage.current.isEnglish
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 20.dp, bottom = Theme.Spacing.xl),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         BackHeader(stringResource(R.string.newsTitle), stringResource(R.string.close), back)
@@ -76,7 +76,7 @@ fun NewsListScreen(state: NewsStore.State, notificationsOn: Boolean, onNotificat
                             horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
                         ) {
                             RemoteImage(post.imageUrl, Modifier.size(72.dp))
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                                 Text(post.title, style = Theme.Typography.Heading.item, color = Theme.textPrimary, maxLines = 3, overflow = TextOverflow.Ellipsis)
                                 Text(post.dateLabel(english), style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
                             }
@@ -94,7 +94,7 @@ fun NewsDetailScreen(post: NewsPost?, back: () -> Unit) {
     val english = LocalAppLanguage.current.isEnglish
     val context = LocalContext.current
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 20.dp, bottom = Theme.Spacing.xl),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         BackHeader(stringResource(R.string.newsTitle), stringResource(R.string.close), back)

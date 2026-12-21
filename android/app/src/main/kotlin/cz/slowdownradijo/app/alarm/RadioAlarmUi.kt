@@ -114,7 +114,7 @@ fun RadioAlarmSheet(ui: RadioAlarmSheetUi, actions: RadioAlarmActions, onDismiss
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         RadioAlarmSheetContent(ui, actions)
     }
@@ -132,12 +132,12 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 16.dp)
+            .padding(horizontal = Theme.Spacing.page)
+            .padding(top = 12.dp, bottom = Theme.Spacing.md)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(stringResource(R.string.alarmTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
             val savedFire = if (saved.isOn) RadioAlarm.nextFire(ui.now, saved, ui.zone) else null
             if (savedFire != null) {
@@ -149,7 +149,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
 
         if (!ui.canScheduleExact) {
             Column(
-                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(Theme.Radius.button)).padding(16.dp),
+                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.alarmPermissionTitle), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
@@ -162,7 +162,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
         LaunchedEffect(time.hour, time.minute) {
             if (time.hour != settings.hour || time.minute != settings.minute) settings = settings.copy(hour = time.hour, minute = time.minute)
         }
-        Box(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(18.dp)).padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(18.dp)).padding(vertical = Theme.Spacing.md), contentAlignment = Alignment.Center) {
             TimeInput(
                 time,
                 colors = TimePickerDefaults.colors(
@@ -198,10 +198,10 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
             }
         }
 
-        Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(stringResource(R.string.alarmSnooze), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary)
             Text(stringResource(R.string.alarmSnoozeDescription), style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.mutedText)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 for (minutes in RadioAlarmSettings.SNOOZE_CHOICES) {
                     val on = minutes == settings.snoozeMinutes
                     Box(
@@ -299,7 +299,7 @@ private fun Card(title: String, subtitle: String, colors: List<Color>, primary: 
         modifier.fillMaxWidth().background(Brush.horizontalGradient(colors), RoundedCornerShape(Theme.Radius.card)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             Icon(Icons.Rounded.WbTwilight, null, tint = Sun, modifier = Modifier.size(18.dp))
             Text(title, style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.textPrimary)
         }
@@ -315,7 +315,7 @@ private fun Card(title: String, subtitle: String, colors: List<Color>, primary: 
 private fun Pill(title: String, fill: Color, onClick: () -> Unit) {
     Text(
         title, style = Theme.Typography.Copy.link, color = Theme.textPrimary,
-        modifier = Modifier.background(fill, CircleShape).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = Modifier.background(fill, CircleShape).clickable(onClick = onClick).padding(horizontal = Theme.Spacing.md, vertical = 10.dp),
     )
 }
 

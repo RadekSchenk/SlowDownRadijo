@@ -39,7 +39,7 @@ struct ProfileSection<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(title)
                 .font(Theme.Typography.Heading.section)
                 .foregroundStyle(Theme.textPrimary)
@@ -58,7 +58,7 @@ struct ProfileHeading: View {
     var titleFont: Font = Theme.Typography.Heading.page
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(title)
                 .font(titleFont)
                 .foregroundStyle(Theme.textPrimary)
@@ -94,7 +94,7 @@ struct MutedBanner: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
@@ -159,8 +159,8 @@ struct ChatRulesView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -205,8 +205,8 @@ struct HiddenUsersView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
         }
         .background(Theme.background.ignoresSafeArea())

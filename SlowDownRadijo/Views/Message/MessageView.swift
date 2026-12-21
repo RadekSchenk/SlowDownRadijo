@@ -36,7 +36,7 @@ struct MessageView: View {
                 content
                     .padding(.top, Theme.Spacing.sm)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .contentColumn()
             .padding(.bottom, Theme.Spacing.xl)
             .scrollsToTopOnTabReselect()
@@ -206,7 +206,7 @@ struct MessageView: View {
             // The home play button's size.
             AccentCircle(diameter: 46) { iconView }
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
@@ -244,7 +244,7 @@ struct MessageView: View {
 
     /// Same geometry as the home screen's `OnAirBadge`, in success green.
     private func statusBadge(_ label: String) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.sm) {
             Circle()
                 .fill(Self.successGreen)
                 .frame(width: 10, height: 10)

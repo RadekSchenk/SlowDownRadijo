@@ -21,7 +21,7 @@ struct NewsListView: View {
                     content
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -101,7 +101,7 @@ private struct NewsRowView: View {
             RemoteArtworkView(url: post.featuredImageURL, cornerRadius: 2)
                 .frame(width: 72, height: 72)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(post.title)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)

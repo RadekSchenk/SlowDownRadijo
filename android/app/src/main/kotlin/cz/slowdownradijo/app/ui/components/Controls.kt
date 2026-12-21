@@ -65,7 +65,7 @@ fun ListRow(
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         leading?.invoke()
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(title, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
             if (subtitle != null) {
                 Text(subtitle, style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)

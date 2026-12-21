@@ -105,7 +105,7 @@ fun WeekBars(bars: List<StatsSummary.DayBar>) {
     val english = LocalAppLanguage.current.isEnglish
     val peak = bars.maxOfOrNull { it.seconds } ?: 0
     val label = bars.joinToString(", ") { "${StatsFormat.shortDay(english, it.weekday)} ${StatsFormat.duration(english, it.seconds)}" }
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label }, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm), verticalAlignment = Alignment.Bottom) {
         bars.forEachIndexed { index, bar ->
             val today = index == bars.lastIndex
             val target = if (bar.seconds > 0 && peak > 0) maxOf(6f, bar.seconds.toFloat() / peak * 62f) else 4f
@@ -131,7 +131,7 @@ data class StripItem(val value: String, val label: String, val accent: Boolean =
 @Composable
 fun StatStrip(items: List<StripItem>) {
     Row(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(18.dp)).padding(vertical = 16.dp, horizontal = 6.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(18.dp)).padding(vertical = Theme.Spacing.md, horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEachIndexed { index, item ->
@@ -165,7 +165,7 @@ fun ShowBarRow(name: String, host: String?, seconds: Int, fraction: Double, rank
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 Column(Modifier.weight(1f)) {
                     Text(name, style = Theme.Typography.Copy.button, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (rank == null && host != null) Text(host, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)

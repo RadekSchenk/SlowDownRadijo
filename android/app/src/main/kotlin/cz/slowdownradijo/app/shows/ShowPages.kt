@@ -96,7 +96,7 @@ fun ShowSheet(show: Show, followed: Set<String>, onBell: (Show) -> Unit, onDismi
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.background,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         BackHandler(enabled = stack.size > 1, onBack = back)
         ToastHost {
@@ -209,7 +209,7 @@ fun ShowDetailContent(
         val hosts = info.hosts(show)
         if (hosts.isNotEmpty()) {
             Column {
-                SectionTitle(stringResource(R.string.showHostsTitle), Modifier.padding(bottom = 4.dp))
+                SectionTitle(stringResource(R.string.showHostsTitle), Modifier.padding(bottom = Theme.Spacing.xs))
                 val hint = stringResource(R.string.hostOpenHint)
                 hosts.forEach { host ->
                     ListDivider()
@@ -219,7 +219,7 @@ fun ShowDetailContent(
                         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
                     ) {
                         HostAvatar(host, 52.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                             Text(host.name, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
                             Text(host.role.text(english), style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText)
                         }
@@ -248,7 +248,7 @@ fun HostProfileContent(
         HeaderIconButton(Icons.AutoMirrored.Rounded.ArrowBackIos, stringResource(R.string.close), onBack)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
             HostAvatar(host, 96.dp)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Text(host.name, style = Theme.Typography.Heading.page, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
                 Text(host.role.text(english), style = Theme.Typography.Copy.row, color = Theme.mutedText)
             }
@@ -259,7 +259,7 @@ fun HostProfileContent(
         if (host.links.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionTitle(stringResource(R.string.hostLinksTitle))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     host.links.forEach { link ->
                         Row(
                             Modifier
@@ -281,7 +281,7 @@ fun HostProfileContent(
         val shows = info.shows(host, days)
         if (shows.isNotEmpty()) {
             Column {
-                SectionTitle(stringResource(R.string.hostShowsTitle), Modifier.padding(bottom = 4.dp))
+                SectionTitle(stringResource(R.string.hostShowsTitle), Modifier.padding(bottom = Theme.Spacing.xs))
                 val hint = stringResource(R.string.showOpenHint)
                 val everyDay = stringResource(R.string.showEveryDay)
                 shows.forEach { show ->
@@ -292,7 +292,7 @@ fun HostProfileContent(
                         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
                     ) {
                         ShowArtwork(show, Modifier.size(56.dp).clip(RoundedCornerShape(Theme.Radius.tile)))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                             Text(show.displayTitle, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
                             val slots = ShowSlots.slots(show.id, days)
                             Text(
@@ -333,8 +333,8 @@ private fun PageColumn(content: @Composable () -> Unit) {
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(top = 4.dp, bottom = Theme.Spacing.xl)
+            .padding(horizontal = Theme.Spacing.page)
+            .padding(top = Theme.Spacing.xs, bottom = Theme.Spacing.xl)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) { content() }

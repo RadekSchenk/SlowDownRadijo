@@ -128,7 +128,7 @@ fun SlowriderBenefits() {
 @Composable
 fun SlowriderCard(nickname: String, onRegister: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(16.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(stringResource(R.string.slowriderTitle), style = Theme.Typography.Heading.item, color = Theme.textPrimary)
@@ -151,7 +151,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
         (ChronoUnit.DAYS.between(it.atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate()) + 1).toInt().coerceAtLeast(1)
     } ?: 0
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     me.chatName.orEmpty(), style = Theme.Typography.manrope(30f, FontWeight.ExtraBold), color = Theme.textPrimary,
@@ -172,14 +172,14 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
             Counter("${me.voiceMessagesCount}", L10nLogic.memberVoiceMessages(english, me.voiceMessagesCount), Modifier.weight(1f))
             Counter("$days", L10nLogic.slowrideDays(english, days), Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             if (!me.isHost) ProfileButton(stringResource(R.string.profileEditNickname), onEditNickname, Modifier.weight(1f))
             ProfileButton(stringResource(R.string.profileMyStats), onOpenStats, Modifier.weight(1f))
         }
         if (stats.topShows.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.profileFavouriteShows), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     for (index in 0 until 3) {
                         val share = stats.topShows.getOrNull(index)
                         if (share == null) Box(Modifier.weight(1f)) else ShowTile(share, index + 1, Modifier.weight(1f))
@@ -194,7 +194,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
 private fun MemberPill(text: String) {
     Text(
         text, style = Theme.Typography.manrope(10f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = GlowLabel, maxLines = 1,
-        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = Theme.Spacing.sm, vertical = 3.dp),
     )
 }
 
@@ -232,7 +232,7 @@ private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifie
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Theme.background.copy(alpha = 0.85f))))
             Text(
                 "$rank", style = Theme.Typography.Copy.captionStrong, color = Theme.textPrimary,
-                modifier = Modifier.padding(8.dp).background(if (rank == 1) Theme.liveRed else Theme.background.copy(alpha = 0.75f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 7.dp, vertical = 2.dp),
+                modifier = Modifier.padding(Theme.Spacing.sm).background(if (rank == 1) Theme.liveRed else Theme.background.copy(alpha = 0.75f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 7.dp, vertical = 2.dp),
             )
             Text(
                 StatsFormat.compactDuration(english, share.seconds), style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary,
@@ -247,7 +247,7 @@ private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifie
 private fun Tile(label: String, number: String, unit: String?, modifier: Modifier) {
     Column(
         modifier.background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         Text(label, style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -271,7 +271,7 @@ private fun Tile(label: String, number: String, unit: String?, modifier: Modifie
 @Composable
 fun RegisterContent(reason: String, nickname: String, busy: Boolean, actions: ProfileActions, onDismiss: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         ProfileHeading(
@@ -281,7 +281,7 @@ fun RegisterContent(reason: String, nickname: String, busy: Boolean, actions: Pr
         SignInButtons(busy, actions.onApple, actions.onGoogle, actions.onEmail)
         Text(
             stringResource(R.string.chatNotNow), style = Theme.Typography.Copy.link, color = Theme.mutedText, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss).padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss).padding(vertical = Theme.Spacing.xs),
         )
     }
 }

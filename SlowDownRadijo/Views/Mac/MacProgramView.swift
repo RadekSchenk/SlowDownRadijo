@@ -48,7 +48,7 @@ struct MacProgramView: View {
                         .buttonStyle(MacHoverStyle())
                         .keyboardShortcut(.cancelAction)
                         .padding(.top, 40)
-                        .padding(.leading, 32)
+                        .padding(.leading, Theme.Spacing.xl)
                         detail
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -100,7 +100,7 @@ struct MacProgramView: View {
             list
         }
         .padding(.top, 56)
-        .padding(.leading, 32)
+        .padding(.leading, Theme.Spacing.xl)
         .padding(.trailing, 20)
     }
 
@@ -114,7 +114,7 @@ struct MacProgramView: View {
     // MARK: Days
 
     private var dayPicker: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             ForEach(0..<7, id: \.self) { offset in
                 let isSelected = dayOffset == offset
                 let day = date(for: offset)
@@ -151,7 +151,7 @@ struct MacProgramView: View {
                             .id(show.id + show.start)
                     }
                 }
-                .padding(.bottom, 32)
+                .padding(.bottom, Theme.Spacing.xl)
             }
             .scrollIndicators(.automatic)
             .onAppear {
@@ -210,7 +210,7 @@ struct MacProgramView: View {
             ReminderBellButton(show: show, glyphSize: 15)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, Theme.Spacing.sm)
         .opacity(isPast ? 0.5 : 1)
         .background {
             RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
@@ -234,7 +234,7 @@ struct MacProgramView: View {
                     .frame(maxWidth: 640, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 36)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
                     .background(Theme.background)
             }
             .background(Theme.background)
