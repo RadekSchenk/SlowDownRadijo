@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.BuildConfig
 import cz.slowdownradijo.app.R
@@ -197,7 +196,7 @@ fun FeedbackScreen(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(Modifier.size(10.dp).background(successGreen, CircleShape))
-                Text(stringResource(R.string.sentBadge), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = successGreen)
+                Text(stringResource(R.string.sentBadge), style = Theme.Typography.Copy.bodyStrong, color = successGreen)
             }
             Text(stringResource(R.string.settingsFeedbackSent), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
             SecondaryActionButton(stringResource(R.string.settingsFeedbackSendAnother), onClick = onReset)
@@ -228,7 +227,7 @@ fun FeedbackScreen(
                     )
                 }
                 if (state == FeedbackForm.State.FAILED) {
-                    Text(stringResource(R.string.settingsFeedbackFailed), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.statusError)
+                    Text(stringResource(R.string.settingsFeedbackFailed), style = Theme.Typography.Copy.body, color = Theme.statusError)
                 }
             }
         }
@@ -247,7 +246,7 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
     }
     val label = stringResource(R.string.settingsFeedbackEmailLabel)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
+        Text(label, style = Theme.Typography.Copy.link, color = Theme.textPrimary, modifier = Modifier.clearAndSetSemantics {})
         Box(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 13.dp),
             contentAlignment = Alignment.CenterStart,

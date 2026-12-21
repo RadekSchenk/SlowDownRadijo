@@ -61,7 +61,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.R
@@ -269,7 +268,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                     val y = (maxHeight * current.y - 44.dp).coerceAtLeast(0.dp)
                     Box(Modifier.offset(x = x, y = y).size(half * 2, 26.dp), contentAlignment = Alignment.Center) {
                         Text(
-                            current.name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.background, maxLines = 1,
+                            current.name, style = Theme.Typography.Copy.labelStrong, color = Theme.background, maxLines = 1,
                             modifier = Modifier.shadow(4.dp, CircleShape).background(Color.White, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
@@ -281,7 +280,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
             Legend(weakColor, stringResource(R.string.listenMapWeak))
         }
         Text(stringResource(R.string.listenMapCaption), style = Theme.Typography.Copy.label, color = Theme.subtleText)
-        Text(stringResource(R.string.listenTransmittersTitle), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(stringResource(R.string.listenTransmittersTitle), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             DabTransmitter.ALL.forEach { transmitter ->
                 val isSelected = selected == transmitter.id
@@ -297,7 +296,7 @@ fun DabCoverageMap(initiallySelected: String? = null) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        transmitter.name, style = Theme.Typography.manrope(13f, FontWeight.SemiBold),
+                        transmitter.name, style = Theme.Typography.Copy.label,
                         color = if (isSelected) Theme.textPrimary else Theme.mutedText,
                     )
                 }

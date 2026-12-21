@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.R
@@ -152,7 +151,7 @@ fun ChatMessageMenu(
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(ChatMenu.icon(action), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-                    Text(title(action, name), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = color, modifier = Modifier.weight(1f))
+                    Text(title(action, name), style = Theme.Typography.Copy.lead, color = color, modifier = Modifier.weight(1f))
                     if (action == ChatMenuAction.UNMUTE) remaining(status, now)?.let {
                         Text(it, style = Theme.Typography.Copy.label, color = Theme.subtleText)
                     }
@@ -211,7 +210,7 @@ fun ChatMuteContent(name: String, onMute: (Int) -> Unit, onCancel: () -> Unit, i
                     Modifier.fillMaxWidth().height(52.dp).selectable(selected = minutes == value, role = Role.RadioButton) { minutes = value },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(label), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                    Text(stringResource(label), style = Theme.Typography.Copy.lead, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                     RadioButton(
                         selected = minutes == value, onClick = null,
                         colors = RadioButtonDefaults.colors(selectedColor = Theme.liveRed, unselectedColor = Theme.mutedText),
@@ -277,7 +276,7 @@ fun HostInviteContent(
             }
             is InvitePhase.Ready -> {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.liveRed)
+                    Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed)
                     ProfileHeading(
                         phase.info?.let { stringResource(R.string.inviteTitle, it.hostName) } ?: stringResource(R.string.inviteTitleGeneric),
                         stringResource(R.string.inviteBody), hero = true,

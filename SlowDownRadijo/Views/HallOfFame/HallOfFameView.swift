@@ -20,7 +20,7 @@ struct HofStatsPreview: View {
                     Spacer(minLength: 8)
                     Button(action: onOpen) {
                         Text("\(L10n.hofSeeAll) ›")
-                            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.link)
                             .foregroundStyle(Theme.mutedText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -52,17 +52,17 @@ struct HofStatsPreview: View {
     private func row(_ award: HofAward) -> some View {
         HStack(spacing: 14) {
             Text("1")
-                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelStrong)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 28, height: 28)
                 .background(Theme.liveRed, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(HofFormat.title(award.kind, award.period))
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.mutedText)
                 Text(award.displayName)
-                    .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                    .font(Theme.Typography.Heading.item)
                     .foregroundStyle(award.name == nil ? Theme.subtleText : Theme.textPrimary)
                     .lineLimit(1)
             }
@@ -147,8 +147,8 @@ struct HallOfFameView: View {
         Button(action: action) {
             Text(title)
                 .font(selected
-                      ? Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
-                      : Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                      ? Theme.Typography.Copy.labelStrong
+                      : Theme.Typography.Copy.label)
                 .foregroundStyle(selected ? Theme.textPrimary : Theme.mutedText)
                 .frame(maxWidth: .infinity, minHeight: 36)
                 .background(selected ? Theme.selectedFill : .clear, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -260,7 +260,7 @@ struct HallOfFameView: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+            .font(Theme.Typography.Copy.label)
             .foregroundStyle(Theme.mutedText)
             .fixedSize(horizontal: false, vertical: true)
             .padding(16)
@@ -291,7 +291,7 @@ struct HallOfFameView: View {
             .background(Color.white.opacity(0.08), in: Capsule())
 
             Text(HofFormat.title(winner.kind, winner.period))
-                .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.row)
                 .foregroundStyle(Theme.hofLabel)
             Text(winner.displayName)
                 .font(Theme.Typography.Manrope.extraBold(size: 36, relativeTo: .largeTitle))
@@ -310,7 +310,7 @@ struct HallOfFameView: View {
                             Spacer()
                             Text(HofFormat.value(runner.kind, runner.value))
                         }
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.hofLabel)
                         .accessibilityElement(children: .combine)
                     }
@@ -347,18 +347,18 @@ struct HallOfFameView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(L10n.hofYouAndYear(race.year.year))
-                            .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                            .font(Theme.Typography.Copy.leadStrong)
                             .foregroundStyle(Theme.textPrimary)
                         Spacer()
                         Text(L10n.hofSoFar)
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(Theme.mutedText)
                     }
                     ForEach(shown, id: \.label) { row in
                         if let r = row.race { raceRow(row.label, r) }
                     }
                     Text(race.month.month == 12 ? "\(L10n.hofMonthAnnounced) \(L10n.hofYearAnnounced)" : L10n.hofMonthAnnounced)
-                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.caption)
                         .foregroundStyle(Theme.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -377,10 +377,10 @@ struct HallOfFameView: View {
                 .frame(minWidth: 44, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(label) · \(HofFormat.value(listening ? .listenerMonth : .chatMonth, race.value))")
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
                 Text(HofFormat.gapLine(race, listening: listening) ?? L10n.statsFirstPlace)
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Theme.mutedText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -398,12 +398,12 @@ struct HallOfFameView: View {
                 .foregroundStyle(Theme.mutedText)
                 .frame(minWidth: 44, alignment: .leading)
             Text(award.displayName)
-                .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(award.name == nil ? Theme.subtleText : Theme.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Text(HofFormat.value(award.kind, award.value))
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.mutedText)
         }
         .padding(.vertical, 14)
@@ -432,19 +432,19 @@ struct HallOfFameView: View {
             ForEach(awards) { award in
                 HStack(spacing: 12) {
                     Text("\(award.place)")
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 26, height: 26)
                         .background(award.place == 1 ? Theme.liveRed : Theme.selectedFill, in: Circle())
                     Text(award.displayName)
                         .font(award.place == 1
-                              ? Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline)
-                              : Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                              ? Theme.Typography.Heading.item
+                              : Theme.Typography.Copy.row)
                         .foregroundStyle(award.name == nil ? Theme.subtleText : award.place == 1 ? Theme.textPrimary : Theme.hofLabel)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     Text(HofFormat.value(award.kind, award.value))
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
                 }
                 .accessibilityElement(children: .combine)

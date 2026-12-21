@@ -14,13 +14,13 @@ struct HofAwardsSection: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(L10n.hofAwards)
-                        .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                        .font(Theme.Typography.Copy.leadStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                     NavigationLink(value: ProfileView.Route.hallOfFame) {
                         Text("\(L10n.hofTitle) ›")
-                            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.link)
                             .foregroundStyle(Theme.mutedText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -142,7 +142,7 @@ struct HofBadgeDetailView: View {
                         .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
                         .foregroundStyle(wins.isEmpty ? Theme.mutedText : kind.palette.fill)
                     Text(kind.about)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -161,7 +161,7 @@ struct HofBadgeDetailView: View {
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer()
                                 Text(HofFormat.value(kind, win.value))
-                                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.body)
                                     .foregroundStyle(Theme.mutedText)
                             }
                             .padding(.vertical, 14)
@@ -214,7 +214,7 @@ struct HofBadgeDetailView: View {
                         .tracking(0.8)
                         .foregroundStyle(kind.palette.fill)
                     Text([L10n.hofYouAre(month.rank), HofFormat.gapLine(month, listening: kind.isListening)].compactMap { $0 }.joined(separator: " "))
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -232,7 +232,7 @@ struct HofBadgeDetailView: View {
                             .foregroundStyle(Theme.mutedText)
                         Spacer()
                         Text(HofFormat.value(kind, year.value))
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(Theme.mutedText)
                     }
                     HStack(spacing: 14) {
@@ -240,7 +240,7 @@ struct HofBadgeDetailView: View {
                             .font(Theme.Typography.Manrope.extraBold(size: 32, relativeTo: .title))
                             .foregroundStyle(Theme.liveRed)
                         Text([HofFormat.gapLine(year, listening: kind.isListening), L10n.hofYearAnnounced].compactMap { $0 }.joined(separator: " "))
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -272,7 +272,7 @@ struct HofCongratsSheet: View {
                     .padding(.top, 28)
                 VStack(spacing: 2) {
                     Text(L10n.hofCongratulations(content.name).uppercased())
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .tracking(2)
                         .foregroundStyle(Theme.sunYellow)
                     Text(HofFormat.title(content.kind, content.period).uppercased())

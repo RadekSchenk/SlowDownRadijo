@@ -25,7 +25,7 @@ struct HomePromptCard: View {
                         .font(Theme.Typography.Heading.item)
                         .foregroundStyle(Theme.textPrimary)
                     Text(message)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                         .fixedSize(horizontal: false, vertical: true)
                 }

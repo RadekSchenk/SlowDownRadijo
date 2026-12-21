@@ -223,7 +223,7 @@ struct SettingsView: View {
         HStack(alignment: .center, spacing: 24) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(titleColor)
                 if let subtitle {
                     Text(subtitle)

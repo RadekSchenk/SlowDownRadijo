@@ -324,7 +324,7 @@ struct HomeView: View {
                     // Figma sets this line in Inter; the app uses Manrope
                     // throughout (see `Theme.Typography`).
                     Text("\(L10n.hostedByKicker) \(hostName)")
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
                         .lineLimit(2)
                 }
@@ -367,7 +367,7 @@ struct HomeView: View {
                         TimelineView(.periodic(from: .now, by: 1)) { context in
                             PopNumberText(
                                 text: remainingLabel(now: AppClock.now), // ticks with the timeline (moved in store screenshots)
-                                font: Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline).monospacedDigit(),
+                                font: Theme.Typography.Copy.body.monospacedDigit(),
                                 color: Theme.mutedText
                             )
                             .lineLimit(1)
@@ -447,7 +447,7 @@ struct HomeView: View {
                         Text("--:--")
                     }
                 }
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.liveRed)
             }
             .frame(width: 44)

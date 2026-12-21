@@ -192,7 +192,7 @@ struct HomeProgramSection: View {
             HStack {
                 PopNumberText(
                     text: isShowingPastShows ? L10n.hidePreviousShows : L10n.showPreviousShows(count: pastShows.count),
-                    font: Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline),
+                    font: Theme.Typography.Copy.link,
                     color: Theme.textPrimary
                 )
                 .lineLimit(1)
@@ -246,7 +246,7 @@ struct HomeProgramSection: View {
 
                         if let hostName = show.hostName {
                             Text(hostName)
-                                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.label)
                                 .foregroundStyle(Theme.textPrimary)
                         }
                     }
@@ -261,7 +261,7 @@ struct HomeProgramSection: View {
 
             if let summary = show.localizedSummary {
                 Text(summary)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
                     .manropeLineHeight(20, fontSize: 14)
                     .lineLimit(2)

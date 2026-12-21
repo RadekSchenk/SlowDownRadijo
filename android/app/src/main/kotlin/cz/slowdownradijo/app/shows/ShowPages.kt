@@ -160,17 +160,17 @@ fun ShowDetailContent(
             ShowArtwork(show, Modifier.size(112.dp).clip(RoundedCornerShape(Theme.Radius.toast)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(show.displayTitle, style = Theme.Typography.Heading.page, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
-                show.hostName?.let { Text(it, style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.mutedText) }
+                show.hostName?.let { Text(it, style = Theme.Typography.Copy.row, color = Theme.mutedText) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
                         if (isOnAir) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Box(Modifier.size(8.dp).background(Theme.liveRed, CircleShape))
-                                Text(stringResource(R.string.showOnAirNow), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.liveRed)
+                                Text(stringResource(R.string.showOnAirNow), style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed)
                             }
                         } else {
                             ShowSlots.nextAiring(show.id, days, now, today, tomorrow, english)?.let {
-                                Text(stringResource(R.string.showNextAiring, it), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.subtleText)
+                                Text(stringResource(R.string.showNextAiring, it), style = Theme.Typography.Copy.labelBold, color = Theme.subtleText)
                             }
                         }
                     }
@@ -197,7 +197,7 @@ fun ShowDetailContent(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
-                                Text(ShowSlots.timeLabel(slot), style = Theme.Typography.manrope(15f, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
+                                Text(ShowSlots.timeLabel(slot), style = Theme.Typography.Copy.row.copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
                             }
                             if (index < slots.size - 1) HorizontalDivider(color = Theme.statsCardRaised)
                         }
@@ -250,7 +250,7 @@ fun HostProfileContent(
             HostAvatar(host, 96.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(host.name, style = Theme.Typography.Heading.page, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
-                Text(host.role.text(english), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(host.role.text(english), style = Theme.Typography.Copy.row, color = Theme.mutedText)
             }
         }
         host.bio?.let {

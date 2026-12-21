@@ -39,7 +39,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.data.Show
@@ -58,7 +57,7 @@ import cz.slowdownradijo.app.ui.theme.Theme
  */
 @Composable
 fun ShowProgressBar(show: Show, progress: Double, isPlaying: Boolean, modifier: Modifier = Modifier) {
-    val style = Theme.Typography.manrope(13f, FontWeight.Bold)
+    val style = Theme.Typography.Copy.labelBold
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row {
             Text(show.start, style = style, color = Theme.mutedText)

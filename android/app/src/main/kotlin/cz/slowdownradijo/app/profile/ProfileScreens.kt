@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -190,7 +189,7 @@ private fun Identity(name: String, subtitle: String, isHost: Boolean = false, is
 @Composable
 private fun Tag(text: String) {
     Text(
-        text, style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.liveRed,
+        text, style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed,
         modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
@@ -295,7 +294,7 @@ private fun methodName(method: SignInMethod?): String = when (method) {
 fun DjTag() {
     Text(
         stringResource(R.string.chatHostBadge),
-        style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.liveRed,
+        style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed,
         modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.16f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
@@ -407,7 +406,7 @@ fun MutedBanner(mutedUntil: Instant?, blocked: Boolean, now: Instant) {
                 val (day, time) = dayAndTime(mutedUntil, now)
                 stringResource(R.string.mutedBanner, day, time)
             }
-            Text(title, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary)
+            Text(title, style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary)
             Text(stringResource(R.string.mutedBannerBody), style = Theme.Typography.Copy.label, color = Theme.mutedText)
         }
     }
@@ -463,7 +462,7 @@ fun NicknameField(
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row {
-            Text(stringResource(R.string.profileNickname), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.profileNickname), style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText, modifier = Modifier.weight(1f))
             if (!locked) Text("${text.length}/20", style = Theme.Typography.Copy.label, color = Theme.subtleText)
         }
         Row(
@@ -503,7 +502,7 @@ fun NicknameField(
             else -> null
         }
         if (message != null && !locked) {
-            Text(stringResource(message), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = if (status == NicknameStatus.OK) Theme.spotifyGreen else Theme.liveRed)
+            Text(stringResource(message), style = Theme.Typography.Copy.labelBold, color = if (status == NicknameStatus.OK) Theme.spotifyGreen else Theme.liveRed)
         }
     }
 }
@@ -648,7 +647,7 @@ fun EmailSignInScreen(
         if (current == null) {
             Text(stringResource(R.string.emailSignInBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.emailFieldLabel), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
+                Text(stringResource(R.string.emailFieldLabel), style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText)
                 Box(
                     Modifier.fillMaxWidth().height(50.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.control)).padding(horizontal = 16.dp),
                     contentAlignment = Alignment.CenterStart,
@@ -665,7 +664,7 @@ fun EmailSignInScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                emailError?.let { Text(stringResource(it), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.liveRed) }
+                emailError?.let { Text(stringResource(it), style = Theme.Typography.Copy.labelBold, color = Theme.liveRed) }
             }
             PrimaryActionButton(stringResource(R.string.emailSendCode), enabled = !working && email.isNotBlank()) { send() }
             Text(stringResource(R.string.emailNewAccountNote), style = Theme.Typography.Copy.label, color = Theme.subtleText)
@@ -697,7 +696,7 @@ fun EmailSignInScreen(
                                     ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(digit, style = Theme.Typography.manrope(24f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center)
+                                Text(digit, style = Theme.Typography.Heading.page, color = Theme.textPrimary, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -707,7 +706,7 @@ fun EmailSignInScreen(
             if (codeInvalid) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.emailCodeInvalid), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.liveRed)
+                    Text(stringResource(R.string.emailCodeInvalid), style = Theme.Typography.Copy.labelBold, color = Theme.liveRed)
                 }
             }
             var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -764,7 +763,7 @@ fun ChatRulesScreen(back: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             listOf(R.string.chatRule1, R.string.chatRule2, R.string.chatRule3, R.string.chatRule4, R.string.chatRule5).forEachIndexed { index, rule ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("${index + 1}", style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.liveRed)
+                    Text("${index + 1}", style = Theme.Typography.Copy.leadStrong, color = Theme.liveRed)
                     Text(stringResource(rule), style = Theme.Typography.Copy.reading, color = Theme.textPrimary)
                 }
             }

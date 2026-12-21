@@ -108,7 +108,7 @@ struct StatsMetricCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Text(label)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.mutedText)
                 if isLive {
                     ListeningDot()
@@ -137,7 +137,7 @@ struct WeeklyChartCard: View {
             HStack(alignment: .firstTextBaseline) {
                 PopNumberText(
                     text: StatsFormat.duration(seconds: summary.weekSeconds),
-                    font: Theme.Typography.Manrope.extraBold(size: 24, relativeTo: .title2)
+                    font: Theme.Typography.Heading.page
                 )
                 Spacer(minLength: Theme.Spacing.sm)
                 Text(L10n.statsWeekCaption)
@@ -214,7 +214,7 @@ struct ShowShareRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if isTop {
                         Text(L10n.statsTopShowKicker)
-                            .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.microStrong)
                             .tracking(0.5)
                             .foregroundStyle(Theme.liveRed)
                             .padding(.bottom, 2)

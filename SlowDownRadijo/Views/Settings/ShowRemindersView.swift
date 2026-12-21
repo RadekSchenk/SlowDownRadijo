@@ -85,14 +85,14 @@ struct ShowRemindersView: View {
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Theme.liveRed)
             Text(notificationsBlockedMessage)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 openNotificationSettings()
             } label: {
                 Text(L10n.openSettingsAction)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(Theme.liveRed)
             }
             .buttonStyle(.plain)

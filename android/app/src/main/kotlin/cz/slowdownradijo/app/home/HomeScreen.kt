@@ -248,10 +248,10 @@ private fun PlayingElsewhere(kind: String, onListenHere: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         androidx.compose.material3.Icon(icon, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
-        Text(label, style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(label, style = Theme.Typography.Copy.labelBold, color = Theme.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
         Text(
             stringResource(R.string.listenHere),
-            style = Theme.Typography.manrope(12f, FontWeight.ExtraBold),
+            style = Theme.Typography.Copy.captionStrong,
             color = androidx.compose.ui.graphics.Color.White,
             modifier = Modifier
                 .clip(CircleShape)
@@ -359,7 +359,7 @@ private fun SongHistoryLine(
                     SongLink(song.track) { onOpen(song.track) }
                     Text(
                         L10nLogic.playedAgo(english, Duration.between(song.playedAt, now).toMinutes().toInt()),
-                        style = Theme.Typography.manrope(13f, FontWeight.SemiBold),
+                        style = Theme.Typography.Copy.label,
                         color = Theme.mutedText,
                     )
                 }
@@ -418,7 +418,7 @@ private fun MenuButton(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Hamburger(Theme.textPrimary)
-        Text(label.uppercase(), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary)
+        Text(label.uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary)
     }
 }
 
@@ -444,6 +444,6 @@ private fun OnAirBadge() {
                 .alpha(pulse)
                 .background(onAirRed, CircleShape)
         )
-        Text(stringResource(R.string.onAir), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = onAirRed)
+        Text(stringResource(R.string.onAir), style = Theme.Typography.Copy.bodyStrong, color = onAirRed)
     }
 }

@@ -972,6 +972,70 @@
       "uppercase": false,
       "code": "copyMicro"
     },
+    "Copy/LabelStrong": {
+      "style": "ExtraBold",
+      "size": 13,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyLabelStrong"
+    },
+    "Copy/LabelBold": {
+      "style": "Bold",
+      "size": 13,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyLabelBold"
+    },
+    "Copy/BodyStrong": {
+      "style": "ExtraBold",
+      "size": 14,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyBodyStrong"
+    },
+    "Copy/Row": {
+      "style": "SemiBold",
+      "size": 15,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyRow"
+    },
+    "Copy/Lead": {
+      "style": "SemiBold",
+      "size": 16,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyLead"
+    },
+    "Copy/LeadStrong": {
+      "style": "ExtraBold",
+      "size": 16,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyLeadStrong"
+    },
+    "Copy/CaptionStrong": {
+      "style": "ExtraBold",
+      "size": 12,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyCaptionStrong"
+    },
+    "Copy/MicroStrong": {
+      "style": "ExtraBold",
+      "size": 11,
+      "lineHeight": null,
+      "letterSpacing": 0,
+      "uppercase": false,
+      "code": "copyMicroStrong"
+    },
     "Numeral/Day": {
       "style": "Light",
       "size": 22,

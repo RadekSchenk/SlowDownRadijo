@@ -228,7 +228,7 @@ struct HofStoryButton: View {
                         .font(.system(size: 17, weight: .bold))
                 }
                 Text(isSaving ? L10n.hofStorySaving : title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.leadStrong)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
             }

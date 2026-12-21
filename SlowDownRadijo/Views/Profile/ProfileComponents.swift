@@ -86,7 +86,7 @@ struct MutedBanner: View {
                 .foregroundStyle(Theme.mutedText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.mutedBannerBody)
                     .font(Theme.Typography.Copy.label)

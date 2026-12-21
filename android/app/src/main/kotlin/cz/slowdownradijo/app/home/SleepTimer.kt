@@ -224,7 +224,7 @@ private fun DurationTile(option: SleepTimerOption, isActive: Boolean, modifier: 
         Text(option.tileValue, style = Theme.Typography.manrope(28f, FontWeight.ExtraBold), color = Theme.textPrimary)
         Text(
             stringResource(if (option == SleepTimerOption.HOUR1) R.string.hoursUnit else R.string.minutesUnit),
-            style = Theme.Typography.manrope(12f, FontWeight.SemiBold),
+            style = Theme.Typography.Copy.caption,
             color = if (isActive) Theme.textPrimary else Theme.mutedText,
         )
     }

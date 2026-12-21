@@ -96,7 +96,7 @@ private fun english() = LocalAppLanguage.current == AppLanguage.EN
 
 @Composable
 private fun Chip(text: String, fill: Color, color: Color) = Text(
-    text, style = Theme.Typography.manrope(11f, FontWeight.ExtraBold).copy(letterSpacing = 0.6.sp), color = color,
+    text, style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 0.6.sp), color = color,
     modifier = Modifier.background(fill, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
 )
 
@@ -107,7 +107,7 @@ private fun Stat(value: Int, label: String, modifier: Modifier) {
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text("$value", style = Theme.Typography.manrope(20f, FontWeight.ExtraBold), color = Theme.textPrimary)
-        Text(label, style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.subtleText)
+        Text(label, style = Theme.Typography.Copy.caption, color = Theme.subtleText)
     }
 }
 
@@ -119,7 +119,7 @@ private fun ListEntry(title: String, subtitle: String?, subtitleColor: Color = T
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(title, style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary)
+            Text(title, style = Theme.Typography.Copy.lead, color = Theme.textPrimary)
             if (subtitle != null) Text(subtitle, style = Theme.Typography.Copy.label, color = subtitleColor)
         }
         Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(22.dp))
@@ -156,7 +156,7 @@ fun ContestAdminList(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Chip(stringResource(R.string.adminContestRunningBadge), Theme.sunYellow, Theme.background)
-                Text(current.title, style = Theme.Typography.manrope(17f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                Text(current.title, style = Theme.Typography.Heading.item, color = Theme.textPrimary)
                 Text(
                     stringResource(
                         R.string.adminContestRunningInfo,
@@ -175,7 +175,7 @@ fun ContestAdminList(
                     Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(current.id) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(R.string.adminContestAnswersRow), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.adminContestAnswersRow), style = Theme.Typography.Copy.lead, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                     Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(22.dp))
                 }
             }
@@ -251,7 +251,7 @@ fun ContestAdminNew(
         error = required.takeIf { ContestAdmin.Draft.Field.QUESTION in problems },
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.adminContestAnswerType), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(stringResource(R.string.adminContestAnswerType), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         androidx.compose.foundation.layout.Row(
             Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -259,7 +259,7 @@ fun ContestAdminNew(
             listOf(true to R.string.adminContestTypeChoice, false to R.string.adminContestTypeText).forEach { (choice, label) ->
                 val on = draft.isChoice == choice
                 Text(
-                    stringResource(label), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = if (on) Color.White else Theme.mutedText,
+                    stringResource(label), style = Theme.Typography.Copy.bodyStrong, color = if (on) Color.White else Theme.mutedText,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .weight(1f)
@@ -273,7 +273,7 @@ fun ContestAdminNew(
     }
     if (draft.isChoice) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.adminContestOptions), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+            Text(stringResource(R.string.adminContestOptions), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
             draft.options.forEachIndexed { index, option ->
                 val letter = ContestService.LETTERS[index]
                 val correct = draft.correctOption == index
@@ -289,16 +289,16 @@ fun ContestAdminNew(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(letter, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.mutedText)
+                    Text(letter, style = Theme.Typography.Copy.bodyStrong, color = Theme.mutedText)
                     val placeholder = stringResource(R.string.adminContestOptionPlaceholder, letter)
                     BasicTextField(
                         option, { value -> onDraft(draft.copy(options = draft.options.toMutableList().also { it[index] = value })) },
                         singleLine = true,
-                        textStyle = Theme.Typography.manrope(16f, FontWeight.SemiBold).copy(color = Theme.textPrimary),
+                        textStyle = Theme.Typography.Copy.lead.copy(color = Theme.textPrimary),
                         cursorBrush = androidx.compose.ui.graphics.SolidColor(Theme.liveRed),
                         modifier = Modifier.weight(1f).semantics { contentDescription = placeholder },
                         decorationBox = { inner ->
-                            Box { if (option.isEmpty()) Text(placeholder, style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.subtleText); inner() }
+                            Box { if (option.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.lead, color = Theme.subtleText); inner() }
                         },
                     )
                     Box(
@@ -329,7 +329,7 @@ fun ContestAdminNew(
             error = required.takeIf { ContestAdmin.Draft.Field.PRIZE in problems },
         )
         Column(Modifier.width(140.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.adminContestFieldWinners), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+            Text(stringResource(R.string.adminContestFieldWinners), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxWidth().height(52.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).border(1.dp, Theme.divider, RoundedCornerShape(Theme.Radius.option)),
                 verticalAlignment = Alignment.CenterVertically,
@@ -337,7 +337,7 @@ fun ContestAdminNew(
                 Box(Modifier.size(44.dp).clickable(enabled = draft.winnersCount > 1, role = Role.Button) { onDraft(draft.copy(winnersCount = draft.winnersCount - 1)) }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Remove, contentDescription = "−", tint = Theme.textPrimary)
                 }
-                Text("${draft.winnersCount}", style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                Text("${draft.winnersCount}", style = Theme.Typography.Copy.lead, color = Theme.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                 Box(Modifier.size(44.dp).clickable(enabled = draft.winnersCount < 20, role = Role.Button) { onDraft(draft.copy(winnersCount = draft.winnersCount + 1)) }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Add, contentDescription = "+", tint = Theme.textPrimary)
                 }
@@ -345,10 +345,10 @@ fun ContestAdminNew(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.adminContestFieldEnd), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(stringResource(R.string.adminContestFieldEnd), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         val endError = ContestAdmin.Draft.Field.END in problems
         Text(
-            ContestFormat.dayAndTime(draft.endsAt, en), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary,
+            ContestFormat.dayAndTime(draft.endsAt, en), style = Theme.Typography.Copy.lead, color = Theme.textPrimary,
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option))
@@ -419,7 +419,7 @@ fun ContestAdminDetail(
                     Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(w.nickname ?: "—", style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.mutedText)
+                    Text(w.nickname ?: "—", style = Theme.Typography.Copy.link, color = Theme.mutedText)
                     val phone = w.phone
                     if (phone != null) {
                         var menu by remember { mutableStateOf(false) }
@@ -464,7 +464,7 @@ fun ContestAdminDetail(
                     androidx.compose.foundation.layout.Row {
                         Text(
                             "$letter · $option" + if (correct) "  ✓ ${stringResource(R.string.adminContestCorrectMark)}" else "",
-                            style = Theme.Typography.manrope(14f, FontWeight.Bold), color = if (correct) Theme.spotifyGreen else Theme.textPrimary,
+                            style = Theme.Typography.Copy.link, color = if (correct) Theme.spotifyGreen else Theme.textPrimary,
                             modifier = Modifier.weight(1f),
                         )
                         Text("$count · ${kotlin.math.round(share * 100).toInt()} %", style = Theme.Typography.Copy.label, color = Theme.mutedText)
@@ -485,7 +485,7 @@ fun ContestAdminDetail(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text((e.nickname ?: "—") + if (e.isCorrect == true) "  ✓" else "", style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary)
+                    Text((e.nickname ?: "—") + if (e.isCorrect == true) "  ✓" else "", style = Theme.Typography.Copy.lead, color = Theme.textPrimary)
                     SelectionContainer {
                         Text(listOfNotNull(detail.answerLabel(e.answer), e.phone?.let(ContestFormat::phone)).joinToString(" · "), style = Theme.Typography.Copy.label, color = Theme.subtleText)
                     }

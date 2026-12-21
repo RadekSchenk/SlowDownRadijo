@@ -40,7 +40,7 @@ struct ContestInfobox: View {
             HStack(alignment: .center, spacing: Theme.Spacing.sm) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L10n.contestBadge)
-                        .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+                        .font(Theme.Typography.Copy.microStrong)
                         .tracking(0.8)
                         .foregroundStyle(Theme.sunYellow)
                         .padding(.horizontal, 8)
@@ -61,7 +61,7 @@ struct ContestInfobox: View {
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(Theme.sunYellow)
                     }
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(.white)
                     .padding(.leading, 16)
                     .padding(.trailing, 14)
@@ -205,7 +205,7 @@ struct ContestSheetView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(L10n.contestBadge)
-                    .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+                    .font(Theme.Typography.Copy.microStrong)
                     .tracking(0.8)
                     .foregroundStyle(Theme.background)
                     .padding(.horizontal, 8)
@@ -242,7 +242,7 @@ struct ContestSheetView: View {
         ListDivider()
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.contestQuestion)
-                .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.captionStrong)
                 .tracking(0.8)
                 .foregroundStyle(Theme.gold)
             Text(contest.question)
@@ -261,7 +261,7 @@ struct ContestSheetView: View {
     private func fact(_ key: String, _ value: String) -> some View {
         HStack(spacing: 6) {
             Text(key).foregroundStyle(Theme.subtleText)
-            Text(value).font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote)).foregroundStyle(Theme.textPrimary)
+            Text(value).font(Theme.Typography.Copy.labelBold).foregroundStyle(Theme.textPrimary)
         }
         .font(Theme.Typography.Copy.label)
         .padding(.horizontal, 12)
@@ -333,7 +333,7 @@ struct ContestSheetView: View {
                         showsErrors = false
                     }
                 Text(L10n.contestConsent)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -346,7 +346,7 @@ struct ContestSheetView: View {
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.liveRed)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.contestSendFailedTitle).font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline)).foregroundStyle(Theme.textPrimary)
+                        Text(L10n.contestSendFailedTitle).font(Theme.Typography.Copy.link).foregroundStyle(Theme.textPrimary)
                         Text(L10n.contestSendFailedBody).font(Theme.Typography.Copy.label).foregroundStyle(Theme.mutedText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -385,12 +385,12 @@ struct ContestSheetView: View {
         } label: {
             HStack(spacing: 12) {
                 Text(letter)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(isSelected ? Theme.liveRed : Theme.divider, in: Circle())
                 Text(text)
-                    .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                    .font(Theme.Typography.Copy.lead)
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -476,7 +476,7 @@ struct ContestSheetView: View {
             if let entry {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(contest.title)
-                        .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                        .font(Theme.Typography.Copy.button)
                         .foregroundStyle(Theme.textPrimary)
                     summaryRow(L10n.contestSummaryAnswer, contest.answerLabel(entry.answer))
                     if sent, let phone = entry.phone { summaryRow(L10n.contestSummaryPhone, ContestFormat.phone(phone)) }
@@ -499,7 +499,7 @@ struct ContestSheetView: View {
             Text(key).font(Theme.Typography.Copy.body).foregroundStyle(Theme.subtleText)
             Spacer(minLength: 8)
             Text(value)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
@@ -522,7 +522,7 @@ struct ContestTextField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
             Group {
                 if multiline {
@@ -534,7 +534,7 @@ struct ContestTextField: View {
                         .frame(height: 52)
                 }
             }
-            .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+            .font(Theme.Typography.Copy.lead)
             .foregroundStyle(Theme.textPrimary)
             .tint(Theme.liveRed)
             .keyboardType(keyboard)

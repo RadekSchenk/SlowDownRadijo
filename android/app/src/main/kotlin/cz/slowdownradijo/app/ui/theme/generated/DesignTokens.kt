@@ -401,6 +401,22 @@ object DesignTokens {
         val copyOverline = Style(size = 13f, weight = FontWeight.ExtraBold, letterSpacing = 1.1f, uppercase = true)
         /** `Copy/Micro` */
         val copyMicro = Style(size = 11f, weight = FontWeight.Bold)
+        /** `Copy/LabelStrong` */
+        val copyLabelStrong = Style(size = 13f, weight = FontWeight.ExtraBold)
+        /** `Copy/LabelBold` */
+        val copyLabelBold = Style(size = 13f, weight = FontWeight.Bold)
+        /** `Copy/BodyStrong` */
+        val copyBodyStrong = Style(size = 14f, weight = FontWeight.ExtraBold)
+        /** `Copy/Row` */
+        val copyRow = Style(size = 15f, weight = FontWeight.SemiBold)
+        /** `Copy/Lead` */
+        val copyLead = Style(size = 16f, weight = FontWeight.SemiBold)
+        /** `Copy/LeadStrong` */
+        val copyLeadStrong = Style(size = 16f, weight = FontWeight.ExtraBold)
+        /** `Copy/CaptionStrong` */
+        val copyCaptionStrong = Style(size = 12f, weight = FontWeight.ExtraBold)
+        /** `Copy/MicroStrong` */
+        val copyMicroStrong = Style(size = 11f, weight = FontWeight.ExtraBold)
         /** `Numeral/Day` */
         val numeralDay = Style(size = 22f, weight = FontWeight.Light, lineHeight = 28f)
         /** `Numeral/Display` */

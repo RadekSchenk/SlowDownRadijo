@@ -118,7 +118,7 @@ fun WeekBars(bars: List<StatsSummary.DayBar>) {
                 Box(Modifier.fillMaxWidth().height(height.dp).background(if (bar.isPeak) Theme.liveRed else Color.White.copy(alpha = 0.22f), RoundedCornerShape(5.dp)))
                 Text(
                     if (today) stringResource(R.string.today) else StatsFormat.shortDay(english, bar.weekday),
-                    style = Theme.Typography.manrope(11f, FontWeight.Bold), color = if (today) Theme.textPrimary else Theme.mutedText, maxLines = 1,
+                    style = Theme.Typography.Copy.micro, color = if (today) Theme.textPrimary else Theme.mutedText, maxLines = 1,
                 )
             }
         }
@@ -137,8 +137,8 @@ fun StatStrip(items: List<StripItem>) {
         items.forEachIndexed { index, item ->
             if (index > 0) Box(Modifier.width(1.dp).height(36.dp).background(Color.White.copy(alpha = 0.10f)))
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(item.value, style = Theme.Typography.manrope(24f, FontWeight.ExtraBold), color = if (item.accent) Theme.liveRed else Theme.textPrimary, maxLines = 1)
-                Text(item.label, style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                Text(item.value, style = Theme.Typography.Heading.page, color = if (item.accent) Theme.liveRed else Theme.textPrimary, maxLines = 1)
+                Text(item.label, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
             }
         }
     }
@@ -167,10 +167,10 @@ fun ShowBarRow(name: String, host: String?, seconds: Int, fraction: Double, rank
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text(name, style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (rank == null && host != null) Text(host, style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                    Text(name, style = Theme.Typography.Copy.button, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (rank == null && host != null) Text(host, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
                 }
-                Text(StatsFormat.duration(english, seconds), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = if (leader) Theme.textPrimary else Theme.mutedText)
+                Text(StatsFormat.duration(english, seconds), style = Theme.Typography.Copy.bodyStrong, color = if (leader) Theme.textPrimary else Theme.mutedText)
             }
             ShareBar(fraction, accent = leader)
         }
@@ -206,13 +206,13 @@ fun NeighboursTrack(mine: Int, rank: Int, ahead: Int?, behind: Int?) {
             Box(Modifier.offset(x = x(time) - 6.dp, y = 33.dp).size(12.dp).background(Theme.timelineDot, CircleShape).border(2.dp, Theme.statsCardRaised, CircleShape))
             centered(x(time), 56.dp, 40.dp) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(place, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
-                    Text(StatsFormat.duration(english, time), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                    Text(place, style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText)
+                    Text(StatsFormat.duration(english, time), style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
                 }
             }
         }
         centered(x(mine), 2.dp, 70.dp) {
-            Text("$you · ${StatsFormat.duration(english, mine)}", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1)
+            Text("$you · ${StatsFormat.duration(english, mine)}", style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary, maxLines = 1)
         }
         Box(Modifier.offset(x = x(mine) - 9.dp, y = 30.dp).size(18.dp).background(Theme.liveRed, CircleShape).border(3.dp, Color.White, CircleShape))
     }

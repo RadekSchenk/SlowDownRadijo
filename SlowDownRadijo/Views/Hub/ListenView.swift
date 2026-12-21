@@ -265,7 +265,7 @@ struct DabCoverageMap: View {
 
     private func callout(_ name: String) -> some View {
         Text(name)
-            .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+            .font(Theme.Typography.Copy.labelStrong)
             .foregroundStyle(Theme.background)
             .lineLimit(1)
             .padding(.horizontal, 10)
@@ -290,7 +290,7 @@ struct DabCoverageMap: View {
     private var transmitterNames: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.listenTransmittersTitle)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
             ChipWrapLayout(spacing: 6) {
                 ForEach(DabTransmitter.all) { transmitter in
@@ -299,7 +299,7 @@ struct DabCoverageMap: View {
                         selected = isSelected ? nil : transmitter
                     } label: {
                         Text(transmitter.name)
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                             .padding(.horizontal, 10)
                             .frame(height: 30)

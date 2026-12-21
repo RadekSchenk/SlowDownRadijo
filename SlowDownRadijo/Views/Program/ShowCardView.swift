@@ -18,7 +18,7 @@ struct ShowCardView: View {
                 Text(show.start)
                 Text(show.end)
             }
-            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.link)
             .foregroundStyle(Theme.lavender)
             .frame(width: 56, alignment: .leading)
 
@@ -36,7 +36,7 @@ struct ShowCardView: View {
 
                     if let language = show.language {
                         Text(language)
-                            .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.micro)
                             .foregroundStyle(Color(hex: 0xF5D0FE))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)

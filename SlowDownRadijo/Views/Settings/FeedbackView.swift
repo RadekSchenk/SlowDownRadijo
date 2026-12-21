@@ -91,7 +91,7 @@ struct FeedbackView: View {
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.settingsFeedbackEmailLabel)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
                 TextField("", text: $feedbackViewModel.email, prompt: Text(L10n.settingsFeedbackEmailPlaceholder).foregroundColor(Theme.subtleText))
                     .font(Theme.Typography.Copy.reading)

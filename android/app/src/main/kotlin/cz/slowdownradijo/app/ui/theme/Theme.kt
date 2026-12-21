@@ -182,6 +182,15 @@ object Theme {
             val caption = manrope(DesignTokens.Typography.copyCaption)
             /** 11 Bold — the smallest labels (badges, chart axes). */
             val micro = manrope(DesignTokens.Typography.copyMicro)
+            // Heavier and lighter cuts of the same sizes.
+            val labelStrong = manrope(DesignTokens.Typography.copyLabelStrong)
+            val labelBold = manrope(DesignTokens.Typography.copyLabelBold)
+            val bodyStrong = manrope(DesignTokens.Typography.copyBodyStrong)
+            val row = manrope(DesignTokens.Typography.copyRow)
+            val lead = manrope(DesignTokens.Typography.copyLead)
+            val leadStrong = manrope(DesignTokens.Typography.copyLeadStrong)
+            val captionStrong = manrope(DesignTokens.Typography.copyCaptionStrong)
+            val microStrong = manrope(DesignTokens.Typography.copyMicroStrong)
         }
     }
 }

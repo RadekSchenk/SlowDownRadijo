@@ -316,16 +316,16 @@ fun ChatAuthorLine(
     edited: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(name, style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = chatNameColor(role), maxLines = 1)
+        Text(name, style = Theme.Typography.Copy.labelStrong, color = chatNameColor(role), maxLines = 1)
         if (badge != null) cz.slowdownradijo.app.hof.HofNameBadge(badge, onBadge)
-        if (role == "supporter") Text("★", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.gold)
+        if (role == "supporter") Text("★", style = Theme.Typography.Copy.labelStrong, color = Theme.gold)
         if (role == "dj") cz.slowdownradijo.app.profile.DjTag()
         // When it was sent (1.5); none while it's still on its way.
         if (time != null) ChatTimeText(time)
         // "· upraveno" (1.7).
         if (edited) Text(
             (if (time != null) "· " else "") + stringResource(R.string.chatEdited),
-            style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.subtleText, maxLines = 1,
+            style = Theme.Typography.Copy.caption, color = Theme.subtleText, maxLines = 1,
         )
     }
 }
@@ -334,7 +334,7 @@ fun ChatAuthorLine(
 fun ChatTimeText(time: java.time.Instant) {
     Text(
         ChatTimeline.timeLabel(time),
-        style = Theme.Typography.manrope(12f, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
+        style = Theme.Typography.Copy.caption.copy(fontFeatureSettings = "tnum"),
         color = Theme.subtleText,
         maxLines = 1,
     )
@@ -424,7 +424,7 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
                 Text(reaction.emoji, fontSize = 14.sp)
                 Text(
                     reaction.count.toString(),
-                    style = Theme.Typography.manrope(12f, FontWeight.ExtraBold).copy(fontFeatureSettings = "tnum"),
+                    style = Theme.Typography.Copy.captionStrong.copy(fontFeatureSettings = "tnum"),
                     color = if (reaction.isMine) Theme.textPrimary else Theme.mutedText,
                 )
             }
@@ -478,7 +478,7 @@ fun ChatReactionNames(message: ChatMessage) {
                     Text(entry.emoji, fontSize = 22.sp)
                     Text(
                         entry.name ?: stringResource(R.string.deletedAccount),
-                        style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, maxLines = 1,
+                        style = Theme.Typography.Copy.lead, color = Theme.textPrimary, maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -616,7 +616,7 @@ fun SwipeToReply(enabled: Boolean, onReply: () -> Unit, content: @Composable () 
 fun ChatEmojiRow(emoji: String, count: Int, names: List<String>, time: java.time.Instant? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(emoji, fontSize = 20.sp)
-        Text("×$count", style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary)
+        Text("×$count", style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary)
         Text(chatNames(names), style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (time != null) ChatTimeText(time)
     }
@@ -640,7 +640,7 @@ fun ChatOutgoingRow(message: OutgoingChatMessage, name: String, role: String, qu
         if (message.failed) {
             Text(
                 "${stringResource(R.string.chatNotSent)} · ${stringResource(R.string.chatRetry)}",
-                style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.liveRed,
+                style = Theme.Typography.Copy.labelBold, color = Theme.liveRed,
                 modifier = Modifier.clickable(onClick = onRetry),
             )
         } else {
@@ -661,9 +661,9 @@ fun ChatPinnedBar(message: ChatMessage, onLongPress: () -> Unit = {}) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "${stringResource(R.string.chatPinned)} · ${message.authorName ?: stringResource(R.string.deletedAccount)}",
-                style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.liveRed,
+                style = Theme.Typography.Copy.labelStrong, color = Theme.liveRed,
             )
-            Text(message.body.orEmpty(), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(message.body.orEmpty(), style = Theme.Typography.Copy.row, color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

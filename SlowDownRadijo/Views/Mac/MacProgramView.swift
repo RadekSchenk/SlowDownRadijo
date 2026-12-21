@@ -182,7 +182,7 @@ struct MacProgramView: View {
                         .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(show.localizedName)
-                            .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                            .font(Theme.Typography.Copy.button)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -194,7 +194,7 @@ struct MacProgramView: View {
                                 if isOnAir { MacLivePill() }
                                 if let host = show.hostName {
                                     Text(host)
-                                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                        .font(Theme.Typography.Copy.caption)
                                         .foregroundStyle(Theme.lavender)
                                         .lineLimit(1)
                                 }

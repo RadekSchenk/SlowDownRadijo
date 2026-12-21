@@ -23,7 +23,7 @@ struct RadioAlarmLink: View {
              + Text(Image(systemName: "sunrise.fill"))
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(alarm.settings.isOn ? Color(hex: 0xF2C25B) : Theme.textPrimary))
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .multilineTextAlignment(.leading)
         }
         .buttonStyle(.plain)
@@ -61,11 +61,11 @@ struct RadioAlarmSheet: View {
                         .foregroundStyle(Theme.textPrimary)
                     if isOn, let fire = alarm.nextFire {
                         Text(L10n.alarmStatusOn(RadioAlarmFormat.when(fire)))
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Color(hex: 0x7FD49B))
                     } else {
                         Text(L10n.alarmIntro)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
                     }
                 }
@@ -94,7 +94,7 @@ struct RadioAlarmSheet: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L10n.alarmRepeat)
-                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.labelBold)
                         .foregroundStyle(Theme.mutedText)
                     HStack(spacing: 6) {
                         ForEach(RadioAlarmFormat.weekOrder, id: \.self) { weekday in
@@ -112,7 +112,7 @@ struct RadioAlarmSheet: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(L10n.alarmMinutes(draft.snoozeMinutes))
-                                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.row)
                                 Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
                             }
                             .foregroundStyle(Theme.textPrimary)
@@ -128,14 +128,14 @@ struct RadioAlarmSheet: View {
                         ShowArtworkThumb(show: show)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.alarmWakesYou(RadioAlarmFormat.when(fire)))
-                                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.label)
                                 .foregroundStyle(Theme.mutedText)
                             Text(show.displayTitle)
-                                .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                                .font(Theme.Typography.Copy.leadStrong)
                                 .foregroundStyle(Theme.textPrimary)
                             if let host = show.hostName {
                                 Text(host)
-                                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                                    .font(Theme.Typography.Copy.label)
                                     .foregroundStyle(Theme.mutedText)
                             }
                         }
@@ -208,8 +208,8 @@ struct RadioAlarmSheet: View {
             if isOn { draft.weekdays.remove(weekday) } else { draft.weekdays.insert(weekday) }
         } label: {
             Text(L10n.shortDayName(weekday: weekday))
-                .font(isOn ? Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
-                           : Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                .font(isOn ? Theme.Typography.Copy.labelStrong
+                           : Theme.Typography.Copy.label)
                 .foregroundStyle(isOn ? Theme.textPrimary : Theme.mutedText)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
@@ -273,7 +273,7 @@ struct RadioAlarmCard: View {
                     .foregroundStyle(Theme.textPrimary)
             }
             Text(subtitle)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Color(hex: 0xFFE6C7))
             HStack(spacing: 10) {
                 if let primary {
@@ -292,7 +292,7 @@ struct RadioAlarmCard: View {
     private func pill(_ action: Action, fill: Color) -> some View {
         Button(action: action.run) {
             Text(action.title)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)

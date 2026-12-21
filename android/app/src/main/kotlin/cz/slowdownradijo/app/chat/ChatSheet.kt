@@ -340,7 +340,7 @@ fun ChatContent(
                 Text(
                     if (unseen > 0) "↓ " + L10nLogic.chatNewMessages(LocalAppLanguage.current.isEnglish, unseen)
                     else stringResource(R.string.chatBackToLatest) + " ↓",
-                    style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                    style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 12.dp)
@@ -422,7 +422,7 @@ fun ChatContent(
                 }
                 AnimatedVisibility(emojiOpen, enter = fadeIn(), exit = fadeOut()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.chatEmoji), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
+                        Text(stringResource(R.string.chatEmoji), style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText)
                         LazyVerticalGrid(GridCells.Fixed(8), Modifier.height(220.dp)) {
                             items(CHAT_PICKER_EMOJI) { emoji ->
                                 Box(Modifier.height(40.dp).clickable { onDraft((draft + emoji).take(500)) }, contentAlignment = Alignment.Center) {
@@ -492,7 +492,7 @@ private fun EditBar(message: ChatMessage, onCancel: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Outlined.Edit, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(14.dp))
                 Text(
-                    stringResource(R.string.chatEditing), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold),
+                    stringResource(R.string.chatEditing), style = Theme.Typography.Copy.labelStrong,
                     color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -517,7 +517,7 @@ private fun QuietState(canWrite: Boolean, onSend: (String) -> Unit) {
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(stringResource(R.string.chatStarterHello), stringResource(R.string.chatStarterWhatPlayed), "🔥").forEach { text ->
                     Text(
-                        text, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1,
+                        text, style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary, maxLines = 1,
                         modifier = Modifier.background(Theme.statsCardRaised, RoundedCornerShape(50)).clickable { onSend(text) }.padding(horizontal = 14.dp, vertical = 8.dp),
                     )
                 }

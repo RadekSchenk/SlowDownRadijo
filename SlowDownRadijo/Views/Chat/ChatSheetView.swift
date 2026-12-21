@@ -443,10 +443,10 @@ struct ChatSheetView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(L10n.chatPinned) · \(ChatStyle.name(message))")
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.liveRed)
                 Text(message.body ?? "")
-                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(2)
             }
@@ -540,7 +540,7 @@ struct ChatSheetView: View {
                         withAnimation(Motion.smoothOut(Motion.medium)) { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
                     } label: {
                         Text(unseenCount > 0 ? "↓ \(L10n.chatNewMessages(unseenCount))" : "\(L10n.chatBackToLatest) ↓")
-                            .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.bodyStrong)
                             .foregroundStyle(Theme.textPrimary)
                             .padding(.horizontal, 16)
                             .frame(height: 36)
@@ -635,7 +635,7 @@ struct ChatSheetView: View {
     private var quietState: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.chatQuietTitle)
-                .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(Theme.textPrimary)
             Text(L10n.chatQuietBody)
                 .font(Theme.Typography.Copy.body)
@@ -646,7 +646,7 @@ struct ChatSheetView: View {
                     ForEach([L10n.chatStarterHello, L10n.chatStarterWhatPlayed, "🔥"], id: \.self) { text in
                         Button { submit(text, clearsDraft: false, kind: ChatStyle.quickEmoji.contains(text) ? "emoji" : "starter") } label: {
                             Text(text)
-                                .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                                .font(Theme.Typography.Copy.bodyStrong)
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                                 .padding(.horizontal, 14)
@@ -736,7 +736,7 @@ struct ChatSheetView: View {
     /// a stripe in the author's colour, ✕ to cancel (the text stays).
     private func replyBar(_ message: ChatMessage) -> some View {
         let name = ChatStyle.name(message) + (message.role == .supporter ? " ★" : "")
-        let bold = Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
+        let bold = Theme.Typography.Copy.labelStrong
         return HStack(spacing: 10) {
             Rectangle()
                 .fill(ChatStyle.nameColor(message.role))
@@ -779,7 +779,7 @@ struct ChatSheetView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Label(L10n.chatEditing, systemImage: "pencil")
                     .labelStyle(.titleAndIcon)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text((message.body ?? "").split(whereSeparator: \.isNewline).joined(separator: " "))
@@ -837,7 +837,7 @@ struct ChatSheetView: View {
     private var emojiPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.chatEmoji)
-                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelStrong)
                 .foregroundStyle(Theme.mutedText)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
                 ForEach(ChatStyle.pickerEmoji, id: \.self) { emoji in
@@ -858,7 +858,7 @@ struct ChatSheetView: View {
     private var footer: some View {
         if let name = account.me?.chatName {
             (Text(L10n.chatWritingAs + " ").foregroundColor(Theme.subtleText)
-             + Text(name).font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)).foregroundColor(Theme.mutedText))
+             + Text(name).font(Theme.Typography.Copy.labelStrong).foregroundColor(Theme.mutedText))
                 .font(Theme.Typography.Copy.label)
                 .lineLimit(1)
         } else {

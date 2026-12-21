@@ -342,7 +342,7 @@ struct ProfileView: View {
                 if isHost { ChatHostTag() }
                 if isSuperadmin {
                     Text(L10n.adminSuperadmin)
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(Theme.liveRed)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 1)

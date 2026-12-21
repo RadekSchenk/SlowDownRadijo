@@ -129,13 +129,13 @@ struct StatStrip: View {
                 VStack(spacing: 2) {
                     PopNumberText(
                         text: item.value,
-                        font: Theme.Typography.Manrope.extraBold(size: 24, relativeTo: .title2),
+                        font: Theme.Typography.Heading.page,
                         color: item.accent ? Theme.liveRed : Theme.textPrimary
                     )
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     Text(item.label)
-                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.caption)
                         .foregroundStyle(Theme.mutedText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -204,7 +204,7 @@ struct ShowBarRow: View {
                             .lineLimit(1)
                         if rank == nil, let host = share.hostName {
                             Text(host)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                .font(Theme.Typography.Copy.caption)
                                 .foregroundStyle(Theme.mutedText)
                                 .lineLimit(1)
                         }
@@ -212,7 +212,7 @@ struct ShowBarRow: View {
                     Spacer(minLength: 8)
                     PopNumberText(
                         text: StatsFormat.duration(seconds: share.seconds),
-                        font: Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline),
+                        font: Theme.Typography.Copy.bodyStrong,
                         color: isLeader ? Theme.textPrimary : Theme.mutedText
                     )
                 }
@@ -253,7 +253,7 @@ struct NeighboursTrack: View {
                 }
                 // You: above the line.
                 Text("\(L10n.statsYou) · \(StatsFormat.duration(seconds: mine))")
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize()
                     .position(x: clamp(x(mine), width: width, half: 60), y: 12)
@@ -277,8 +277,8 @@ struct NeighboursTrack: View {
                 .frame(width: 12, height: 12)
                 .position(x: x, y: 39)
             VStack(spacing: 2) {
-                Text(rank).font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
-                Text(StatsFormat.duration(seconds: time)).font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                Text(rank).font(Theme.Typography.Copy.labelStrong)
+                Text(StatsFormat.duration(seconds: time)).font(Theme.Typography.Copy.caption)
             }
             .foregroundStyle(Theme.mutedText)
             .fixedSize()

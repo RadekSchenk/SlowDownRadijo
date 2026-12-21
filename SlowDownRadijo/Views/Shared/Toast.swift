@@ -78,7 +78,7 @@ private struct ToastView: View {
                 .frame(width: 20)
 
             Text(toast.message)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,7 +89,7 @@ private struct ToastView: View {
                     ToastCenter.shared.dismiss()
                 } label: {
                     Text(actionTitle)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.bodyStrong)
                         .foregroundStyle(Theme.liveRed)
                 }
                 .buttonStyle(.plain)

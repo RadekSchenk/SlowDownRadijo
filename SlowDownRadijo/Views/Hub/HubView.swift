@@ -160,8 +160,8 @@ struct LanguageSwitch: View {
         } label: {
             Text(language.displayName)
                 .font(isSelected
-                      ? Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline)
-                      : Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                      ? Theme.Typography.Copy.bodyStrong
+                      : Theme.Typography.Copy.body)
                 .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity)

@@ -112,10 +112,10 @@ fun SlowriderBenefits() {
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.size(22.dp).background(Theme.liveRed.copy(alpha = 0.16f), CircleShape), contentAlignment = Alignment.Center) {
-                        Text("✓", style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.liveRed)
+                        Text("✓", style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed)
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(stringResource(title), style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                        Text(stringResource(title), style = Theme.Typography.Copy.button, color = Theme.textPrimary)
                         Text(stringResource(body), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                     }
                 }
@@ -161,7 +161,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
                 if (me.isSuperadmin) MemberPill(stringResource(R.string.adminSuperadmin).uppercase())
             }
             me.registeredAt?.atZone(zone)?.let {
-                Text(stringResource(R.string.slowriderSinceLong, "${it.dayOfMonth}. ${it.monthValue}. ${it.year}"), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(stringResource(R.string.slowriderSinceLong, "${it.dayOfMonth}. ${it.monthValue}. ${it.year}"), style = Theme.Typography.Copy.body, color = Theme.mutedText)
             }
         }
         // Like a profile's posts / followers row: numbers in a line, no boxes.
@@ -178,7 +178,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
         }
         if (stats.topShows.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.profileFavouriteShows), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                Text(stringResource(R.string.profileFavouriteShows), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (index in 0 until 3) {
                         val share = stats.topShows.getOrNull(index)
@@ -202,7 +202,7 @@ private fun MemberPill(text: String) {
 private fun Counter(value: String, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, style = Theme.Typography.manrope(22f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1)
-        Text(label, style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+        Text(label, style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
     }
 }
 
@@ -212,7 +212,7 @@ private fun ProfileButton(title: String, onClick: () -> Unit, modifier: Modifier
         modifier.clip(RoundedCornerShape(Theme.Radius.control)).background(Theme.statsCardRaised).clickable(onClick = onClick).padding(vertical = 9.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(title, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 1)
+        Text(title, style = Theme.Typography.Copy.link, color = Theme.textPrimary, maxLines = 1)
     }
 }
 
@@ -231,15 +231,15 @@ private fun ShowTile(share: StatsSummary.ShowShare, rank: Int, modifier: Modifie
             }
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Theme.background.copy(alpha = 0.85f))))
             Text(
-                "$rank", style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                "$rank", style = Theme.Typography.Copy.captionStrong, color = Theme.textPrimary,
                 modifier = Modifier.padding(8.dp).background(if (rank == 1) Theme.liveRed else Theme.background.copy(alpha = 0.75f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 7.dp, vertical = 2.dp),
             )
             Text(
-                StatsFormat.compactDuration(english, share.seconds), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                StatsFormat.compactDuration(english, share.seconds), style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary,
                 modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
             )
         }
-        Text(share.name ?: stringResource(R.string.statsUnknownShow), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(share.name ?: stringResource(R.string.statsUnknownShow), style = Theme.Typography.Copy.labelBold, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

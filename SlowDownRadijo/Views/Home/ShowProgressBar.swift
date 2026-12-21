@@ -28,7 +28,7 @@ struct ShowProgressBar: View {
                 Text(show.end)
                     .foregroundStyle(Theme.textPrimary)
             }
-            .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+            .font(Theme.Typography.Copy.labelBold)
 
             track
         }

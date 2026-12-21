@@ -15,7 +15,7 @@ private func contestToast(_ message: String, image: String = "exclamationmark.ci
 
 private func contestChip(_ text: String, fill: Color, color: Color) -> some View {
     Text(text)
-        .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+        .font(Theme.Typography.Copy.microStrong)
         .tracking(0.6)
         .foregroundStyle(color)
         .padding(.horizontal, 8)
@@ -30,7 +30,7 @@ private func contestStat(_ value: Int, _ label: String) -> some View {
             .foregroundStyle(Theme.textPrimary)
             .monospacedDigit()
         Text(label)
-            .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+            .font(Theme.Typography.Copy.caption)
             .foregroundStyle(Theme.subtleText)
     }
     .padding(.horizontal, 12)
@@ -44,7 +44,7 @@ private func contestRow(_ title: String, _ subtitle: String?, subtitleColor: Col
     HStack(spacing: 12) {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                .font(Theme.Typography.Copy.lead)
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.leading)
             if let subtitle {
@@ -156,7 +156,7 @@ struct ContestAdminListView: View {
         VStack(alignment: .leading, spacing: 12) {
             contestChip(L10n.adminContestRunningBadge, fill: Theme.sunYellow, color: Theme.background)
             Text(s.title)
-                .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(Theme.textPrimary)
             Text(L10n.adminContestRunningInfo(s.startsAt.map(ContestFormat.day) ?? "", s.endsAt.map(ContestFormat.dayAndTime) ?? ""))
                 .font(Theme.Typography.Copy.label)
@@ -169,7 +169,7 @@ struct ContestAdminListView: View {
             NavigationLink(value: ProfileView.Route.contests(.detail(s.id))) {
                 HStack {
                     Text(L10n.adminContestAnswersRow)
-                        .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                        .font(Theme.Typography.Copy.lead)
                         .foregroundStyle(Theme.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.mutedText)
@@ -234,11 +234,11 @@ struct ContestAdminNewView: View {
                                  error: problems.contains(.prize) ? L10n.adminContestErrorRequired : nil)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.adminContestFieldWinners)
-                        .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.link)
                         .foregroundStyle(Theme.textPrimary)
                     Stepper(value: $draft.winnersCount, in: 1...20) {
                         Text("\(draft.winnersCount)")
-                            .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                            .font(Theme.Typography.Copy.lead)
                             .foregroundStyle(Theme.textPrimary)
                             .monospacedDigit()
                     }
@@ -251,7 +251,7 @@ struct ContestAdminNewView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.adminContestFieldEnd)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
                 DatePicker("", selection: $draft.endsAt, in: Date()..., displayedComponents: [.date, .hourAndMinute])
                     .labelsHidden()
@@ -284,13 +284,13 @@ struct ContestAdminNewView: View {
     private var typePicker: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.adminContestAnswerType)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
             HStack(spacing: 4) {
                 ForEach([true, false], id: \.self) { choice in
                     Button { draft.isChoice = choice } label: {
                         Text(choice ? L10n.adminContestTypeChoice : L10n.adminContestTypeText)
-                            .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.bodyStrong)
                             .foregroundStyle(draft.isChoice == choice ? .white : Theme.mutedText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
@@ -308,17 +308,17 @@ struct ContestAdminNewView: View {
     private var options: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L10n.adminContestOptions)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
             ForEach(0..<3, id: \.self) { index in
                 let letter = ["A", "B", "C"][index]
                 let isCorrect = draft.correctOption == index
                 HStack(spacing: 12) {
                     Text(letter)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.bodyStrong)
                         .foregroundStyle(Theme.mutedText)
                     TextField("", text: $draft.options[index], prompt: Text(L10n.adminContestOptionPlaceholder(letter)).foregroundStyle(Theme.subtleText))
-                        .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                        .font(Theme.Typography.Copy.lead)
                         .foregroundStyle(Theme.textPrimary)
                         .tint(Theme.liveRed)
                     Button { draft.correctOption = index } label: {
@@ -483,7 +483,7 @@ struct ContestAdminDetailView: View {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text((e.nickname ?? "—") + (e.isCorrect == true ? "  ✓" : ""))
-                                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                                .font(Theme.Typography.Copy.lead)
                                 .foregroundStyle(Theme.textPrimary)
                             Text([d.answerLabel(e.answer), e.phone.map(ContestFormat.phone)].compactMap { $0 }.joined(separator: " · "))
                                 .font(Theme.Typography.Copy.label)
@@ -525,7 +525,7 @@ struct ContestAdminDetailView: View {
     private func winnerCard(_ w: ContestAdmin.Person, _ d: ContestAdmin.Detail) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(w.nickname ?? "—")
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.mutedText)
             if let phone = w.phone {
                 Text(ContestFormat.phone(phone))
@@ -570,7 +570,7 @@ struct ContestAdminDetailView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("\(letter) · \(d.options[index])" + (isCorrect ? "  ✓ \(L10n.adminContestCorrectMark)" : ""))
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(isCorrect ? Theme.spotifyGreen : Theme.textPrimary)
                 Spacer(minLength: 8)
                 Text("\(count) · \(Int((share * 100).rounded())) %")

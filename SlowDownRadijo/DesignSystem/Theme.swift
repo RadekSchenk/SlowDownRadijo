@@ -295,6 +295,15 @@ enum Theme {
             static let caption = DesignTokens.Typography.copyCaption.font(scale: Manrope.scale)
             /// 11 Bold — the smallest labels (badges, chart axes).
             static let micro = DesignTokens.Typography.copyMicro.font(scale: Manrope.scale)
+            // Heavier and lighter cuts of the same sizes.
+            static let labelStrong = DesignTokens.Typography.copyLabelStrong.font(scale: Manrope.scale)
+            static let labelBold = DesignTokens.Typography.copyLabelBold.font(scale: Manrope.scale)
+            static let bodyStrong = DesignTokens.Typography.copyBodyStrong.font(scale: Manrope.scale)
+            static let row = DesignTokens.Typography.copyRow.font(scale: Manrope.scale)
+            static let lead = DesignTokens.Typography.copyLead.font(scale: Manrope.scale)
+            static let leadStrong = DesignTokens.Typography.copyLeadStrong.font(scale: Manrope.scale)
+            static let captionStrong = DesignTokens.Typography.copyCaptionStrong.font(scale: Manrope.scale)
+            static let microStrong = DesignTokens.Typography.copyMicroStrong.font(scale: Manrope.scale)
         }
     }
 }

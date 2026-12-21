@@ -93,7 +93,7 @@ struct ShowDetailView: View {
                     .accessibilityAddTraits(.isHeader)
                 if let hostName = show.hostName {
                     Text(hostName)
-                        .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.row)
                         .foregroundStyle(Theme.mutedText)
                 }
                 HStack(spacing: 4) {
@@ -112,12 +112,12 @@ struct ShowDetailView: View {
             HStack(spacing: 6) {
                 Circle().fill(Theme.liveRed).frame(width: 8, height: 8)
                 Text(L10n.showOnAirNow)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.liveRed)
             }
         } else if let next = ShowSlots.nextAiring(for: show.id, in: scheduleStore.days) {
             Text(L10n.showNextAiring(next))
-                .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelBold)
                 .foregroundStyle(Theme.subtleText)
         }
     }
@@ -141,7 +141,7 @@ struct ShowDetailView: View {
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer(minLength: Theme.Spacing.sm)
                                 Text(ShowSlots.timeLabel(slot))
-                                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.row)
                                     .monospacedDigit()
                                     .foregroundStyle(Theme.mutedText)
                             }
@@ -185,7 +185,7 @@ struct HostProfileView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         Text(host.role.text)
-                            .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.row)
                             .foregroundStyle(Theme.mutedText)
                     }
                 }

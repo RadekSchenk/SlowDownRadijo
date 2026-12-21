@@ -192,7 +192,7 @@ private fun StreamQualityRow(selected: StreamQuality, onSelect: (StreamQuality) 
     ) {
         Box {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(selected.title(), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.textPrimary)
+                Text(selected.title(), style = Theme.Typography.Copy.row, color = Theme.textPrimary)
                 Icon(Icons.Rounded.UnfoldMore, null, tint = Theme.textPrimary, modifier = Modifier.size(18.dp))
             }
             DropdownMenu(expanded, onDismissRequest = { expanded = false }, containerColor = Theme.statsCard) {
@@ -249,7 +249,7 @@ fun ShowRemindersScreen(
                 Icon(Icons.Rounded.NotificationsOff, null, tint = Theme.liveRed, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.notificationsBlockedToast), style = Theme.Typography.Copy.body, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                 Text(
-                    stringResource(R.string.openSettingsAction), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.liveRed,
+                    stringResource(R.string.openSettingsAction), style = Theme.Typography.Copy.bodyStrong, color = Theme.liveRed,
                     modifier = Modifier.clickable { openNotificationSettings(context) },
                 )
             }

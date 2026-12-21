@@ -54,7 +54,7 @@ fun HofCongratsContent(award: HofAward, name: String, onSaveStory: () -> Unit, o
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(stringResource(R.string.hofCongratulations, name).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.ExtraBold).copy(letterSpacing = 2.sp), color = Theme.sunYellow, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.hofCongratulations, name).uppercase(), style = Theme.Typography.Copy.captionStrong.copy(letterSpacing = 2.sp), color = Theme.sunYellow, textAlign = TextAlign.Center)
             Text(kindTitle(kind, award.day).uppercase(), style = Theme.Typography.manrope(30f, FontWeight.ExtraBold).copy(letterSpacing = (-0.5).sp, lineHeight = 31.sp), color = Theme.textPrimary, textAlign = TextAlign.Center)
         }
         Text(

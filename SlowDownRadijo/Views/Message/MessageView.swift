@@ -130,7 +130,7 @@ struct MessageView: View {
                     WaveformBarsView(levels: recorder.waveformLevels, activeCount: playbackActiveSegmentCount)
 
                     Text(Self.formatted(viewModel.recordingDuration))
-                        .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.link)
                         .foregroundStyle(Theme.mutedText)
                         .monospacedDigit()
                 }
@@ -213,7 +213,7 @@ struct MessageView: View {
                     .monospacedDigit()
                 if let subtitle {
                     Text(subtitle)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                 }
             }

@@ -89,7 +89,7 @@ struct TrackDetailsRow: View {
                     .lineLimit(2)
                     .contentTransition(.opacity)
                 Text(artist)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.lavender)
                     .lineLimit(2)
                     .contentTransition(.opacity)

@@ -138,7 +138,7 @@ struct ChatMessageMenu: View {
                 .font(.system(size: 18))
                 .frame(width: 24)
             Text(title(action))
-                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                .font(Theme.Typography.Copy.lead)
             Spacer()
             if action == .unmute, let remaining {
                 Text(remaining)
@@ -222,7 +222,7 @@ struct ChatMuteSheet: View {
                     Button { minutes = option.minutes } label: {
                         HStack {
                             Text(option.title)
-                                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                                .font(Theme.Typography.Copy.lead)
                                 .foregroundStyle(Theme.textPrimary)
                             Spacer()
                             Image(systemName: minutes == option.minutes ? "largecircle.fill.circle" : "circle")
@@ -336,7 +336,7 @@ struct HostInviteSheet: View {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(L10n.inviteKicker.uppercased())
-                        .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.labelStrong)
                         .foregroundStyle(Theme.liveRed)
                     ProfileHeading(
                         title: info.map { L10n.inviteTitle($0.hostName) } ?? L10n.inviteTitleGeneric,

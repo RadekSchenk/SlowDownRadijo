@@ -65,7 +65,7 @@ struct SlowriderCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.slowriderTitle)
-                .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(Theme.textPrimary)
             Text(L10n.slowriderCardBody(nickname))
                 .font(Theme.Typography.Copy.body)
@@ -121,7 +121,7 @@ struct SlowrideDashboard: View {
             }
             if let since = me.registeredAt {
                 Text(L10n.slowriderSinceLong(ProfileFormat.date(since)))
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
             }
         }
@@ -158,7 +158,7 @@ struct SlowrideDashboard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(label)
-                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.mutedText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -184,7 +184,7 @@ struct SlowrideDashboard: View {
 
     private func buttonLabel(_ title: String) -> some View {
         Text(title)
-            .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.link)
             .foregroundStyle(Theme.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -198,7 +198,7 @@ struct SlowrideDashboard: View {
     private func favourites(_ summary: ListeningStatsSummary) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(L10n.profileFavouriteShows)
-                .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                .font(Theme.Typography.Copy.leadStrong)
                 .foregroundStyle(Theme.textPrimary)
             HStack(alignment: .top, spacing: 8) {
                 ForEach(0..<3, id: \.self) { index in
@@ -222,7 +222,7 @@ struct SlowrideDashboard: View {
                 }
                 .overlay(alignment: .topLeading) {
                     Text("\(rank)")
-                        .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.captionStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
@@ -231,13 +231,13 @@ struct SlowrideDashboard: View {
                 }
                 .overlay(alignment: .bottomLeading) {
                     Text(StatsFormat.compactDuration(seconds: share.seconds))
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.bodyStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .padding(10)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
             Text(share.name)
-                .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelBold)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
         }

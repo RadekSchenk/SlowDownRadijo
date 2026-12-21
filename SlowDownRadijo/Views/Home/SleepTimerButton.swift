@@ -133,7 +133,7 @@ struct SleepTimerButton: View {
         .sensoryFeedback(.selection, trigger: choices)
     }
 
-    private static let labelFont = Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline)
+    private static let labelFont = Theme.Typography.Copy.link
 
     private func apply(_ option: SleepTimerOption) {
         if let duration = option.duration {
@@ -218,13 +218,13 @@ struct SleepTimerSheet: View {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         PopNumberText(
                             text: L10n.turnsOffIn(SleepTimerButton.remainingLabel(until: fireDate, now: context.date)),
-                            font: Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline).monospacedDigit(),
+                            font: Theme.Typography.Copy.body.monospacedDigit(),
                             color: Theme.liveRed
                         )
                     }
                 } else {
                     Text(L10n.sleepTimerHint)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                 }
             }
@@ -246,7 +246,7 @@ struct SleepTimerSheet: View {
                     .font(Theme.Typography.Manrope.extraBold(size: 28, relativeTo: .title))
                     .manropeLineHeight(34, fontSize: 28)
                 Text(option.tileUnit)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(isActive ? Theme.textPrimary : Theme.mutedText)
             }
             .foregroundStyle(Theme.textPrimary)
@@ -278,7 +278,7 @@ struct SleepTimerSheet: View {
                 Spacer(minLength: 8)
                 if let currentShowEndDate {
                     Text(L10n.atTime(currentShowEndDate.formatted(date: .omitted, time: .shortened)))
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(isActive ? Theme.textPrimary : Theme.mutedText)
                 }
             }

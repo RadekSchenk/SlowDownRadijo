@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import cz.slowdownradijo.app.ui.theme.contentColumn
 
-private val letterStyle = Theme.Typography.manrope(11f, FontWeight.ExtraBold).copy(letterSpacing = 0.8.sp)
+private val letterStyle = Theme.Typography.Copy.microStrong.copy(letterSpacing = 0.8.sp)
 private val selectedFill = Color(0xFF2C1A3A)
 
 /** The gift with sparkles and a soft glow (Figma "Soutěž/Ilustrace"), as `ContestIllustration`. */
@@ -145,7 +145,7 @@ fun ContestInfobox(contest: ContestService.Contest, onOpen: () -> Unit, onClose:
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(stringResource(R.string.contestJoin), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Color.White)
+                    Text(stringResource(R.string.contestJoin), style = Theme.Typography.Copy.bodyStrong, color = Color.White)
                     Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Theme.sunYellow, modifier = Modifier.size(16.dp))
                 }
             }
@@ -255,7 +255,7 @@ private fun Details(contest: ContestService.Contest, onRules: () -> Unit) {
         Fact(stringResource(R.string.contestFactUntil), ContestFormat.dayAndTime(contest.endsAt, en))
         if (contest.prize.isNotEmpty()) Fact(stringResource(R.string.contestFactPrize), contest.prize)
     }
-    Text(contest.body, style = Theme.Typography.manrope(15f, FontWeight.SemiBold).copy(lineHeight = 22.sp), color = Theme.mutedText)
+    Text(contest.body, style = Theme.Typography.Copy.row.copy(lineHeight = 22.sp), color = Theme.mutedText)
     if (contest.rulesUrl != null) {
         Row(
             Modifier.clickable(role = Role.Button, onClick = onRules).padding(vertical = 4.dp),
@@ -267,7 +267,7 @@ private fun Details(contest: ContestService.Contest, onRules: () -> Unit) {
     }
     ListDivider()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(stringResource(R.string.contestQuestion), style = Theme.Typography.manrope(12f, FontWeight.ExtraBold).copy(letterSpacing = 0.8.sp), color = Theme.gold)
+        Text(stringResource(R.string.contestQuestion), style = Theme.Typography.Copy.captionStrong.copy(letterSpacing = 0.8.sp), color = Theme.gold)
         Text(contest.question, style = Theme.Typography.Heading.section, color = Theme.textPrimary)
     }
 }
@@ -283,7 +283,7 @@ private fun Fact(key: String, value: String) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(key, style = Theme.Typography.Copy.label, color = Theme.subtleText)
-        Text(value, style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(value, style = Theme.Typography.Copy.labelBold, color = Theme.textPrimary)
     }
 }
 
@@ -334,7 +334,7 @@ private fun Form(contest: ContestService.Contest, form: ContestForm, actions: Co
             keyboardType = KeyboardType.Phone, enabled = !form.sending, imeAction = ImeAction.Done,
             onDone = { focus.clearFocus() },
         )
-        Text(stringResource(R.string.contestConsent), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.subtleText)
+        Text(stringResource(R.string.contestConsent), style = Theme.Typography.Copy.caption, color = Theme.subtleText)
     }
     AnimatedVisibility(form.sendFailed) {
         Row(
@@ -348,7 +348,7 @@ private fun Form(contest: ContestService.Contest, form: ContestForm, actions: Co
         ) {
             Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(20.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.contestSendFailedTitle), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+                Text(stringResource(R.string.contestSendFailedTitle), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
                 Text(stringResource(R.string.contestSendFailedBody), style = Theme.Typography.Copy.label, color = Theme.mutedText)
             }
         }
@@ -396,9 +396,9 @@ private fun OptionRow(letter: String, text: String, selected: Boolean, error: Bo
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(30.dp).background(if (selected) Theme.liveRed else Theme.divider, CircleShape), contentAlignment = Alignment.Center) {
-            Text(letter, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Color.White)
+            Text(letter, style = Theme.Typography.Copy.bodyStrong, color = Color.White)
         }
-        Text(text, style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
+        Text(text, style = Theme.Typography.Copy.lead, color = Theme.textPrimary, modifier = Modifier.weight(1f))
     }
 }
 
@@ -420,14 +420,14 @@ private fun Result(
     ) {
         ContestIllustration(size = 150.dp, modifier = Modifier.alpha(if (dim) 0.45f else 1f))
         Text(title, style = Theme.Typography.manrope(26f, FontWeight.ExtraBold), color = Theme.textPrimary, textAlign = TextAlign.Center)
-        Text(body, style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.mutedText, textAlign = TextAlign.Center)
+        Text(body, style = Theme.Typography.Copy.row, color = Theme.mutedText, textAlign = TextAlign.Center)
     }
     if (entry != null) {
         Column(
             Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.card)).padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(contest.title, style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.textPrimary)
+            Text(contest.title, style = Theme.Typography.Copy.button, color = Theme.textPrimary)
             SummaryRow(stringResource(R.string.contestSummaryAnswer), contest.answerLabel(entry.answer))
             if (sent && entry.phone != null) SummaryRow(stringResource(R.string.contestSummaryPhone), ContestFormat.phone(entry.phone))
             if (!sent) entry.createdAt?.let { SummaryRow(stringResource(R.string.contestSummarySent), ContestFormat.dayTimeShort(it, en)) }
@@ -441,7 +441,7 @@ private fun Result(
 private fun SummaryRow(key: String, value: String) {
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(key, style = Theme.Typography.Copy.body, color = Theme.subtleText)
-        Text(value, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+        Text(value, style = Theme.Typography.Copy.link, color = Theme.textPrimary, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
     }
 }
 
@@ -463,14 +463,14 @@ fun ContestTextField(
 ) {
     val shape = RoundedCornerShape(Theme.Radius.option)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+        Text(label, style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         BasicTextField(
             value = value,
             onValueChange = onChange,
             enabled = enabled,
             singleLine = !multiline,
             minLines = if (multiline) 4 else 1,
-            textStyle = Theme.Typography.manrope(16f, FontWeight.SemiBold).copy(color = Theme.textPrimary),
+            textStyle = Theme.Typography.Copy.lead.copy(color = Theme.textPrimary),
             cursorBrush = androidx.compose.ui.graphics.SolidColor(Theme.liveRed),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
             keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone() }),
@@ -482,7 +482,7 @@ fun ContestTextField(
                 .semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart) {
-                    if (value.isEmpty()) Text(placeholder, style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.subtleText)
+                    if (value.isEmpty()) Text(placeholder, style = Theme.Typography.Copy.lead, color = Theme.subtleText)
                     inner()
                 }
             },

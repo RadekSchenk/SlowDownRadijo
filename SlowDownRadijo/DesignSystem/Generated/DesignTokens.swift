@@ -390,6 +390,22 @@ enum DesignTokens {
         static let copyOverline = Style(fontName: "ManropeExtraLight-ExtraBold", size: 13, weight: .heavy, relativeTo: .footnote, lineHeight: nil, letterSpacing: 1.1, uppercase: true)
         /// `Copy/Micro`
         static let copyMicro = Style(fontName: "ManropeExtraLight-Bold", size: 11, weight: .bold, relativeTo: .caption2, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/LabelStrong`
+        static let copyLabelStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 13, weight: .heavy, relativeTo: .footnote, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/LabelBold`
+        static let copyLabelBold = Style(fontName: "ManropeExtraLight-Bold", size: 13, weight: .bold, relativeTo: .footnote, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/BodyStrong`
+        static let copyBodyStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 14, weight: .heavy, relativeTo: .subheadline, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/Row`
+        static let copyRow = Style(fontName: "ManropeExtraLight-SemiBold", size: 15, weight: .semibold, relativeTo: .subheadline, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/Lead`
+        static let copyLead = Style(fontName: "ManropeExtraLight-SemiBold", size: 16, weight: .semibold, relativeTo: .body, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/LeadStrong`
+        static let copyLeadStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 16, weight: .heavy, relativeTo: .headline, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/CaptionStrong`
+        static let copyCaptionStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 12, weight: .heavy, relativeTo: .caption, lineHeight: nil, letterSpacing: 0, uppercase: false)
+        /// `Copy/MicroStrong`
+        static let copyMicroStrong = Style(fontName: "ManropeExtraLight-ExtraBold", size: 11, weight: .heavy, relativeTo: .caption2, lineHeight: nil, letterSpacing: 0, uppercase: false)
         /// `Numeral/Day`
         static let numeralDay = Style(fontName: "ManropeExtraLight-Light", size: 22, weight: .light, relativeTo: .title3, lineHeight: 28, letterSpacing: 0, uppercase: false)
         /// `Numeral/Display`

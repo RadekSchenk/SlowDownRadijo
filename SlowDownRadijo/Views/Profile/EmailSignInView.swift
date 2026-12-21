@@ -55,7 +55,7 @@ struct EmailSignInView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(L10n.emailFieldLabel)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.mutedText)
                 TextField(L10n.emailFieldPlaceholder, text: $email)
                     .font(Theme.Typography.Copy.reading)
@@ -72,7 +72,7 @@ struct EmailSignInView: View {
                     .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 if let emailError {
                     Text(emailError)
-                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.labelBold)
                         .foregroundStyle(Theme.liveRed)
                 }
             }
@@ -139,7 +139,7 @@ struct EmailSignInView: View {
 
             if codeInvalid {
                 Label(L10n.emailCodeInvalid, systemImage: "exclamationmark.circle")
-                    .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelBold)
                     .foregroundStyle(Theme.liveRed)
             }
 
@@ -177,7 +177,7 @@ struct EmailSignInView: View {
         let digits = Array(code)
         let isCurrent = index == digits.count && focus == .code
         return Text(index < digits.count ? String(digits[index]) : "")
-            .font(Theme.Typography.Manrope.extraBold(size: 24, relativeTo: .title2))
+            .font(Theme.Typography.Heading.page)
             .foregroundStyle(Theme.textPrimary)
             .frame(maxWidth: .infinity)
             .frame(height: 58)

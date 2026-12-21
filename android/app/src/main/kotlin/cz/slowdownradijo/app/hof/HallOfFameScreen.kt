@@ -73,7 +73,7 @@ fun HallOfFamePreview(hall: HallOfFame, onOpen: () -> Unit) {
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             Text(
-                "$seeAll ›", style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.mutedText,
+                "$seeAll ›", style = Theme.Typography.Copy.link, color = Theme.mutedText,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen)
                     .semantics { contentDescription = seeAll }.padding(vertical = 14.dp),
             )
@@ -97,8 +97,8 @@ private fun WinnerRow(award: HofAward) {
     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         PlaceChip(1, 28)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(kindTitle(kind, award.day), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
-            Text(award.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.manrope(17f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(kindTitle(kind, award.day), style = Theme.Typography.Copy.caption, color = Theme.mutedText, maxLines = 1)
+            Text(award.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.Heading.item, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Text(shortValue(kind, award.value), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.mutedText, maxLines = 1)
     }
@@ -216,9 +216,9 @@ fun HallOfFameContent(ui: HallOfFameUi) {
                 yearRows.forEachIndexed { index, award ->
                     if (index > 0) Hairline()
                     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text("${award.day.year}", style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.mutedText, modifier = Modifier.width(44.dp))
-                        Text(award.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.manrope(17f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text(shortValue(yearKind, award.value), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.mutedText, maxLines = 1)
+                        Text("${award.day.year}", style = Theme.Typography.Copy.button, color = Theme.mutedText, modifier = Modifier.width(44.dp))
+                        Text(award.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.Heading.item, color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(shortValue(yearKind, award.value), style = Theme.Typography.Copy.link, color = Theme.mutedText, maxLines = 1)
                     }
                 }
             }
@@ -290,7 +290,7 @@ private fun CategoryPicker(selected: HofCategory, onSelect: (HofCategory) -> Uni
 @Composable
 private fun Note(text: String) {
     Text(
-        text, style = Theme.Typography.manrope(14f, FontWeight.SemiBold).copy(lineHeight = 20.sp), color = Theme.mutedText,
+        text, style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText,
         modifier = Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(16.dp)).padding(horizontal = 20.dp, vertical = 16.dp),
     )
 }
@@ -330,7 +330,7 @@ private fun YearHero(kind: HofKind, year: LocalDate, places: List<HofAward>) {
             Box(Modifier.size(7.dp).background(Theme.liveRed, CircleShape))
             Text(stringResource(R.string.hofAnnouncedJanuary).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 1.2.sp), color = Theme.hofRedLight)
         }
-        Text(kindTitle(kind, year), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.hofLabel)
+        Text(kindTitle(kind, year), style = Theme.Typography.Copy.row, color = Theme.hofLabel)
         Text(winner.name ?: stringResource(R.string.hofHiddenName), style = Theme.Typography.manrope(36f, FontWeight.ExtraBold).copy(lineHeight = 38.sp), color = Theme.textPrimary)
         Text(longValue(kind, winner.value), style = Theme.Typography.manrope(18f, FontWeight.Bold), color = Theme.hofLabel)
         val runners = places.filter { it.place > 1 }
@@ -340,8 +340,8 @@ private fun YearHero(kind: HofKind, year: LocalDate, places: List<HofAward>) {
                 Spacer(Modifier.height(6.dp))
                 runners.forEach { award ->
                     Row(Modifier.fillMaxWidth()) {
-                        Text("${award.place}. ${award.name ?: stringResource(R.string.hofHiddenName)}", style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.hofLabel, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(shortValue(kind, award.value), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.hofLabel)
+                        Text("${award.place}. ${award.name ?: stringResource(R.string.hofHiddenName)}", style = Theme.Typography.Copy.body, color = Theme.hofLabel, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(shortValue(kind, award.value), style = Theme.Typography.Copy.body, color = Theme.hofLabel)
                     }
                 }
             }
@@ -362,13 +362,13 @@ private fun RaceCard(races: MyHallOfFame.Races, monthKind: HofKind, yearKind: Ho
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(stringResource(R.string.hofYouAndYear, yearDay.year), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
-                Text(stringResource(R.string.hofSoFar), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(stringResource(R.string.hofYouAndYear, yearDay.year), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.hofSoFar), style = Theme.Typography.Copy.label, color = Theme.mutedText)
             }
             rows.forEach { (label, race, kind) -> RaceRow(label, race, kind) }
             Text(
                 stringResource(if (monthDay.monthValue == 12) R.string.hofYearAnnounced else R.string.hofMonthAnnounced),
-                style = Theme.Typography.manrope(12f, FontWeight.SemiBold).copy(lineHeight = 17.sp), color = Theme.subtleText,
+                style = Theme.Typography.Copy.caption.copy(lineHeight = 17.sp), color = Theme.subtleText,
             )
         }
     }
@@ -379,8 +379,8 @@ fun RaceRow(label: String, race: HofRace, kind: HofKind) {
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("#${race.rank}", style = Theme.Typography.manrope(20f, FontWeight.ExtraBold), color = Theme.liveRed, modifier = Modifier.width(48.dp), maxLines = 1)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
-            Text(gapText(race, kind), style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary)
+            Text(label, style = Theme.Typography.Copy.body, color = Theme.mutedText)
+            Text(gapText(race, kind), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
         }
     }
 }
@@ -405,7 +405,7 @@ private fun MonthCard(kind: HofKind, month: LocalDate, places: List<HofAward>, i
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(periodTitle(month, year = false), style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
+                Text(periodTitle(month, year = false), style = Theme.Typography.Copy.button, color = Theme.textPrimary, modifier = Modifier.semantics { heading() })
                 if (isNew) {
                     Text(
                         stringResource(R.string.hofNew), style = Theme.Typography.manrope(10f, FontWeight.ExtraBold).copy(letterSpacing = 1.sp), color = Theme.hofRedLight,
@@ -422,7 +422,7 @@ private fun MonthCard(kind: HofKind, month: LocalDate, places: List<HofAward>, i
                         style = Theme.Typography.manrope(if (first) 17f else 15f, if (first) FontWeight.ExtraBold else FontWeight.SemiBold),
                         color = if (first) Theme.textPrimary else Theme.hofLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
-                    Text(shortValue(kind, award.value), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText, maxLines = 1)
+                    Text(shortValue(kind, award.value), style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 1)
                 }
             }
         }

@@ -173,7 +173,7 @@ struct MacLiveView: View {
 
                     if let host = show.hostName {
                         Text("\(L10n.hostedByKicker) \(host)")
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.textPrimary.opacity(0.75))
                             .padding(.top, 6)
                     }
@@ -222,7 +222,7 @@ struct MacLiveView: View {
             let shows = Array(laterToday.prefix(3))
             if shows.isEmpty {
                 Text(L10n.macNothingMoreToday)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
             } else {
                 HStack(alignment: .top, spacing: 0) {
@@ -268,7 +268,7 @@ struct MacLiveView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         if let host = show.hostName {
                             Text(host)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                .font(Theme.Typography.Copy.caption)
                                 .foregroundStyle(Theme.mutedText)
                                 .lineLimit(1)
                         }
@@ -393,7 +393,7 @@ struct MacLiveView: View {
                 if live { ListeningDot() }
             }
             Text(label)
-                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.lavender)
                 .lineLimit(1)
                 .fixedSize()

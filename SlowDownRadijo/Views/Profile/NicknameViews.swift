@@ -24,7 +24,7 @@ struct NicknameField: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(L10n.profileNickname)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.mutedText)
                 Spacer()
                 if !isLocked {
@@ -56,7 +56,7 @@ struct NicknameField: View {
 
             if let message {
                 Text(message)
-                    .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelBold)
                     .foregroundStyle(status == .ok ? Theme.spotifyGreen : Theme.liveRed)
             }
         }

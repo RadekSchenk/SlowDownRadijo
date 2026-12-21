@@ -104,7 +104,7 @@ struct PhoneAppsSheet: View {
                 .frame(width: 200, height: 200)
                 .accessibilityLabel("\(label) QR")
             Label(label, systemImage: symbol)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
         }
         .frame(maxWidth: .infinity)
@@ -128,7 +128,7 @@ struct PhoneAppsCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.promoPhoneCardTitle)
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.promoPhoneCardBody)
                     .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .subheadline))

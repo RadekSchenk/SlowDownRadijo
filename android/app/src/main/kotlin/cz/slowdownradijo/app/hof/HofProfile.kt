@@ -57,7 +57,7 @@ fun HofAwardsSection(mine: MyHallOfFame, onOpenBadge: (HofKind) -> Unit, onOpenH
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.hofAwards), style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.weight(1f).semantics { heading() })
             Text(
-                stringResource(R.string.hofTitle) + " ›", style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.mutedText,
+                stringResource(R.string.hofTitle) + " ›", style = Theme.Typography.Copy.link, color = Theme.mutedText,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpenHallOfFame).padding(vertical = 14.dp),
             )
         }
@@ -96,7 +96,7 @@ private fun CountChip(count: Int, modifier: Modifier = Modifier) {
             .padding(horizontal = 6.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text("×$count", style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1)
+        Text("×$count", style = Theme.Typography.Copy.captionStrong, color = Theme.textPrimary, maxLines = 1)
     }
 }
 
@@ -127,7 +127,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
                 if (wins.isNotEmpty()) stringResource(R.string.hofEarnedTimes, wins.size) else stringResource(R.string.hofNotYet),
                 style = Theme.Typography.manrope(15f, FontWeight.Bold), color = if (wins.isNotEmpty()) colors.fill else Theme.mutedText,
             )
-            Text(aboutText(kind), style = Theme.Typography.manrope(14f, FontWeight.SemiBold).copy(lineHeight = 20.sp), color = Theme.mutedText, textAlign = TextAlign.Center)
+            Text(aboutText(kind), style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, textAlign = TextAlign.Center)
         }
         if (wins.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(20.dp)).padding(horizontal = 20.dp, vertical = 6.dp)) {
@@ -135,8 +135,8 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
                     if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.divider))
                     Row(Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         HofHexIcon(kind, 28.dp)
-                        Text(periodTitle(win.day, kind.isYear), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
-                        Text(shortValue(kind, win.value), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                        Text(periodTitle(win.day, kind.isYear), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                        Text(shortValue(kind, win.value), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                     }
                 }
             }
@@ -159,7 +159,7 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
                         )
                         Text(
                             stringResource(R.string.hofYouAre, race.rank) + (HofLogic.gap(race)?.let { " " + gapText(race, kind) } ?: ""),
-                            style = Theme.Typography.manrope(14f, FontWeight.SemiBold).copy(lineHeight = 20.sp), color = Theme.textPrimary,
+                            style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.textPrimary,
                         )
                     }
                 }
@@ -172,13 +172,13 @@ fun HofBadgeDetail(kind: HofKind, mine: MyHallOfFame, onBack: () -> Unit, onSave
                 ) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(stringResource(R.string.hofYearPeriod, year.year).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.Bold).copy(letterSpacing = 0.8.sp), color = Theme.mutedText, modifier = Modifier.weight(1f))
-                        Text(shortValue(yearKind, race.value), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText)
+                        Text(shortValue(yearKind, race.value), style = Theme.Typography.Copy.label, color = Theme.mutedText)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("#${race.rank}", style = Theme.Typography.manrope(32f, FontWeight.ExtraBold), color = Theme.liveRed, maxLines = 1)
                         Text(
                             gapText(race, yearKind) + " " + stringResource(R.string.hofYearAnnounced),
-                            style = Theme.Typography.manrope(14f, FontWeight.SemiBold).copy(lineHeight = 20.sp), color = Theme.textPrimary,
+                            style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.textPrimary,
                         )
                     }
                 }

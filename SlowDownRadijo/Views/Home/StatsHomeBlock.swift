@@ -42,7 +42,7 @@ struct StatsHomeBlock: View {
                         // One line in Figma; with a four-digit rank in a big
                         // community the pill grows, so this shrinks rather than wraps.
                         Text(L10n.statsLeaderboardWeekScope)
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.mutedText)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
@@ -61,7 +61,7 @@ struct StatsHomeBlock: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(label)
-                    .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.label)
                     .foregroundStyle(Theme.mutedText)
                     .manropeLineHeight(18, fontSize: 13)
                 if isLive {

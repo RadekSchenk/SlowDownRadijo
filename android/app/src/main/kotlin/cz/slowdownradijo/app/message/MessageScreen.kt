@@ -215,7 +215,7 @@ private fun StatusBadge(label: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.size(10.dp).background(successGreen, CircleShape))
-        Text(label, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = successGreen)
+        Text(label, style = Theme.Typography.Copy.bodyStrong, color = successGreen)
     }
 }
 

@@ -128,7 +128,7 @@ struct SongHistoryLine: View {
                 songLink(artist: song.artist, title: song.title)
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     Text(L10n.playedAgo(minutes: Int(context.date.timeIntervalSince(song.playedAt) / 60)))
-                        .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
                 }
             }
@@ -160,7 +160,7 @@ struct SongHistoryLine: View {
         } label: {
             HStack(spacing: 8) {
                 Text(verbatim: "\(artist) – \(title)")
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)

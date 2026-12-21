@@ -99,19 +99,19 @@ fun StatsContent(
             // Figma S1: today with the week in the coloured card.
             GlowCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.today), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = GlowLabel, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.today), style = Theme.Typography.Copy.body, color = GlowLabel, modifier = Modifier.weight(1f))
                     AnimatedVisibility(ui.measuring) {
                         Row(
                             Modifier.background(Color.White.copy(alpha = 0.12f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             ListeningDot()
-                            Text(stringResource(R.string.statsLiveBadge), style = Theme.Typography.manrope(11f, FontWeight.Bold).copy(letterSpacing = 1.1.sp), color = GlowLabel)
+                            Text(stringResource(R.string.statsLiveBadge), style = Theme.Typography.Copy.micro.copy(letterSpacing = 1.1.sp), color = GlowLabel)
                         }
                     }
                 }
                 DurationText(summary.todaySeconds, numberSize = 56f, unitSize = 22f)
-                Text(stringResource(R.string.statsWeekTotal, StatsFormat.duration(english, summary.weekSeconds)), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(stringResource(R.string.statsWeekTotal, StatsFormat.duration(english, summary.weekSeconds)), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                 Box(Modifier.padding(top = 4.dp)) { WeekBars(summary.bars) }
             }
             val hours = summary.totalSeconds / 3600
@@ -129,7 +129,7 @@ fun StatsContent(
             hallOfFame?.let { cz.slowdownradijo.app.hof.HallOfFamePreview(it, onOpenHallOfFame) }
 
             StatsPanel(spacing = 16) {
-                Text(stringResource(R.string.statsShowsTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                Text(stringResource(R.string.statsShowsTitle), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
                 val top = summary.shows.firstOrNull()
                 if (top != null) {
                     summary.shows.take(8).forEach { share ->
@@ -145,7 +145,7 @@ fun StatsContent(
 
             if (ui.communityUnlocked) {
                 StatsPanel(spacing = 4) {
-                    Text(stringResource(R.string.statsCommunityTitle), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                    Text(stringResource(R.string.statsCommunityTitle), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                     DurationText(summary.communitySeconds, numberSize = 30f, unitSize = 16f)
                     BodyText(stringResource(R.string.statsCommunityDescription))
                 }
@@ -180,12 +180,12 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 stringResource(if (standing.rank == null && ui.communityUnlocked) R.string.statsPersonalTitle else R.string.statsLeaderboardTitle),
-                style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary, modifier = Modifier.weight(1f),
+                style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary, modifier = Modifier.weight(1f),
             )
             if (ui.communityUnlocked) {
                 Text(
                     stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodWeekLabel; StatsPeriod.MONTH -> R.string.statsPeriodMonthLabel; StatsPeriod.YEAR -> R.string.statsPeriodYearLabel; StatsPeriod.ALL -> R.string.statsPeriodAllLabel }),
-                    style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText,
+                    style = Theme.Typography.Copy.label, color = Theme.mutedText,
                 )
             }
         }
@@ -205,7 +205,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         StatsTier.label(rank, standing.ranked)?.let { tier ->
                             Text(
-                                stringResource(R.string.statsTierTop, tier), style = Theme.Typography.manrope(11f, FontWeight.Bold).copy(letterSpacing = 1.sp), color = GlowLabel,
+                                stringResource(R.string.statsTierTop, tier), style = Theme.Typography.Copy.micro.copy(letterSpacing = 1.sp), color = GlowLabel,
                                 modifier = Modifier.background(Theme.liveRed.copy(alpha = 0.18f), CircleShape).border(1.dp, Theme.liveRed.copy(alpha = 0.5f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
                             )
                         }
@@ -220,7 +220,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                                         else -> R.string.statsTierLoyal
                                     }
                                 ),
-                                style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText,
+                                style = Theme.Typography.Copy.body, color = Theme.mutedText,
                             )
                         }
                     }
@@ -240,7 +240,7 @@ private fun Leaderboard(ui: StatsUi, onRetry: () -> Unit, onPeriodChanged: (Stat
                             Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.divider))
                             Text(
                                 stringResource(R.string.statsGapToPlace, gap.place, StatsFormat.gapDuration(english, gap.missing.toInt())),
-                                style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.textPrimary,
+                                style = Theme.Typography.Copy.label, color = Theme.textPrimary,
                             )
                         }
                     }
@@ -297,9 +297,9 @@ private fun PeriodPicker(selected: StatsPeriod, onSelect: (StatsPeriod) -> Unit)
 private fun PeriodFooter(period: StatsPeriod) {
     Text(
         stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPeriodFooterWeek; StatsPeriod.MONTH -> R.string.statsPeriodFooterMonth; StatsPeriod.YEAR -> R.string.statsPeriodFooterYear; StatsPeriod.ALL -> R.string.statsPeriodFooterAll }),
-        style = Theme.Typography.manrope(14f, FontWeight.Bold).copy(lineHeight = 20.sp), color = Theme.textPrimary,
+        style = Theme.Typography.Copy.link.copy(lineHeight = 20.sp), color = Theme.textPrimary,
     )
-    Text(stringResource(R.string.statsLeaderboardAnonymous), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText.copy(alpha = 0.75f))
+    Text(stringResource(R.string.statsLeaderboardAnonymous), style = Theme.Typography.Copy.caption, color = Theme.mutedText.copy(alpha = 0.75f))
 }
 
 /** Figma R4: not on this period's leaderboard yet, and how little is missing. */
@@ -312,12 +312,12 @@ private fun ProgressToRank(standing: PeriodStanding, period: StatsPeriod) {
     ) {
         Text(
             stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsToRankWeek; StatsPeriod.YEAR -> R.string.statsToRankYear; else -> R.string.statsToRankMonth }, 10 - minutes),
-            style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary,
+            style = Theme.Typography.Copy.labelBold, color = Theme.textPrimary,
         )
         Box(Modifier.fillMaxWidth().height(6.dp).background(Color.White.copy(alpha = 0.1f), CircleShape)) {
             Box(Modifier.fillMaxWidth(standing.seconds.toFloat() / RANKED_SECONDS).height(6.dp).background(Theme.liveRed, CircleShape))
         }
-        Text(stringResource(R.string.statsToRankProgress, minutes), style = Theme.Typography.manrope(12f, FontWeight.SemiBold), color = Theme.mutedText)
+        Text(stringResource(R.string.statsToRankProgress, minutes), style = Theme.Typography.Copy.caption, color = Theme.mutedText)
     }
 }
 
@@ -328,7 +328,7 @@ private fun Personal(standing: PeriodStanding, period: StatsPeriod, english: Boo
         DurationText(standing.seconds, numberSize = 40f, unitSize = 18f)
         Text(
             stringResource(when (period) { StatsPeriod.WEEK -> R.string.statsPersonalWeek; StatsPeriod.MONTH -> R.string.statsPersonalMonth; StatsPeriod.YEAR -> R.string.statsPersonalYear; StatsPeriod.ALL -> R.string.statsPersonalAll }),
-            style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText,
+            style = Theme.Typography.Copy.body, color = Theme.mutedText,
         )
         val previous = standing.previousSeconds
         // No "vs last year" for the year (1.7).
@@ -366,12 +366,12 @@ private fun LastWeekCard(summary: StatsSummary) {
             .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(stringResource(R.string.statsLastWeekTitle), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = GlowLabel)
+        Text(stringResource(R.string.statsLastWeekTitle), style = Theme.Typography.Copy.label, color = GlowLabel)
         Text(if (place != null) stringResource(R.string.statsLastWeekPlace, place) else withRadio, style = Theme.Typography.manrope(22f, FontWeight.ExtraBold), color = Theme.textPrimary)
-        if (place != null) Text(withRadio, style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = GlowLabel)
+        if (place != null) Text(withRadio, style = Theme.Typography.Copy.label, color = GlowLabel)
         Text(
             stringResource(if (place != null) R.string.statsLastWeekGreat else R.string.statsLastWeekNew),
-            style = Theme.Typography.manrope(14f, FontWeight.SemiBold).copy(lineHeight = 20.sp), color = Theme.textPrimary,
+            style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.textPrimary,
             modifier = Modifier.padding(top = 2.dp),
         )
     }
@@ -397,7 +397,7 @@ fun StatsHomeBlock(ui: StatsUi, onOpen: () -> Unit, modifier: Modifier = Modifie
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.statsLeaderboardWeekScope), style = Theme.Typography.Copy.body, color = Theme.mutedText, maxLines = 1, modifier = Modifier.weight(1f))
                 Box(Modifier.background(Theme.liveRed.copy(alpha = 0.08f), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                    Text("#$weekRank", style = Theme.Typography.manrope(15f, FontWeight.ExtraBold), color = Theme.liveRed)
+                    Text("#$weekRank", style = Theme.Typography.Copy.button, color = Theme.liveRed)
                 }
             }
         }
@@ -422,7 +422,7 @@ private fun MetricCard(label: String, seconds: Int, description: String, isLive:
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(label, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.mutedText)
+            Text(label, style = Theme.Typography.Copy.link, color = Theme.mutedText)
             AnimatedVisibility(isLive) { ListeningDot() }
         }
         DurationText(seconds, numberSize = 36f, unitSize = 19f)
@@ -459,7 +459,7 @@ private fun WeeklyChart(summary: StatsSummary) {
     val english = LocalAppLanguage.current.isEnglish
     Column(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(StatsFormat.duration(english, summary.weekSeconds), style = Theme.Typography.manrope(24f, FontWeight.ExtraBold), color = Theme.textPrimary)
+            Text(StatsFormat.duration(english, summary.weekSeconds), style = Theme.Typography.Heading.page, color = Theme.textPrimary)
             Spacer(Modifier.weight(1f))
             Text(stringResource(R.string.statsWeekCaption), style = Theme.Typography.manrope(11f, FontWeight.Normal), color = Theme.lavender)
         }
@@ -501,7 +501,7 @@ private fun ShowShareRow(share: StatsSummary.ShowShare, isTop: Boolean = false) 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (isTop) {
                     Text(
-                        stringResource(R.string.statsTopShowKicker), style = Theme.Typography.manrope(11f, FontWeight.ExtraBold).copy(letterSpacing = 0.5.sp),
+                        stringResource(R.string.statsTopShowKicker), style = Theme.Typography.Copy.microStrong.copy(letterSpacing = 0.5.sp),
                         color = Theme.liveRed, modifier = Modifier.padding(bottom = 2.dp),
                     )
                 }

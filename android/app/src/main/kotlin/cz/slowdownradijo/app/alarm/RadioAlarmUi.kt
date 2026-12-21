@@ -141,9 +141,9 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
             Text(stringResource(R.string.alarmTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
             val savedFire = if (saved.isOn) RadioAlarm.nextFire(ui.now, saved, ui.zone) else null
             if (savedFire != null) {
-                Text(stringResource(R.string.alarmStatusOn, whenLabel(english, savedFire, ui.now, ui.zone)), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Color(0xFF7FD49B))
+                Text(stringResource(R.string.alarmStatusOn, whenLabel(english, savedFire, ui.now, ui.zone)), style = Theme.Typography.Copy.body, color = Color(0xFF7FD49B))
             } else {
-                Text(stringResource(R.string.alarmIntro), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(stringResource(R.string.alarmIntro), style = Theme.Typography.Copy.body, color = Theme.mutedText)
             }
         }
 
@@ -152,7 +152,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
                 Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(Theme.Radius.button)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.alarmPermissionTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                Text(stringResource(R.string.alarmPermissionTitle), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
                 Text(stringResource(R.string.alarmPermissionBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                 SecondaryActionButton(stringResource(R.string.alarmOpenSettings), onClick = actions.openPermission)
             }
@@ -175,7 +175,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.alarmRepeat), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.mutedText)
+            Text(stringResource(R.string.alarmRepeat), style = Theme.Typography.Copy.labelBold, color = Theme.mutedText)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (day in 1..7) {
                     val on = day in settings.weekdays
@@ -226,9 +226,9 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
                 Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(Theme.Radius.button)).padding(14.dp).semantics(mergeDescendants = true) {},
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(stringResource(R.string.alarmWakesYou, whenLabel(english, fire, ui.now, ui.zone)), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText)
-                Text(show.displayTitle, style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
-                show.hostName?.let { Text(it, style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText) }
+                Text(stringResource(R.string.alarmWakesYou, whenLabel(english, fire, ui.now, ui.zone)), style = Theme.Typography.Copy.label, color = Theme.mutedText)
+                Text(show.displayTitle, style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
+                show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.mutedText) }
             }
         }
 
@@ -303,7 +303,7 @@ private fun Card(title: String, subtitle: String, colors: List<Color>, primary: 
             Icon(Icons.Rounded.WbTwilight, null, tint = Sun, modifier = Modifier.size(18.dp))
             Text(title, style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.textPrimary)
         }
-        Text(subtitle, style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Color(0xFFFFE6C7))
+        Text(subtitle, style = Theme.Typography.Copy.body, color = Color(0xFFFFE6C7))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             primary?.let { Pill(it.first, Color(0xFF1A1430), it.second) }
             Pill(secondary.first, Color.White.copy(alpha = 0.2f), secondary.second)
@@ -314,7 +314,7 @@ private fun Card(title: String, subtitle: String, colors: List<Color>, primary: 
 @Composable
 private fun Pill(title: String, fill: Color, onClick: () -> Unit) {
     Text(
-        title, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary,
+        title, style = Theme.Typography.Copy.link, color = Theme.textPrimary,
         modifier = Modifier.background(fill, CircleShape).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
     )
 }
