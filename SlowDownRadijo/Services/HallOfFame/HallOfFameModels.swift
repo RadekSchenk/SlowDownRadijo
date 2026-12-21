@@ -74,10 +74,10 @@ struct HofPalette: Equatable {
     /// The kicker over a winner's name on the purple card.
     let label: Color
 
-    static let gold = HofPalette(fill: Color(hex: 0xD4A24C), ring: Color(hex: 0xFFE3A3), ink: Color(hex: 0x2A1E06), label: Color(hex: 0xFFE3A3))
-    static let red = HofPalette(fill: Color(hex: 0xDB304E), ring: Color(hex: 0xFFB3C0), ink: .white, label: Color(hex: 0xFFC2CD))
+    static let gold = HofPalette(fill: Theme.gold, ring: Theme.hofGoldLight, ink: Theme.hofGoldInk, label: Theme.hofGoldLight)
+    static let red = HofPalette(fill: Theme.liveRed, ring: Theme.hofRedRing, ink: .white, label: Theme.hofRedLight)
     /// Profil: a badge not earned yet.
-    static let locked = HofPalette(fill: Color(hex: 0x241C3A), ring: Color(hex: 0x3A3253), ink: Color(hex: 0xA699B8), label: Color(hex: 0xA699B8))
+    static let locked = HofPalette(fill: Theme.statsCardRaised, ring: Theme.hofLockedRing, ink: Theme.subtleText, label: Theme.subtleText)
 }
 
 /// A month (the first day of it) or a year (1 January), as the backend

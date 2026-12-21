@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +24,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.slowdownradijo.app.ui.theme.Theme
+import cz.slowdownradijo.app.ui.theme.generated.DesignTokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,11 +75,11 @@ fun ToastHost(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
         content()
         AnimatedVisibility(
             visible = toast != null,
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut() + slideOutVertically { it / 2 },
+            enter = fadeIn(Motion.smoothOut(Motion.MEDIUM)) + slideInVertically(Motion.smoothOut(Motion.MEDIUM)) { it / 2 },
+            exit = fadeOut(Motion.smoothOut(Motion.MEDIUM)) + slideOutVertically(Motion.smoothOut(Motion.MEDIUM)) { it / 2 },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = Theme.Spacing.page, vertical = 12.dp),
         ) {
             last[0]?.let { ToastView(it) }
         }
@@ -84,12 +87,15 @@ fun ToastHost(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
 }
 
 @Composable
-private fun ToastView(toast: ToastCenter.Toast) {
+internal fun ToastView(toast: ToastCenter.Toast) {
+    val shape = RoundedCornerShape(Theme.Radius.toast)
     Row(
         Modifier
             .fillMaxWidth()
-            .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .shadow(DesignTokens.Elevation.toast, shape)
+            .background(Theme.statsCardRaised, shape)
+            .border(1.dp, Theme.hairline(0.08f), shape)
+            .padding(horizontal = Theme.Spacing.md, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -97,7 +103,7 @@ private fun ToastView(toast: ToastCenter.Toast) {
         Text(toast.message, style = Theme.Typography.Copy.body, color = Theme.textPrimary, modifier = Modifier.weight(1f))
         if (toast.actionTitle != null && toast.action != null) {
             Text(
-                toast.actionTitle, style = Theme.Typography.Copy.link, color = Theme.liveRed,
+                toast.actionTitle, style = Theme.Typography.Copy.link, color = Theme.liveText,
                 modifier = Modifier.clickable {
                     toast.action.invoke()
                     ToastCenter.dismiss()

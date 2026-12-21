@@ -83,7 +83,7 @@ struct MacLiveView: View {
                 }
             }
             .padding(.top, 64)
-            .padding(.bottom, 48)
+            .padding(.bottom, Theme.Spacing.xxl)
             // At least the window's height, so the week's chart grows into
             // what would be empty space under it.
             .frame(minHeight: pageHeight, alignment: .top)
@@ -145,7 +145,7 @@ struct MacLiveView: View {
             HStack(alignment: .center, spacing: isCompact ? 8 : 16) {
                 // As on the phone: the picture with the equalizer either side.
                 Button { openShow(show) } label: {
-                    MacShowImage(show: show, cornerRadius: 14)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.option)
                         .frame(width: style.coverWidth, height: style.coverWidth)
                 }
                 .buttonStyle(MacHoverStyle())
@@ -163,7 +163,7 @@ struct MacLiveView: View {
 
                     Button { openShow(show) } label: {
                         Text(show.localizedName)
-                            .font(Theme.Typography.Manrope.extraBold(size: isCompact ? 30 : 36, relativeTo: .largeTitle))
+                            .font(Theme.Typography.Heading.display)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -173,14 +173,14 @@ struct MacLiveView: View {
 
                     if let host = show.hostName {
                         Text("\(L10n.hostedByKicker) \(host)")
-                            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.body)
                             .foregroundStyle(Theme.textPrimary.opacity(0.75))
                             .padding(.top, 6)
                     }
 
                     if let about = ShowInfo.shared.about(for: show) ?? show.localizedSummary {
                         Text(about)
-                            .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .body))
+                            .font(Theme.Typography.Copy.textSmall)
                             .foregroundStyle(Theme.textPrimary.opacity(0.6))
                             .lineSpacing(2)
                             .lineLimit(2)
@@ -214,7 +214,7 @@ struct MacLiveView: View {
     /// "Dál dnes" as a short timeline: the next three shows side by side
     /// along one line, each with its time on a dot.
     private var upNext: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             MacSectionHeader(title: L10n.macUpNext, link: L10n.macFullSchedule) {
                 openPage(.program)
             }
@@ -222,7 +222,7 @@ struct MacLiveView: View {
             let shows = Array(laterToday.prefix(3))
             if shows.isEmpty {
                 Text(L10n.macNothingMoreToday)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
             } else {
                 HStack(alignment: .top, spacing: 0) {
@@ -244,7 +244,7 @@ struct MacLiveView: View {
             // The time on the line, its bell beside it.
             HStack(spacing: 6) {
                 Text(show.start)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
+                    .font(Theme.Typography.Copy.labelStrong.monospacedDigit())
                     .foregroundStyle(Theme.lavender)
                     .fixedSize()
                 ReminderBellButton(show: show, glyphSize: 12)
@@ -257,18 +257,18 @@ struct MacLiveView: View {
 
             Button { openShow(show) } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    MacShowImage(show: show, cornerRadius: 12)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.toast)
                         .frame(width: 52, height: 52)
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(show.localizedName)
-                            .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
+                            .font(Theme.Typography.Copy.bodyStrong)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         if let host = show.hostName {
                             Text(host)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                .font(Theme.Typography.Copy.caption)
                                 .foregroundStyle(Theme.mutedText)
                                 .lineLimit(1)
                         }
@@ -278,7 +278,7 @@ struct MacLiveView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(MacHoverStyle())
-            .padding(.trailing, 16)
+            .padding(.trailing, Theme.Spacing.md)
         }
     }
 
@@ -290,7 +290,7 @@ struct MacLiveView: View {
     /// bars on an hour grid. The bars take the height left in the window.
     private var yourWeek: some View {
         let summary = stats.summary
-        return VStack(alignment: .leading, spacing: 22) {
+        return VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             MacSectionHeader(title: L10n.macYourWeek, link: L10n.tabStats) {
                 openPage(.stats)
             }
@@ -323,7 +323,7 @@ struct MacLiveView: View {
     /// The week's total and its comparison at the top; today, the run and
     /// the place at the bottom, level with the bars' baseline when `spread`.
     private func weekNumbers(_ summary: ListeningStatsSummary, spread: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             VStack(alignment: .leading, spacing: 6) {
                 MacKicker(text: L10n.macLastSevenDaysTitle)
                 DurationText(seconds: summary.weekSeconds, numberSize: 56, unitSize: 22, lineHeight: 62, hidesZeroHours: true)
@@ -374,7 +374,7 @@ struct MacLiveView: View {
                         : delta > 0 ? L10n.macWeekMore(StatsFormat.duration(seconds: delta))
                         : L10n.macWeekLess(StatsFormat.duration(seconds: -delta))
                 )
-                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.label)
                 .foregroundStyle(Theme.textPrimary.opacity(0.75))
                 .lineLimit(1)
                 .fixedSize()
@@ -383,17 +383,17 @@ struct MacLiveView: View {
     }
 
     private func figure(value: Text, label: String, live: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(spacing: 6) {
                 value
-                    .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .title3).monospacedDigit())
+                    .font(Theme.Typography.Heading.section.monospacedDigit())
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
                 if live { ListeningDot() }
             }
             Text(label)
-                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.caption)
                 .foregroundStyle(Theme.lavender)
                 .lineLimit(1)
                 .fixedSize()
@@ -404,7 +404,7 @@ struct MacLiveView: View {
         Rectangle()
             .fill(Theme.hairline(0.12))
             .frame(width: 1, height: 36)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, Theme.Spacing.md)
     }
 
 }

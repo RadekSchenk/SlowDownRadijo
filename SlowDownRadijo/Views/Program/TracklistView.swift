@@ -14,8 +14,8 @@ struct ShowDetailTabs: View {
             tab(.about, L10n.showTabAbout)
             tab(.tracklist, L10n.showTabTracklist)
         }
-        .padding(4)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.xs)
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     private func tab(_ tab: ShowDetailTab, _ title: String) -> some View {
@@ -24,14 +24,14 @@ struct ShowDetailTabs: View {
             withAnimation(Motion.tabsSliding) { selection = tab }
         } label: {
             Text(title)
-                .font(isSelected ? Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline)
-                                 : Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(isSelected ? Theme.Typography.Copy.bodyStrong
+                                 : Theme.Typography.Copy.body)
                 .foregroundStyle(isSelected ? Theme.textPrimary : Theme.subtleText)
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .background {
                     if isSelected {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(Color(hex: 0x332B4D))
+                        RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
+                            .fill(Theme.divider)
                             .matchedGeometryEffect(id: "tab", in: pill)
                     }
                 }
@@ -81,12 +81,12 @@ struct ShowTracklistView: View {
                 isChoosing = true
             } label: {
                 HStack(spacing: Theme.Spacing.sm) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(broadcast.isLive(at: AppClock.now) ? L10n.tracklistNow : L10n.tracklistDay(broadcast.startsAt))
                             .font(Theme.Typography.Heading.item)
                             .foregroundStyle(Theme.textPrimary)
                         Text(summary(broadcast))
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(Theme.subtleText)
                     }
                     .multilineTextAlignment(.leading)
@@ -156,7 +156,7 @@ struct ShowTracklistView: View {
             }
             ListDivider()
             Text(L10n.tracklistNote)
-                .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.textSmall)
                 .foregroundStyle(Theme.subtleText)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
@@ -216,7 +216,7 @@ private struct TracklistSongRow: View {
         } label: {
             HStack(spacing: 12) {
                 Text(TracklistTime.text(track.playedAt))
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote).monospacedDigit())
+                    .font(Theme.Typography.Copy.body.monospacedDigit())
                     .foregroundStyle(isPlaying ? Theme.liveRed : Theme.subtleText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -226,15 +226,15 @@ private struct TracklistSongRow: View {
                 VStack(alignment: .leading, spacing: 3) {
                     if isPlaying {
                         Text(L10n.tracklistPlaying)
-                            .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                            .font(Theme.Typography.Copy.captionStrong)
                             .foregroundStyle(Theme.liveRed)
                     }
                     Text(track.title)
-                        .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.button)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(2)
                     Text(track.artist)
-                        .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.textSmall)
                         .foregroundStyle(Theme.subtleText)
                         .lineLimit(1)
                 }
@@ -264,13 +264,13 @@ private struct TracklistGapRow: View {
         HStack(spacing: 12) {
             Color.clear.frame(width: timeWidth, height: 1)
             Text("?")
-                .font(Theme.Typography.Manrope.bold(size: 17))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(Theme.subtleText)
                 .frame(width: 52, height: 36)
                 .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
                 .accessibilityHidden(true)
             Text(L10n.tracklistGap(minutes: minutes))
-                .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.textSmall)
                 .foregroundStyle(Theme.subtleText)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -315,7 +315,7 @@ private struct BroadcastPickerSheet: View {
                 }
                 ForEach(months, id: \.title) { month in
                     Text(month.title)
-                        .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.labelBold)
                         .foregroundStyle(Theme.subtleText)
                         .padding(.top, Theme.Spacing.lg)
                         .padding(.bottom, Theme.Spacing.sm)
@@ -326,13 +326,13 @@ private struct BroadcastPickerSheet: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 28)
             .padding(.bottom, Theme.Spacing.lg)
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(24)
+        .presentationCornerRadius(Theme.Radius.sheet)
         .presentationBackground(Theme.statsCard)
         .appTextSizeLimit()
     }
@@ -346,10 +346,10 @@ private struct BroadcastPickerSheet: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(broadcast.isLive(at: AppClock.now) ? L10n.tracklistNow : L10n.tracklistShortDay(broadcast.startsAt))
-                        .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.button)
                         .foregroundStyle(Theme.textPrimary)
                     Text("\(TracklistTime.range(broadcast)) · \(L10n.songsCount(broadcast.songs))")
-                        .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.textSmall)
                         .foregroundStyle(Theme.subtleText)
                 }
                 Spacer(minLength: Theme.Spacing.sm)
@@ -378,10 +378,10 @@ struct TracklistCovers: View {
     var body: some View {
         HStack(spacing: -size * 0.36) {
             ForEach(Array(urls.enumerated()), id: \.element) { index, url in
-                RemoteArtworkView(url: url, cornerRadius: 5)
+                RemoteArtworkView(url: url, cornerRadius: 4)
                     .frame(width: size, height: size)
                     .padding(2)
-                    .background(ring, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .background(ring, in: RoundedRectangle(cornerRadius: Theme.Radius.badge, style: .continuous))
                     .zIndex(Double(urls.count - index))
             }
         }

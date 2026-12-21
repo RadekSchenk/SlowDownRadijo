@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -141,12 +140,12 @@ class ShowTracklistState(private val service: TracklistService, private val show
 /** "O pořadu | Tracklist" with the sliding pill. */
 @Composable
 fun ShowDetailTabs(tracklist: Boolean, onSelect: (tracklist: Boolean) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(12.dp)).padding(4.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.toast)).padding(Theme.Spacing.xs)) {
         val half = maxWidth / 2
         val target = if (tracklist) half else 0.dp
         val animated by animateDpAsState(target, label = "tab")
         val offset = if (LocalAnimationsEnabled.current) animated else target
-        Box(Modifier.offset(x = offset).width(half).height(TAB_HEIGHT).background(Theme.divider, RoundedCornerShape(9.dp)))
+        Box(Modifier.offset(x = offset).width(half).height(TAB_HEIGHT).background(Theme.divider, RoundedCornerShape(Theme.Radius.tile)))
         Row {
             Tab(stringResource(R.string.showTabAbout), !tracklist, Modifier.weight(1f)) { onSelect(false) }
             Tab(stringResource(R.string.showTabTracklist), tracklist, Modifier.weight(1f)) { onSelect(true) }
@@ -159,11 +158,11 @@ private val TAB_HEIGHT = 48.dp
 @Composable
 private fun Tab(title: String, isSelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(TAB_HEIGHT).clip(RoundedCornerShape(9.dp)).clickable(role = Role.Tab, onClick = onClick).semantics { selected = isSelected },
+        modifier.height(TAB_HEIGHT).clip(RoundedCornerShape(Theme.Radius.tile)).clickable(role = Role.Tab, onClick = onClick).semantics { selected = isSelected },
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            title, style = Theme.Typography.manrope(14f, if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold),
+            title, style = if (isSelected) Theme.Typography.Copy.bodyStrong else Theme.Typography.Copy.body,
             color = if (isSelected) Theme.textPrimary else Theme.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -188,7 +187,7 @@ fun ShowTracklist(ui: TracklistUi, now: Instant, actions: TracklistActions) {
                     .semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text(
                         if (isLive) stringResource(R.string.tracklistNow) else L10nLogic.tracklistDay(english, broadcast.startsAt, now),
                         style = Theme.Typography.Heading.item, color = Theme.textPrimary,
@@ -199,7 +198,7 @@ fun ShowTracklist(ui: TracklistUi, now: Instant, actions: TracklistActions) {
                     Text(
                         if (isLive) L10nLogic.tracklistLiveSummary(english, Tracklist.time(broadcast.startsAt), songs)
                         else "${Tracklist.range(broadcast)} · ${L10nLogic.songsCount(english, songs)}",
-                        style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.subtleText,
+                        style = Theme.Typography.Copy.label, color = Theme.subtleText,
                     )
                 }
                 if (canChoose) Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Theme.textPrimary, modifier = Modifier.size(22.dp))
@@ -221,7 +220,7 @@ fun ShowTracklist(ui: TracklistUi, now: Instant, actions: TracklistActions) {
     if (choosing) {
         ModalBottomSheet(
             onDismissRequest = { choosing = false }, containerColor = Theme.statsCard,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
         ) {
             BroadcastPicker(ui.broadcasts, ui.selected, now) { choosing = false; actions.onBroadcast(it) }
         }
@@ -244,7 +243,7 @@ private fun Songs(tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, 
     }
     ListDivider()
     Text(
-        stringResource(R.string.tracklistNote), style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.subtleText,
+        stringResource(R.string.tracklistNote), style = Theme.Typography.Copy.textSmall, color = Theme.subtleText,
         modifier = Modifier.padding(top = 14.dp),
     )
 }
@@ -276,14 +275,14 @@ private fun SongLink(track: RecognizedTrack, isPlaying: Boolean, modifier: Modif
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            Tracklist.time(track.playedAt), style = Theme.Typography.manrope(14f, FontWeight.SemiBold).copy(fontFeatureSettings = "tnum"),
+            Tracklist.time(track.playedAt), style = Theme.Typography.Copy.body.copy(fontFeatureSettings = "tnum"),
             color = if (isPlaying) Theme.liveRed else Theme.subtleText, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = TIME_WIDTH),
         )
         SongCover(track.thumbnailUrl, 52.dp, 4.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (isPlaying) Text(stringResource(R.string.tracklistPlaying), style = Theme.Typography.manrope(12f, FontWeight.ExtraBold), color = Theme.liveRed)
-            Text(track.title, style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(track.artist, style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (isPlaying) Text(stringResource(R.string.tracklistPlaying), style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed)
+            Text(track.title, style = Theme.Typography.Copy.button, color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(track.artist, style = Theme.Typography.Copy.textSmall, color = Theme.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Image(painterResource(R.drawable.spotify_icon), contentDescription = null, modifier = Modifier.size(19.dp, 19.6.dp))
     }
@@ -300,9 +299,9 @@ private fun GapRow(minutes: Int) {
     ) {
         Spacer(Modifier.width(TIME_WIDTH))
         Box(Modifier.size(52.dp, 36.dp).background(Theme.statsCard, RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
-            Text("?", style = Theme.Typography.manrope(17f, FontWeight.Bold), color = Theme.subtleText, textAlign = TextAlign.Center)
+            Text("?", style = Theme.Typography.Heading.item, color = Theme.subtleText, textAlign = TextAlign.Center)
         }
-        Text(stringResource(R.string.tracklistGap, minutes), style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.subtleText, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.tracklistGap, minutes), style = Theme.Typography.Copy.textSmall, color = Theme.subtleText, modifier = Modifier.weight(1f))
     }
 }
 
@@ -311,7 +310,7 @@ private fun GapRow(minutes: Int) {
 fun BroadcastPicker(broadcasts: List<TracklistBroadcast>, selected: Instant?, now: Instant, onSelect: (TracklistBroadcast) -> Unit) {
     val english = LocalAppLanguage.current.isEnglish
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = Theme.Spacing.lg).navigationBarsPadding(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Theme.Spacing.page).padding(bottom = Theme.Spacing.lg).navigationBarsPadding(),
     ) {
         Text(
             stringResource(R.string.tracklistBroadcastsTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary,
@@ -319,7 +318,7 @@ fun BroadcastPicker(broadcasts: List<TracklistBroadcast>, selected: Instant?, no
         )
         broadcasts.groupBy { L10nLogic.tracklistMonth(english, it.startsAt) }.forEach { (month, airings) ->
             Text(
-                month, style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.subtleText,
+                month, style = Theme.Typography.Copy.labelBold, color = Theme.subtleText,
                 modifier = Modifier.padding(top = Theme.Spacing.lg, bottom = Theme.Spacing.sm).semantics { heading() },
             )
             airings.forEach { broadcast ->
@@ -337,11 +336,11 @@ fun BroadcastPicker(broadcasts: List<TracklistBroadcast>, selected: Instant?, no
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             if (broadcast.isLive(now)) stringResource(R.string.tracklistNow) else L10nLogic.tracklistShortDay(english, broadcast.startsAt),
-                            style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary,
+                            style = Theme.Typography.Copy.button, color = Theme.textPrimary,
                         )
                         Text(
                             "${Tracklist.range(broadcast)} · ${L10nLogic.songsCount(english, broadcast.songs)}",
-                            style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.subtleText,
+                            style = Theme.Typography.Copy.textSmall, color = Theme.subtleText,
                         )
                     }
                     if (isSelected) Icon(Icons.Rounded.Check, null, tint = Theme.liveRed, modifier = Modifier.size(20.dp))
@@ -369,9 +368,9 @@ fun TracklistCovers(urls: List<String>, size: Dp = 28.dp) {
             Box(
                 Modifier
                     .zIndex((urls.size - index).toFloat())
-                    .border(2.dp, Theme.background, RoundedCornerShape(7.dp))
+                    .border(2.dp, Theme.background, RoundedCornerShape(Theme.Radius.badge))
                     .padding(2.dp),
-            ) { SongCover(url, size, 5.dp) }
+            ) { SongCover(url, size, 4.dp) }
         }
     }
 }

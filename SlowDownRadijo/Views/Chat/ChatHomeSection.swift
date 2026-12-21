@@ -80,9 +80,9 @@ struct ChatHomeSection: View {
                         .font(.system(size: 19))
                         .foregroundStyle(Theme.mutedText)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Theme.Spacing.md)
                 .frame(height: 44)
-                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.glowCard, style: .continuous))
             }
             .buttonStyle(.plain)
         }
@@ -102,11 +102,11 @@ struct ChatHomeSection: View {
                 if let pinned = chat.pinned, let body = pinned.body {
                     (Text(Image(systemName: "pin.fill")).foregroundColor(Theme.liveRed)
                      + Text(" ") + nameText(pinned) + Text("  ") + Text(body).foregroundColor(Theme.textPrimary))
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .lineLimit(1)
                 }
                 Text(L10n.chatHomeQuiet)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(2)
                 if let card = hof.homeAnnouncement {
@@ -171,7 +171,7 @@ struct ChatHomeSection: View {
         let message = homeLine.message
         let count = homeLine.count > 1 ? " ×\(homeLine.count)" : ""
         return (nameText(message) + replyText(message) + Text("  ") + Text((message.body ?? "") + count).foregroundColor(isNewest ? Theme.textPrimary : Theme.mutedText))
-            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.body)
             .lineLimit(1)
             .frame(height: Self.lineHeight, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -179,7 +179,7 @@ struct ChatHomeSection: View {
 
     private func nameText(_ message: ChatMessage) -> Text {
         var name = Text(ChatStyle.name(message))
-            .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+            .font(Theme.Typography.Copy.labelStrong)
             .foregroundColor(ChatStyle.nameColor(message.role))
         if message.role == .supporter {
             name = name + Text(" ★").foregroundColor(Theme.gold)
@@ -198,7 +198,7 @@ struct ChatHomeSection: View {
                 + Text(name).foregroundColor(Theme.subtleText)
         case .mine:
             return Text(" ") + arrow.foregroundColor(Theme.textPrimary) + Text(" ")
-                + Text(L10n.chatHomeToYou).font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                + Text(L10n.chatHomeToYou).font(Theme.Typography.Copy.bodyStrong)
                     .foregroundColor(Theme.textPrimary)
         case .unavailable:
             return Text("")

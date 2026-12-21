@@ -41,14 +41,14 @@ struct MacProgramView: View {
                             showsNarrowDetail = false
                         } label: {
                             Label(L10n.tabProgram, systemImage: "chevron.left")
-                                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .headline))
+                                .font(Theme.Typography.Copy.link)
                                 .foregroundStyle(Theme.mutedText)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(MacHoverStyle())
                         .keyboardShortcut(.cancelAction)
                         .padding(.top, 40)
-                        .padding(.leading, 32)
+                        .padding(.leading, Theme.Spacing.xl)
                         detail
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -100,7 +100,7 @@ struct MacProgramView: View {
             list
         }
         .padding(.top, 56)
-        .padding(.leading, 32)
+        .padding(.leading, Theme.Spacing.xl)
         .padding(.trailing, 20)
     }
 
@@ -114,7 +114,7 @@ struct MacProgramView: View {
     // MARK: Days
 
     private var dayPicker: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             ForEach(0..<7, id: \.self) { offset in
                 let isSelected = dayOffset == offset
                 let day = date(for: offset)
@@ -122,16 +122,16 @@ struct MacProgramView: View {
                     dayOffset = offset
                     selection = offset == 0 ? (nowPlaying.currentShow ?? shows(for: 0).first) : shows(for: offset).first
                 } label: {
-                    VStack(spacing: 1) {
+                    VStack(spacing: 2) {
                         Text(offset == 0 ? L10n.today : L10n.shortDayName(weekday: calendar.component(.weekday, from: day)))
-                            .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.labelStrong)
                         Text("\(calendar.component(.day, from: day)).")
-                            .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                            .font(Theme.Typography.Copy.micro)
                             .opacity(0.75)
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
                     .frame(minWidth: 40, maxWidth: 52, minHeight: 46, maxHeight: 46)
-                    .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(MacHoverStyle())
@@ -151,7 +151,7 @@ struct MacProgramView: View {
                             .id(show.id + show.start)
                     }
                 }
-                .padding(.bottom, 32)
+                .padding(.bottom, Theme.Spacing.xl)
             }
             .scrollIndicators(.automatic)
             .onAppear {
@@ -173,16 +173,16 @@ struct MacProgramView: View {
             } label: {
                 HStack(spacing: 12) {
                     Text(show.start)
-                        .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .subheadline).monospacedDigit())
-                        .foregroundStyle(isOnAir ? Theme.liveRed : Theme.mutedText)
+                        .font(Theme.Typography.Copy.labelStrong.monospacedDigit())
+                        .foregroundStyle(isOnAir ? Theme.liveText : Theme.mutedText)
                         .lineLimit(1)
                         .fixedSize()
                         .frame(width: 46, alignment: .leading)
-                    MacShowImage(show: show, cornerRadius: 8)
+                    MacShowImage(show: show, cornerRadius: Theme.Radius.tile)
                         .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(show.localizedName)
-                            .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                            .font(Theme.Typography.Copy.button)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -194,7 +194,7 @@ struct MacProgramView: View {
                                 if isOnAir { MacLivePill() }
                                 if let host = show.hostName {
                                     Text(host)
-                                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                        .font(Theme.Typography.Copy.caption)
                                         .foregroundStyle(Theme.lavender)
                                         .lineLimit(1)
                                 }
@@ -210,10 +210,10 @@ struct MacProgramView: View {
             ReminderBellButton(show: show, glyphSize: 15)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, Theme.Spacing.sm)
         .opacity(isPast ? 0.5 : 1)
         .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
                 .fill(isSelected ? Theme.statsCardRaised : .clear)
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -234,7 +234,7 @@ struct MacProgramView: View {
                     .frame(maxWidth: 640, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 36)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
                     .background(Theme.background)
             }
             .background(Theme.background)

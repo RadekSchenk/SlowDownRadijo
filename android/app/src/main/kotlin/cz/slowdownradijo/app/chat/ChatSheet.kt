@@ -88,6 +88,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.account.AccountError
 import cz.slowdownradijo.app.account.AccountService
@@ -200,7 +201,7 @@ fun ChatContent(
 
     Column(modifier.fillMaxWidth().background(Theme.statsCard)) {
         // Header
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 14.dp), verticalAlignment = Alignment.Top) {
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = Theme.Spacing.sm, bottom = 14.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.chatTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
                 if (show != null) {
@@ -276,7 +277,7 @@ fun ChatContent(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.Bottom),
+                verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md, Alignment.Bottom),
             ) {
                 if (!state.loaded) item("loading") {
                     if (state.loadFailed) Text(stringResource(R.string.chatLoadFailed), style = Theme.Typography.Copy.body, color = Theme.mutedText)
@@ -340,13 +341,13 @@ fun ChatContent(
                 Text(
                     if (unseen > 0) "↓ " + L10nLogic.chatNewMessages(LocalAppLanguage.current.isEnglish, unseen)
                     else stringResource(R.string.chatBackToLatest) + " ↓",
-                    style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary,
+                    style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 12.dp)
                         .background(if (unseen > 0) Theme.liveRed else Theme.statsCardRaised, RoundedCornerShape(50))
                         .clickable { scope.launch { listState.animateScrollToItem(rows.size) } }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = Theme.Spacing.md, vertical = Theme.Spacing.sm),
                 )
             }
         }
@@ -354,7 +355,7 @@ fun ChatContent(
 
         // Composer
         if (!writer.canWrite) {
-            Column(Modifier.padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(horizontal = Theme.Spacing.page).padding(top = 12.dp, bottom = Theme.Spacing.sm).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 MutedBanner(writer.mutedUntil, writer.blocked, now)
                 Text(
                     stringResource(R.string.chatShowRules), style = Theme.Typography.Copy.link, color = Theme.mutedText,
@@ -363,14 +364,14 @@ fun ChatContent(
             }
         } else {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 12.dp, bottom = 8.dp).navigationBarsPadding().imePadding(),
+                Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = 12.dp, bottom = Theme.Spacing.sm).navigationBarsPadding().imePadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (!emojiOpen && editTarget == null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                         CHAT_QUICK_EMOJI.forEach { emoji ->
                             Box(
-                                Modifier.weight(1f).height(36.dp).background(Theme.statsCardRaised, RoundedCornerShape(18.dp)).clickable { onSend(emoji, false) },
+                                Modifier.weight(1f).height(36.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.pill)).clickable { onSend(emoji, false) },
                                 contentAlignment = Alignment.Center,
                             ) { Text(emoji, fontSize = 17.sp) }
                         }
@@ -380,10 +381,10 @@ fun ChatContent(
                 else replyTarget?.let { ReplyBar(it, onCancelReply) }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
-                        Modifier.weight(1f).heightIn(min = 44.dp).background(Theme.statsCardRaised, RoundedCornerShape(22.dp)).padding(start = 16.dp, end = 4.dp),
+                        Modifier.weight(1f).heightIn(min = 44.dp).background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.glowCard)).padding(start = Theme.Spacing.md, end = Theme.Spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.weight(1f).padding(vertical = 11.dp)) {
+                        Box(Modifier.weight(1f).padding(vertical = 12.dp)) {
                             if (draft.isEmpty()) Text(stringResource(R.string.chatPlaceholder), style = Theme.Typography.Copy.reading, color = Theme.subtleText)
                             BasicTextField(
                                 value = draft,
@@ -421,8 +422,8 @@ fun ChatContent(
                     Text(stringResource(R.string.chatFirstMessageHint), style = Theme.Typography.Copy.label, color = Theme.subtleText)
                 }
                 AnimatedVisibility(emojiOpen, enter = fadeIn(), exit = fadeOut()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.chatEmoji), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.mutedText)
+                    Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
+                        Text(stringResource(R.string.chatEmoji), style = Theme.Typography.Copy.labelStrong, color = Theme.mutedText)
                         LazyVerticalGrid(GridCells.Fixed(8), Modifier.height(220.dp)) {
                             items(CHAT_PICKER_EMOJI) { emoji ->
                                 Box(Modifier.height(40.dp).clickable { onDraft((draft + emoji).take(500)) }, contentAlignment = Alignment.Center) {
@@ -449,12 +450,12 @@ private fun ReplyBar(message: ChatMessage, onCancel: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp)),
+            .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
+            .clip(RoundedCornerShape(Theme.Radius.toast)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(color))
-        Column(Modifier.weight(1f).padding(start = 10.dp, top = 7.dp, bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(Modifier.weight(1f).padding(start = 10.dp, top = Theme.Spacing.sm, bottom = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = Theme.subtleText)) { append(stringResource(R.string.chatReplyingTo, "")) }
@@ -483,16 +484,16 @@ private fun EditBar(message: ChatMessage, onCancel: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp)),
+            .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
+            .clip(RoundedCornerShape(Theme.Radius.toast)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(Theme.textPrimary))
-        Column(Modifier.weight(1f).padding(start = 10.dp, top = 7.dp, bottom = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f).padding(start = 10.dp, top = Theme.Spacing.sm, bottom = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                 Icon(Icons.Outlined.Edit, contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(14.dp))
                 Text(
-                    stringResource(R.string.chatEditing), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold),
+                    stringResource(R.string.chatEditing), style = Theme.Typography.Copy.labelStrong,
                     color = Theme.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -510,15 +511,15 @@ private fun EditBar(message: ChatMessage, onCancel: () -> Unit) {
 /** Nobody has written today yet (Figma F). */
 @Composable
 private fun QuietState(canWrite: Boolean, onSend: (String) -> Unit) {
-    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(top = Theme.Spacing.sm), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
         Text(stringResource(R.string.chatQuietTitle), style = Theme.Typography.Heading.item, color = Theme.textPrimary)
         Text(stringResource(R.string.chatQuietBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
         if (canWrite) {
-            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.padding(top = Theme.Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 listOf(stringResource(R.string.chatStarterHello), stringResource(R.string.chatStarterWhatPlayed), "🔥").forEach { text ->
                     Text(
-                        text, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.textPrimary, maxLines = 1,
-                        modifier = Modifier.background(Theme.statsCardRaised, RoundedCornerShape(50)).clickable { onSend(text) }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        text, style = Theme.Typography.Copy.bodyStrong, color = Theme.textPrimary, maxLines = 1,
+                        modifier = Modifier.background(Theme.statsCardRaised, RoundedCornerShape(50)).clickable { onSend(text) }.padding(horizontal = 14.dp, vertical = Theme.Spacing.sm),
                     )
                 }
             }
@@ -830,7 +831,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         // Over the sheet, where the screen's own toasts can't be seen.
         cz.slowdownradijo.app.ui.components.ToastHost { ChatContent(
@@ -878,8 +879,8 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         ModalBottomSheet(
             onDismissRequest = { badgeTarget = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = cz.slowdownradijo.app.hof.HofTheme.purple,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            containerColor = Theme.brandPurple,
+            shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
         ) {
             cz.slowdownradijo.app.ui.components.ToastHost {
                 cz.slowdownradijo.app.hof.HofBadgeSheetContent(
@@ -900,7 +901,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         ModalBottomSheet(
             onDismissRequest = { menuMessage = null },
             containerColor = Theme.statsCard,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
         ) {
             ChatMessageMenu(
                 message,
@@ -925,7 +926,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
         ModalBottomSheet(
             onDismissRequest = { reactionNamesTarget = null },
             containerColor = Theme.statsCard,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
         ) {
             ChatReactionNames(message)
         }
@@ -935,7 +936,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
             onDismissRequest = { muteTarget = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Theme.statsCard,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
         ) {
             ChatMuteContent(message.authorName ?: stringResource(R.string.deletedAccount), onMute = { minutes ->
                 muteTarget = null
@@ -949,7 +950,7 @@ fun ChatSheet(withKeyboard: Boolean, show: Show?, onDismiss: () -> Unit) {
             onDismissRequest = { blockTarget = null },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = Theme.statsCard,
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
         ) {
             ChatBlockContent(name, onBlock = {
                 blockTarget = null
@@ -1030,7 +1031,7 @@ fun ChatJoinSheet(onReady: () -> Unit, onDismiss: () -> Unit, onRules: () -> Uni
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         ChatJoinContent(
             state = state, busy = busy, email = email, signIn = signIn, actions = actions,
@@ -1070,8 +1071,8 @@ fun ChatJoinContent(
     androidx.compose.animation.AnimatedContent(
         targetState = mode,
         transitionSpec = {
-            (fadeIn(androidx.compose.animation.core.tween(250)) + androidx.compose.animation.slideInVertically { it / 12 }) togetherWith
-                fadeOut(androidx.compose.animation.core.tween(150))
+            (fadeIn(Motion.smoothOut(Motion.FAST)) + androidx.compose.animation.slideInVertically { it / 12 }) togetherWith
+                fadeOut(Motion.smoothOut(Motion.QUICK))
         },
         label = "join",
     ) { current ->
@@ -1105,11 +1106,11 @@ fun NicknameFirstStep(
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding().imePadding(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding().imePadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         ProfileHeading(stringResource(R.string.chatNicknameTitle), stringResource(R.string.chatNicknameBody), hero = true)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             cz.slowdownradijo.app.profile.NicknameField(nickname, { nickname = it }, status, { status = it }, actions.checkNickname)
             Text(stringResource(R.string.chatNicknameRules), style = Theme.Typography.Copy.label, color = Theme.subtleText)
         }
@@ -1133,7 +1134,7 @@ fun NicknameFirstStep(
                     }
                 },
                 style = Theme.Typography.Copy.body, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onSignIn).padding(vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().clickable(onClick = onSignIn).padding(vertical = Theme.Spacing.xs),
             )
         }
     }
@@ -1143,14 +1144,14 @@ fun NicknameFirstStep(
 @Composable
 fun SignInExisting(busy: Boolean, actions: ProfileActions, onBack: () -> Unit, onRules: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         ProfileHeading(stringResource(R.string.chatSignInTitle), stringResource(R.string.chatSignInBody), hero = true)
         SignInButtons(busy, actions.onApple, actions.onGoogle, actions.onEmail)
         Text(
             stringResource(R.string.chatBackToNickname), style = Theme.Typography.Copy.link, color = Theme.mutedText, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onBack).padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onBack).padding(vertical = Theme.Spacing.xs),
         )
         Text(
             stringResource(R.string.chatJoinLegal), style = Theme.Typography.Copy.label, color = Theme.subtleText, textAlign = TextAlign.Center,
@@ -1218,7 +1219,7 @@ fun HostInviteSheet(onOpenChat: () -> Unit) {
         onDismissRequest = app.chat::clearInvite,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         if (email && !signedIn) {
             Box(Modifier.fillMaxHeight(0.9f).imePadding()) {

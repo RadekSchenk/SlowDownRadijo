@@ -47,7 +47,7 @@ struct ShowRemindersView: View {
                     .transition(.reveal)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
             .animation(Motion.cardResize, value: reminders.followedIDs.isEmpty)
@@ -85,20 +85,20 @@ struct ShowRemindersView: View {
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Theme.liveRed)
             Text(notificationsBlockedMessage)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 openNotificationSettings()
             } label: {
                 Text(L10n.openSettingsAction)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(Theme.liveRed)
+                    .font(Theme.Typography.Copy.bodyStrong)
+                    .foregroundStyle(Theme.liveText)
             }
             .buttonStyle(.plain)
         }
-        .padding(16)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(Theme.Spacing.md)
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
     }
 
     /// Only a refusal counts as blocked; "not asked yet" is asked on the

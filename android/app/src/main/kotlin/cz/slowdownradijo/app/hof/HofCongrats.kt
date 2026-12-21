@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,31 +39,31 @@ import cz.slowdownradijo.app.ui.theme.Theme
 fun HofCongratsContent(award: HofAward, name: String, onSaveStory: () -> Unit, onLater: () -> Unit) {
     val kind = award.type ?: return
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(top = 4.dp, bottom = 28.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.lg).padding(top = Theme.Spacing.xs, bottom = 28.dp).navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         HofMedal(
             kind, medalBig(kind, award.day, yearNumber = false), 120.dp, kickerSize = 12f, bigSize = 28f,
             pop = true, popDelay = 300, shine = true, shineDelay = 1.4, shinePeriod = 5.0,
-            modifier = Modifier.padding(top = 8.dp), description = kindTitle(kind, award.day),
+            modifier = Modifier.padding(top = Theme.Spacing.sm), description = kindTitle(kind, award.day),
         )
         Column(
             Modifier.graphicsLayer { rotationZ = -3f }.semantics(mergeDescendants = true) { heading() },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(stringResource(R.string.hofCongratulations, name).uppercase(), style = Theme.Typography.manrope(12f, FontWeight.ExtraBold).copy(letterSpacing = 2.sp), color = HofTheme.yellow, textAlign = TextAlign.Center)
-            Text(kindTitle(kind, award.day).uppercase(), style = Theme.Typography.manrope(30f, FontWeight.ExtraBold).copy(letterSpacing = (-0.5).sp, lineHeight = 31.sp), color = Theme.textPrimary, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.hofCongratulations, name).uppercase(), style = Theme.Typography.Copy.captionStrong.copy(letterSpacing = 2.sp), color = Theme.sunYellow, textAlign = TextAlign.Center)
+            Text(kindTitle(kind, award.day).uppercase(), style = Theme.Typography.Heading.display.copy(letterSpacing = (-0.5).sp, lineHeight = 31.sp), color = Theme.textPrimary, textAlign = TextAlign.Center)
         }
         Text(
             stringResource(R.string.hofCongratsBody, periodInSentence(kind, award.day), longValue(kind, award.value)),
-            style = Theme.Typography.manrope(15f, FontWeight.Medium).copy(lineHeight = 22.sp), color = Color(0xFFE4DDF7), textAlign = TextAlign.Center,
+            style = Theme.Typography.Copy.row.copy(lineHeight = 22.sp), color = Theme.hofText, textAlign = TextAlign.Center,
         )
         WhiteButton(stringResource(R.string.hofSaveStory), modifier = Modifier.padding(top = 6.dp), onClick = onSaveStory)
-        Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.manrope(13f, FontWeight.Medium).copy(lineHeight = 18.sp), color = HofTheme.lilac, textAlign = TextAlign.Center)
-        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLater).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.hofLater), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Color(0xFFE4DDF7))
+        Text(stringResource(R.string.hofSaveStoryHint), style = Theme.Typography.Copy.textSmall.copy(lineHeight = 18.sp), color = Theme.hofLabel, textAlign = TextAlign.Center)
+        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onLater).padding(horizontal = Theme.Spacing.md), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.hofLater), style = Theme.Typography.Copy.button, color = Theme.hofText)
         }
     }
 }
@@ -76,7 +75,7 @@ fun HofCongratsSheet(award: HofAward, name: String, onSaveStory: () -> Unit, onD
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = HofTheme.purple,
+        containerColor = Theme.brandPurple,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(40.dp, 5.dp).background(Color.White.copy(alpha = 0.35f), RoundedCornerShape(3.dp))) },
     ) {

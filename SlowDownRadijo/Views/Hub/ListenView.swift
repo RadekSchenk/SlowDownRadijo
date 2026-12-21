@@ -31,7 +31,7 @@ struct ListenView: View {
 
                 links
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -47,7 +47,7 @@ struct ListenView: View {
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.liveRed)
                     .frame(width: 32, height: 32)
-                    .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(Theme.liveRed.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
                     .accessibilityHidden(true)
                 Text(title)
                     .font(Theme.Typography.Heading.section)
@@ -69,7 +69,7 @@ struct ListenView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, Theme.Spacing.sm)
-                .padding(.bottom, 4)
+                .padding(.bottom, Theme.Spacing.xs)
             ForEach(ListenLink.all) { link in
                 ListDivider()
                 Button {
@@ -228,10 +228,10 @@ struct DabCoverageMap: View {
             }
             .aspectRatio(Self.aspect, contentMode: .fit)
             .padding(12)
-            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
 
-            HStack(spacing: 16) {
-                legend(Color(hex: 0xDB304E), L10n.listenMapGood)
+            HStack(spacing: Theme.Spacing.md) {
+                legend(Theme.liveRed, L10n.listenMapGood)
                 legend(Color(hex: 0x8E2E58), L10n.listenMapWeak)
             }
             Text(L10n.listenMapCaption)
@@ -265,7 +265,7 @@ struct DabCoverageMap: View {
 
     private func callout(_ name: String) -> some View {
         Text(name)
-            .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+            .font(Theme.Typography.Copy.labelStrong)
             .foregroundStyle(Theme.background)
             .lineLimit(1)
             .padding(.horizontal, 10)
@@ -288,9 +288,9 @@ struct DabCoverageMap: View {
 
     /// "Vysílače": the names as chips; tapping one shows it on the map.
     private var transmitterNames: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(L10n.listenTransmittersTitle)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
             ChipWrapLayout(spacing: 6) {
                 ForEach(DabTransmitter.all) { transmitter in
@@ -299,7 +299,7 @@ struct DabCoverageMap: View {
                         selected = isSelected ? nil : transmitter
                     } label: {
                         Text(transmitter.name)
-                            .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                            .font(Theme.Typography.Copy.label)
                             .foregroundStyle(isSelected ? Theme.textPrimary : Theme.mutedText)
                             .padding(.horizontal, 10)
                             .frame(height: 30)

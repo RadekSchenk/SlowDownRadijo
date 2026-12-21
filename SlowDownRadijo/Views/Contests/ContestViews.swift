@@ -12,7 +12,7 @@ struct ContestIllustration: View {
         ZStack {
             Circle()
                 .fill(RadialGradient(
-                    colors: [onYellow ? Color.white.opacity(0.75) : Color(hex: 0x6A5BC2, alpha: 0.6), .clear],
+                    colors: [onYellow ? Color.white.opacity(0.75) : Theme.contestGlow.opacity(0.6), .clear],
                     center: .center, startRadius: 0, endRadius: size * 0.46
                 ))
                 .frame(width: size * 0.92, height: size * 0.92)
@@ -20,7 +20,7 @@ struct ContestIllustration: View {
             Image("ContestSparkles")
                 .resizable()
                 .renderingMode(.template)
-                .foregroundStyle(onYellow ? Theme.brandPurple : Color(hex: 0xCFC6FF))
+                .foregroundStyle(onYellow ? Theme.brandPurple : Theme.contestIcon)
             Image("ContestGift")
                 .resizable()
         }
@@ -40,15 +40,15 @@ struct ContestInfobox: View {
             HStack(alignment: .center, spacing: Theme.Spacing.sm) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(L10n.contestBadge)
-                        .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+                        .font(Theme.Typography.Copy.microStrong)
                         .tracking(0.8)
                         .foregroundStyle(Theme.sunYellow)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
+                        .padding(.horizontal, Theme.Spacing.sm)
+                        .padding(.vertical, Theme.Spacing.xs)
                         .background(Theme.background, in: Capsule())
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(contest.title)
-                            .font(Theme.Typography.Manrope.extraBold(size: 18, relativeTo: .headline))
+                            .font(Theme.Typography.Heading.section)
                             .foregroundStyle(Theme.background)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(L10n.contestUntil(ContestFormat.dayAndTime(contest.endsAt)))
@@ -61,9 +61,9 @@ struct ContestInfobox: View {
                             .font(.system(size: 13, weight: .bold))
                             .foregroundStyle(Theme.sunYellow)
                     }
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(.white)
-                    .padding(.leading, 16)
+                    .padding(.leading, Theme.Spacing.md)
                     .padding(.trailing, 14)
                     .padding(.vertical, 10)
                     .background(Theme.background, in: Capsule())
@@ -71,9 +71,9 @@ struct ContestInfobox: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 ContestIllustration(onYellow: true)
             }
-            .padding(.leading, 18)
+            .padding(.leading, Theme.Spacing.md)
             .padding(.trailing, 14)
-            .padding(.vertical, 18)
+            .padding(.vertical, Theme.Spacing.md)
             .background(Theme.sunYellow, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         }
@@ -142,8 +142,8 @@ struct ContestSheetView: View {
                 }
                 content
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
+            .padding(.horizontal, Theme.Spacing.page)
+            .padding(.top, Theme.Spacing.md)
             .padding(.bottom, 36)
             .animation(Motion.smoothOut(Motion.medium), value: stateKey)
         }
@@ -205,11 +205,11 @@ struct ContestSheetView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(L10n.contestBadge)
-                    .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+                    .font(Theme.Typography.Copy.microStrong)
                     .tracking(0.8)
                     .foregroundStyle(Theme.background)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Theme.Spacing.sm)
+                    .padding(.vertical, Theme.Spacing.xs)
                     .background(Theme.sunYellow, in: Capsule())
                 Text(contest.title)
                     .font(Theme.Typography.Heading.page)
@@ -220,11 +220,11 @@ struct ContestSheetView: View {
             ContestIllustration()
         }
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { facts }
-            VStack(alignment: .leading, spacing: 8) { facts }
+            HStack(spacing: Theme.Spacing.sm) { facts }
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) { facts }
         }
         Text(contest.body)
-            .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .body))
+            .font(Theme.Typography.Copy.row)
             .foregroundStyle(Theme.mutedText)
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
@@ -242,7 +242,7 @@ struct ContestSheetView: View {
         ListDivider()
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.contestQuestion)
-                .font(Theme.Typography.Manrope.extraBold(size: 12, relativeTo: .caption))
+                .font(Theme.Typography.Copy.captionStrong)
                 .tracking(0.8)
                 .foregroundStyle(Theme.gold)
             Text(contest.question)
@@ -261,11 +261,11 @@ struct ContestSheetView: View {
     private func fact(_ key: String, _ value: String) -> some View {
         HStack(spacing: 6) {
             Text(key).foregroundStyle(Theme.subtleText)
-            Text(value).font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote)).foregroundStyle(Theme.textPrimary)
+            Text(value).font(Theme.Typography.Copy.labelBold).foregroundStyle(Theme.textPrimary)
         }
         .font(Theme.Typography.Copy.label)
         .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.vertical, Theme.Spacing.sm)
         .background(Theme.statsCard, in: Capsule())
         .overlay(Capsule().stroke(Theme.divider, lineWidth: 1))
         .accessibilityElement(children: .combine)
@@ -283,7 +283,7 @@ struct ContestSheetView: View {
                 .foregroundStyle(Theme.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
             PrimaryActionButton(title: L10n.contestGateButton) { registerReason = RegisterReason() }
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
                 .accessibilityIdentifier("contest.signIn")
         }
         .padding(20)
@@ -333,7 +333,7 @@ struct ContestSheetView: View {
                         showsErrors = false
                     }
                 Text(L10n.contestConsent)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -346,15 +346,15 @@ struct ContestSheetView: View {
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(Theme.liveRed)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L10n.contestSendFailedTitle).font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline)).foregroundStyle(Theme.textPrimary)
+                        Text(L10n.contestSendFailedTitle).font(Theme.Typography.Copy.link).foregroundStyle(Theme.textPrimary)
                         Text(L10n.contestSendFailedBody).font(Theme.Typography.Copy.label).foregroundStyle(Theme.mutedText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                 }
                 .padding(14)
-                .background(Theme.liveRed.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.liveRed.opacity(0.6), lineWidth: 1))
+                .background(Theme.liveRed.opacity(0.14), in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous).stroke(Theme.liveRed.opacity(0.6), lineWidth: 1))
                 .transition(.reveal)
                 .accessibilityElement(children: .combine)
             }
@@ -385,25 +385,25 @@ struct ContestSheetView: View {
         } label: {
             HStack(spacing: 12) {
                 Text(letter)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(.white)
                     .frame(width: 30, height: 30)
                     .background(isSelected ? Theme.liveRed : Theme.divider, in: Circle())
                 Text(text)
-                    .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                    .font(Theme.Typography.Copy.lead)
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, 14)
-            .padding(.trailing, 16)
+            .padding(.trailing, Theme.Spacing.md)
             .padding(.vertical, 14)
-            .background(isSelected ? Color(hex: 0x2C1A3A) : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(isSelected ? Color(hex: 0x2C1A3A) : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                     .stroke(isSelected || isError ? Theme.liveRed : Theme.divider, lineWidth: isSelected ? 2 : 1)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -413,7 +413,7 @@ struct ContestSheetView: View {
     private func errorLine(_ text: String) -> some View {
         Text(text)
             .font(Theme.Typography.Copy.label)
-            .foregroundStyle(Theme.liveRed)
+            .foregroundStyle(Theme.liveText)
             .transition(.opacity)
     }
 
@@ -460,11 +460,11 @@ struct ContestSheetView: View {
                 ContestIllustration(size: 150)
                     .opacity(dim ? 0.45 : 1)
                 Text(title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 26, relativeTo: .title))
+                    .font(Theme.Typography.Heading.page)
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.center)
                 Text(body)
-                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .body))
+                    .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.mutedText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -476,15 +476,15 @@ struct ContestSheetView: View {
             if let entry {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(contest.title)
-                        .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .headline))
+                        .font(Theme.Typography.Copy.button)
                         .foregroundStyle(Theme.textPrimary)
                     summaryRow(L10n.contestSummaryAnswer, contest.answerLabel(entry.answer))
                     if sent, let phone = entry.phone { summaryRow(L10n.contestSummaryPhone, ContestFormat.phone(phone)) }
                     if !sent, let at = entry.createdAt { summaryRow(L10n.contestSummarySent, ContestFormat.dayTimeShort(at)) }
                     summaryRow(L10n.contestSummaryDraw, L10n.contestDrawAfter(ContestFormat.day(contest.endsAt)))
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 16)
+                .padding(.horizontal, Theme.Spacing.md)
+                .padding(.vertical, Theme.Spacing.md)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
             }
@@ -499,7 +499,7 @@ struct ContestSheetView: View {
             Text(key).font(Theme.Typography.Copy.body).foregroundStyle(Theme.subtleText)
             Spacer(minLength: 8)
             Text(value)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
@@ -520,9 +520,9 @@ struct ContestTextField: View {
     var multiline = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(label)
-                .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.link)
                 .foregroundStyle(Theme.textPrimary)
             Group {
                 if multiline {
@@ -534,23 +534,23 @@ struct ContestTextField: View {
                         .frame(height: 52)
                 }
             }
-            .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+            .font(Theme.Typography.Copy.lead)
             .foregroundStyle(Theme.textPrimary)
             .tint(Theme.liveRed)
             .keyboardType(keyboard)
             .textContentType(contentType)
             .autocorrectionDisabled(keyboard != .default)
-            .padding(.horizontal, 16)
-            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.horizontal, Theme.Spacing.md)
+            .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous)
                     .stroke(error != nil ? Theme.liveRed : Theme.divider, lineWidth: error != nil ? 2 : 1)
             )
             .accessibilityLabel(label)
             if let line = error ?? hint {
                 Text(line)
                     .font(Theme.Typography.Copy.label)
-                    .foregroundStyle(error != nil ? Theme.liveRed : Theme.subtleText)
+                    .foregroundStyle(error != nil ? Theme.liveText : Theme.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

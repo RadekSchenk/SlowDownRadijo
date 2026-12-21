@@ -52,7 +52,7 @@ struct ShowDetailView: View {
                 case .tracklist: ShowTracklistView(show: show, model: tracklist)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -92,7 +92,7 @@ struct ShowDetailView: View {
         if !hosts.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(text: L10n.showHostsTitle)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, Theme.Spacing.xs)
                 ForEach(hosts) { host in
                     ListDivider()
                     NavigationLink {
@@ -124,7 +124,7 @@ struct ShowDetailView: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: Theme.Spacing.md) {
-            ShowArtworkView(show: show, size: 112, cornerRadius: 12)
+            ShowArtworkView(show: show, size: 112, cornerRadius: Theme.Radius.toast)
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(show.displayTitle)
@@ -134,10 +134,10 @@ struct ShowDetailView: View {
                     .accessibilityAddTraits(.isHeader)
                 if let hostName = show.hostName {
                     Text(hostName)
-                        .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.row)
                         .foregroundStyle(Theme.mutedText)
                 }
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Spacing.xs) {
                     status
                     Spacer(minLength: 0)
                     ReminderBellButton(show: show, glyphSize: 18)
@@ -153,12 +153,12 @@ struct ShowDetailView: View {
             HStack(spacing: 6) {
                 Circle().fill(Theme.liveRed).frame(width: 8, height: 8)
                 Text(L10n.showOnAirNow)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Theme.liveRed)
+                    .font(Theme.Typography.Copy.labelStrong)
+                    .foregroundStyle(Theme.liveText)
             }
         } else if let next = ShowSlots.nextAiring(for: show.id, in: scheduleStore.days) {
             Text(L10n.showNextAiring(next))
-                .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelBold)
                 .foregroundStyle(Theme.subtleText)
         }
     }
@@ -178,11 +178,11 @@ struct ShowDetailView: View {
                         ForEach(Array(slots.enumerated()), id: \.offset) { index, slot in
                             HStack {
                                 Text(ShowSlots.daysLabel(slot.weekdays))
-                                    .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.row)
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer(minLength: Theme.Spacing.sm)
                                 Text(ShowSlots.timeLabel(slot))
-                                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                                    .font(Theme.Typography.Copy.row)
                                     .monospacedDigit()
                                     .foregroundStyle(Theme.mutedText)
                             }
@@ -194,7 +194,7 @@ struct ShowDetailView: View {
                             }
                         }
                     }
-                    .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
                 }
             }
         }
@@ -219,14 +219,14 @@ struct HostProfileView: View {
 
                 HStack(spacing: Theme.Spacing.md) {
                     HostAvatar(host: host, size: 96)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(host.name)
                             .font(Theme.Typography.Heading.page)
                             .foregroundStyle(Theme.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         Text(host.role.text)
-                            .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.row)
                             .foregroundStyle(Theme.mutedText)
                     }
                 }
@@ -242,7 +242,7 @@ struct HostProfileView: View {
                 if !host.links.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionTitle(text: L10n.hostLinksTitle)
-                        HStack(spacing: 8) {
+                        HStack(spacing: Theme.Spacing.sm) {
                             ForEach(host.links) { link in
                                 Button {
                                     Analytics.shared.track(.linkOpened(target: "host_\(link.kind)"))
@@ -270,20 +270,20 @@ struct HostProfileView: View {
                 if !shows.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         SectionTitle(text: L10n.hostShowsTitle)
-                            .padding(.bottom, 4)
+                            .padding(.bottom, Theme.Spacing.xs)
                         ForEach(shows) { show in
                             ListDivider()
                             NavigationLink {
                                 ShowDetailView(show: show, scheduleStore: scheduleStore, isRoot: false)
                             } label: {
                                 HStack(spacing: Theme.Spacing.md) {
-                                    ShowArtworkView(show: show, size: 56, cornerRadius: 8)
-                                    VStack(alignment: .leading, spacing: 4) {
+                                    ShowArtworkView(show: show, size: 56, cornerRadius: Theme.Radius.tile)
+                                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                                         Text(show.displayTitle)
                                             .font(Theme.Typography.Heading.item)
                                             .foregroundStyle(Theme.textPrimary)
                                         Text(slotsSummary(show))
-                                            .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                                            .font(Theme.Typography.Copy.text)
                                             .foregroundStyle(Theme.subtleText)
                                             .lineLimit(2)
                                     }
@@ -300,7 +300,7 @@ struct HostProfileView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -324,12 +324,12 @@ struct HostRow: View {
     var body: some View {
         HStack(spacing: Theme.Spacing.md) {
             HostAvatar(host: host, size: 52)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(host.name)
                     .font(Theme.Typography.Heading.item)
                     .foregroundStyle(Theme.textPrimary)
                 Text(host.role.text)
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.subtleText)
             }
             Spacer(minLength: Theme.Spacing.sm)

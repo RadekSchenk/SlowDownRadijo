@@ -84,7 +84,7 @@ struct AboutView: View {
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                             }
-                            .padding(.vertical, 16)
+                            .padding(.vertical, Theme.Spacing.md)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -93,7 +93,7 @@ struct AboutView: View {
                     ListDivider()
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }

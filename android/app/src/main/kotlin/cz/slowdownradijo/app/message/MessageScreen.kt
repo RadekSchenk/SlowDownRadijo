@@ -1,7 +1,6 @@
 package cz.slowdownradijo.app.message
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,8 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.home.tabular
 import cz.slowdownradijo.app.ui.components.ListDivider
@@ -51,6 +50,7 @@ import cz.slowdownradijo.app.ui.components.PlayIcon
 import cz.slowdownradijo.app.ui.components.PrimaryActionButton
 import cz.slowdownradijo.app.ui.components.SecondaryActionButton
 import cz.slowdownradijo.app.ui.theme.Theme
+import cz.slowdownradijo.app.ui.theme.generated.DesignTokens
 
 /** Everything the Vzkaz page shows. */
 data class MessageUi(
@@ -73,7 +73,7 @@ class MessageActions(
     val backToRadio: () -> Unit = {},
 )
 
-private val successGreen = Color(0xFF28C840)
+private val successGreen = Theme.successGreen
 
 /** Vzkaz (`MessageView.swift`): record up to a minute, listen back, send it to the studio. */
 @Composable
@@ -83,11 +83,11 @@ fun MessageContent(ui: MessageUi, actions: MessageActions) {
             VoiceMessageState.Ready -> {
                 Header(stringResource(R.string.sendMessage), stringResource(R.string.sendMessageSubtitle))
                 Row(
-                    Modifier.fillMaxWidth().background(Theme.hairline(0.08f), RoundedCornerShape(10.dp)).padding(12.dp),
+                    Modifier.fillMaxWidth().background(Theme.hairline(0.08f), RoundedCornerShape(Theme.Radius.control)).padding(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
                 ) {
                     Icon(Icons.Rounded.Info, null, tint = Theme.mutedText, modifier = Modifier.size(16.dp))
-                    Text(stringResource(R.string.privacyNote), style = Theme.Typography.manrope(13f, FontWeight.Medium), color = Theme.mutedText)
+                    Text(stringResource(R.string.privacyNote), style = Theme.Typography.Copy.textSmall, color = Theme.mutedText)
                 }
                 ActionRow(stringResource(R.string.startRecording), stringResource(R.string.maxOneMinute), actions.start) {
                     Icon(Icons.Rounded.Mic, null, tint = Theme.textPrimary, modifier = Modifier.size(20.dp))
@@ -160,7 +160,7 @@ private fun Recorded(ui: MessageUi, seconds: Double, actions: MessageActions) {
             title = { Text(stringResource(R.string.discardMessageConfirm), style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
             confirmButton = {
                 TextButton({ confirmingDiscard = false; actions.discard() }) {
-                    Text(stringResource(R.string.discardMessage), style = Theme.Typography.Copy.link, color = Theme.liveRed)
+                    Text(stringResource(R.string.discardMessage), style = Theme.Typography.Copy.link, color = Theme.liveText)
                 }
             },
             dismissButton = {
@@ -182,7 +182,7 @@ private fun Header(title: String, subtitle: String) {
 private fun AccentCircle(onClick: (() -> Unit)?, label: String? = null, content: @Composable () -> Unit) {
     Box(
         Modifier
-            .shadow(6.dp, CircleShape)
+            .shadow(DesignTokens.Elevation.button, CircleShape)
             .size(46.dp)
             .clip(CircleShape)
             .background(Theme.liveRed)
@@ -200,7 +200,7 @@ private fun ActionRow(title: String, subtitle: String?, onClick: (() -> Unit)?, 
         horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         AccentCircle(null, content = icon)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(title, style = Theme.Typography.Heading.item.tabular(), color = Theme.textPrimary)
             subtitle?.let { Text(it, style = Theme.Typography.Copy.body, color = Theme.mutedText) }
         }
@@ -210,12 +210,12 @@ private fun ActionRow(title: String, subtitle: String?, onClick: (() -> Unit)?, 
 @Composable
 private fun StatusBadge(label: String) {
     Row(
-        Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+        Modifier.background(successGreen.copy(alpha = 0.15f), RoundedCornerShape(Theme.Radius.tile)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
         Box(Modifier.size(10.dp).background(successGreen, CircleShape))
-        Text(label, style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = successGreen)
+        Text(label, style = Theme.Typography.Copy.bodyStrong, color = successGreen)
     }
 }
 
@@ -233,7 +233,7 @@ private fun Waveform(levels: List<Float>, activeCount: Int) {
     Row(Modifier.fillMaxWidth().height(40.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
         levels.forEachIndexed { index, level ->
             val active = index < activeCount
-            val height by animateFloatAsState(if (active) maxOf(3f, level * 40f) else 3f, tween(150), label = "bar")
+            val height by animateFloatAsState(if (active) maxOf(3f, level * 40f) else 3f, Motion.smoothOut(Motion.QUICK), label = "bar")
             Box(Modifier.weight(1f).height(height.dp).background(if (active) Theme.liveRed else Theme.waveformMuted, CircleShape))
         }
     }
@@ -253,6 +253,6 @@ fun MessageAlert(title: String, message: String, onDismiss: () -> Unit) {
         containerColor = Theme.statsCard,
         title = { Text(title, style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
         text = { Text(message, style = Theme.Typography.Copy.body, color = Theme.mutedText) },
-        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.ok), color = Theme.liveRed) } },
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.ok), color = Theme.liveText) } },
     )
 }

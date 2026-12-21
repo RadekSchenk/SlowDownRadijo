@@ -85,7 +85,7 @@ struct ChatMessageMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             if let reactions {
                 ChatReactionStrip(mine: reactions.isEmpty ? nil : reactions, onPick: onReact)
-                    .padding(.bottom, 18)
+                    .padding(.bottom, Theme.Spacing.md)
             }
             VStack(alignment: .leading, spacing: 6) {
                 ChatAuthorLine(name: ChatStyle.name(message), role: message.role)
@@ -117,8 +117,8 @@ struct ChatMessageMenu: View {
             }
             .padding(.top, 6)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 24)
+        .padding(.horizontal, Theme.Spacing.page)
+        .padding(.top, Theme.Spacing.lg)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -138,7 +138,7 @@ struct ChatMessageMenu: View {
                 .font(.system(size: 18))
                 .frame(width: 24)
             Text(title(action))
-                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                .font(Theme.Typography.Copy.lead)
             Spacer()
             if action == .unmute, let remaining {
                 Text(remaining)
@@ -146,7 +146,7 @@ struct ChatMessageMenu: View {
                     .foregroundStyle(Theme.subtleText)
             }
         }
-        .foregroundStyle(Self.isDestructive(action) ? Theme.liveRed : Theme.textPrimary)
+        .foregroundStyle(Self.isDestructive(action) ? Theme.liveText : Theme.textPrimary)
         .frame(height: 52)
         .contentShape(Rectangle())
     }
@@ -222,7 +222,7 @@ struct ChatMuteSheet: View {
                     Button { minutes = option.minutes } label: {
                         HStack {
                             Text(option.title)
-                                .font(Theme.Typography.Manrope.semibold(size: 16, relativeTo: .body))
+                                .font(Theme.Typography.Copy.lead)
                                 .foregroundStyle(Theme.textPrimary)
                             Spacer()
                             Image(systemName: minutes == option.minutes ? "largecircle.fill.circle" : "circle")
@@ -240,7 +240,7 @@ struct ChatMuteSheet: View {
             PrimaryActionButton(title: actionTitle, isEnabled: true) { onMute(minutes) }
             SecondaryActionButton(title: L10n.cancel, action: onCancel)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 28)
         .padding(.bottom, 12)
     }
@@ -274,7 +274,7 @@ struct ChatBlockSheet: View {
             PrimaryActionButton(title: L10n.chatBlockAction, isEnabled: true, action: onBlock)
             SecondaryActionButton(title: L10n.cancel, action: onCancel)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 28)
         .padding(.bottom, 12)
     }
@@ -301,9 +301,9 @@ struct HostInviteSheet: View {
         NavigationStack(path: $path) {
             ScrollView {
                 content
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.page)
                     .padding(.top, 28)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, Theme.Spacing.lg)
             }
             .background(Theme.statsCard.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -334,10 +334,10 @@ struct HostInviteSheet: View {
             }
         case .ready:
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     Text(L10n.inviteKicker.uppercased())
-                        .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
-                        .foregroundStyle(Theme.liveRed)
+                        .font(Theme.Typography.Copy.labelStrong)
+                        .foregroundStyle(Theme.liveText)
                     ProfileHeading(
                         title: info.map { L10n.inviteTitle($0.hostName) } ?? L10n.inviteTitleGeneric,
                         bodyText: L10n.inviteBody,
@@ -389,15 +389,15 @@ struct HostInviteSheet: View {
     }
 
     private func sample(name: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             ChatAuthorLine(name: name, role: .dj)
             Text(L10n.inviteSample)
                 .font(Theme.Typography.Copy.reading)
                 .foregroundStyle(Theme.textPrimary)
         }
-        .padding(16)
+        .padding(Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
     }
 
     private func load() async {

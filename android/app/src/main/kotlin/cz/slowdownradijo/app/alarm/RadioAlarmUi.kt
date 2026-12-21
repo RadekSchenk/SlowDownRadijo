@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cz.slowdownradijo.app.R
@@ -114,7 +113,7 @@ fun RadioAlarmSheet(ui: RadioAlarmSheetUi, actions: RadioAlarmActions, onDismiss
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         RadioAlarmSheetContent(ui, actions)
     }
@@ -132,27 +131,27 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
-            .padding(top = 12.dp, bottom = 16.dp)
+            .padding(horizontal = Theme.Spacing.page)
+            .padding(top = 12.dp, bottom = Theme.Spacing.md)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
             Text(stringResource(R.string.alarmTitle), style = Theme.Typography.Heading.hero, color = Theme.textPrimary)
             val savedFire = if (saved.isOn) RadioAlarm.nextFire(ui.now, saved, ui.zone) else null
             if (savedFire != null) {
-                Text(stringResource(R.string.alarmStatusOn, whenLabel(english, savedFire, ui.now, ui.zone)), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Color(0xFF7FD49B))
+                Text(stringResource(R.string.alarmStatusOn, whenLabel(english, savedFire, ui.now, ui.zone)), style = Theme.Typography.Copy.body, color = Color(0xFF7FD49B))
             } else {
-                Text(stringResource(R.string.alarmIntro), style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Theme.mutedText)
+                Text(stringResource(R.string.alarmIntro), style = Theme.Typography.Copy.body, color = Theme.mutedText)
             }
         }
 
         if (!ui.canScheduleExact) {
             Column(
-                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp)).padding(16.dp),
+                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(stringResource(R.string.alarmPermissionTitle), style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
+                Text(stringResource(R.string.alarmPermissionTitle), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
                 Text(stringResource(R.string.alarmPermissionBody), style = Theme.Typography.Copy.body, color = Theme.mutedText)
                 SecondaryActionButton(stringResource(R.string.alarmOpenSettings), onClick = actions.openPermission)
             }
@@ -162,11 +161,11 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
         LaunchedEffect(time.hour, time.minute) {
             if (time.hour != settings.hour || time.minute != settings.minute) settings = settings.copy(hour = time.hour, minute = time.minute)
         }
-        Box(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(18.dp)).padding(vertical = 16.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(Theme.Radius.card)).padding(vertical = Theme.Spacing.md), contentAlignment = Alignment.Center) {
             TimeInput(
                 time,
                 colors = TimePickerDefaults.colors(
-                    timeSelectorSelectedContainerColor = Color(0xFF3A2F5C),
+                    timeSelectorSelectedContainerColor = Theme.selectedFill,
                     timeSelectorUnselectedContainerColor = Color.White.copy(alpha = 0.06f),
                     timeSelectorSelectedContentColor = Theme.textPrimary,
                     timeSelectorUnselectedContentColor = Theme.textPrimary,
@@ -175,7 +174,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.alarmRepeat), style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.mutedText)
+            Text(stringResource(R.string.alarmRepeat), style = Theme.Typography.Copy.labelBold, color = Theme.mutedText)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (day in 1..7) {
                     val on = day in settings.weekdays
@@ -190,7 +189,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
                     ) {
                         Text(
                             L10nLogic.shortDayName(english, day % 7 + 1),
-                            style = Theme.Typography.manrope(13f, if (on) FontWeight.ExtraBold else FontWeight.SemiBold),
+                            style = (if (on) Theme.Typography.Copy.labelStrong else Theme.Typography.Copy.label),
                             color = if (on) Theme.textPrimary else Theme.mutedText,
                         )
                     }
@@ -198,22 +197,22 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
             }
         }
 
-        Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.alarmSnooze), style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary)
-            Text(stringResource(R.string.alarmSnoozeDescription), style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.mutedText)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.button)).padding(Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.alarmSnooze), style = Theme.Typography.Heading.item, color = Theme.textPrimary)
+            Text(stringResource(R.string.alarmSnoozeDescription), style = Theme.Typography.Copy.text, color = Theme.mutedText)
+            Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                 for (minutes in RadioAlarmSettings.SNOOZE_CHOICES) {
                     val on = minutes == settings.snoozeMinutes
                     Box(
                         Modifier
                             .weight(1f)
-                            .background(if (on) Color(0xFF3A2F5C) else Color.White.copy(alpha = 0.05f), RoundedCornerShape(10.dp))
+                            .background(if (on) Theme.selectedFill else Color.White.copy(alpha = 0.05f), RoundedCornerShape(Theme.Radius.control))
                             .clickable { settings = settings.copy(snoozeMinutes = minutes) }
                             .semantics { selected = on }
                             .padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(stringResource(R.string.alarmMinutes, minutes), style = Theme.Typography.manrope(13f, if (on) FontWeight.ExtraBold else FontWeight.SemiBold), color = if (on) Theme.textPrimary else Theme.mutedText)
+                        Text(stringResource(R.string.alarmMinutes, minutes), style = (if (on) Theme.Typography.Copy.labelStrong else Theme.Typography.Copy.label), color = if (on) Theme.textPrimary else Theme.mutedText)
                     }
                 }
             }
@@ -223,12 +222,12 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
         val show = fire?.let(ui.showAt)
         if (fire != null && show != null) {
             Column(
-                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(16.dp)).padding(14.dp).semantics(mergeDescendants = true) {},
+                Modifier.fillMaxWidth().background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(Theme.Radius.button)).padding(14.dp).semantics(mergeDescendants = true) {},
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(stringResource(R.string.alarmWakesYou, whenLabel(english, fire, ui.now, ui.zone)), style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText)
-                Text(show.displayTitle, style = Theme.Typography.manrope(16f, FontWeight.ExtraBold), color = Theme.textPrimary)
-                show.hostName?.let { Text(it, style = Theme.Typography.manrope(13f, FontWeight.SemiBold), color = Theme.mutedText) }
+                Text(stringResource(R.string.alarmWakesYou, whenLabel(english, fire, ui.now, ui.zone)), style = Theme.Typography.Copy.label, color = Theme.mutedText)
+                Text(show.displayTitle, style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
+                show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.mutedText) }
             }
         }
 
@@ -246,7 +245,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
                     Modifier
                         .fillMaxWidth()
                         .height(48.dp)
-                        .border(1.5.dp, Theme.liveRed, RoundedCornerShape(10.dp))
+                        .border(1.5.dp, Theme.liveRed, RoundedCornerShape(Theme.Radius.control))
                         .clickable(onClick = actions.switchOff),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -254,7 +253,7 @@ fun RadioAlarmSheetContent(ui: RadioAlarmSheetUi, actions: RadioAlarmActions) {
                 }
             }
         }
-        Text(stringResource(if (saved.isOn) R.string.alarmTurnOffNote else R.string.alarmFootnoteAndroid), style = Theme.Typography.manrope(13f, FontWeight.Normal).copy(lineHeight = 18.sp), color = Theme.subtleText)
+        Text(stringResource(if (saved.isOn) R.string.alarmTurnOffNote else R.string.alarmFootnoteAndroid), style = Theme.Typography.Copy.textSmall.copy(lineHeight = 18.sp), color = Theme.subtleText)
     }
 }
 
@@ -277,7 +276,7 @@ fun RadioAlarmCard(
         snoozedUntil != null && snoozedUntil.isAfter(now) -> Card(
             stringResource(R.string.alarmSnoozedTitle),
             stringResource(R.string.alarmSnoozedUntil, timeLabel(snoozedUntil, zone)),
-            listOf(Color(0xFF3B1F7A), Color(0xFF241C3A)),
+            listOf(Color(0xFF3B1F7A), Theme.statsCardRaised),
             stringResource(R.string.alarmCancel) to onCancelSnooze,
             stringResource(R.string.alarmPlayNow) to onPlayNow,
             modifier,
@@ -296,14 +295,14 @@ fun RadioAlarmCard(
 @Composable
 private fun Card(title: String, subtitle: String, colors: List<Color>, primary: Pair<String, () -> Unit>?, secondary: Pair<String, () -> Unit>, modifier: Modifier) {
     Column(
-        modifier.fillMaxWidth().background(Brush.horizontalGradient(colors), RoundedCornerShape(20.dp)).padding(18.dp),
+        modifier.fillMaxWidth().background(Brush.horizontalGradient(colors), RoundedCornerShape(Theme.Radius.card)).padding(Theme.Spacing.md),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             Icon(Icons.Rounded.WbTwilight, null, tint = Sun, modifier = Modifier.size(18.dp))
-            Text(title, style = Theme.Typography.manrope(18f, FontWeight.ExtraBold), color = Theme.textPrimary)
+            Text(title, style = Theme.Typography.Heading.section, color = Theme.textPrimary)
         }
-        Text(subtitle, style = Theme.Typography.manrope(14f, FontWeight.SemiBold), color = Color(0xFFFFE6C7))
+        Text(subtitle, style = Theme.Typography.Copy.body, color = Color(0xFFFFE6C7))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             primary?.let { Pill(it.first, Color(0xFF1A1430), it.second) }
             Pill(secondary.first, Color.White.copy(alpha = 0.2f), secondary.second)
@@ -314,8 +313,8 @@ private fun Card(title: String, subtitle: String, colors: List<Color>, primary: 
 @Composable
 private fun Pill(title: String, fill: Color, onClick: () -> Unit) {
     Text(
-        title, style = Theme.Typography.manrope(14f, FontWeight.Bold), color = Theme.textPrimary,
-        modifier = Modifier.background(fill, CircleShape).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        title, style = Theme.Typography.Copy.link, color = Theme.textPrimary,
+        modifier = Modifier.background(fill, CircleShape).clickable(onClick = onClick).padding(horizontal = Theme.Spacing.md, vertical = 10.dp),
     )
 }
 

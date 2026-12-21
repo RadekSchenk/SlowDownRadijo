@@ -217,6 +217,7 @@ targets:
       - path: SlowDownRadijo/Models/TrackTrust.swift
       - path: SlowDownRadijo/Services/RadioAlarm/RadioAlarmMetadata.swift
       - path: SlowDownRadijo/DesignSystem/Theme.swift
+      - path: SlowDownRadijo/DesignSystem/Generated/DesignTokens.swift
       - path: SlowDownRadijo/Resources/schedule.json
       - path: SlowDownRadijo/Resources/Assets.xcassets
       - path: SlowDownRadijo/Resources/Fonts

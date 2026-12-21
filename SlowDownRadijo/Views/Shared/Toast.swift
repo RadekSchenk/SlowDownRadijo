@@ -51,7 +51,7 @@ private struct ToastOverlay: ViewModifier {
             ZStack {
                 if isEnabled, let toast = center.current {
                     ToastView(toast: toast)
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, Theme.Spacing.page)
                         .padding(.bottom, 12)
                         .transition(.reveal)
                 }
@@ -78,7 +78,7 @@ private struct ToastView: View {
                 .frame(width: 20)
 
             Text(toast.message)
-                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -89,20 +89,20 @@ private struct ToastView: View {
                     ToastCenter.shared.dismiss()
                 } label: {
                     Text(actionTitle)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(Theme.liveRed)
+                        .font(Theme.Typography.Copy.bodyStrong)
+                        .foregroundStyle(Theme.liveText)
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Theme.Spacing.md)
         .padding(.vertical, 14)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
                 .stroke(Theme.hairline(0.08), lineWidth: 1)
         )
-        .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+        .shadow(color: .black.opacity(DesignTokens.Shadow.toast.opacity), radius: DesignTokens.Shadow.toast.radius, y: DesignTokens.Shadow.toast.y)
         .onTapGesture { ToastCenter.shared.dismiss() }
     }
 }

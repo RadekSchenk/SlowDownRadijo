@@ -225,7 +225,7 @@ private fun StatsPage(onOpenMenu: () -> Unit) {
             .fillMaxSize()
             .androidx_verticalScroll()
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
     ) {
         androidx.compose.foundation.layout.Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         AppHeader(hostedShowOnAir = onAir.show?.hostName != null, onMenu = onOpenMenu)
@@ -326,7 +326,7 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
             .fillMaxSize()
             .androidx_verticalScroll()
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(bottom = Theme.Spacing.xl)
     ) {
         androidx.compose.foundation.layout.Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))

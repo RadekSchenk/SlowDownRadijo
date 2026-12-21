@@ -88,7 +88,7 @@ struct StatsBodyText: View {
 
     var body: some View {
         Text(text)
-            .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.text)
             .foregroundStyle(color)
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
@@ -108,7 +108,7 @@ struct StatsMetricCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Text(label)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.mutedText)
                 if isLive {
                     ListeningDot()
@@ -121,7 +121,7 @@ struct StatsMetricCard: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 }
 
@@ -133,21 +133,21 @@ struct WeeklyChartCard: View {
     private static let peakBarHeight: CGFloat = 105
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
                 PopNumberText(
                     text: StatsFormat.duration(seconds: summary.weekSeconds),
-                    font: Theme.Typography.Manrope.extraBold(size: 24, relativeTo: .title2)
+                    font: Theme.Typography.Heading.page
                 )
                 Spacer(minLength: Theme.Spacing.sm)
                 Text(L10n.statsWeekCaption)
-                    .font(Theme.Typography.Manrope.regular(size: 11, relativeTo: .caption2))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.lavender)
             }
 
             if summary.weekSeconds == 0 {
                 Text(L10n.statsEmptyChart)
-                    .font(Theme.Typography.Manrope.regular(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.text)
                     .foregroundStyle(Theme.mutedText)
                     .frame(maxWidth: .infinity, minHeight: 153)
             } else {
@@ -158,8 +158,8 @@ struct WeeklyChartCard: View {
                 }
             }
         }
-        .padding(16)
-        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(Theme.Spacing.md)
+        .background(Theme.statsCard, in: RoundedRectangle(cornerRadius: Theme.Radius.button, style: .continuous))
     }
 
     private func column(for bar: ListeningStatsSummary.DayBar) -> some View {
@@ -167,10 +167,10 @@ struct WeeklyChartCard: View {
         let height: CGFloat = bar.seconds > 0 && peak > 0
             ? max(2, CGFloat(bar.seconds) / CGFloat(peak) * Self.peakBarHeight)
             : 2
-        return VStack(spacing: 8) {
+        return VStack(spacing: Theme.Spacing.sm) {
             PopNumberText(
                 text: StatsFormat.compactDuration(seconds: bar.seconds),
-                font: Theme.Typography.Manrope.semibold(size: 9, relativeTo: .caption2),
+                font: Theme.Typography.Copy.micro,
                 color: Theme.mutedText
             )
             .lineLimit(1)
@@ -193,7 +193,7 @@ struct WeeklyChartCard: View {
             }
 
             Text(bar.label)
-                .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption))
+                .font(Theme.Typography.Copy.micro)
                 .foregroundStyle(Theme.mutedText)
         }
         .frame(maxWidth: .infinity)
@@ -211,32 +211,32 @@ struct ShowShareRow: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     if isTop {
                         Text(L10n.statsTopShowKicker)
-                            .font(Theme.Typography.Manrope.extraBold(size: 11, relativeTo: .caption2))
+                            .font(Theme.Typography.Copy.microStrong)
                             .tracking(0.5)
-                            .foregroundStyle(Theme.liveRed)
+                            .foregroundStyle(Theme.liveText)
                             .padding(.bottom, 2)
                     }
                     Text(share.name)
-                        .font(Theme.Typography.Manrope.extraBold(size: isTop ? 21 : 17, relativeTo: .headline))
+                        .font(isTop ? Theme.Typography.Heading.hero : Theme.Typography.Heading.item)
                         .foregroundStyle(Theme.textPrimary)
                     if let host = share.hostName {
                         Text(host)
-                            .font(Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption))
+                            .font(Theme.Typography.Copy.caption)
                             .foregroundStyle(Theme.mutedText)
                     }
                 }
                 Spacer(minLength: Theme.Spacing.sm)
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: Theme.Spacing.xs) {
                     PopNumberText(
                         text: StatsFormat.duration(seconds: share.seconds),
-                        font: Theme.Typography.Manrope.extraBold(size: isTop ? 17 : 15, relativeTo: .subheadline)
+                        font: isTop ? Theme.Typography.Heading.item : Theme.Typography.Copy.button
                     )
                     PopNumberText(
                         text: StatsFormat.percent(share.fraction),
-                        font: Theme.Typography.Manrope.regular(size: 12, relativeTo: .caption),
+                        font: Theme.Typography.Copy.caption,
                         color: Theme.mutedText
                     )
                 }
@@ -253,7 +253,7 @@ struct ShowShareRow: View {
             }
             .frame(height: barHeight)
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Spacing.md)
         .accessibilityElement(children: .combine)
     }
 

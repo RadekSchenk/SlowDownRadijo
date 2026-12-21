@@ -31,7 +31,7 @@ struct SignInButtons: View {
             }
             .signInWithAppleButtonStyle(.white)
             .frame(height: Self.height)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
 
             Button {
                 run(provider: "Google") { try await AccountService.shared.signInWithGoogle() }
@@ -46,9 +46,9 @@ struct SignInButtons: View {
                 .foregroundStyle(Color(hex: 0xE3E3E3))
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
-                .background(Color(hex: 0x131314), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Color(hex: 0x131314), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                         .strokeBorder(Color(hex: 0x8E918F), lineWidth: 1)
                 )
             }
@@ -63,7 +63,7 @@ struct SignInButtons: View {
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
                 .frame(height: Self.height)
-                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             }
             .buttonStyle(.plain)
         }

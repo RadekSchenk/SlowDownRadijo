@@ -15,9 +15,9 @@ struct GlowCard<Content: View>: View {
             .padding(style == .member ? 22 : 20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { background }
-            .clipShape(RoundedRectangle(cornerRadius: style == .member ? 24 : 22, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: style == .member ? Theme.Radius.sheet : Theme.Radius.glowCard, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: style == .member ? 24 : 22, style: .continuous)
+                RoundedRectangle(cornerRadius: style == .member ? Theme.Radius.sheet : Theme.Radius.glowCard, style: .continuous)
                     .strokeBorder(Color.white.opacity(style == .member ? 0.14 : 0.10), lineWidth: 1)
             }
     }
@@ -27,7 +27,7 @@ struct GlowCard<Content: View>: View {
             ZStack {
                 LinearGradient(colors: colors, startPoint: start, endPoint: end)
                 Circle()
-                    .fill(Color(hex: 0xFF3B4E).opacity(style == .member ? 0.35 : 0.4))
+                    .fill(Theme.glowRed.opacity(style == .member ? 0.35 : 0.4))
                     .frame(width: 220, height: 220)
                     .blur(radius: 70)
                     .position(
@@ -40,7 +40,7 @@ struct GlowCard<Content: View>: View {
 
     private var colors: [Color] {
         switch style {
-        case .stats: return [Color(hex: 0x4A2A86), Color(hex: 0x2A1D52), Color(hex: 0x1A1535)]
+        case .stats: return [Color(hex: 0x4A2A86), Color(hex: 0x2A1D52), Theme.statsCard]
         case .member: return [Color(hex: 0x3A1430), Color(hex: 0x221437), Color(hex: 0x150F28)]
         }
     }
@@ -59,13 +59,13 @@ struct StatsPanel<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) { content }
             .padding(Platform.isMac ? 0 : padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
     }
 }
 
 /// The pale pink of labels on the coloured cards.
 extension Color {
-    static let glowLabel = Color(hex: 0xFFD0D5)
+    static let glowLabel = Theme.glowLabel
 }
 
 /// The last seven days inside a coloured card: hours above each bar, the
@@ -77,7 +77,7 @@ struct WeekBars: View {
 
     var body: some View {
         let peak = bars.map(\.seconds).max() ?? 0
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .bottom, spacing: Theme.Spacing.sm) {
             ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                 let isToday = index == bars.count - 1
                 let height = bar.seconds > 0 && peak > 0
@@ -86,7 +86,7 @@ struct WeekBars: View {
                 VStack(spacing: 6) {
                     PopNumberText(
                         text: StatsFormat.compactDuration(seconds: bar.seconds),
-                        font: Theme.Typography.Manrope.bold(size: 10, relativeTo: .caption2),
+                        font: Theme.Typography.Copy.micro,
                         color: bar.isPeak ? Theme.textPrimary : Theme.mutedText
                     )
                     .lineLimit(1)
@@ -96,7 +96,7 @@ struct WeekBars: View {
                         .frame(height: height)
                         .animation(Motion.cardResize, value: height)
                     Text(isToday ? L10n.today : bar.label)
-                        .font(Theme.Typography.Manrope.bold(size: 11, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.micro)
                         .foregroundStyle(isToday ? Theme.textPrimary : Theme.mutedText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -129,13 +129,13 @@ struct StatStrip: View {
                 VStack(spacing: 2) {
                     PopNumberText(
                         text: item.value,
-                        font: Theme.Typography.Manrope.extraBold(size: 24, relativeTo: .title2),
+                        font: Theme.Typography.Heading.page,
                         color: item.accent ? Theme.liveRed : Theme.textPrimary
                     )
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     Text(item.label)
-                        .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                        .font(Theme.Typography.Copy.caption)
                         .foregroundStyle(Theme.mutedText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -147,7 +147,7 @@ struct StatStrip: View {
         .padding(.vertical, Platform.isMac ? 22 : 16)
         .padding(.horizontal, 6)
         // On the Mac between two hairlines instead of on a card.
-        .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Platform.isMac ? Color.clear : Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
         .overlay {
             if Platform.isMac {
                 VStack {
@@ -191,20 +191,20 @@ struct ShowBarRow: View {
         HStack(spacing: 14) {
             if let rank {
                 Text("\(rank)")
-                    .font(Theme.Typography.Manrope.extraBold(size: rank == 1 ? 32 : 24, relativeTo: .title2))
+                    .font(rank == 1 ? Theme.Typography.Heading.display : Theme.Typography.Heading.page)
                     .foregroundStyle(rank == 1 ? Theme.liveRed : Theme.mutedText)
                     .frame(width: 26)
             }
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.sm) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(share.name)
-                            .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.button)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                         if rank == nil, let host = share.hostName {
                             Text(host)
-                                .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                                .font(Theme.Typography.Copy.caption)
                                 .foregroundStyle(Theme.mutedText)
                                 .lineLimit(1)
                         }
@@ -212,7 +212,7 @@ struct ShowBarRow: View {
                     Spacer(minLength: 8)
                     PopNumberText(
                         text: StatsFormat.duration(seconds: share.seconds),
-                        font: Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline),
+                        font: Theme.Typography.Copy.bodyStrong,
                         color: isLeader ? Theme.textPrimary : Theme.mutedText
                     )
                 }
@@ -253,7 +253,7 @@ struct NeighboursTrack: View {
                 }
                 // You: above the line.
                 Text("\(L10n.statsYou) · \(StatsFormat.duration(seconds: mine))")
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize()
                     .position(x: clamp(x(mine), width: width, half: 60), y: 12)
@@ -272,13 +272,13 @@ struct NeighboursTrack: View {
     private func marker(x: CGFloat, width: CGFloat, rank: String, time: Int) -> some View {
         ZStack {
             Circle()
-                .fill(Color(hex: 0x6F6694))
+                .fill(Theme.timelineDot)
                 .overlay(Circle().strokeBorder(Theme.statsCardRaised, lineWidth: 2))
                 .frame(width: 12, height: 12)
                 .position(x: x, y: 39)
             VStack(spacing: 2) {
-                Text(rank).font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
-                Text(StatsFormat.duration(seconds: time)).font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                Text(rank).font(Theme.Typography.Copy.labelStrong)
+                Text(StatsFormat.duration(seconds: time)).font(Theme.Typography.Copy.caption)
             }
             .foregroundStyle(Theme.mutedText)
             .fixedSize()

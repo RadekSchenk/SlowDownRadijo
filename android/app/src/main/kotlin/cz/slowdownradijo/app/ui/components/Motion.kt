@@ -1,6 +1,8 @@
 package cz.slowdownradijo.app.ui.components
 
 import android.provider.Settings
+import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -9,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
+import cz.slowdownradijo.app.ui.theme.generated.DesignTokens
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.pow
@@ -21,6 +24,23 @@ import kotlin.math.sin
 object RadioPulse {
     const val BEATS_PER_SECOND = 1.9
     fun beat(time: Double): Double = max(0.0, sin(2 * PI * BEATS_PER_SECOND * time)).pow(2)
+}
+
+/**
+ * The motion tokens (design/tokens.json) as Compose specs, iOS's `Motion`:
+ * things that move or appear ease out, colours and pulses ease in and out.
+ */
+object Motion {
+    const val QUICK = DesignTokens.Motion.quickMillis
+    const val FAST = DesignTokens.Motion.fastMillis
+    const val CARD = DesignTokens.Motion.cardResizeMillis
+    const val MEDIUM = DesignTokens.Motion.mediumMillis
+    const val VERY_SLOW = DesignTokens.Motion.verySlowMillis
+    const val PROGRESS = DesignTokens.Motion.progressMillis
+    const val PULSE = DesignTokens.Motion.pulseMillis
+
+    fun <T> smoothOut(millis: Int): TweenSpec<T> = tween(millis, easing = DesignTokens.Motion.smoothOut)
+    fun <T> easeInOut(millis: Int): TweenSpec<T> = tween(millis, easing = DesignTokens.Motion.easeInOut)
 }
 
 /** Android's "Remove animations" stands in for iOS Reduce Motion. */

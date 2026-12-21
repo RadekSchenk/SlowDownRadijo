@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.R
@@ -127,9 +126,9 @@ fun ChatMessageMenu(
     val words = chatWords()
     val name = message.authorName ?: stringResource(R.string.deletedAccount)
     // Scrolls, so a moderator's long menu never pushes the reactions off the top.
-    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding()) {
         if (myReaction != null) {
-            ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = 18.dp))
+            ChatReactionStrip(myReaction.ifEmpty { null }, onReact, Modifier.padding(bottom = Theme.Spacing.md))
         }
         Column(Modifier.padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ChatAuthorLine(name, message.role)
@@ -145,14 +144,14 @@ fun ChatMessageMenu(
         if (actions.isNotEmpty()) HorizontalDivider(color = Theme.statsCardRaised)
         Column(Modifier.padding(top = 6.dp)) {
             actions.forEach { action ->
-                val color = if (ChatMenu.isDestructive(action)) Theme.liveRed else Theme.textPrimary
+                val color = if (ChatMenu.isDestructive(action)) Theme.liveText else Theme.textPrimary
                 Row(
                     Modifier.fillMaxWidth().height(52.dp).clickable { onAction(action) },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(ChatMenu.icon(action), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-                    Text(title(action, name), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = color, modifier = Modifier.weight(1f))
+                    Text(title(action, name), style = Theme.Typography.Copy.lead, color = color, modifier = Modifier.weight(1f))
                     if (action == ChatMenuAction.UNMUTE) remaining(status, now)?.let {
                         Text(it, style = Theme.Typography.Copy.label, color = Theme.subtleText)
                     }
@@ -201,7 +200,7 @@ fun ChatMuteContent(name: String, onMute: (Int) -> Unit, onCancel: () -> Unit, i
     var minutes by remember { mutableIntStateOf(initialMinutes) }
     val options = listOf(60 to R.string.chatMuteHour, 1440 to R.string.chatMuteDay, 10080 to R.string.chatMuteWeek)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         ProfileHeading(stringResource(R.string.chatMuteTitle, name), stringResource(R.string.chatMuteBody), hero = true)
@@ -211,7 +210,7 @@ fun ChatMuteContent(name: String, onMute: (Int) -> Unit, onCancel: () -> Unit, i
                     Modifier.fillMaxWidth().height(52.dp).selectable(selected = minutes == value, role = Role.RadioButton) { minutes = value },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(label), style = Theme.Typography.manrope(16f, FontWeight.SemiBold), color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                    Text(stringResource(label), style = Theme.Typography.Copy.lead, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                     RadioButton(
                         selected = minutes == value, onClick = null,
                         colors = RadioButtonDefaults.colors(selectedColor = Theme.liveRed, unselectedColor = Theme.mutedText),
@@ -234,7 +233,7 @@ fun ChatMuteContent(name: String, onMute: (Int) -> Unit, onCancel: () -> Unit, i
 @Composable
 fun ChatBlockContent(name: String, onBlock: () -> Unit, onCancel: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = 12.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md),
     ) {
         ProfileHeading(stringResource(R.string.chatBlockTitle, name), stringResource(R.string.chatBlockBody), hero = true)
@@ -260,11 +259,11 @@ fun HostInviteContent(
     onClose: () -> Unit,
 ) {
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 24.dp).navigationBarsPadding(),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page).padding(top = Theme.Spacing.sm, bottom = Theme.Spacing.lg).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
         when (phase) {
-            InvitePhase.Loading -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+            InvitePhase.Loading -> Box(Modifier.fillMaxWidth().padding(Theme.Spacing.xl), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Theme.textPrimary, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
             }
             is InvitePhase.Invalid -> {
@@ -276,8 +275,8 @@ fun HostInviteContent(
                 SecondaryActionButton(stringResource(R.string.inviteClose), onClick = onClose)
             }
             is InvitePhase.Ready -> {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.liveRed)
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
+                    Text(stringResource(R.string.inviteKicker).uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.liveText)
                     ProfileHeading(
                         phase.info?.let { stringResource(R.string.inviteTitle, it.hostName) } ?: stringResource(R.string.inviteTitleGeneric),
                         stringResource(R.string.inviteBody), hero = true,
@@ -312,8 +311,8 @@ fun HostInviteContent(
 @Composable
 private fun InviteSample(name: String) {
     Column(
-        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(14.dp)).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier.fillMaxWidth().background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.option)).padding(Theme.Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs),
     ) {
         ChatAuthorLine(name, "dj")
         Text(stringResource(R.string.inviteSample), style = Theme.Typography.Copy.reading, color = Theme.textPrimary)

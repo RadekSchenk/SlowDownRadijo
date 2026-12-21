@@ -277,7 +277,7 @@ struct RootTabView: View {
                 Spacer(minLength: 0)
                 tabBarButton(tag: Self.profileTab, title: L10n.tabProfile, image: "TabIconProfile")
             }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, DesignTokens.Layout.tabBarSidePadding)
             .padding(.top, 10)
             .padding(.bottom, 6)
             // Tablets: the tabs stay over the content column, the bar's
@@ -331,14 +331,14 @@ struct RootTabView: View {
             // 22pt icons, 11pt Bold labels 4pt below: a step under the
             // page's 13pt labels, so the bar frames the page instead of
             // competing with it.
-            VStack(spacing: 4) {
+            VStack(spacing: Theme.Spacing.xs) {
                 Image(image)
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 22, height: 22)
                 Text(title)
-                    .font(Theme.Typography.Manrope.bold(size: 11))
+                    .font(Theme.Typography.Copy.micro)
                     .frame(height: 15)
             }
             .foregroundStyle(isSelected ? Theme.liveRed : Theme.tabBarUnselected)

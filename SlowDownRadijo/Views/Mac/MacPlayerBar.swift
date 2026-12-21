@@ -14,7 +14,7 @@ struct MacPlayerBar: View {
     static let height: CGFloat = 88
 
     var body: some View {
-        HStack(spacing: 24) {
+        HStack(spacing: Theme.Spacing.lg) {
             nowPlayingInfo
                 .frame(maxWidth: .infinity, alignment: .leading)
             controls
@@ -22,7 +22,7 @@ struct MacPlayerBar: View {
             volume
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, Theme.Spacing.lg)
         .frame(height: Self.height)
         .background(Theme.tabBarBackground)
         .overlay(alignment: .top) {
@@ -38,18 +38,18 @@ struct MacPlayerBar: View {
         HStack(spacing: 14) {
             cover
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                HStack(spacing: Theme.Spacing.sm) {
                     Text(title)
-                        .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .headline))
+                        .font(Theme.Typography.Copy.bodyStrong)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     MacLivePill()
                 }
                 Text(subtitle)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(1)
             }
@@ -102,8 +102,8 @@ struct MacPlayerBar: View {
     // MARK: Middle: play, the output, the show's progress
 
     private var controls: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 18) {
+        VStack(spacing: Theme.Spacing.sm) {
+            HStack(spacing: Theme.Spacing.md) {
                 // Keeps play in the middle: the same width as the output.
                 Color.clear.frame(width: 30, height: 30)
                 playButton
@@ -116,7 +116,7 @@ struct MacPlayerBar: View {
                     progress
                     Text(show.end)
                 }
-                .font(Theme.Typography.Manrope.semibold(size: 11, relativeTo: .caption).monospacedDigit())
+                .font(Theme.Typography.Copy.micro.monospacedDigit())
                 .foregroundStyle(Theme.lavender)
             }
         }

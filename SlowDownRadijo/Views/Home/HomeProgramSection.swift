@@ -128,7 +128,7 @@ struct HomeProgramSection: View {
                         VStack(alignment: .leading, spacing: 0) {
                             ListDivider()
                             Text(L10n.tracklistStillToday)
-                                .font(Theme.Typography.Manrope.bold(size: 13, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.labelBold)
                                 .foregroundStyle(Theme.subtleText)
                                 .padding(.vertical, 14)
                                 .accessibilityAddTraits(.isHeader)
@@ -143,7 +143,7 @@ struct HomeProgramSection: View {
             // nothing is left to list, but there's no "no programme" to say.
             if upcomingShows.isEmpty && currentShowIndex == nil {
                 Text(L10n.noProgramForDay)
-                    .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.textSmall)
                     .foregroundStyle(Theme.lavender)
                     .padding(.vertical, Theme.Spacing.md)
             } else {
@@ -193,25 +193,25 @@ struct HomeProgramSection: View {
                 Text(isToday ? L10n.today : L10n.shortDayName(weekday: weekday))
                     .font(
                         isSelected
-                            ? Theme.Typography.Manrope.extraBold(size: 12)
-                            : Theme.Typography.Manrope.regular(size: 12)
+                            ? Theme.Typography.Copy.captionStrong
+                            : Theme.Typography.Copy.caption
                     )
                     .foregroundStyle(isSelected ? .white : Theme.subtleText)
                 Text("\(ScheduleStore.stationCalendar.component(.day, from: date))")
                     .font(
                         isSelected
-                            ? Theme.Typography.Manrope.extraBold(size: 22)
-                            : Theme.Typography.Manrope.light(size: 22)
+                            ? Theme.Typography.Numeral.dayStrong
+                            : Theme.Typography.Numeral.day
                     )
-                    .foregroundStyle(isSelected ? .white : Color(hex: 0x807894))
+                    .foregroundStyle(isSelected ? .white : Theme.dayUnselected)
                     .manropeLineHeight(28, fontSize: 22)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 58)
             .background {
                 if isSelected {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color(hex: 0x29213F))
+                    RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous)
+                        .fill(Theme.selectedFillSubtle)
                         .matchedGeometryEffect(id: "dayPill", in: dayPill)
                 }
             }
@@ -232,10 +232,10 @@ struct HomeProgramSection: View {
             HStack(spacing: Theme.Spacing.sm) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.tracklistTodayTitle)
-                        .font(Theme.Typography.Manrope.bold(size: 15, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.button)
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.showsCount(pastShows.count))
-                        .font(Theme.Typography.Manrope.regular(size: 13, relativeTo: .footnote))
+                        .font(Theme.Typography.Copy.textSmall)
                         .foregroundStyle(Theme.subtleText)
                 }
                 Spacer(minLength: Theme.Spacing.sm)
@@ -276,10 +276,10 @@ struct HomeProgramSection: View {
     private func compactRow(for show: Show, isPast: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 14) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                     HStack(alignment: .center, spacing: 0) {
                         Text(show.start)
-                            .font(Theme.Typography.Manrope.light(size: 22, relativeTo: .title3))
+                            .font(Theme.Typography.Numeral.day)
                             .foregroundStyle(Theme.textPrimary)
                             .manropeLineHeight(28, fontSize: 22)
                         // The glyph 10pt after the time (its 44pt tap area
@@ -292,7 +292,7 @@ struct HomeProgramSection: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(show.displayTitle)
                             .font(Theme.Typography.Heading.item)
                             .foregroundStyle(Theme.textPrimary)
@@ -300,7 +300,7 @@ struct HomeProgramSection: View {
 
                         if let hostName = show.hostName {
                             Text(hostName)
-                                .font(Theme.Typography.Manrope.semibold(size: 13, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.label)
                                 .foregroundStyle(Theme.textPrimary)
                         }
                     }
@@ -309,7 +309,7 @@ struct HomeProgramSection: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: 8)
+                ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: Theme.Radius.tile)
                     .opensShow { onOpen(show, nil) }
             }
 
@@ -330,7 +330,7 @@ struct HomeProgramSection: View {
                 .accessibilityIdentifier("home.played.\(show.id)")
             } else if let summary = show.localizedSummary {
                 Text(summary)
-                    .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
                     .manropeLineHeight(20, fontSize: 14)
                     .lineLimit(2)
@@ -338,7 +338,7 @@ struct HomeProgramSection: View {
                     .opensShow { onOpen(show, nil) }
             }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Spacing.md)
     }
 
     /// "Hráli Donald Byrd, Prodigy, Redman a další".
@@ -346,11 +346,11 @@ struct HomeProgramSection: View {
         var line = AttributedString(L10n.tracklistArtistsLead + " ")
         var names = AttributedString(artists.joined(separator: ", "))
         names.foregroundColor = Theme.textPrimary
-        names.font = Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline)
+        names.font = Theme.Typography.Copy.link
         line += names
         line += AttributedString(" " + L10n.tracklistArtistsMore)
         return Text(line)
-            .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+            .font(Theme.Typography.Copy.body)
             .foregroundStyle(Theme.mutedText)
             .manropeLineHeight(20, fontSize: 14)
             .lineLimit(2)

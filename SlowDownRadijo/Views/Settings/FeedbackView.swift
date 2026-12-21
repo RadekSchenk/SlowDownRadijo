@@ -8,7 +8,7 @@ struct FeedbackView: View {
     @StateObject private var feedbackViewModel = FeedbackViewModel()
     @Environment(\.dismiss) private var dismiss
 
-    private static let successGreen = Color(hex: 0x28C840)
+    private static let successGreen = Theme.successGreen
 
     var body: some View {
         ScrollView {
@@ -25,7 +25,7 @@ struct FeedbackView: View {
                         feedbackForm
                         if feedbackViewModel.state == .failed {
                             Text(L10n.settingsFeedbackFailed)
-                                .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .footnote))
+                                .font(Theme.Typography.Copy.body)
                                 .foregroundStyle(Theme.statusError)
                         }
                     }
@@ -35,7 +35,7 @@ struct FeedbackView: View {
                     sentConfirmation
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 20)
             .padding(.bottom, Theme.Spacing.xl)
         }
@@ -50,8 +50,8 @@ struct FeedbackView: View {
                     Text(L10n.settingsFeedbackPlaceholder)
                         .font(Theme.Typography.Copy.reading)
                         .foregroundStyle(Theme.subtleText)
-                        .padding(.horizontal, 13)
-                        .padding(.vertical, 16)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, Theme.Spacing.md)
                         .allowsHitTesting(false)
                 }
                 TextEditor(text: $feedbackViewModel.message)
@@ -59,11 +59,11 @@ struct FeedbackView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .tint(Theme.liveRed)
                     .scrollContentBackground(.hidden)
-                    .padding(8)
+                    .padding(Theme.Spacing.sm)
                     .frame(minHeight: 160)
                     .disabled(feedbackViewModel.state == .sending)
             }
-            .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
 
             emailSection
 
@@ -89,9 +89,9 @@ struct FeedbackView: View {
             .font(Theme.Typography.Copy.label)
             .foregroundStyle(Theme.mutedText)
         } else {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 Text(L10n.settingsFeedbackEmailLabel)
-                    .font(Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.link)
                     .foregroundStyle(Theme.textPrimary)
                 TextField("", text: $feedbackViewModel.email, prompt: Text(L10n.settingsFeedbackEmailPlaceholder).foregroundColor(Theme.subtleText))
                     .font(Theme.Typography.Copy.reading)
@@ -102,9 +102,9 @@ struct FeedbackView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .disabled(feedbackViewModel.state == .sending)
-                    .padding(.horizontal, 13)
+                    .padding(.horizontal, 12)
                     .frame(height: 48)
-                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     .accessibilityLabel(L10n.settingsFeedbackEmailLabel)
                 if feedbackViewModel.isEmailValid {
                     Text(L10n.settingsFeedbackEmailHint)
@@ -126,17 +126,17 @@ struct FeedbackView: View {
             SuccessCheck()
 
             // Same badge as the Vzkaz tab's "ODESLÁNO".
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 Circle()
                     .fill(Self.successGreen)
                     .frame(width: 10, height: 10)
                 Text(L10n.sentBadge)
-                    .font(Theme.Typography.Manrope.extraBold(size: 14))
+                    .font(Theme.Typography.Copy.bodyStrong)
                     .foregroundStyle(Self.successGreen)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(Self.successGreen.opacity(0.15), in: RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
 
             Text(L10n.settingsFeedbackSent)
                 .font(Theme.Typography.Copy.link)

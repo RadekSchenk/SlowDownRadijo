@@ -60,12 +60,12 @@ struct AppHeaderView: View {
             HStack(spacing: 6) {
                 hamburger
                 Text(L10n.hubTitle.uppercased())
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.textPrimary)
             }
             .padding(.leading, 12)
             .padding(.trailing, 10)
-            .padding(.vertical, 8)
+            .padding(.vertical, Theme.Spacing.sm)
             // No pill behind it any more (Figma); the padding stays as
             // the tap area.
             .contentShape(Rectangle())

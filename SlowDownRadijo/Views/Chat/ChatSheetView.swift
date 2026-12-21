@@ -430,7 +430,7 @@ struct ChatSheetView: View {
                 .accessibilityIdentifier("chat.close")
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 20)
         .padding(.bottom, 14)
     }
@@ -443,16 +443,16 @@ struct ChatSheetView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(L10n.chatPinned) · \(ChatStyle.name(message))")
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Theme.liveRed)
+                    .font(Theme.Typography.Copy.labelStrong)
+                    .foregroundStyle(Theme.liveText)
                 Text(message.body ?? "")
-                    .font(Theme.Typography.Manrope.semibold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.row)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.vertical, 10)
         .background(Theme.statsCard)
         .overlay(alignment: .bottom) { Divider().overlay(Theme.statsCardRaised) }
@@ -489,7 +489,7 @@ struct ChatSheetView: View {
         let rows = rows
         return ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 16) {
+                LazyVStack(alignment: .leading, spacing: Theme.Spacing.md) {
                     if !chat.isLoaded {
                         if chat.loadFailed {
                             Text(L10n.chatLoadFailed)
@@ -516,8 +516,8 @@ struct ChatSheetView: View {
                         }
                         .onDisappear { isAtBottom = false }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
+                .padding(.horizontal, Theme.Spacing.page)
+                .padding(.vertical, Theme.Spacing.md)
             }
             .defaultScrollAnchor(.bottom)
             .scrollDismissesKeyboard(.interactively)
@@ -540,9 +540,9 @@ struct ChatSheetView: View {
                         withAnimation(Motion.smoothOut(Motion.medium)) { proxy.scrollTo(Self.bottomID, anchor: .bottom) }
                     } label: {
                         Text(unseenCount > 0 ? "↓ \(L10n.chatNewMessages(unseenCount))" : "\(L10n.chatBackToLatest) ↓")
-                            .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                            .font(Theme.Typography.Copy.bodyStrong)
                             .foregroundStyle(Theme.textPrimary)
-                            .padding(.horizontal, 16)
+                            .padding(.horizontal, Theme.Spacing.md)
                             .frame(height: 36)
                             .background(unseenCount > 0 ? Theme.liveRed : Theme.statsCardRaised, in: Capsule())
                     }
@@ -599,7 +599,7 @@ struct ChatSheetView: View {
                 onBadgeTap: { openBadge(message) }
             )
             .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
                     .fill(Color.white.opacity(highlightedID == message.id ? 0.07 : 0))
                     .padding(.horizontal, -10)
                     .padding(.vertical, -6)
@@ -633,20 +633,20 @@ struct ChatSheetView: View {
     }
 
     private var quietState: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(L10n.chatQuietTitle)
-                .font(Theme.Typography.Manrope.extraBold(size: 17, relativeTo: .headline))
+                .font(Theme.Typography.Heading.item)
                 .foregroundStyle(Theme.textPrimary)
             Text(L10n.chatQuietBody)
                 .font(Theme.Typography.Copy.body)
                 .foregroundStyle(Theme.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
             if canWrite {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.sm) {
                     ForEach([L10n.chatStarterHello, L10n.chatStarterWhatPlayed, "🔥"], id: \.self) { text in
                         Button { submit(text, clearsDraft: false, kind: ChatStyle.quickEmoji.contains(text) ? "emoji" : "starter") } label: {
                             Text(text)
-                                .font(Theme.Typography.Manrope.extraBold(size: 14, relativeTo: .subheadline))
+                                .font(Theme.Typography.Copy.bodyStrong)
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                                 .padding(.horizontal, 14)
@@ -656,10 +656,10 @@ struct ChatSheetView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, Theme.Spacing.sm)
     }
 
     // MARK: - Composer
@@ -688,13 +688,13 @@ struct ChatSheetView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 HStack(spacing: 10) {
-                    HStack(alignment: .bottom, spacing: 8) {
+                    HStack(alignment: .bottom, spacing: Theme.Spacing.sm) {
                         TextField(L10n.chatPlaceholder, text: $draft, axis: .vertical)
                             .font(Theme.Typography.Copy.reading)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1...4)
                             .focused($isComposerFocused)
-                            .padding(.vertical, 11)
+                            .padding(.vertical, 12)
                             .onChange(of: isComposerFocused) { _, focused in
                                 if focused { isShowingEmoji = false }
                             }
@@ -712,9 +712,9 @@ struct ChatSheetView: View {
                         }
                         .accessibilityLabel(L10n.chatEmoji)
                     }
-                    .padding(.leading, 16)
-                    .padding(.trailing, 4)
-                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .padding(.leading, Theme.Spacing.md)
+                    .padding(.trailing, Theme.Spacing.xs)
+                    .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.glowCard, style: .continuous))
 
                     sendButton
                 }
@@ -724,9 +724,9 @@ struct ChatSheetView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Theme.Spacing.page)
             .padding(.top, 12)
-            .padding(.bottom, 8)
+            .padding(.bottom, Theme.Spacing.sm)
         } else {
             mutedBanner
         }
@@ -736,12 +736,12 @@ struct ChatSheetView: View {
     /// a stripe in the author's colour, ✕ to cancel (the text stays).
     private func replyBar(_ message: ChatMessage) -> some View {
         let name = ChatStyle.name(message) + (message.role == .supporter ? " ★" : "")
-        let bold = Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)
+        let bold = Theme.Typography.Copy.labelStrong
         return HStack(spacing: 10) {
             Rectangle()
                 .fill(ChatStyle.nameColor(message.role))
                 .frame(width: 3)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 (Text(L10n.chatReplyingTo("")).foregroundColor(Theme.subtleText)
                  + Text(name).font(bold).foregroundColor(ChatStyle.nameColor(message.role)))
                     .font(Theme.Typography.Copy.label)
@@ -751,7 +751,7 @@ struct ChatSheetView: View {
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(1)
             }
-            .padding(.vertical, 7)
+            .padding(.vertical, Theme.Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 withAnimation(Motion.smoothOut(Motion.fast)) { replyTarget = nil }
@@ -765,7 +765,7 @@ struct ChatSheetView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Theme.statsCardRaised)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 
@@ -776,10 +776,10 @@ struct ChatSheetView: View {
             Rectangle()
                 .fill(Theme.textPrimary)
                 .frame(width: 3)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 Label(L10n.chatEditing, systemImage: "pencil")
                     .labelStyle(.titleAndIcon)
-                    .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                    .font(Theme.Typography.Copy.labelStrong)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text((message.body ?? "").split(whereSeparator: \.isNewline).joined(separator: " "))
@@ -787,7 +787,7 @@ struct ChatSheetView: View {
                     .foregroundStyle(Theme.mutedText)
                     .lineLimit(1)
             }
-            .padding(.vertical, 7)
+            .padding(.vertical, Theme.Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { cancelEdit() } label: {
                 Image(systemName: "xmark")
@@ -799,7 +799,7 @@ struct ChatSheetView: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .background(Theme.statsCardRaised)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 
@@ -820,14 +820,14 @@ struct ChatSheetView: View {
     }
 
     private var quickEmoji: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.sm) {
             ForEach(ChatStyle.quickEmoji, id: \.self) { emoji in
                 Button { submit(emoji, clearsDraft: false, kind: "emoji") } label: {
                     Text(emoji)
                         .font(.system(size: 17))
                         .frame(maxWidth: .infinity)
                         .frame(height: 36)
-                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.pill, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }
@@ -835,11 +835,11 @@ struct ChatSheetView: View {
     }
 
     private var emojiPicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
             Text(L10n.chatEmoji)
-                .font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote))
+                .font(Theme.Typography.Copy.labelStrong)
                 .foregroundStyle(Theme.mutedText)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 8), spacing: 4) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.xs), count: 8), spacing: Theme.Spacing.xs) {
                 ForEach(ChatStyle.pickerEmoji, id: \.self) { emoji in
                     Button { draft += emoji } label: {
                         Text(emoji)
@@ -851,14 +851,14 @@ struct ChatSheetView: View {
                 }
             }
         }
-        .padding(.top, 4)
+        .padding(.top, Theme.Spacing.xs)
     }
 
     @ViewBuilder
     private var footer: some View {
         if let name = account.me?.chatName {
             (Text(L10n.chatWritingAs + " ").foregroundColor(Theme.subtleText)
-             + Text(name).font(Theme.Typography.Manrope.extraBold(size: 13, relativeTo: .footnote)).foregroundColor(Theme.mutedText))
+             + Text(name).font(Theme.Typography.Copy.labelStrong).foregroundColor(Theme.mutedText))
                 .font(Theme.Typography.Copy.label)
                 .lineLimit(1)
         } else {
@@ -872,15 +872,15 @@ struct ChatSheetView: View {
         VStack(alignment: .leading, spacing: 6) {
             if isBlocked {
                 Text(L10n.blockedBanner)
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
             } else if let mutedUntil {
                 let (day, time) = ProfileFormat.dayAndTime(mutedUntil)
                 Text(L10n.mutedBanner(day: day, time: time))
-                    .font(Theme.Typography.Manrope.extraBold(size: 15, relativeTo: .subheadline))
+                    .font(Theme.Typography.Copy.button)
                     .foregroundStyle(Theme.textPrimary)
             }
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.Spacing.xs) {
                 Text(L10n.mutedBannerBody)
                     .foregroundStyle(Theme.mutedText)
                 Button(L10n.chatShowRules) { isShowingRules = true }
@@ -890,11 +890,11 @@ struct ChatSheetView: View {
             .font(Theme.Typography.Copy.label)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .padding(.horizontal, 20)
+        .padding(Theme.Spacing.md)
+        .background(Theme.statsCardRaised, in: RoundedRectangle(cornerRadius: Theme.Radius.option, style: .continuous))
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 12)
-        .padding(.bottom, 8)
+        .padding(.bottom, Theme.Spacing.sm)
     }
 
     // MARK: - Sending
@@ -1155,9 +1155,9 @@ struct ChatJoinSheet: View {
                     }
                 }
                 .animation(Motion.smoothOut(Motion.medium), value: mode)
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.page)
                 .padding(.top, 28)
-                .padding(.bottom, 24)
+                .padding(.bottom, Theme.Spacing.lg)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.statsCard.ignoresSafeArea())
@@ -1185,7 +1185,7 @@ struct ChatJoinSheet: View {
     private var nicknameStep: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             ProfileHeading(title: L10n.chatNicknameTitle, bodyText: L10n.chatNicknameBody, titleFont: Theme.Typography.Heading.hero)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
                 NicknameField(text: $nickname, status: $status)
                 Text(L10n.chatNicknameRules)
                     .font(Theme.Typography.Copy.label)

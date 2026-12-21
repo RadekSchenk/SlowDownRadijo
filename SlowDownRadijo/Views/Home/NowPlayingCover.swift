@@ -16,7 +16,7 @@ struct NowPlayingCover: View {
     var body: some View {
         artworkLayer
             .frame(width: Self.artworkSize, height: Self.artworkSize)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
             .accessibilityHidden(true)
             .frame(width: Self.size.width, height: Self.size.height)
             .background {
@@ -97,7 +97,7 @@ struct CardSideEqualizer: View {
 
         static let compact = Style(
             coverWidth: NowPlayingCover.artworkSize, barsPerSide: 5, barWidth: 2, spacing: 4.57, inset: 1.7,
-            height: NowPlayingCover.size.height, maxPeak: 60, color: Color(hex: 0x8C839C),
+            height: NowPlayingCover.size.height, maxPeak: 60, color: Theme.equalizerBar,
             opacity: 0.5, falloff: 0.3, id: 0
         )
         static let large = Style(
@@ -109,7 +109,7 @@ struct CardSideEqualizer: View {
         /// the phone's look a size up.
         static let mac = Style(
             coverWidth: 200, barsPerSide: 7, barWidth: 3, spacing: 7, inset: 6,
-            height: 200, maxPeak: 120, color: Color(hex: 0x8C839C),
+            height: 200, maxPeak: 120, color: Theme.equalizerBar,
             opacity: 0.6, falloff: 0.4, id: 2
         )
 

@@ -14,14 +14,11 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.LaunchedEffect
+import cz.slowdownradijo.app.ui.components.Motion
+import cz.slowdownradijo.app.ui.components.OnAirBadge
 import cz.slowdownradijo.app.data.RecentSong
 import cz.slowdownradijo.app.l10n.AppLanguage
 import kotlinx.coroutines.delay
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,13 +49,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -130,7 +125,7 @@ fun HomeScreen(ui: HomeUi, actions: HomeActions, below: @Composable ColumnScope.
                 // In front of the clouds, behind everything else.
                 .winterSnow(ui.winter)
                 .contentColumn()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Theme.Spacing.page)
                 .navigationBarsPadding()
                 .padding(bottom = Theme.Spacing.xl),
         ) {
@@ -153,14 +148,14 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                 painterResource(R.drawable.brand_logo), contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 22.dp)
+                    .padding(top = Theme.Spacing.lg)
                     .size(80.dp, 67.dp),
             )
             if (ui.winter) {
                 WinterBauble(
                     Modifier
                         .align(Alignment.TopCenter)
-                        .padding(top = 22.dp)
+                        .padding(top = Theme.Spacing.lg)
                         .size(80.dp, 67.dp),
                 )
             }
@@ -175,14 +170,14 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
             exit = fadeOut() + shrinkVertically(),
         ) {
             ui.onAir.verifiedTrack?.let { track ->
-                SongHistoryLine(track, ui.earlierSongs, ui.now, Modifier.padding(top = 16.dp), actions.openSong)
+                SongHistoryLine(track, ui.earlierSongs, ui.now, Modifier.padding(top = Theme.Spacing.md), actions.openSong)
             }
         }
 
-        Column(Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(top = Theme.Spacing.md), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (show != null) ShowProgressBar(show, ui.onAir.progress, isPlaying)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
                     if (show != null) {
                         Text(
                             remainingLabel(ui.onAir.showEnd, ui.now),
@@ -194,7 +189,7 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                     cz.slowdownradijo.app.alarm.RadioAlarmLink(ui.alarm, actions.openAlarm)
                 }
                 // Where it plays, next to whether it plays.
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
                     OutputPickerButton(ui.output, actions.openOutputPicker)
                     PlayButton(ui.playback, actions.togglePlay)
                 }
@@ -248,10 +243,10 @@ private fun PlayingElsewhere(kind: String, onListenHere: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         androidx.compose.material3.Icon(icon, contentDescription = null, tint = Theme.liveRed, modifier = Modifier.size(16.dp))
-        Text(label, style = Theme.Typography.manrope(13f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
+        Text(label, style = Theme.Typography.Copy.labelBold, color = Theme.textPrimary, maxLines = 1, modifier = Modifier.weight(1f))
         Text(
             stringResource(R.string.listenHere),
-            style = Theme.Typography.manrope(12f, FontWeight.ExtraBold),
+            style = Theme.Typography.Copy.captionStrong,
             color = androidx.compose.ui.graphics.Color.White,
             modifier = Modifier
                 .clip(CircleShape)
@@ -275,7 +270,7 @@ fun AppHeader(hostedShowOnAir: Boolean, onMenu: () -> Unit) {
     ) {
         MenuButton(onMenu)
         Spacer(Modifier.weight(1f))
-        if (hostedShowOnAir) OnAirBadge()
+        if (hostedShowOnAir) OnAirBadge(filled = false)
     }
 }
 
@@ -340,7 +335,7 @@ private fun SongHistoryLine(
     LaunchedEffect(pager.settledPage) {
         if (pager.settledPage == 0) return@LaunchedEffect
         delay(10_000)
-        pager.animateScrollToPage(0, animationSpec = tween(500))
+        pager.animateScrollToPage(0, animationSpec = Motion.smoothOut(Motion.VERY_SLOW))
     }
     HorizontalPager(
         state = pager,
@@ -355,11 +350,11 @@ private fun SongHistoryLine(
             page <= earlier.size -> {
                 val song = earlier[page - 1]
                 val english = LocalAppLanguage.current == AppLanguage.EN
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     SongLink(song.track) { onOpen(song.track) }
                     Text(
                         L10nLogic.playedAgo(english, Duration.between(song.playedAt, now).toMinutes().toInt()),
-                        style = Theme.Typography.manrope(13f, FontWeight.SemiBold),
+                        style = Theme.Typography.Copy.label,
                         color = Theme.mutedText,
                     )
                 }
@@ -384,7 +379,7 @@ private fun SongLink(track: NowPlayingTrack, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .semantics { contentDescription = "${track.artist} – ${track.title}. $hint" },
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
     ) {
         Text(
             "${track.artist} – ${track.title}",
@@ -398,7 +393,7 @@ private fun SongLink(track: NowPlayingTrack, onClick: () -> Unit) {
 
 @Composable
 private fun StatusLabel(state: PlaybackState) {
-    val style = Theme.Typography.manrope(12f, FontWeight.Normal)
+    val style = Theme.Typography.Copy.caption
     when (state) {
         PlaybackState.Error -> Text(stringResource(R.string.streamInterrupted), style = style, color = Theme.statusError)
         PlaybackState.Connecting -> Text(stringResource(R.string.connecting), style = style, color = Theme.lavender)
@@ -413,37 +408,11 @@ private fun MenuButton(onClick: () -> Unit) {
         Modifier
             .clickable(onClick = onClick)
             .semantics { contentDescription = label }
-            .padding(start = 12.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 12.dp, end = 10.dp, top = Theme.Spacing.sm, bottom = Theme.Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Hamburger(Theme.textPrimary)
-        Text(label.uppercase(), style = Theme.Typography.manrope(13f, FontWeight.ExtraBold), color = Theme.textPrimary)
-    }
-}
-
-private val onAirRed = Color(0xFFD91F1F)
-
-/** The red dot breathing next to ON-AIR, shown while a hosted show is on (`OnAirBadge`). */
-@Composable
-private fun OnAirBadge() {
-    val animate = LocalAnimationsEnabled.current && !LocalReduceMotion.current
-    val pulse = if (animate) {
-        rememberInfiniteTransition(label = "onair").animateFloat(
-            0.35f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "dot",
-        ).value
-    } else 1f
-    Row(
-        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(
-            Modifier
-                .size(10.dp)
-                .alpha(pulse)
-                .background(onAirRed, CircleShape)
-        )
-        Text(stringResource(R.string.onAir), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = onAirRed)
+        Text(label.uppercase(), style = Theme.Typography.Copy.labelStrong, color = Theme.textPrimary)
     }
 }

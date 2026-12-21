@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
 import cz.slowdownradijo.app.BuildConfig
@@ -90,7 +89,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -134,7 +133,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
         }
         Text(
             stringResource(R.string.settingsAbout, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toString()),
-            style = Theme.Typography.manrope(14f, FontWeight.Normal), color = Theme.subtleText,
+            style = Theme.Typography.Copy.text, color = Theme.subtleText,
         )
     }
 
@@ -153,7 +152,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
                     scope.launch {
                         result = if (actions.deleteStats()) deleted to null else failed to failedMessage
                     }
-                }) { Text(stringResource(R.string.statsDeleteConfirmAction), style = Theme.Typography.Copy.link, color = Theme.liveRed) }
+                }) { Text(stringResource(R.string.statsDeleteConfirmAction), style = Theme.Typography.Copy.link, color = Theme.liveText) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmingDeletion = false }) {
@@ -168,7 +167,7 @@ fun SettingsScreen(ui: SettingsUi, actions: SettingsActions, open: (MenuPage) ->
             containerColor = Theme.statsCard,
             title = { Text(title, style = Theme.Typography.Heading.hero, color = Theme.textPrimary) },
             text = message?.let { { Text(it, style = Theme.Typography.Copy.body, color = Theme.mutedText) } },
-            confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(R.string.ok), color = Theme.liveRed) } },
+            confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(R.string.ok), color = Theme.liveText) } },
         )
     }
 }
@@ -191,8 +190,8 @@ private fun StreamQualityRow(selected: StreamQuality, onSelect: (StreamQuality) 
         onClick = { expanded = true },
     ) {
         Box {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(selected.title(), style = Theme.Typography.manrope(15f, FontWeight.SemiBold), color = Theme.textPrimary)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
+                Text(selected.title(), style = Theme.Typography.Copy.row, color = Theme.textPrimary)
                 Icon(Icons.Rounded.UnfoldMore, null, tint = Theme.textPrimary, modifier = Modifier.size(18.dp))
             }
             DropdownMenu(expanded, onDismissRequest = { expanded = false }, containerColor = Theme.statsCard) {
@@ -201,7 +200,7 @@ private fun StreamQualityRow(selected: StreamQuality, onSelect: (StreamQuality) 
                         text = {
                             Text(
                                 option.title(), style = Theme.Typography.Copy.body,
-                                color = if (option == selected) Theme.liveRed else Theme.textPrimary,
+                                color = if (option == selected) Theme.liveText else Theme.textPrimary,
                             )
                         },
                         onClick = {
@@ -231,7 +230,7 @@ fun ShowRemindersScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .contentColumn()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Theme.Spacing.page)
             .padding(top = 20.dp, bottom = Theme.Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg),
     ) {
@@ -241,15 +240,15 @@ fun ShowRemindersScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(Theme.statsCardRaised, RoundedCornerShape(12.dp))
-                    .padding(16.dp),
+                    .background(Theme.statsCardRaised, RoundedCornerShape(Theme.Radius.toast))
+                    .padding(Theme.Spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(Icons.Rounded.NotificationsOff, null, tint = Theme.liveRed, modifier = Modifier.size(18.dp))
                 Text(stringResource(R.string.notificationsBlockedToast), style = Theme.Typography.Copy.body, color = Theme.textPrimary, modifier = Modifier.weight(1f))
                 Text(
-                    stringResource(R.string.openSettingsAction), style = Theme.Typography.manrope(14f, FontWeight.ExtraBold), color = Theme.liveRed,
+                    stringResource(R.string.openSettingsAction), style = Theme.Typography.Copy.bodyStrong, color = Theme.liveText,
                     modifier = Modifier.clickable { openNotificationSettings(context) },
                 )
             }

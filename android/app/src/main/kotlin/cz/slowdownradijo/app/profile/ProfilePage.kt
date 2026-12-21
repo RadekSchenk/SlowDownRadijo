@@ -143,7 +143,7 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
 
     when (route) {
         ProfileRoute.MAIN -> Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = 20.dp)
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).contentColumn().padding(horizontal = Theme.Spacing.page)
         ) {
             Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
             AppHeader(hostedShowOnAir = onAir.show?.hostName != null, onMenu = onOpenMenu)
@@ -296,7 +296,7 @@ internal fun RegisterSheet(
         onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Theme.statsCard,
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = Theme.Radius.sheet, topEnd = Theme.Radius.sheet),
     ) {
         if (email) {
             Box(Modifier.fillMaxHeight(0.9f).imePadding()) {

@@ -228,14 +228,14 @@ struct HofStoryButton: View {
                         .font(.system(size: 17, weight: .bold))
                 }
                 Text(isSaving ? L10n.hofStorySaving : title)
-                    .font(Theme.Typography.Manrope.extraBold(size: 16, relativeTo: .headline))
+                    .font(Theme.Typography.Copy.leadStrong)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
             }
             .foregroundStyle(Theme.brandPurple)
             .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, 12)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: height > 48 ? 14 : 12, style: .continuous))
+            .background(Color.white, in: RoundedRectangle(cornerRadius: height > 48 ? Theme.Radius.option : Theme.Radius.toast, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

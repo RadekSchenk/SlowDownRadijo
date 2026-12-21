@@ -89,7 +89,7 @@ struct SleepTimerButton: View {
         } label: {
             // Figma "Sleep timer" (node 12318:5226): text first, the moon
             // after it, 8pt apart.
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.sm) {
                 if let fireDate = player.sleepTimerFireDate {
                     // Counts down to the second; each digit that changes
                     // pops in (library P9). Tabular digits keep the line
@@ -133,7 +133,7 @@ struct SleepTimerButton: View {
         .sensoryFeedback(.selection, trigger: choices)
     }
 
-    private static let labelFont = Theme.Typography.Manrope.bold(size: 14, relativeTo: .subheadline)
+    private static let labelFont = Theme.Typography.Copy.link
 
     private func apply(_ option: SleepTimerOption) {
         if let duration = option.duration {
@@ -171,14 +171,14 @@ struct SleepTimerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var loc = LocalizationManager.shared
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.sm), count: 3)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
             header
 
-            VStack(spacing: 8) {
-                LazyVGrid(columns: columns, spacing: 8) {
+            VStack(spacing: Theme.Spacing.sm) {
+                LazyVGrid(columns: columns, spacing: Theme.Spacing.sm) {
                     ForEach(SleepTimerOption.durations) { option in
                         durationTile(option)
                     }
@@ -195,20 +195,20 @@ struct SleepTimerSheet: View {
                 .transition(.reveal)
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.page)
         .padding(.top, 28)
-        .padding(.bottom, 16)
+        .padding(.bottom, Theme.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .animation(Motion.cardResize, value: fireDate != nil)
         .presentationDetents([.height(fireDate == nil ? 368 : 444), .large])
         .presentationDragIndicator(.visible)
-        .presentationCornerRadius(24)
+        .presentationCornerRadius(Theme.Radius.sheet)
         .presentationBackground(Theme.statsCard)
     }
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(L10n.sleepTimerSheetTitle)
                     .font(Theme.Typography.Heading.hero)
                     .foregroundStyle(Theme.textPrimary)
@@ -218,13 +218,13 @@ struct SleepTimerSheet: View {
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         PopNumberText(
                             text: L10n.turnsOffIn(SleepTimerButton.remainingLabel(until: fireDate, now: context.date)),
-                            font: Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline).monospacedDigit(),
-                            color: Theme.liveRed
+                            font: Theme.Typography.Copy.body.monospacedDigit(),
+                            color: Theme.liveText
                         )
                     }
                 } else {
                     Text(L10n.sleepTimerHint)
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(Theme.mutedText)
                 }
             }
@@ -243,10 +243,10 @@ struct SleepTimerSheet: View {
         } label: {
             VStack(spacing: 2) {
                 Text(option.tileValue)
-                    .font(Theme.Typography.Manrope.extraBold(size: 28, relativeTo: .title))
+                    .font(Theme.Typography.Heading.display)
                     .manropeLineHeight(34, fontSize: 28)
                 Text(option.tileUnit)
-                    .font(Theme.Typography.Manrope.semibold(size: 12, relativeTo: .caption))
+                    .font(Theme.Typography.Copy.caption)
                     .foregroundStyle(isActive ? Theme.textPrimary : Theme.mutedText)
             }
             .foregroundStyle(Theme.textPrimary)
@@ -254,7 +254,7 @@ struct SleepTimerSheet: View {
             .frame(height: 72)
             .background(
                 isActive ? Theme.liveRed : Theme.statsCardRaised,
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
             )
         }
         .buttonStyle(TilePressStyle())
@@ -278,15 +278,15 @@ struct SleepTimerSheet: View {
                 Spacer(minLength: 8)
                 if let currentShowEndDate {
                     Text(L10n.atTime(currentShowEndDate.formatted(date: .omitted, time: .shortened)))
-                        .font(Theme.Typography.Manrope.semibold(size: 14, relativeTo: .subheadline))
+                        .font(Theme.Typography.Copy.body)
                         .foregroundStyle(isActive ? Theme.textPrimary : Theme.mutedText)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Theme.Spacing.md)
             .frame(height: 52)
             .background(
                 isActive ? Theme.liveRed : Theme.statsCardRaised,
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous)
             )
             .opacity(isEnabled ? 1 : 0.4)
         }
