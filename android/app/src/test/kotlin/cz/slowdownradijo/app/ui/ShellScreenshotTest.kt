@@ -86,6 +86,22 @@ class ShellScreenshotTest {
         }()
     }
 
+    /** "Co dnes hrálo" open: the first earlier show with its artists, the others with their description. */
+    @Test fun playedToday() = capture("programme_played_cs") {
+        val day = now.atZone(ScheduleStore.STATION_ZONE).toLocalDate()
+        val show = store.days.value.first { it.weekday == 2 }.shows.first()
+        val start = cz.slowdownradijo.app.data.Tracklist.startOf(show, day)!!
+        val tracks = listOf("Donald Byrd", "Gwen McCrae", "The Supreme Jubilees", "Prodigy").mapIndexed { i, artist ->
+            cz.slowdownradijo.app.data.RecognizedTrack(show.id, start, start.plusSeconds(3600), artist, "Song $i",
+                artworkUrl = "https://example.com/$i.jpg", playedAt = start.plusSeconds(300L * i), lastHeardAt = start.plusSeconds(300L * i + 200))
+        }
+        page {
+            Box(Modifier.padding(horizontal = 20.dp)) {
+                HomeProgramSection(store.days.value, store.currentShow(now), now, followed = emptySet(), onBell = {}, todayTracks = tracks, initiallyShowingPast = true)
+            }
+        }()
+    }
+
     private val summary = StatsSummary(
         todaySeconds = 2 * 3600 + 17 * 60, totalSeconds = 3 * 86400 + 4 * 3600 + 5 * 60, communitySeconds = 412 * 3600,
         rank = 7, rankedListeners = 128, aheadSeconds = 3 * 86400 + 9 * 3600, behindSeconds = 3 * 86400 + 1 * 3600, listeningDays = 23,

@@ -104,6 +104,45 @@ class FeaturesScreenshotTest {
         cz.slowdownradijo.app.shows.ShowDetailContent(show, showInfo, days, wednesday, isOnAir = true, isFollowing = false, onBell = {}, onHost = {})
     }
 
+    // Tracklist (1.8)
+
+    private fun broadcast(day: Int, songs: Int) =
+        cz.slowdownradijo.app.data.TracklistBroadcast(java.time.Instant.parse("2026-12-%02dT08:00:00Z".format(day)), java.time.Instant.parse("2026-12-%02dT11:00:00Z".format(day)), songs)
+
+    private fun song(artist: String, title: String, from: String, to: String) = cz.slowdownradijo.app.data.RecognizedTrack(
+        "beat-brunch-s-jaro-cossiga", java.time.Instant.parse("2026-12-02T08:00:00Z"), java.time.Instant.parse("2026-12-02T11:00:00Z"), artist, title,
+        playedAt = java.time.Instant.parse("2026-12-02T$from:00Z"), lastHeardAt = java.time.Instant.parse("2026-12-02T$to:00Z"),
+    )
+
+    private val songs = listOf(
+        song("Donald Byrd", "Wind Parade", "08:02", "08:08"),
+        song("Gwen McCrae", "Funky Sensation", "08:09", "08:14"),
+        song("The Supreme Jubilees", "It'll All Be Over", "08:31", "08:35"),
+        song("Tyler, The Creator", "SMUCKERS (feat. Lil Wayne and Kanye West)", "08:36", "08:41"),
+    )
+
+    private fun tracklist(name: String, now: String, language: AppLanguage = AppLanguage.CS) = capture(name, language) {
+        val show = days.flatMap { it.shows }.first { it.id == "beat-brunch-s-jaro-cossiga" }
+        val airings = listOf(broadcast(2, 4), broadcast(1, 31))
+        cz.slowdownradijo.app.shows.ShowDetailContent(
+            show, showInfo, days, java.time.Instant.parse(now), isOnAir = false, isFollowing = false, onBell = {}, onHost = {},
+            tracklist = cz.slowdownradijo.app.shows.TracklistUi(isOpen = true, broadcasts = airings, selected = airings[0].startsAt, tracks = songs),
+        )
+    }
+
+    @Test fun showTracklist() = tracklist("show_tracklist_cs", "2026-12-02T20:00:00Z")
+
+    @Test fun showTracklistLiveEnglish() = tracklist("show_tracklist_live_en", "2026-12-02T08:41:30Z", AppLanguage.EN)
+
+    @Test fun tracklistBroadcasts() = capture("tracklist_broadcasts_cs") {
+        val airings = listOf(broadcast(2, 34), broadcast(1, 31)) + cz.slowdownradijo.app.data.TracklistBroadcast(
+            java.time.Instant.parse("2026-11-30T08:00:00Z"), java.time.Instant.parse("2026-11-30T11:00:00Z"), 1,
+        )
+        Box(Modifier.fillMaxSize().background(Theme.statsCard).padding(top = 28.dp)) {
+            cz.slowdownradijo.app.shows.BroadcastPicker(airings, airings[1].startsAt, java.time.Instant.parse("2026-12-02T20:00:00Z")) {}
+        }
+    }
+
     @Test fun hostProfile() = capture("host_profile_cs") {
         cz.slowdownradijo.app.shows.HostProfileContent(showInfo.host("dj-pufaz")!!, showInfo, days, {}, {}, {})
     }

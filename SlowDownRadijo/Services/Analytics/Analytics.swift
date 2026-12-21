@@ -218,6 +218,11 @@ enum AnalyticsEvent {
     case crossAppPromo(action: String, target: String, placement: String)
     /// A show's page or a host's profile opened (1.5).
     case showOpened(showID: String)
+    /// A show's Tracklist (1.8). `source`: home ("Hráli …" under a show that
+    /// was on), tab (on the show's page).
+    case tracklistOpened(showID: String, source: String)
+    /// A song of a tracklist opened in Apple Music.
+    case appleMusicOpened(showID: String)
     case hostOpened(hostID: String)
     /// "Tvoje přezdívka" before the first message.
     case chatNicknamePromptShown
@@ -301,6 +306,8 @@ enum AnalyticsEvent {
         case .playbackHandoff: return "playback_handoff"
         case .crossAppPromo: return "cross_app_promo"
         case .showOpened: return "show_opened"
+        case .tracklistOpened: return "tracklist_opened"
+        case .appleMusicOpened: return "apple_music_opened"
         case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
         case .chatNicknameSet: return "chat_nickname_set"
@@ -397,8 +404,10 @@ enum AnalyticsEvent {
             return ["from": from, "to": to, "source": source]
         case .crossAppPromo(let action, let target, let placement):
             return ["action": action, "target": target, "placement": placement]
-        case .showOpened(let showID):
+        case .showOpened(let showID), .appleMusicOpened(let showID):
             return ["show_id": showID]
+        case .tracklistOpened(let showID, let source):
+            return ["show_id": showID, "source": source]
         case .hostOpened(let hostID):
             return ["host_id": hostID]
         case .chatNicknamePromptShown, .adminHostUnlinked:

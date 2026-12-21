@@ -68,6 +68,23 @@ class SlowDownApp : Application() {
     val showInfo by lazy { cz.slowdownradijo.app.data.ShowInfo.bundled(this) }
     private val webSchedule by lazy { WebScheduleService(http) }
     private val remoteHistory by lazy { RemoteHistoryService(http) }
+    /** Songs recognised in the broadcast (1.8). */
+    val tracklists by lazy { cz.slowdownradijo.app.data.TracklistService(http) }
+
+    /** Today's recognised songs; tried again twice when it fails. */
+    suspend fun todayTracks(): List<cz.slowdownradijo.app.data.RecognizedTrack>? {
+        val zone = cz.slowdownradijo.app.data.ScheduleStore.STATION_ZONE
+        repeat(3) { attempt ->
+            if (attempt > 0) kotlinx.coroutines.delay(20_000)
+            try {
+                return tracklists.tracksSince(java.time.LocalDate.now(zone).atStartOfDay(zone).toInstant())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
+        return null
+    }
 
     val radio by lazy { RadioEngine(this, scope, quality = { settings.streamQuality.value }) }
     val icy by lazy { IcyMetadataPoller(http.newBuilder().callTimeout(Duration.ofSeconds(10)).build()) }

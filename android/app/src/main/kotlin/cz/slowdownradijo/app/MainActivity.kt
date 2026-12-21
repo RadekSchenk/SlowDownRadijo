@@ -75,6 +75,7 @@ import cz.slowdownradijo.app.stats.StatsContent
 import cz.slowdownradijo.app.stats.StatsHomeBlock
 import cz.slowdownradijo.app.stats.StatsUi
 import java.time.Instant
+import androidx.lifecycle.repeatOnLifecycle
 import cz.slowdownradijo.app.ui.theme.contentColumn
 
 class MainActivity : ComponentActivity() {
@@ -400,6 +401,13 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     var showingAlarm by rememberSaveable { mutableStateOf(false) }
     /** The show whose page is open (1.5): from the programme or the show on air. */
     var openedShow by remember { mutableStateOf<cz.slowdownradijo.app.data.Show?>(null) }
+    var openedTracklist by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Instant?>(null) }
+    // Today's songs for "Co dnes hrálo": when the app opens and when the show changes.
+    var todayTracks by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(emptyList<cz.slowdownradijo.app.data.RecognizedTrack>()) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.LaunchedEffect(onAir.show?.id, onAir.show?.start) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.todayTracks()?.let { todayTracks = it } }
+    }
     val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
         HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
@@ -536,7 +544,9 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 app.analytics.track(AnalyticsEvent.ShowReminderChanged(show.id, on, "bell"))
             },
             modifier = Modifier.padding(top = Theme.Spacing.xl),
-            onOpen = { openedShow = it },
+            onOpen = { openedShow = it; openedTracklist = null },
+            todayTracks = todayTracks,
+            onOpenTracklist = { show, broadcast -> openedShow = show; openedTracklist = broadcast },
         )
     }
     openedShow?.let { show ->
@@ -547,7 +557,8 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 toggleReminder(s, on)
                 app.analytics.track(AnalyticsEvent.ShowReminderChanged(s.id, on, "bell"))
             },
-        ) { openedShow = null }
+            tracklistOf = openedTracklist,
+        ) { openedShow = null; openedTracklist = null }
     }
     if (showingAlarm) {
         val context = androidx.compose.ui.platform.LocalContext.current

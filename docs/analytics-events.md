@@ -217,6 +217,18 @@ Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`.
 | Upravují lidé zprávy | Trends `chat_message_edited` (success), poměr k `chat_message_sent` |
 | Nestačí 15 minut | Trends `chat_message_edited` (success = false) |
 
+#### 1.8: Tracklist (v obou appkách, i na Macu)
+
+| událost | kdy | vlastnosti |
+|---|---|---|
+| `tracklist_opened` | otevřený Tracklist pořadu | `show_id`; `source`: `home` („Hráli …“ u pořadu v „Co dnes hrálo“) / `tab` (záložka na stránce pořadu) |
+| `apple_music_opened` | skladba z tracklistu otevřená v Apple Music | `show_id`. Nikdy která skladba |
+
+| otázka | jak |
+|---|---|
+| Čtou lidé tracklisty | Trends `tracklist_opened`, breakdown `source` |
+| U kterých pořadů | Trends `tracklist_opened`, breakdown `show_id` |
+
 ### Doporučené přehledy v PostHogu
 
 | otázka | jak |

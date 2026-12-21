@@ -18,6 +18,20 @@ struct ShowDetailView: View {
 
     @ObservedObject private var loc = LocalizationManager.shared
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var tracklist: ShowTracklistModel
+    @State private var tab: ShowDetailTab
+    /// Coming back from a host's profile isn't another opening.
+    @State private var wasOpened = false
+
+    /// `tracklistOf`: opens on the Tracklist of the broadcast that started then.
+    init(show: Show, scheduleStore: ScheduleStore, isRoot: Bool = true, showsTopBar: Bool = true, tracklistOf broadcast: Date? = nil) {
+        self.show = show
+        self.scheduleStore = scheduleStore
+        self.isRoot = isRoot
+        self.showsTopBar = showsTopBar
+        _tracklist = StateObject(wrappedValue: ShowTracklistModel(showID: show.id, broadcast: broadcast))
+        _tab = State(initialValue: broadcast == nil ? .about : .tracklist)
+    }
 
     private var info: ShowInfo { .shared }
 
@@ -29,33 +43,13 @@ struct ShowDetailView: View {
                 }
                 header
 
-                if let about = info.about(for: show) {
-                    Text(about)
-                        .font(Theme.Typography.Copy.reading)
-                        .foregroundStyle(Theme.textPrimary.opacity(0.92))
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
+                if showsTabs {
+                    ShowDetailTabs(selection: Binding(get: { tab }, set: { selectTab($0) }))
                 }
 
-                schedule
-
-                let hosts = info.hosts(for: show)
-                if !hosts.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        SectionTitle(text: L10n.showHostsTitle)
-                            .padding(.bottom, 4)
-                        ForEach(hosts) { host in
-                            ListDivider()
-                            NavigationLink {
-                                HostProfileView(host: host, scheduleStore: scheduleStore)
-                            } label: {
-                                HostRow(host: host)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(L10n.hostOpenHint)
-                        }
-                        ListDivider()
-                    }
+                switch tab {
+                case .about: about
+                case .tracklist: ShowTracklistView(show: show, model: tracklist)
                 }
             }
             .padding(.horizontal, 20)
@@ -64,7 +58,54 @@ struct ShowDetailView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { Analytics.shared.track(.showOpened(showID: show.id)) }
+        .onAppear {
+            guard !wasOpened else { return }
+            wasOpened = true
+            Analytics.shared.track(.showOpened(showID: show.id))
+            if tab == .tracklist { Analytics.shared.track(.tracklistOpened(showID: show.id, source: "home")) }
+        }
+        .task { await tracklist.loadBroadcasts() }
+    }
+
+    /// The tabs come once there is a tracklist to show.
+    private var showsTabs: Bool { tab == .tracklist || !tracklist.broadcasts.isEmpty }
+
+    private func selectTab(_ selected: ShowDetailTab) {
+        guard selected != tab else { return }
+        tab = selected
+        if selected == .tracklist { Analytics.shared.track(.tracklistOpened(showID: show.id, source: "tab")) }
+    }
+
+    @ViewBuilder
+    private var about: some View {
+        if let about = info.about(for: show) {
+            Text(about)
+                .font(Theme.Typography.Copy.reading)
+                .foregroundStyle(Theme.textPrimary.opacity(0.92))
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+
+        schedule
+
+        let hosts = info.hosts(for: show)
+        if !hosts.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(text: L10n.showHostsTitle)
+                    .padding(.bottom, 4)
+                ForEach(hosts) { host in
+                    ListDivider()
+                    NavigationLink {
+                        HostProfileView(host: host, scheduleStore: scheduleStore)
+                    } label: {
+                        HostRow(host: host)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(L10n.hostOpenHint)
+                }
+                ListDivider()
+            }
+        }
     }
 
     @ViewBuilder

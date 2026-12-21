@@ -439,6 +439,14 @@ nickname rules, 24 h limit, anonymous users rejected, mute / block / unmute
 rights, delete and undo, one pin, rate limit (5 per 30 s, 60 per hour),
 hide / report, account deletion leaving messages as "Smazaný účet".
 
+### Tracklists (app 1.8)
+
+`supabase/sql/039_tracklist.sql` (after 038; on production since 21 Dec 2026):
+`recognized_tracks` and the view `tracklist_broadcasts`, public to read. Only
+`record_recognized_tracks(p_key, p_tracks)` writes, with a key whose SHA-256
+is in `tracklist_writers`; without a row there nobody can write. The Mac
+listener that fills it: `tools/tracklist/README.md`.
+
 ## Local development
 
 ```

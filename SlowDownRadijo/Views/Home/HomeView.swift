@@ -30,12 +30,19 @@ struct HomeView: View {
     /// keyboard up when the listener tapped the field.
     @State private var chatOpening: ChatOpening?
     /// The show whose page is open (1.5): from the programme or the show on air.
-    @State private var detailShow: Show?
+    @State private var detailShow: OpenedShow?
     /// The running contest: its card under the player and its page.
     @ObservedObject private var contests = ContestService.shared
     @State private var openContest: ContestService.Contest?
     @State private var contestToDismiss: ContestService.Contest?
     @Environment(\.scenePhase) private var scenePhase
+
+    struct OpenedShow: Identifiable {
+        let show: Show
+        /// The broadcast whose tracklist to open on.
+        var broadcast: Date?
+        var id: String { "\(show.id)|\(show.start)|\(broadcast?.timeIntervalSince1970 ?? 0)" }
+    }
 
     struct ChatOpening: Identifiable {
         let id = UUID()
@@ -101,7 +108,7 @@ struct HomeView: View {
                     .transition(.reveal)
                 }
 
-                HomeProgramSection(scheduleStore: scheduleStore, currentShow: nowPlaying.currentShow) { detailShow = $0 }
+                HomeProgramSection(scheduleStore: scheduleStore, currentShow: nowPlaying.currentShow) { detailShow = OpenedShow(show: $0, broadcast: $1) }
                     .padding(.top, Theme.Spacing.xl)
 
                 if FeatureFlags.nowPlayingHistoryAndFavorites {
@@ -154,9 +161,9 @@ struct HomeView: View {
             Analytics.shared.track(.chatOpened(source: "invite", account: AccountService.shared.analyticsAccount))
             chatOpening = ChatOpening(withKeyboard: false)
         }
-        .sheet(item: $detailShow) { show in
+        .sheet(item: $detailShow) { opened in
             NavigationStack {
-                ShowDetailView(show: show, scheduleStore: scheduleStore)
+                ShowDetailView(show: opened.show, scheduleStore: scheduleStore, tracklistOf: opened.broadcast)
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
@@ -333,7 +340,7 @@ struct HomeView: View {
             // 1.5: the show's page.
             .contentShape(Rectangle())
             .onTapGesture {
-                if let show = nowPlaying.currentShow { detailShow = show }
+                if let show = nowPlaying.currentShow { detailShow = OpenedShow(show: show) }
             }
             .accessibilityAddTraits(nowPlaying.currentShow != nil ? .isButton : [])
             .accessibilityHint(nowPlaying.currentShow != nil ? L10n.showOpenHint : "")
