@@ -182,7 +182,8 @@ enum AnalyticsEvent {
     /// `source`: "bell" (Pořady list) or "settings".
     case showReminderChanged(showID: String, isOn: Bool, source: String)
     case showNotificationOpened(showID: String?, listen: Bool)
-    case spotifyOpened(showID: String?)
+    /// `source`: "now_playing" (the home page's header) or "tracklist".
+    case spotifyOpened(showID: String?, source: String)
     /// `target`: "whatsapp", "youtube", "threads", "instagram", "facebook".
     case linkOpened(target: String)
 
@@ -378,8 +379,8 @@ enum AnalyticsEvent {
             return ["show_id": showID, "on": isOn, "source": source]
         case .showNotificationOpened(let showID, let listen):
             return ["show_id": showID ?? "_", "listen": listen]
-        case .spotifyOpened(let showID):
-            return ["show_id": showID ?? "_"]
+        case .spotifyOpened(let showID, let source):
+            return ["show_id": showID ?? "_", "source": source]
         case .linkOpened(let target):
             return ["target": target]
         case .statsOpened(let communityUnlocked):

@@ -418,7 +418,7 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
             openSleepTimer = { showingSleepTimer = true },
             openAlarm = { showingAlarm = true },
             openSong = { track ->
-                app.analytics.track(AnalyticsEvent.SpotifyOpened(onAir.show?.id))
+                app.analytics.track(AnalyticsEvent.SpotifyOpened(onAir.show?.id, "now_playing"))
                 spotifySearchUrl(track.artist, track.title)?.let {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
                 }

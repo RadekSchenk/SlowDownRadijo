@@ -1,6 +1,7 @@
 package cz.slowdownradijo.app.shows
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,13 +24,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -85,7 +88,8 @@ data class TracklistUi(
 class TracklistActions(
     val onTab: (tracklist: Boolean) -> Unit = {},
     val onBroadcast: (TracklistBroadcast) -> Unit = {},
-    val onSong: (RecognizedTrack) -> Unit = {},
+    val onSpotify: (RecognizedTrack) -> Unit = {},
+    val onAppleMusic: (RecognizedTrack) -> Unit = {},
     val onRetry: () -> Unit = {},
 )
 
@@ -204,7 +208,7 @@ fun ShowTracklist(ui: TracklistUi, now: Instant, actions: TracklistActions) {
         val tracks = ui.tracks
         when {
             tracks != null && tracks.isEmpty() -> Message(stringResource(R.string.tracklistEmpty))
-            tracks != null -> Songs(tracks, isLive, now, actions.onSong)
+            tracks != null -> Songs(tracks, isLive, now, actions)
             ui.failed -> Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
                 Message(stringResource(R.string.tracklistFailed))
                 SecondaryActionButton(stringResource(R.string.statsRetry), onClick = actions.onRetry)
@@ -229,12 +233,12 @@ private fun Message(text: String) =
     Text(text, style = Theme.Typography.Copy.body, color = Theme.mutedText, modifier = Modifier.padding(vertical = Theme.Spacing.sm))
 
 @Composable
-private fun Songs(tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, onSong: (RecognizedTrack) -> Unit) {
+private fun Songs(tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, actions: TracklistActions) {
     val playing = if (isLive) tracks.maxByOrNull { it.playedAt }?.takeIf { Tracklist.isPlaying(it, now) } else null
     Tracklist.rows(tracks, newestFirst = isLive).forEach { row ->
         ListDivider()
         when (row) {
-            is Tracklist.Row.Song -> SongRow(row.track, row.track == playing) { onSong(row.track) }
+            is Tracklist.Row.Song -> SongRow(row.track, row.track == playing, { actions.onSpotify(row.track) }, { actions.onAppleMusic(row.track) })
             is Tracklist.Row.Gap -> GapRow(row.minutes)
         }
     }
@@ -245,12 +249,29 @@ private fun Songs(tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, 
     )
 }
 
-/** A song: when it started, its cover, title and artist. Opens Apple Music. */
+/**
+ * A song: when it started, its cover, title and artist. Opens a Spotify search,
+ * as the song in the home page's header; the note beside it opens Apple Music,
+ * which Apple asks for with ShazamKit's songs.
+ */
 @Composable
-private fun SongRow(track: RecognizedTrack, isPlaying: Boolean, onClick: () -> Unit) {
-    val hint = stringResource(R.string.tracklistAppleMusicHint)
+private fun SongRow(track: RecognizedTrack, isPlaying: Boolean, onSpotify: () -> Unit, onAppleMusic: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        SongLink(track, isPlaying, Modifier.weight(1f), onSpotify)
+        IconButton(onClick = onAppleMusic, modifier = Modifier.size(48.dp).offset(x = 14.dp)) {
+            Icon(
+                Icons.Rounded.MusicNote, "${track.artist}, ${track.title}: ${stringResource(R.string.tracklistAppleMusicHint)}",
+                tint = Theme.subtleText, modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SongLink(track: RecognizedTrack, isPlaying: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val hint = stringResource(R.string.spotifyFindAction)
     Row(
-        Modifier.fillMaxWidth().clickable(onClickLabel = hint, role = Role.Button, onClick = onClick).padding(vertical = 10.dp),
+        modifier.clickable(onClickLabel = hint, role = Role.Button, onClick = onClick).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -264,7 +285,7 @@ private fun SongRow(track: RecognizedTrack, isPlaying: Boolean, onClick: () -> U
             Text(track.title, style = Theme.Typography.manrope(15f, FontWeight.Bold), color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(track.artist, style = Theme.Typography.manrope(13f, FontWeight.Normal), color = Theme.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, tint = Theme.subtleText, modifier = Modifier.size(16.dp))
+        Image(painterResource(R.drawable.spotify_icon), contentDescription = null, modifier = Modifier.size(19.dp, 19.6.dp))
     }
 }
 

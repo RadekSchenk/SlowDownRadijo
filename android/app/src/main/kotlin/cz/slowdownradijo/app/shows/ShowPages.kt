@@ -69,6 +69,7 @@ import cz.slowdownradijo.app.data.SharedImages
 import cz.slowdownradijo.app.data.Show
 import cz.slowdownradijo.app.data.ShowInfo
 import cz.slowdownradijo.app.data.ShowSlots
+import cz.slowdownradijo.app.data.spotifySearchUrl
 import cz.slowdownradijo.app.home.ReminderBell
 import cz.slowdownradijo.app.home.ShowArtwork
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
@@ -141,7 +142,13 @@ fun ShowSheet(
                                     tracklist.open(open)
                                 },
                                 onBroadcast = tracklist::select,
-                                onSong = { track ->
+                                onSpotify = { track ->
+                                    spotifySearchUrl(track.artist, track.title)?.let {
+                                        app.analytics.track(AnalyticsEvent.SpotifyOpened(page.show.id, "tracklist"))
+                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+                                    }
+                                },
+                                onAppleMusic = { track ->
                                     app.analytics.track(AnalyticsEvent.AppleMusicOpened(page.show.id))
                                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(track.appleMusicLink))) }
                                 },

@@ -172,7 +172,9 @@ struct ShowTracklistView: View {
     }
 }
 
-/// A song: when it started, its cover, title and artist. Opens Apple Music.
+/// A song: when it started, its cover, title and artist. Opens a Spotify
+/// search, as the song in the home page's header; the note beside it opens
+/// Apple Music, which Apple asks for with ShazamKit's songs.
 private struct TracklistSongRow: View {
     let track: RecognizedTrack
     let isPlaying: Bool
@@ -182,9 +184,34 @@ private struct TracklistSongRow: View {
     @ScaledMetric(relativeTo: .footnote) private var timeWidth: CGFloat = 40
 
     var body: some View {
+        HStack(spacing: 0) {
+            spotifyButton
+            appleMusicButton
+        }
+    }
+
+    private var appleMusicButton: some View {
         Button {
             guard let url = track.appleMusicLink else { return }
             Analytics.shared.track(.appleMusicOpened(showID: showID))
+            openURL(url)
+        } label: {
+            Image(systemName: "music.note")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Theme.subtleText)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Apple Music, \(track.artist), \(track.title)")
+        .accessibilityHint(L10n.tracklistAppleMusicHint)
+        .accessibilityAddTraits(.isLink)
+    }
+
+    private var spotifyButton: some View {
+        Button {
+            guard let url = spotifySearchURL(artist: track.artist, title: track.title) else { return }
+            Analytics.shared.track(.spotifyOpened(showID: showID, source: "tracklist"))
             openURL(url)
         } label: {
             HStack(spacing: 12) {
@@ -213,9 +240,10 @@ private struct TracklistSongRow: View {
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Theme.subtleText)
+                Image("SpotifyIcon")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 19, height: 19.62)
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -223,7 +251,7 @@ private struct TracklistSongRow: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([isPlaying ? L10n.tracklistPlaying : TracklistTime.text(track.playedAt), track.artist, track.title].joined(separator: ", "))
-        .accessibilityHint(L10n.tracklistAppleMusicHint)
+        .accessibilityHint(L10n.spotifyFindAction)
         .accessibilityAddTraits([.isButton, .isLink])
     }
 }

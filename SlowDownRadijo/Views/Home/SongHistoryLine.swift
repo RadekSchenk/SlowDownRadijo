@@ -183,7 +183,7 @@ struct SongHistoryLine: View {
 
     private func openSpotify(artist: String, title: String) {
         if let url = spotifySearchURL(artist: artist, title: title) {
-            Analytics.shared.track(.spotifyOpened(showID: showID))
+            Analytics.shared.track(.spotifyOpened(showID: showID, source: "now_playing"))
             openURL(url)
         }
     }
@@ -191,7 +191,7 @@ struct SongHistoryLine: View {
     private func centeredSongLink(artist: String, title: String) -> some View {
         Button {
             if let url = spotifySearchURL(artist: artist, title: title) {
-                Analytics.shared.track(.spotifyOpened(showID: showID))
+                Analytics.shared.track(.spotifyOpened(showID: showID, source: "now_playing"))
                 openURL(url)
             }
         } label: {
