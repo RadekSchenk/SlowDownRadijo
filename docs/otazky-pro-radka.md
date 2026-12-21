@@ -50,11 +50,15 @@ noc nezastaví — u každého je, co jsem zvolil a jak to vrátit.
 13. **Obrazovky 1.6 z komponent jsem postavil jen pro Rádio (iOS + Android).** Program,
     Statistiky, Vzkaz, Menu a Profil ve Figmě zatím zůstávají jako screenshoty 1.4.
     Ostatní obrazovky bych skládal až po refaktoru kódu na tokeny, ať se kreslí jednou.
+    **Hotovo 21. 12. 2026** (krok 7), včetně nové stránky Síň slávy.
 14. **Zrcadlo produkce 1.4 na stránce Rádio (domů)** jsem přesunul do Archivu (sekce I),
     protože ho nahrazuje sekce „1.6 — obrazovky z komponent“. Ostatní stránky mají
     zrcadla 1.4 dál na místě, dokud nebudou mít náhradu.
+    **21. 12. 2026:** Program, Statistiky, Vzkaz, Profil a Menu jsou v Archivu (J–N);
+    na místě zůstaly Chat, Soutěže a Budík.
 15. **Drobnost na Figma obrazovce Rádio 1.6:** tlačítko menu v hlavičce ukazuje ikonu
     křížku, protože v knihovně ikon chybí hamburger; mraky v hlavičce jsou zjednodušené.
+    **Ikona opravená 21. 12. 2026**, mraky zůstaly zjednodušené.
 
 ## Refaktor kódu na tokeny (11. 12. 2026)
 

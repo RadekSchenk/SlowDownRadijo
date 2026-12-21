@@ -74,9 +74,10 @@ Po každém kroku: testy tokenů, build iOS a Mac, Android unit, screenshot a ac
 
 ## Stav
 
-Kroky 1–6 jsou hotové (21. 12. 2026). V kroku 6 zůstaly schválně mimo škálu velká
+Kroky 1–7 jsou hotové (21. 12. 2026). V kroku 6 zůstaly schválně mimo škálu velká
 počítadla poslechu (20–64 pt, každé má vlastní výšku řádku), medaile Síně slávy, video do
-story, kresby a grafy, a velké mezery stránek (28 a víc). Zbývá Figma (7) a test (8).
+story, kresby a grafy, a velké mezery stránek (28 a víc). Krok 7 je popsaný
+v `docs/design-system-report.md`, část „Figma“. Zbývá test (8).
 
 ## Rozhodnutí
 

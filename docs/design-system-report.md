@@ -43,6 +43,26 @@ Před prací jsem ve Figmě uložil verzi **„Před úklidem a design systémem
 | Záložka, Tab bar | systémový `TabView` | `ui/RootScreen.kt` `BottomBar` |
 | Značka/Logo | asset `Logo` v `Assets.xcassets` | stejný asset (čte se z iOS) |
 
+### Doplněno v kroku 7 (21. 12. 2026)
+
+Komponenty Síně slávy jsou na stránce Design systém v sekci „Komponenty — Síň slávy“,
+komponenty jedné obrazovky na její stránce. Na Macu platí sloupec iOS.
+
+| Figma komponenta | iOS / Mac | Android |
+|---|---|---|
+| Medaile, Šestiúhelník | `Views/HallOfFame/HofBadgeViews.swift` `HofMedal`, `HofHexagon` | `hof/HofComponents.kt` `HofMedal`, `HofHexIcon` |
+| Místo, Řádek pořadí, Karta měsíce, Ty a rok, Vítěz roku | `Views/HallOfFame/HallOfFameView.swift` | `hof/HallOfFameScreen.kt` |
+| Odznak v profilu | `HofProfileViews.swift` `HofAwardsSection` | `hof/HofProfile.kt` `HofAwardsSection` |
+| Řádek na homepage | `HofHomeRow` | `HofHomeRow` |
+| Řádek vítěze (Statistiky) | `HofStatsPreview` | `HallOfFamePreview`, `WinnerRow` |
+| Oznámení v chatu | `HofChatViews.swift` `HofChatCard` | `hof/HofChat.kt` `HofChatCard` |
+| Tlačítko/Bílé | `HofStoryButton` | `WhiteButton` |
+| Přepínač | systémový `Toggle` | `AppSwitch` |
+| Přepínač segmentů, Řádek nastavení | Menu, Síň slávy, Statistiky; Nastavení a Profil | stejné obrazovky (např. `LanguageSwitch`) |
+| Program/Pořad | `Views/Program/` | obrazovka Program |
+| Statistiky/Dnes, Souhrn, Žebříček | `Views/Stats/` | `stats/StatsCards.kt`, `stats/StatsUi.kt` |
+| Vzkaz/Nahrávání, Vlna | `Views/Message/` | `message/MessageScreen.kt` |
+
 ## Refaktor kódu (11. 12. 2026)
 
 `Theme.swift`, `Motion.swift` a `Theme.kt` čtou hodnoty z `DesignTokens`; obrazovky
@@ -51,12 +71,23 @@ Ověřeno: build iOS (simulátor) a Mac Catalyst, tokenové testy, Android unit 
 srovnání všech screenshotů proti snímkům z commitu před refaktorem — liší se jen záře
 na Statistikách (záměr) a Novinky, kde se v novém snímku načetl obrázek článku.
 
+## Figma (21. 12. 2026)
+
+- Proměnné a styly doplněné podle `design/tokens.json`: Primitivy 49, Barvy 52,
+  Rozměry 29, textových stylů 28.
+- Obrazovky z komponent mají iOS i Android: Rádio (1.6) a sekce „1.7 — obrazovky
+  z komponent“ na stránkách Program, Statistiky, Vzkaz, Menu a Profil a na nové stránce
+  Síň slávy.
+- Zrcadla 1.4 těchto pěti stránek jsou v Archivu jako sekce J–N s poznámkou. Zrcadla Chatu,
+  Soutěží a Budíku zůstala na místě, protože novou verzi z komponent nemají.
+- Před prací je uložená verze „Před krokem 7 design systému“. Nic se nesmazalo.
+
 ## Co zbývá
 
-1. Android animace na `DesignTokens.Motion` (otázka 20).
-2. Světlý mód: tokeny jsou připravené, zapnout až po rozhodnutí.
-3. Ostatní obrazovky 1.6 ve Figmě z komponent (Program, Statistiky, Vzkaz, Menu, Profil)
-   a pak přesunout jejich zrcadla 1.4 do Archivu.
+1. Rozšířit test, aby hlídal i písmo a radius (krok 8 plánu).
+2. Světlý mód: tokeny jsou připravené, podle rozhodnutí se nezapíná.
+3. Ve Figmě z komponent chybí Chat, Soutěže, Budík a vedlejší stavy (Novinky, registrace,
+   správa moderátorů a další; seznam je v poznámkách v Archivu).
 4. iOS UI testy v GitHub Actions (běží po pushnutí větve).
 
 ## Git — stav, na který jsem nesahal
