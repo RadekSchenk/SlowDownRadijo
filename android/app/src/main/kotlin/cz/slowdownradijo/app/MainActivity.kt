@@ -305,6 +305,9 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
     val playing by message.isPlaying.collectAsStateWithLifecycle()
     val progress by message.playbackProgress.collectAsStateWithLifecycle()
     val uploadFailed by message.uploadFailed.collectAsStateWithLifecycle()
+    val messageEmail by message.email.collectAsStateWithLifecycle()
+    val accountState by app.account.state.collectAsStateWithLifecycle()
+    val messageAccountEmail = (accountState as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.email?.takeIf { it.isNotBlank() }
     var micDenied by remember { mutableStateOf(false) }
     var startAfterGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
     val permission = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -333,7 +336,7 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
         androidx.compose.foundation.layout.Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         AppHeader(hostedShowOnAir = onAir.show?.hostName != null, onMenu = onOpenMenu)
         MessageContent(
-            MessageUi(state, elapsed, levels, playing, progress),
+            MessageUi(state, elapsed, levels, playing, progress, messageEmail, messageAccountEmail),
             MessageActions(
                 start = { withMic(message::startRecording) },
                 stop = message::stopRecording,
@@ -344,6 +347,7 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
                 discard = message::discardRecording,
                 recordAnother = message::recordAnother,
                 backToRadio = onBackToRadio,
+                editEmail = message::editEmail,
             ),
         )
     }

@@ -10,6 +10,7 @@
 // - anyone can type an email into the form (optional), sent as `email`.
 // Either becomes the email's Reply-To. Apps before 1.5 send neither.
 
+import { contact } from "../_shared/contact.ts";
 import { allowRelay } from "../_shared/rate-limit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -18,10 +19,6 @@ const MAX_MESSAGE_LENGTH = 4000;
 // The apps send short values ("iPhone15,3", "iOS 18.1", "Android 17");
 // anything longer or not a string is dropped rather than relayed.
 const MAX_DEVICE_FIELD_LENGTH = 64;
-const MAX_EMAIL_LENGTH = 254;
-const EMAIL_PATTERN = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/;
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
-const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 
 interface DeviceInfo {
   appVersion?: string;
@@ -74,30 +71,6 @@ function deviceInfoLines(raw: DeviceInfo | undefined): string {
     .join("\n");
 }
 
-function typedEmail(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
-  const email = value.trim();
-  if (!email || email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) return undefined;
-  return email;
-}
-
-/** The signed-in listener's account email, checked with Supabase Auth. */
-async function accountEmail(req: Request): Promise<string | undefined> {
-  const auth = req.headers.get("Authorization");
-  if (!auth?.startsWith("Bearer ") || !SUPABASE_URL || !SUPABASE_ANON_KEY) return undefined;
-  try {
-    const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { Authorization: auth, apikey: SUPABASE_ANON_KEY },
-    });
-    if (!response.ok) return undefined;
-    const user = await response.json();
-    if (user?.is_anonymous) return undefined;
-    return typedEmail(user?.email);
-  } catch {
-    return undefined;
-  }
-}
-
 Deno.serve(async (req) => {
   if (req.method !== "POST") {
     return jsonResponse({ error: "Method not allowed" }, 405);
@@ -127,14 +100,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Too many messages, try again later" }, 429);
   }
 
-  const verified = await accountEmail(req);
-  const typed = typedEmail(payload.email);
-  const contact = verified ?? typed;
-  const contactLine = verified
-    ? `Kontakt: ${verified} (e-mail účtu)`
-    : typed
-    ? `Kontakt: ${typed} (zadaný ve formuláři, neověřený)`
-    : "Kontakt: nezadaný";
+  const { replyTo, line: contactLine } = await contact(req, payload.email);
 
   const deviceBlock = `${contactLine}\n${deviceInfoLines(payload.device)}`;
   const text = `${message}\n\n---\n${deviceBlock}`;
@@ -152,7 +118,7 @@ Deno.serve(async (req) => {
       subject: "Zpětná vazba ze Slow Down Rádijo appky",
       text,
       html,
-      ...(contact ? { reply_to: contact } : {}),
+      ...(replyTo ? { reply_to: replyTo } : {}),
     }),
   });
 

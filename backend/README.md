@@ -5,6 +5,9 @@ stats, has its own section further down):
 
 1. `send-voice-message` — receives a recorded voice message from the app and
    relays it as an email attachment via [Resend](https://resend.com).
+   From 1.8 with a contact, as `send-feedback`: an optional `email` form field
+   or a registered listener's session, as the Reply-To
+   (`functions/_shared/contact.ts`, shared by both).
 2. `send-feedback` — receives an in-app feedback message (Menu ▸ Zpětná
    vazba) and relays it as a plain email via Resend, same pattern as
    `send-voice-message` above, sharing the same `RESEND_API_KEY` secret.

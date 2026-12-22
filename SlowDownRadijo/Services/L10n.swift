@@ -4954,6 +4954,22 @@ extension L10n {
         }
     }
 
+    // MARK: - Vzkaz e-mail (1.8)
+
+    static var messageEmailHint: String {
+        switch lang {
+        case .cs: return "Když nám necháš e-mail, můžeme ti na vzkaz odpovědět. Na nic jiného ho nepoužijeme."
+        case .en: return "Leave your email and we can reply to your message. We won't use it for anything else."
+        }
+    }
+
+    static func messageEmailAccount(_ email: String) -> String {
+        switch lang {
+        case .cs: return "Kdybychom ti chtěli na vzkaz odpovědět, ozveme se na \(email), e-mail tvého účtu."
+        case .en: return "If we want to reply to your message, we'll write to \(email), your account's email."
+        }
+    }
+
     // MARK: - Feedback e-mail (1.5)
 
     static var settingsFeedbackEmailLabel: String {

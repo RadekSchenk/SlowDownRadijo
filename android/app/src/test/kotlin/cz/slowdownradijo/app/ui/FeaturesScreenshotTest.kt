@@ -69,6 +69,15 @@ class FeaturesScreenshotTest {
         message(MessageUi(VoiceMessageState.Recorded(File("x.m4a"), 38.0), levels = levels, isPlaying = true, playbackProgress = 0.55))
     }
 
+    /** 1.8: a registered listener sees their account's email instead of the field. */
+    @Test fun messageRecordedAccount() = capture("message_recorded_account_cs") {
+        message(MessageUi(VoiceMessageState.Recorded(File("x.m4a"), 38.0), levels = levels, accountEmail = "posluchac@example.com"))
+    }
+
+    @Test fun messageRecordedInvalidEmail() = capture("message_recorded_email_invalid_cs") {
+        message(MessageUi(VoiceMessageState.Recorded(File("x.m4a"), 38.0), levels = levels, email = "posluchac@"))
+    }
+
     @Test fun messageSentEnglish() = capture("message_sent_en", AppLanguage.EN) { message(MessageUi(VoiceMessageState.Sent)) }
 
     private val posts = NewsService.parse(javaClass.classLoader!!.getResource("web/posts.json")!!.readText())
