@@ -25,6 +25,7 @@ import cz.slowdownradijo.app.message.MessageUi
 import cz.slowdownradijo.app.message.VoiceMessageState
 import cz.slowdownradijo.app.news.NewsDetailScreen
 import cz.slowdownradijo.app.news.NewsListScreen
+import cz.slowdownradijo.app.news.NewsPost
 import cz.slowdownradijo.app.news.NewsService
 import cz.slowdownradijo.app.news.NewsStore
 import cz.slowdownradijo.app.ui.components.LocalAnimationsEnabled
@@ -75,6 +76,21 @@ class FeaturesScreenshotTest {
     @Test fun newsList() = capture("news_cs") { NewsListScreen(NewsStore.State.Loaded(posts), true, {}, {}, {}) }
 
     @Test fun newsDetail() = capture("news_detail_cs") { NewsDetailScreen(posts[2], {}) }
+
+    /** Links in a post: `<a href>` with its own text, long addresses that wrap, `www.` without https. */
+    @Test fun newsDetailLinks() = capture("news_detail_links_cs") {
+        NewsDetailScreen(
+            NewsPost(
+                1, java.time.Instant.parse("2026-12-20T09:00:00Z"), "Vyhraj 3 ceny pro slowridery",
+                """<p>Soutěž běží pro naše slowridery na <a href="https://slowdownradijo.cz/podpora/">platformách herohero / patreon / forendors</a>.</p>""" +
+                    """<p>herohero: <a href="https://herohero.co/slowdownradijo/invites/SOUTEZ3CENY">https://herohero.co/slowdownradijo/invites/SOUTEZ3CENY</a></p>""" +
+                    """<p>patreon: https://www.patreon.com/SLOWDOWNRADIJO/redeem/B4422</p>""" +
+                    """<p>Výherce vylosujeme během vysílání Morning Coffee (7:00–10:00).<br>info: www.canna-cz.com</p>""",
+                null,
+            ),
+            {},
+        )
+    }
 
     @Test fun feedback() = capture("feedback_cs") { FeedbackScreen("Super appka, jen bych chtěl…", FeedbackForm.State.FAILED, {}, {}, {}, {}) }
 
