@@ -123,13 +123,15 @@ private struct AdminsOnlyLabel: View {
 /// opens Statistiky. Nothing for anyone else.
 struct LiveListenersChip: View {
     let onOpen: () -> Void
+    /// Beside the Mac's "Právě vysíláme" (`MacLivePill`): its size and type.
+    var matchesLivePill = false
     @ObservedObject private var account = AccountService.shared
     @ObservedObject private var live = LiveListeners.shared
 
     var body: some View {
         if LiveListeners.canSee(account.me), let now = live.snapshot {
             Button(action: onOpen) {
-                HStack(spacing: 6) {
+                HStack(spacing: matchesLivePill ? Theme.Spacing.xs : 6) {
                     Image(systemName: "lock.fill")
                         .imageScale(.small)
                         .foregroundStyle(Theme.sunYellow)
@@ -137,9 +139,10 @@ struct LiveListenersChip: View {
                         .foregroundStyle(Theme.textPrimary)
                         .monospacedDigit()
                 }
-                .font(Theme.Typography.Copy.labelStrong)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .font(matchesLivePill ? Theme.Typography.Copy.microStrong : Theme.Typography.Copy.labelStrong)
+                .padding(.horizontal, matchesLivePill ? Theme.Spacing.sm : 12)
+                .padding(.vertical, matchesLivePill ? Theme.Spacing.xs : 6)
+                .fixedSize()
                 .background(Theme.hairline(0.12), in: Capsule())
                 .contentShape(Capsule())
             }

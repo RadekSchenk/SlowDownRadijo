@@ -162,7 +162,7 @@ struct MacLiveView: View {
                     HStack(spacing: Theme.Spacing.sm) {
                         MacLivePill(text: L10n.macOnAirNow)
                         // Admins only: how many listen now (1.8).
-                        LiveListenersChip(onOpen: { openPage(.stats) })
+                        LiveListenersChip(onOpen: { openPage(.stats) }, matchesLivePill: true)
                     }
                     .padding(.bottom, 14)
 
