@@ -248,6 +248,16 @@ final class NowPlayingViewModel: ObservableObject {
         if let forced = UserDefaults.standard.string(forKey: "debugVerifiedTrack") {
             verifiedTrack = NowPlayingTrack.parse(streamTitle: forced)
             songLine = verifiedTrack.map { SongLine(song: RecentSong(artist: $0.artist, title: $0.title, playedAt: AppClock.now), isPlaying: true, earlier: nil) }
+            // `-debugSongAgo 37`: the song heard 37 min ago, with earlier ones to page through.
+            let ago = UserDefaults.standard.integer(forKey: "debugSongAgo")
+            if ago > 0, let song = verifiedTrack {
+                let at = AppClock.now.addingTimeInterval(TimeInterval(-ago * 60))
+                verifiedTrack = nil
+                songLine = SongLine(
+                    song: RecentSong(artist: song.artist, title: song.title, playedAt: at), isPlaying: false,
+                    earlier: (1...3).map { RecentSong(artist: "Khruangbin", title: "Maria También \($0)", playedAt: at.addingTimeInterval(TimeInterval(-$0 * 300))) }
+                )
+            }
             return
         }
         #endif

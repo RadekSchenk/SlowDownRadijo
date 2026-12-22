@@ -82,11 +82,13 @@ struct SongHistoryLine: View {
                 if !earlier.isEmpty {
                     arrow("chevron.left", label: L10n.songEarlier, isOn: (visible ?? 0) < earlier.count + 1) { visible = (visible ?? 0) + 1 }
                 }
-                pager
+                macPage
                 if !earlier.isEmpty {
                     arrow("chevron.right", label: L10n.songLater, isOn: (visible ?? 0) > 0) { visible = max((visible ?? 0) - 1, 0) }
                 }
             }
+            // Outside the page: a new page must not restart them.
+            .modifier(PageTasks(line: self))
         } else {
             pager
         }
@@ -135,18 +137,46 @@ struct SongHistoryLine: View {
         .scrollDisabled(earlier.isEmpty)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .frame(height: rowHeight)
-        .task(id: current) {
-            showNow()
-            logged = []
-            guard line.earlier == nil else { return }
-            logged = await RecentSongs.load(before: current, since: showStart, shows: shows)
+        .modifier(PageTasks(line: self))
+    }
+
+    /// The Mac: only the page the arrows chose, no scrolling. A scroll view
+    /// kept its offset in points when its width changed (the arrows
+    /// appearing, the window resized) and showed the end of one page and
+    /// the start of the next.
+    private var macPage: some View {
+        let id = min(visible ?? 0, pageIDs.last ?? 0)
+        return page(id)
+            .frame(maxWidth: .infinity, alignment: frameAlignment)
+            .fixedSize(horizontal: false, vertical: true)
+            .id(id)
+            .transition(.opacity)
+    }
+
+    /// Loads the logged songs for a new song, and goes back to the song
+    /// playing 10 s after the listener looked back.
+    private struct PageTasks: ViewModifier {
+        let line: SongHistoryLine
+
+        func body(content: Content) -> some View {
+            content
+                .task(id: line.current) { await line.songChanged() }
+                .task(id: line.visible) { await line.lookedBack() }
         }
-        .task(id: visible) {
-            guard (visible ?? 0) != 0 else { return }
-            try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled else { return }
-            showNow()
-        }
+    }
+
+    private func songChanged() async {
+        showNow()
+        logged = []
+        guard line.earlier == nil else { return }
+        logged = await RecentSongs.load(before: current, since: showStart, shows: shows)
+    }
+
+    private func lookedBack() async {
+        guard (visible ?? 0) != 0 else { return }
+        try? await Task.sleep(for: .seconds(10))
+        guard !Task.isCancelled else { return }
+        showNow()
     }
 
     private func showNow() {
