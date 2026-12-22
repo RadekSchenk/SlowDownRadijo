@@ -515,20 +515,6 @@ enum L10n {
         }
     }
 
-    static func showPreviousShows(count: Int) -> String {
-        switch lang {
-        case .cs: return "Zobrazit předchozí pořady (\(count))"
-        case .en: return "Show previous shows (\(count))"
-        }
-    }
-
-    static var hidePreviousShows: String {
-        switch lang {
-        case .cs: return "Skrýt předchozí pořady"
-        case .en: return "Hide previous shows"
-        }
-    }
-
     /// Two-letter weekday abbreviation, independent of `schedule.json`'s
     /// (always-Czech) `dayName` field — `weekday` is `Calendar`'s
     /// Sunday-first numbering (1...7).
@@ -1026,6 +1012,21 @@ enum L10n {
         }
     }
 
+    /// The arrows beside the song on the Mac, where a mouse can't swipe.
+    static var songEarlier: String {
+        switch lang {
+        case .cs: return "Předchozí skladba"
+        case .en: return "Previous song"
+        }
+    }
+
+    static var songLater: String {
+        switch lang {
+        case .cs: return "Novější skladba"
+        case .en: return "Newer song"
+        }
+    }
+
     /// After the last earlier song on the home screen.
     static var noEarlierSongs: String {
         switch lang {
@@ -1483,8 +1484,8 @@ enum L10n {
 
     static var settingsStatsDescription: String {
         switch lang {
-        case .cs: return "Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači."
-        case .en: return "We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That's what powers your stats and your place among listeners."
+        case .cs: return "Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači. I když je vypneš, appka dál bez jakéhokoli ID hlásí jen to, že rádio právě hraje, aby rádio vědělo, kolik lidí ho teď poslouchá."
+        case .en: return "We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That's what powers your stats and your place among listeners. Even with them off, the app still says only that the radio is playing, with no ID at all, so the station knows how many people are listening now."
         }
     }
 
@@ -1814,8 +1815,8 @@ enum L10n {
 
     static var statsDisabledMessage: String {
         switch lang {
-        case .cs: return "Statistiky jsou vypnuté. Nic se neměří ani neukládá."
-        case .en: return "Stats are turned off. Nothing is measured or stored."
+        case .cs: return "Statistiky jsou vypnuté. Tvůj čas poslechu se neměří ani neukládá."
+        case .en: return "Stats are turned off. Your listening time isn't measured or stored."
         }
     }
 
@@ -4953,6 +4954,22 @@ extension L10n {
         }
     }
 
+    // MARK: - Vzkaz e-mail (1.8)
+
+    static var messageEmailHint: String {
+        switch lang {
+        case .cs: return "Když nám necháš e-mail, můžeme ti na vzkaz odpovědět. Na nic jiného ho nepoužijeme."
+        case .en: return "Leave your email and we can reply to your message. We won't use it for anything else."
+        }
+    }
+
+    static func messageEmailAccount(_ email: String) -> String {
+        switch lang {
+        case .cs: return "Kdybychom ti chtěli na vzkaz odpovědět, ozveme se na \(email), e-mail tvého účtu."
+        case .en: return "If we want to reply to your message, we'll write to \(email), your account's email."
+        }
+    }
+
     // MARK: - Feedback e-mail (1.5)
 
     static var settingsFeedbackEmailLabel: String {
@@ -5225,6 +5242,238 @@ extension L10n {
         case .cs: return "Otevře profil moderátora"
         case .en: return "Opens the host's profile"
         }
+    }
+
+    // MARK: - Právě poslouchá (1.8, admins only)
+
+    static var liveListenersTitle: String {
+        switch lang {
+        case .cs: return "Právě poslouchá"
+        case .en: return "Listening now"
+        }
+    }
+
+    static var liveListenersAdminsOnly: String {
+        switch lang {
+        case .cs: return "Vidí jen admini"
+        case .en: return "Admins only"
+        }
+    }
+
+    /// After the number: "9 lidí v appkách".
+    static func liveListenersPeople(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(czechPlural(count, "člověk", "lidé", "lidí")) v appkách"
+        case .en: return count == 1 ? "person in the apps" : "people in the apps"
+        }
+    }
+
+    static var liveListenersApple: String {
+        switch lang {
+        case .cs: return "iPhone a iPad"
+        case .en: return "iPhone and iPad"
+        }
+    }
+
+    /// The whole station from play.cz, and when it was counted.
+    static func liveListenersStation(_ count: String, _ time: String) -> String {
+        switch lang {
+        case .cs: return "Celé rádio i s webem: \(count) · stav \(time)"
+        case .en: return "The whole station with the web: \(count) · as of \(time)"
+        }
+    }
+
+    static var liveListenersNote: String {
+        switch lang {
+        case .cs: return "Každá appka, ve které teď hraje rádio, i se statistikami vypnutými. Ze starších verzí než 1.8 jen lidé se zapnutými statistikami; z počtu zmizí až pár minut po vypnutí."
+        case .en: return "Every app playing the radio now, stats on or off. From versions before 1.8 only people with stats on; they leave the count a few minutes after stopping."
+        }
+    }
+
+    static var liveListenersOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře Statistiky"
+        case .en: return "Opens Statistics"
+        }
+    }
+
+    // MARK: - Tracklist (1.8)
+
+    /// Home page: the row that opens today's earlier shows.
+    static var tracklistTodayTitle: String {
+        switch lang {
+        case .cs: return "Co dnes hrálo"
+        case .en: return "Played today"
+        }
+    }
+
+    static var tracklistStillToday: String {
+        switch lang {
+        case .cs: return "Dnes ještě uslyšíte"
+        case .en: return "Still to come today"
+        }
+    }
+
+    /// "Hráli Donald Byrd, Prodigy, Redman a další" under a show that was on; the names between are bold.
+    static var tracklistArtistsLead: String {
+        switch lang {
+        case .cs: return "Hráli"
+        case .en: return "We played"
+        }
+    }
+
+    static var tracklistArtistsMore: String {
+        switch lang {
+        case .cs: return "a další"
+        case .en: return "and more"
+        }
+    }
+
+    static var tracklistOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře tracklist"
+        case .en: return "Opens the tracklist"
+        }
+    }
+
+    static var showTabAbout: String {
+        switch lang {
+        case .cs: return "O pořadu"
+        case .en: return "About"
+        }
+    }
+
+    static var showTabTracklist: String {
+        switch lang {
+        case .cs: return "Tracklist"
+        case .en: return "Tracklist"
+        }
+    }
+
+    static var tracklistNow: String {
+        switch lang {
+        case .cs: return "Právě teď"
+        case .en: return "Right now"
+        }
+    }
+
+    static var tracklistPlaying: String {
+        switch lang {
+        case .cs: return "Právě hraje"
+        case .en: return "Now playing"
+        }
+    }
+
+    static var tracklistBroadcastsTitle: String {
+        switch lang {
+        case .cs: return "Vysílání"
+        case .en: return "Broadcasts"
+        }
+    }
+
+    static var tracklistChooseHint: String {
+        switch lang {
+        case .cs: return "Vybere jiné vysílání"
+        case .en: return "Chooses another broadcast"
+        }
+    }
+
+    static var tracklistAppleMusicHint: String {
+        switch lang {
+        case .cs: return "Otevře skladbu v Apple Music"
+        case .en: return "Opens the song in Apple Music"
+        }
+    }
+
+    static var tracklistNote: String {
+        switch lang {
+        case .cs: return "Skladby poznáváme automaticky ze zvuku. Některé mohou chybět."
+        case .en: return "Songs are recognised automatically from the audio. Some may be missing."
+        }
+    }
+
+    static var tracklistEmpty: String {
+        switch lang {
+        case .cs: return "Z tohohle vysílání zatím žádné skladby nemáme."
+        case .en: return "No songs from this broadcast yet."
+        }
+    }
+
+    static var tracklistFailed: String {
+        switch lang {
+        case .cs: return "Tracklist se nepodařilo načíst."
+        case .en: return "The tracklist couldn't be loaded."
+        }
+    }
+
+    /// "3 pořady", "5 pořadů".
+    static func showsCount(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(count) \(czechPlural(count, "pořad", "pořady", "pořadů"))"
+        case .en: return count == 1 ? "1 show" : "\(count) shows"
+        }
+    }
+
+    /// "34 skladeb".
+    static func songsCount(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(count) \(czechPlural(count, "skladba", "skladby", "skladeb"))"
+        case .en: return count == 1 ? "1 song" : "\(count) songs"
+        }
+    }
+
+    /// Under "Právě teď": "od 9:00 · zatím 8 skladeb".
+    static func tracklistLiveSummary(since time: String, songs: Int) -> String {
+        switch lang {
+        case .cs: return "od \(time) · zatím \(songsCount(songs))"
+        case .en: return "since \(time) · \(songsCount(songs)) so far"
+        }
+    }
+
+    /// Nothing recognised for a while (at least ten minutes).
+    static func tracklistGap(minutes: Int) -> String {
+        switch lang {
+        case .cs: return "\(minutes) minut bez rozpoznané skladby"
+        case .en: return "\(minutes) minutes without a recognised song"
+        }
+    }
+
+    /// "Dnes, pondělí 21. prosince", "Včera, …", "Pondělí 14. prosince".
+    static func tracklistDay(_ date: Date, now: Date = AppClock.now) -> String {
+        let calendar = ScheduleStore.stationCalendar
+        let day = stationDate(date, cs: "EEEE d. MMMM", en: "EEEE, MMMM d")
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day
+        switch (days, lang) {
+        case (0, .cs): return "Dnes, \(day)"
+        case (0, .en): return "Today, \(day)"
+        case (1, .cs): return "Včera, \(day)"
+        case (1, .en): return "Yesterday, \(day)"
+        default: return day.prefix(1).uppercased() + day.dropFirst()
+        }
+    }
+
+    /// "Pondělí 21. 12."
+    static func tracklistShortDay(_ date: Date) -> String {
+        let day = stationDate(date, cs: "EEEE d. M.", en: "EEEE, MMM d")
+        return day.prefix(1).uppercased() + day.dropFirst()
+    }
+
+    /// "Prosinec 2026"
+    static func tracklistMonth(_ date: Date) -> String {
+        let month = stationDate(date, cs: "LLLL yyyy", en: "LLLL yyyy")
+        return month.prefix(1).uppercased() + month.dropFirst()
+    }
+
+    private static func stationDate(_ date: Date, cs: String, en: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: lang == .cs ? "cs_CZ" : "en_US")
+        formatter.timeZone = ScheduleStore.stationCalendar.timeZone
+        formatter.dateFormat = lang == .cs ? cs : en
+        return formatter.string(from: date)
+    }
+
+    private static func czechPlural(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {
+        count == 1 ? one : (2...4).contains(count) ? few : many
     }
 
     // MARK: - About the station (1.5)

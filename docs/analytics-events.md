@@ -72,7 +72,7 @@ nástroj za ním se dá vyměnit nebo doplnit (Google Analytics) beze změny vol
 | `sleep_timer_set` | nastavení časovače | `option`: `5m`, `10m`, `15m`, `30m`, `45m`, `60m`, `end_of_show` |
 | `show_reminder_changed` | zapnutí/vypnutí upozornění na pořad | `show_id`, `on`, `source`: `bell` / `settings` |
 | `show_notification_opened` | klepnutí na upozornění na pořad | `show_id`, `listen` (tlačítko „Poslouchat“) |
-| `spotify_opened` | klepnutí na právě hrající skladbu | `show_id` |
+| `spotify_opened` | klepnutí na právě hrající skladbu nebo (od 1.8) na skladbu v tracklistu | `show_id`; `source`: `now_playing` / `tracklist` (od 1.8) |
 | `link_opened` | WhatsApp, sociální sítě v menu | `target`: `whatsapp`, `youtube`, `threads`, `instagram`, `facebook` |
 | `stats_opened` | otevření záložky Statistiky | `community_unlocked` |
 | `support_link_opened` | klepnutí na platformu podpory | `platform` (id platformy) |
@@ -159,17 +159,18 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 |---|---|---|
 | `chat_reaction` | posluchač dal reakci ke zprávě, vyměnil ji, nebo ji vzal zpět | `emoji` (jedna ze šesti), `added` (false = vzal zpět), `source`: `chip` (klepnutí na reakci pod zprávou) / `menu` (podržení zprávy) / `after_nickname` (po zvolení přezdívky), `account`. Nikdy která zpráva ani čí |
 | `feedback_sent` | nově i vlastnost `email` | `none` / `typed` (napsaný ve formuláři) / `account` (e-mail účtu). Samotný e-mail nikdy |
+| `message_sent` | od 1.8 i vlastnost `email` (e-mail ve Vzkazu) | `none` / `typed` / `account`, jako u `feedback_sent`. Samotný e-mail nikdy |
 | `screen_viewed` | Menu → Jak nás pustit | `screen`: `listen` |
 | `show_opened` | otevřená stránka pořadu (z programu nebo z právě hrajícího pořadu) | `show_id` |
 | `host_opened` | otevřený profil moderátora | `host_id` |
 | `screen_viewed` | Menu → O rádiu | `screen`: `about` |
-| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; z profilu moderátora `host_instagram`, `host_youtube`, `host_mixcloud`, `host_soundcloud`; z O rádiu `about_email`, `about_phone`, `partner` |
+| `link_opened` | odkaz na Jak nás pustit | `target`: `playcz`, `playcz_app`, `tunein`, `apple_music`, `ceskaradiaonline`, `radiohub`; z profilu moderátora `host_instagram`, `host_youtube`, `host_mixcloud`, `host_soundcloud`; z O rádiu `about_email`, `about_phone`, `partner`; od 1.8 `news` (odkaz v textu novinky; adresa se neposílá) |
 
 | otázka | jak |
 |---|---|
 | Reaguje se | Trends `chat_reaction` (added = true), breakdown `emoji` |
 | Reakce místo zpráv? | Trends `chat_reaction` a `chat_message_sent` vedle sebe |
-| Nechávají lidé kontakt | Trends `feedback_sent`, breakdown `email` |
+| Nechávají lidé kontakt | Trends `feedback_sent`, breakdown `email`; u vzkazů `message_sent`, breakdown `email` |
 | Kde jinde nás poslouchají | Trends `link_opened` (screen Jak nás pustit), breakdown `target` |
 | Které pořady lidi zajímají | Trends `show_opened`, breakdown `show_id` |
 
@@ -216,6 +217,18 @@ Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`.
 |---|---|
 | Upravují lidé zprávy | Trends `chat_message_edited` (success), poměr k `chat_message_sent` |
 | Nestačí 15 minut | Trends `chat_message_edited` (success = false) |
+
+#### 1.8: Tracklist (v obou appkách, i na Macu)
+
+| událost | kdy | vlastnosti |
+|---|---|---|
+| `tracklist_opened` | otevřený Tracklist pořadu | `show_id`; `source`: `home` („Hráli …“ u pořadu v „Co dnes hrálo“) / `tab` (záložka na stránce pořadu) |
+| `apple_music_opened` | nota u skladby v tracklistu nebo v hlavičce: otevře ji v Apple Music | `show_id`; `source`: `now_playing` / `tracklist`. Nikdy která skladba |
+
+| otázka | jak |
+|---|---|
+| Čtou lidé tracklisty | Trends `tracklist_opened`, breakdown `source` |
+| U kterých pořadů | Trends `tracklist_opened`, breakdown `show_id` |
 
 ### Doporučené přehledy v PostHogu
 

@@ -80,7 +80,7 @@ fun ThemeCatalog(days: List<ScheduleDay>, onToggleLanguage: (AppLanguage) -> Uni
         Text(stringResource(R.string.nowPlayingHeading), style = Theme.Typography.Heading.item, color = Theme.textPrimary)
         Text(stringResource(R.string.supportIntro), style = Theme.Typography.Copy.body, color = Theme.mutedText)
         Text(stringResource(R.string.showEndsIn, L10nLogic.remaining(language.isEnglish, 1, 27)), style = Theme.Typography.Copy.label, color = Theme.subtleText)
-        Text(stringResource(R.string.showPreviousShows, 3), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
+        Text(stringResource(R.string.tracklistTodayTitle), style = Theme.Typography.Copy.link, color = Theme.textPrimary)
 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = Theme.Spacing.sm)) {
             listOf(Theme.liveRed, Theme.sunYellow, Theme.sunOrange, Theme.sunRed, Theme.brandPurple, Theme.gold, Theme.mutedText, Theme.statsCard)

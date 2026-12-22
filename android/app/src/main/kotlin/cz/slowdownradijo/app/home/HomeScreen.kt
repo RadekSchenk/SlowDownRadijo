@@ -57,8 +57,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.Role
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.data.NowPlayingTrack
+import cz.slowdownradijo.app.data.SongLine
 import cz.slowdownradijo.app.player.AudioOutputInfo
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
@@ -80,7 +84,7 @@ data class HomeUi(
     val sleepTimerFireAt: Instant?,
     val now: Instant,
     val output: AudioOutputInfo = AudioOutputInfo.phone,
-    /** The songs before the one playing now, newest first (`RecentSongs`). */
+    /** The songs before the one playing now from the stream's log, newest first (`RecentSongs`), when [OnAir.songLine] has none itself. */
     val earlierSongs: List<RecentSong> = emptyList(),
     /** "Zimní vzhled" ([cz.slowdownradijo.app.winter.WinterSeason]): snow in the header, the bauble on the logo. */
     val winter: Boolean = false,
@@ -88,13 +92,18 @@ data class HomeUi(
     val alarm: cz.slowdownradijo.app.alarm.RadioAlarmSettings = cz.slowdownradijo.app.alarm.RadioAlarmSettings(),
     /** Another device of the account that plays (its kind: iphone, mac…), 1.6. */
     val playingElsewhere: String? = null,
+    /** How many listen now (1.8); set for admins only. */
+    val liveListeners: cz.slowdownradijo.app.stats.LiveListeners.Snapshot? = null,
 )
 
 class HomeActions(
     val togglePlay: () -> Unit = {},
     val openSleepTimer: () -> Unit = {},
     val openSong: (NowPlayingTrack) -> Unit = {},
+    /** The note beside a recognised song: its Apple Music address. */
+    val openAppleMusic: (String) -> Unit = {},
     val openMenu: () -> Unit = {},
+    val openStats: () -> Unit = {},
     val openOutputPicker: () -> Unit = {},
     val openAlarm: () -> Unit = {},
     /** The show on air's page (1.5). */
@@ -151,6 +160,13 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
                     .padding(top = Theme.Spacing.lg)
                     .size(80.dp, 67.dp),
             )
+            // Admins only. Under ON-AIR when it's there; the logo leaves no room beside it.
+            ui.liveListeners?.let {
+                cz.slowdownradijo.app.stats.LiveListenersChip(
+                    it, actions.openStats,
+                    Modifier.align(Alignment.TopEnd).padding(top = if (show?.hostName != null) 54.dp else Theme.Spacing.md),
+                )
+            }
             if (ui.winter) {
                 WinterBauble(
                     Modifier
@@ -165,12 +181,12 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
         ShowRow(ui, actions.openShow)
 
         AnimatedVisibility(
-            visible = ui.onAir.verifiedTrack != null,
+            visible = ui.onAir.songLine != null,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            ui.onAir.verifiedTrack?.let { track ->
-                SongHistoryLine(track, ui.earlierSongs, ui.now, Modifier.padding(top = Theme.Spacing.md), actions.openSong)
+            ui.onAir.songLine?.let { line ->
+                SongHistoryLine(line, line.earlier ?: ui.earlierSongs, ui.now, Modifier.padding(top = Theme.Spacing.md), actions)
             }
         }
 
@@ -317,21 +333,22 @@ private fun ShowRow(ui: HomeUi, openShow: (cz.slowdownradijo.app.data.Show) -> U
  * its own Spotify search, with how long ago it played under it. After the
  * last one a note says there are no earlier ones here. Swiping right goes
  * back in time; left alone for 10 seconds it slides back to the song
- * playing now. A pager, so sideways swipes are told apart from the page's
+ * playing now. When nothing is recognised right now it stays on the last
+ * song, with how long ago it played. A pager, so sideways swipes are told apart from the page's
  * vertical scroll and a swipe never counts as a tap.
  */
 @Composable
 private fun SongHistoryLine(
-    current: NowPlayingTrack,
+    line: SongLine,
     earlier: List<RecentSong>,
     now: Instant,
     modifier: Modifier,
-    onOpen: (NowPlayingTrack) -> Unit,
+    actions: HomeActions,
 ) {
     val pages = if (earlier.isEmpty()) 1 else earlier.size + 2
     val pager = rememberPagerState { pages }
     // A new song playing now: back to it.
-    LaunchedEffect(current) { if (pager.currentPage != 0) pager.scrollToPage(0) }
+    LaunchedEffect(line.song.track) { if (pager.currentPage != 0) pager.scrollToPage(0) }
     LaunchedEffect(pager.settledPage) {
         if (pager.settledPage == 0) return@LaunchedEffect
         delay(10_000)
@@ -346,12 +363,12 @@ private fun SongHistoryLine(
         modifier = modifier.fillMaxWidth().animateContentSize(),
     ) { page ->
         when {
-            page == 0 -> SongLink(current) { onOpen(current) }
+            page == 0 && line.isPlaying -> SongLink(line.song, actions)
             page <= earlier.size -> {
-                val song = earlier[page - 1]
+                val song = if (page == 0) line.song else earlier[page - 1]
                 val english = LocalAppLanguage.current == AppLanguage.EN
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
-                    SongLink(song.track) { onOpen(song.track) }
+                    SongLink(song, actions)
                     Text(
                         L10nLogic.playedAgo(english, Duration.between(song.playedAt, now).toMinutes().toInt()),
                         style = Theme.Typography.Copy.label,
@@ -371,11 +388,29 @@ private fun SongHistoryLine(
 
 /** "Artist – Title" and the Spotify mark; opens a Spotify search. */
 @Composable
-private fun SongLink(track: NowPlayingTrack, onClick: () -> Unit) {
+private fun SongLink(song: RecentSong, actions: HomeActions) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        SpotifyLink(song.track, Modifier.weight(1f)) { actions.openSong(song.track) }
+        song.appleMusicUrl?.let { url ->
+            // As beside a song in the Tracklist; Apple asks for it with ShazamKit's songs.
+            Box(
+                Modifier.size(38.dp, 24.dp).clickable(role = Role.Button) { actions.openAppleMusic(url) },
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(
+                    Icons.Rounded.MusicNote, "${song.artist}, ${song.title}: ${stringResource(R.string.tracklistAppleMusicHint)}",
+                    tint = Theme.subtleText, modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SpotifyLink(track: NowPlayingTrack, modifier: Modifier, onClick: () -> Unit) {
     val hint = stringResource(R.string.spotifyFindAction)
     Row(
-        Modifier
-            .fillMaxWidth()
+        modifier
             .clickable(onClick = onClick)
             .semantics { contentDescription = "${track.artist} – ${track.title}. $hint" },
         verticalAlignment = Alignment.CenterVertically,

@@ -60,10 +60,12 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class ShowReminderChanged(showId: String, isOn: Boolean, source: String) : AnalyticsEvent("show_reminder_changed", mapOf("show_id" to showId, "on" to isOn, "source" to source))
     class ShowNotificationOpened(showId: String?, listen: Boolean) : AnalyticsEvent("show_notification_opened", mapOf("show_id" to (showId ?: "_"), "listen" to listen))
     class OutputPickerOpened(output: String) : AnalyticsEvent("output_picker_opened", mapOf("output" to output))
-    class SpotifyOpened(showId: String?) : AnalyticsEvent("spotify_opened", mapOf("show_id" to (showId ?: "_")))
+    /** [source]: `now_playing` (the home page's header) or `tracklist`. */
+    class SpotifyOpened(showId: String?, source: String) : AnalyticsEvent("spotify_opened", mapOf("show_id" to (showId ?: "_"), "source" to source))
     class LinkOpened(target: String) : AnalyticsEvent("link_opened", mapOf("target" to target))
     class StatsOpened(communityUnlocked: Boolean) : AnalyticsEvent("stats_opened", mapOf("community_unlocked" to communityUnlocked))
-    class MessageSent(success: Boolean, seconds: Int) : AnalyticsEvent("message_sent", mapOf("success" to success, "duration_s" to rounded(seconds, 5)))
+    /** [email] (1.8): none, typed (written in Vzkaz), account. */
+    class MessageSent(success: Boolean, seconds: Int, email: String = "none") : AnalyticsEvent("message_sent", mapOf("success" to success, "duration_s" to rounded(seconds, 5), "email" to email))
     /** [email] (1.5): none, typed (written in the form), account. */
     class FeedbackSent(success: Boolean, email: String = "none") : AnalyticsEvent("feedback_sent", mapOf("success" to success, "email" to email))
     // Chat (1.3). Never the text, the names or who wrote what.
@@ -94,6 +96,10 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
         "cross_app_promo", mapOf("action" to action, "target" to target, "placement" to placement),
     )
     class ShowOpened(showId: String) : AnalyticsEvent("show_opened", mapOf("show_id" to showId))
+    /** A show's Tracklist (1.8). [source]: home ("Hráli …" under a show that was on), tab. */
+    class TracklistOpened(showId: String, source: String) : AnalyticsEvent("tracklist_opened", mapOf("show_id" to showId, "source" to source))
+    /** A song of a tracklist opened in Apple Music. */
+    class AppleMusicOpened(showId: String?, source: String) : AnalyticsEvent("apple_music_opened", mapOf("show_id" to (showId ?: "_"), "source" to source))
     class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */
     class ChatNicknamePromptShown : AnalyticsEvent("chat_nickname_prompt_shown", emptyMap())

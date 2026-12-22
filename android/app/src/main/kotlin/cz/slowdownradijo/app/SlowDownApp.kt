@@ -68,6 +68,23 @@ class SlowDownApp : Application() {
     val showInfo by lazy { cz.slowdownradijo.app.data.ShowInfo.bundled(this) }
     private val webSchedule by lazy { WebScheduleService(http) }
     private val remoteHistory by lazy { RemoteHistoryService(http) }
+    /** Songs recognised in the broadcast (1.8). */
+    val tracklists by lazy { cz.slowdownradijo.app.data.TracklistService(http) }
+
+    /** Today's recognised songs; tried again twice when it fails. */
+    suspend fun todayTracks(): List<cz.slowdownradijo.app.data.RecognizedTrack>? {
+        val zone = cz.slowdownradijo.app.data.ScheduleStore.STATION_ZONE
+        repeat(3) { attempt ->
+            if (attempt > 0) kotlinx.coroutines.delay(20_000)
+            try {
+                return tracklists.tracksSince(java.time.LocalDate.now(zone).atStartOfDay(zone).toInstant())
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
+        return null
+    }
 
     val radio by lazy { RadioEngine(this, scope, quality = { settings.streamQuality.value }) }
     val icy by lazy { IcyMetadataPoller(http.newBuilder().callTimeout(Duration.ofSeconds(10)).build()) }
@@ -79,6 +96,12 @@ class SlowDownApp : Application() {
             latestLogged = {
                 remoteHistory.fetchPage(before = null, windowStart = Instant.now().minus(Duration.ofHours(3)), limit = 1)
                     .firstOrNull()?.let { NowPlayingTrack(it.artist, it.title) to it.playedAt }
+            },
+            recognized = {
+                // In front, or playing (a foreground service).
+                val process = android.app.ActivityManager.RunningAppProcessInfo().also(android.app.ActivityManager::getMyMemoryState)
+                val used = process.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+                if (used || radio.state.value == PlaybackState.Playing) tracklists.latest() else null
             },
             publish = { title, subtitle, show -> radio.updateNowPlaying(title, subtitle, artworkUri(show)) },
             hostedByKicker = { inLanguage(language.language.value).getString(R.string.hostedByKicker) },
@@ -124,6 +147,8 @@ class SlowDownApp : Application() {
             appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) android",
         )
     }
+    /** How many listen now (1.8), for admins. */
+    val liveListeners by lazy { cz.slowdownradijo.app.stats.LiveListeners.from { supabase } }
     val stats by lazy {
         ListeningStatsStore(
             statsApi, tracker, schedule, getSharedPreferences("stats", MODE_PRIVATE), scope,
@@ -142,8 +167,13 @@ class SlowDownApp : Application() {
     val voiceMessage by lazy {
         VoiceMessage(this, scope, VoiceMessageUploader(http.newBuilder().callTimeout(Duration.ofSeconds(60)).build()),
             pauseRadio = { radio.pause(StopReason.VOICE_MESSAGE) },
-            onSent = { success, seconds ->
-                analytics.track(AnalyticsEvent.MessageSent(success, seconds))
+            account = {
+                (account.state.value as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.let { signedIn ->
+                    FeedbackForm.Account(signedIn.email) { sessions.accessToken(createAnonymous = false) }
+                }
+            },
+            onSent = { success, seconds, email ->
+                analytics.track(AnalyticsEvent.MessageSent(success, seconds, email))
                 // "Hlasové vzkazy" on the Profil dashboard.
                 if (success) scope.launch { account.countVoiceMessage() }
             })

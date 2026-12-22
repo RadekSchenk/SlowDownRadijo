@@ -105,6 +105,7 @@ struct MacLiveView: View {
         .background(Theme.background)
         .task { await contests.refresh() }
         .task { await stats.refreshAll() }
+        .followsLiveListeners()
         .sheet(isPresented: $showsPhoneApps) {
             PhoneAppsSheet()
         }
@@ -158,8 +159,12 @@ struct MacLiveView: View {
                 .padding(.leading, -style.sideWidth)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    MacLivePill(text: L10n.macOnAirNow)
-                        .padding(.bottom, 14)
+                    HStack(spacing: Theme.Spacing.sm) {
+                        MacLivePill(text: L10n.macOnAirNow)
+                        // Admins only: how many listen now (1.8).
+                        LiveListenersChip(onOpen: { openPage(.stats) }, matchesLivePill: true)
+                    }
+                    .padding(.bottom, 14)
 
                     Button { openShow(show) } label: {
                         Text(show.localizedName)
@@ -186,6 +191,19 @@ struct MacLiveView: View {
                             .lineLimit(2)
                             .frame(maxWidth: 520, alignment: .leading)
                             .padding(.top, 10)
+                    }
+
+                    // As in the phone's header: the song, the ones before it.
+                    if let line = nowPlaying.songLine {
+                        SongHistoryLine(
+                            line: line,
+                            showStart: nowPlaying.currentShowStart,
+                            shows: scheduleStore.days.flatMap(\.shows),
+                            showID: show.id,
+                            layout: .compact
+                        )
+                        .frame(maxWidth: 520, alignment: .leading)
+                        .padding(.top, Theme.Spacing.md)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

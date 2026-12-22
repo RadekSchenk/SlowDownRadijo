@@ -6,10 +6,10 @@ import UIKit
 /// its own Spotify search, with how long ago it played under it. After the
 /// last one a note says there are no earlier ones here.
 ///
-/// Only songs from the show on air, and only while they follow on from
-/// each other: the list stops at the first gap of more than a quarter of
-/// an hour, so a swipe never jumps from the song playing now to one from an
-/// hour ago. Swiping right goes back in time (the way Spotify's player goes
+/// Only songs from the show on air: the ones recognised in the broadcast
+/// (1.8), each with when it played; without them the server's log of the
+/// stream's titles (`RecentSongs`). When nothing is recognised right now the
+/// line stays on the last song, with how long ago it played. Swiping right goes back in time (the way Spotify's player goes
 /// to the previous track). Left alone for 10 seconds it slides back to the
 /// song playing now.
 ///
@@ -20,7 +20,7 @@ import UIKit
 /// the song showing, so a long earlier song doesn't leave a gap under a
 /// short one.
 struct SongHistoryLine: View {
-    let current: NowPlayingTrack
+    let line: SongLine
     /// When the show on air began.
     let showStart: Date?
     /// The schedule, for `TrackTrust`'s placeholder check.
@@ -43,7 +43,10 @@ struct SongHistoryLine: View {
 
     @Environment(\.openURL) private var openURL
 
-    @State private var earlier: [RecentSong] = []
+    /// From the log of the stream's titles, when the line has none itself.
+    @State private var logged: [RecentSong] = []
+    private var earlier: [RecentSong] { line.earlier ?? logged }
+    private var current: NowPlayingTrack { NowPlayingTrack(artist: line.song.artist, title: line.song.title) }
     /// The page showing: 0 is the song playing now, 1…`earlier.count` the
     /// earlier ones, then the end note.
     @State private var visible: Int? = 0
@@ -73,6 +76,39 @@ struct SongHistoryLine: View {
     private var pageIDs: [Int] { earlier.isEmpty ? [0] : Array(0...(earlier.count + 1)) }
 
     var body: some View {
+        if Platform.isMac {
+            // A mouse can't swipe.
+            HStack(alignment: .top, spacing: Theme.Spacing.sm) {
+                if !earlier.isEmpty {
+                    arrow("chevron.left", label: L10n.songEarlier, isOn: (visible ?? 0) < earlier.count + 1) { visible = (visible ?? 0) + 1 }
+                }
+                macPage
+                if !earlier.isEmpty {
+                    arrow("chevron.right", label: L10n.songLater, isOn: (visible ?? 0) > 0) { visible = max((visible ?? 0) - 1, 0) }
+                }
+            }
+            // Outside the page: a new page must not restart them.
+            .modifier(PageTasks(line: self))
+        } else {
+            pager
+        }
+    }
+
+    private func arrow(_ symbol: String, label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button { withAnimation(.smooth(duration: 0.35), action) } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.mutedText)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isOn ? 1 : 0.3)
+        .disabled(!isOn)
+        .accessibilityLabel(label)
+    }
+
+    private var pager: some View {
         ScrollView(.horizontal) {
             // Oldest on the left, the song playing now on the right.
             HStack(alignment: .top, spacing: 0) {
@@ -101,16 +137,46 @@ struct SongHistoryLine: View {
         .scrollDisabled(earlier.isEmpty)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .frame(height: rowHeight)
-        .task(id: current) {
-            showNow()
-            earlier = await RecentSongs.load(before: current, since: showStart, shows: shows)
+        .modifier(PageTasks(line: self))
+    }
+
+    /// The Mac: only the page the arrows chose, no scrolling. A scroll view
+    /// kept its offset in points when its width changed (the arrows
+    /// appearing, the window resized) and showed the end of one page and
+    /// the start of the next.
+    private var macPage: some View {
+        let id = min(visible ?? 0, pageIDs.last ?? 0)
+        return page(id)
+            .frame(maxWidth: .infinity, alignment: frameAlignment)
+            .fixedSize(horizontal: false, vertical: true)
+            .id(id)
+            .transition(.opacity)
+    }
+
+    /// Loads the logged songs for a new song, and goes back to the song
+    /// playing 10 s after the listener looked back.
+    private struct PageTasks: ViewModifier {
+        let line: SongHistoryLine
+
+        func body(content: Content) -> some View {
+            content
+                .task(id: line.current) { await line.songChanged() }
+                .task(id: line.visible) { await line.lookedBack() }
         }
-        .task(id: visible) {
-            guard (visible ?? 0) != 0 else { return }
-            try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled else { return }
-            showNow()
-        }
+    }
+
+    private func songChanged() async {
+        showNow()
+        logged = []
+        guard line.earlier == nil else { return }
+        logged = await RecentSongs.load(before: current, since: showStart, shows: shows)
+    }
+
+    private func lookedBack() async {
+        guard (visible ?? 0) != 0 else { return }
+        try? await Task.sleep(for: .seconds(10))
+        guard !Task.isCancelled else { return }
+        showNow()
     }
 
     private func showNow() {
@@ -121,17 +187,13 @@ struct SongHistoryLine: View {
     @ViewBuilder
     private func page(_ id: Int) -> some View {
         if id == 0 {
-            songLink(artist: current.artist, title: current.title)
-        } else if id <= earlier.count {
-            let song = earlier[id - 1]
-            VStack(alignment: isCompact ? .leading : .center, spacing: Theme.Spacing.xs) {
-                songLink(artist: song.artist, title: song.title)
-                TimelineView(.periodic(from: .now, by: 30)) { context in
-                    Text(L10n.playedAgo(minutes: Int(context.date.timeIntervalSince(song.playedAt) / 60)))
-                        .font(Theme.Typography.Copy.label)
-                        .foregroundStyle(Theme.mutedText)
-                }
+            if line.isPlaying {
+                songLink(line.song)
+            } else {
+                datedSong(line.song)
             }
+        } else if id <= earlier.count {
+            datedSong(earlier[id - 1])
         } else {
             Text(L10n.noEarlierSongs)
                 .font(isCompact ? Theme.Typography.Copy.body : Theme.Typography.Copy.lead)
@@ -141,14 +203,33 @@ struct SongHistoryLine: View {
         }
     }
 
+    /// A song with how long ago it played.
+    private func datedSong(_ song: RecentSong) -> some View {
+        VStack(alignment: isCompact ? .leading : .center, spacing: Theme.Spacing.xs) {
+            songLink(song)
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                Text(L10n.playedAgo(minutes: Int(context.date.timeIntervalSince(song.playedAt) / 60)))
+                    .font(Theme.Typography.Copy.label)
+                    .foregroundStyle(Theme.mutedText)
+            }
+        }
+    }
+
     /// "Artist – Title" in white with the green Spotify mark after the last
     /// word; text and mark open a Spotify search for artist + title.
     @ViewBuilder
-    private func songLink(artist: String, title: String) -> some View {
+    private func songLink(_ song: RecentSong) -> some View {
         if isCompact {
-            compactSongLink(artist: artist, title: title)
+            HStack(spacing: 0) {
+                compactSongLink(artist: song.artist, title: song.title)
+                if let url = song.appleMusicURL {
+                    // No taller than a line of the text.
+                    AppleMusicButton(url: url, artist: song.artist, title: song.title, showID: showID, source: "now_playing")
+                        .padding(.vertical, -12)
+                }
+            }
         } else {
-            centeredSongLink(artist: artist, title: title)
+            centeredSongLink(artist: song.artist, title: song.title)
         }
     }
 
@@ -183,7 +264,7 @@ struct SongHistoryLine: View {
 
     private func openSpotify(artist: String, title: String) {
         if let url = spotifySearchURL(artist: artist, title: title) {
-            Analytics.shared.track(.spotifyOpened(showID: showID))
+            Analytics.shared.track(.spotifyOpened(showID: showID, source: "now_playing"))
             openURL(url)
         }
     }
@@ -191,7 +272,7 @@ struct SongHistoryLine: View {
     private func centeredSongLink(artist: String, title: String) -> some View {
         Button {
             if let url = spotifySearchURL(artist: artist, title: title) {
-                Analytics.shared.track(.spotifyOpened(showID: showID))
+                Analytics.shared.track(.spotifyOpened(showID: showID, source: "now_playing"))
                 openURL(url)
             }
         } label: {
@@ -231,6 +312,23 @@ struct RecentSong: Equatable {
     let artist: String
     let title: String
     let playedAt: Date
+    /// For a recognised song: Apple asks for the link with ShazamKit's songs.
+    var appleMusicURL: URL?
+}
+
+extension RecentSong {
+    init(_ track: RecognizedTrack) {
+        self.init(artist: track.artist, title: track.title, playedAt: track.playedAt, appleMusicURL: track.appleMusicLink)
+    }
+}
+
+/// What the header's song line shows.
+struct SongLine: Equatable {
+    let song: RecentSong
+    /// `false`: the last song recognised, nothing is known to play now.
+    let isPlaying: Bool
+    /// `nil`: to be read from the log of the stream's titles.
+    let earlier: [RecentSong]?
 }
 
 /// The songs before the one playing now, from the server's play log

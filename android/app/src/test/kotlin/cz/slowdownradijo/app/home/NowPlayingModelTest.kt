@@ -60,6 +60,33 @@ class NowPlayingModelTest {
         assertNull(model.onAir.value.verifiedTrack)
     }
 
+    @Test fun `a song recognised in the broadcast is shown and leaves with its show`() = runTest {
+        val schedule = ScheduleStore(days, now = { clock })
+        val show = schedule.currentShow(clock)!!
+        val start = schedule.startDate(show, clock)!!
+        val model = NowPlayingModel(
+            schedule = schedule, scope = this, latestLogged = { null },
+            recognized = {
+                listOf(cz.slowdownradijo.app.data.RecognizedTrack(show.id, start, start.plusSeconds(3600), "Dames Brown", "What Would You Do?",
+                    playedAt = clock.minusSeconds(120), lastHeardAt = clock.minusSeconds(20)))
+            },
+            publish = { title, subtitle, _ -> published += title to subtitle }, now = { clock },
+        )
+        model.update()
+        model.refreshRecognized()
+        advanceUntilIdle()
+        assertEquals("Dames Brown", model.onAir.value.verifiedTrack!!.artist)
+        assertEquals("Dames Brown – What Would You Do?" to show.displayTitle, published.last())
+        // Not heard any more: the header keeps it as the last one, the lock screen doesn't.
+        clock = clock.plusSeconds(120)
+        model.update()
+        assertNull(model.onAir.value.verifiedTrack)
+        assertEquals(false, model.onAir.value.songLine!!.isPlaying)
+        clock = clock.plus(Duration.ofHours(6))
+        model.update()
+        assertNull(model.onAir.value.songLine)
+    }
+
     @Test fun `without a song the lock screen shows the show and host`() = runTest {
         val model = model()
         model.update()

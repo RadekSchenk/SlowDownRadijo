@@ -138,8 +138,16 @@ struct MessageView: View {
                 ListDivider()
             }
 
+            // 1.8: an optional e-mail, so the station can reply.
+            ReplyEmailField(
+                email: $viewModel.email,
+                accountEmail: viewModel.accountEmail,
+                hint: L10n.messageEmailHint,
+                accountNote: L10n.messageEmailAccount
+            )
+
             VStack(spacing: 12) {
-                PrimaryActionButton(title: L10n.sendToRadio, systemImage: "paperplane.fill", action: viewModel.submit)
+                PrimaryActionButton(title: L10n.sendToRadio, systemImage: "paperplane.fill", isEnabled: viewModel.isEmailValid, action: viewModel.submit)
                 SecondaryActionButton(title: L10n.recordAgain, action: viewModel.retry)
             }
 

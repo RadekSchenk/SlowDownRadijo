@@ -24,8 +24,13 @@ Bez účtu aplikace používá nanejvýš dvě **náhodná anonymní ID**, kter�
 - **Právní základ:** oprávněný zájem provozovatele rádia znát poslechovost a nabídnout posluchačům statistiky (čl. 6 odst. 1 písm. f) GDPR).
 - **Doba uchování:** do smazání — kdykoli v appce (Menu ▸ Nastavení ▸ Smazat moje statistiky), nebo automaticky po 24 měsících, kdy appku nepoužiješ.
 - **Co po smazání zůstane:** když statistiky smažeš ručně, zmizí úplně, včetně tvého podílu na celkovém čase všech posluchačů. Při automatickém smazání po 24 měsících nepoužívání odstraníme celý tvůj záznam a ze žebříčku zmizíš; jen **celkový počet odposlouchaných sekund** se přičte do jednoho anonymního souhrnného čísla, aby celkový čas posluchačů neklesal. Toto číslo neobsahuje žádné ID ani jiný údaj, podle kterého by šlo kohokoli určit.
-- **Vypnutí:** v Menu ▸ Nastavení ▸ Statistiky poslechu. Po vypnutí se nic neměří ani neodesílá; už uložené údaje zůstanou, dokud je nesmažeš.
+- **Vypnutí:** v Menu ▸ Nastavení ▸ Statistiky poslechu. Po vypnutí se čas poslechu neměří ani neodesílá (zůstane jen anonymní hlášení, že rádio hraje, popsané níže); už uložené údaje zůstanou, dokud je nesmažeš.
 - **Po přihlášení** zůstanou statistiky u tvého účtu: anonymní ID pro statistiky se při prvním přihlášení změní na tvůj účet, takže o naměřený čas nepřijdeš. Ostatním posluchačům se ani pak nezobrazuje nic, co by tě identifikovalo. Když se odhlásíš, začne se v telefonu počítat znovu pod novým anonymním ID.
+
+**Počet lidí, kteří právě poslouchají (od verze 1.8, i při vypnutých statistikách):**
+- Když rádio v appce hraje, appka hlásí serveru jen to, že **hraje** (na začátku, pak každou minutu a při vypnutí), a jestli jde o iPhone či iPad, Android, nebo Mac. K tomu posílá **náhodné číslo**, které vznikne při každém spuštění appky znovu a slouží jen k tomu, aby se jedna hrající appka nepočítala dvakrát. Neposílá žádné ID, účet, přezdívku ani údaje o zařízení a do databáze se neukládá IP adresa.
+- Server si drží jen tento okamžitý stav a smaže ho nejpozději 10 minut po posledním hlášení; žádnou historii neukládáme. Slouží jen k jednomu souhrnnému číslu, kolik lidí teď poslouchá v appkách, které vidí pouze správci rádia. Z hlášení nejde nikoho určit ani je propojit s jeho statistikami.
+- **Právní základ:** oprávněný zájem rádia znát okamžitou poslechovost (čl. 6 odst. 1 písm. f) GDPR). Hlášení se posílá, i když statistiky poslechu vypneš, protože neobsahuje nic, co by tě identifikovalo.
 
 **Souhrnné přehledy poslechovosti (z údajů statistik poslechu):**
 - Ze stejných údajů (anonymní ID, sekundy poslechu po dnech a pořadech) sestavujeme pro rádio **souhrnné přehledy**: kolik posluchačů appku používá denně, týdně a měsíčně, kolik průměrně a celkem poslouchají, jak často se vracejí (příležitostní, pravidelní a věrní posluchači), které pořady se poslouchají nejvíc a v jaké kvalitě zvuku se poslouchá.
@@ -92,7 +97,8 @@ Obojí se odesílá přes zabezpečené API a doručuje e-mailem přes službu [
 - **Přihlášení přes Apple a Google** — když zvolíš „Pokračovat s Apple“ nebo „Pokračovat s Google“, přihlášení proběhne u nich a appka od nich dostane jen identifikátor účtu a e-mail (u Applu případně skrytý). Další zpracování se řídí zásadami Applu a Googlu.
 - **Apple iTunes Search API** — vyhledání obalu alba a krátké ukázky skladby podle názvu/interpreta; appka posílá jen text názvu a interpreta, nic osobního.
 - **slowdownradijo.cz** — appka čte veřejný obsah webu (rubrika Novinky) přes standardní WordPress rozhraní.
-- **Spotify** — když klepneš na právě hrající skladbu, otevře se vyhledávání této skladby na Spotify (v aplikaci Spotify nebo v prohlížeči). Spotify se tak dozví jen název skladby a interpreta; další zpracování už se řídí zásadami Spotify. Bez klepnutí appka se Spotify nekomunikuje.
+- **Spotify** — když klepneš na právě hrající skladbu nebo na skladbu v tracklistu pořadu, otevře se vyhledávání této skladby na Spotify (v aplikaci Spotify nebo v prohlížeči). Spotify se tak dozví jen název skladby a interpreta; další zpracování už se řídí zásadami Spotify. Bez klepnutí appka se Spotify nekomunikuje.
+- **Apple Music** — když u skladby v tracklistu klepneš na notu, otevře se tahle skladba v Apple Music (v aplikaci nebo v prohlížeči). Další zpracování se řídí zásadami Applu.
 - **Platformy podpory (Herohero, Patreon, Forendors)** a **sociální sítě** — appka na ně jen odkazuje. Pokud odkaz otevřeš, řídí se zpracování údajů zásadami daného webu.
 
 ## Mikrofon

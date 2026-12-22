@@ -3,9 +3,26 @@ package cz.slowdownradijo.app.data
 import java.time.Duration
 import java.time.Instant
 
-data class RecentSong(val artist: String, val title: String, val playedAt: Instant) {
+data class RecentSong(
+    val artist: String,
+    val title: String,
+    val playedAt: Instant,
+    /** For a recognised song: Apple asks for the link with ShazamKit's songs. */
+    val appleMusicUrl: String? = null,
+) {
+    constructor(track: RecognizedTrack) : this(track.artist, track.title, track.playedAt, track.appleMusicLink)
+
     val track get() = NowPlayingTrack(artist, title)
 }
+
+/** What the header's song line shows, as `SongLine` in `SongHistoryLine.swift`. */
+data class SongLine(
+    val song: RecentSong,
+    /** `false`: the last song recognised, nothing is known to play now. */
+    val isPlaying: Boolean = true,
+    /** `null`: to be read from the log of the stream's titles. */
+    val earlier: List<RecentSong>? = null,
+)
 
 /**
  * The songs before the one playing now, from the server's play log

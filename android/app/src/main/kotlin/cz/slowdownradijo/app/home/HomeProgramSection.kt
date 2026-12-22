@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -38,19 +39,28 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import cz.slowdownradijo.app.R
+import cz.slowdownradijo.app.data.RecognizedTrack
 import cz.slowdownradijo.app.data.ScheduleDay
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.STATION_ZONE
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.weekdaySundayFirst
 import cz.slowdownradijo.app.data.SharedImages
 import cz.slowdownradijo.app.data.Show
+import cz.slowdownradijo.app.data.Tracklist
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
+import cz.slowdownradijo.app.shows.TracklistCovers
 import cz.slowdownradijo.app.ui.components.ListDivider
 import cz.slowdownradijo.app.ui.theme.Theme
 import java.time.Instant
@@ -59,7 +69,7 @@ import java.time.Instant
  * "Pořady" on the home screen, as `HomeProgramSection.swift`: the next
  * seven days to pick from, then the day's shows with time, reminder bell,
  * title, host, photo and description. On today, the shows already over
- * fold away behind "Zobrazit předchozí pořady".
+ * fold away under "Co dnes hrálo" (1.8), with who played in them.
  */
 @Composable
 fun HomeProgramSection(
@@ -73,12 +83,18 @@ fun HomeProgramSection(
     initialWeekday: Int? = null,
     /** Tapping a show opens its page (1.5). */
     onOpen: (Show) -> Unit = {},
+    /** Songs recognised in today's broadcasts (1.8). */
+    todayTracks: List<RecognizedTrack> = emptyList(),
+    /** "Hráli …" opens the show on the tracklist of the broadcast that started then. */
+    onOpenTracklist: (Show, Instant) -> Unit = { _, _ -> },
+    /** Tests: "Co dnes hrálo" open from the start. */
+    initiallyShowingPast: Boolean = false,
 ) {
     val english = LocalAppLanguage.current.isEnglish
     val today = now.atZone(STATION_ZONE).toLocalDate()
     val todayWeekday = now.atZone(STATION_ZONE).weekdaySundayFirst()
     var selected by rememberSaveable { mutableIntStateOf(initialWeekday ?: todayWeekday) }
-    var showingPast by rememberSaveable(selected) { mutableStateOf(false) }
+    var showingPast by rememberSaveable(selected) { mutableStateOf(initiallyShowingPast) }
 
     val shows = days.firstOrNull { it.weekday == selected }?.shows.orEmpty()
     val currentIndex = if (selected == todayWeekday && currentShow != null) {
@@ -86,7 +102,10 @@ fun HomeProgramSection(
     } else null
     val past = currentIndex?.let { shows.subList(0, it) }.orEmpty()
     val upcoming = currentIndex?.let { shows.subList(it + 1, shows.size) } ?: shows
-    val displayed = if (showingPast) past + upcoming else upcoming
+    val tracksOf: (Show) -> List<RecognizedTrack> = { show ->
+        val start = Tracklist.startOf(show, today)
+        todayTracks.filter { it.showId == show.id && it.startsAt == start }
+    }
 
     Column(modifier.animateContentSize()) {
         Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
@@ -107,21 +126,41 @@ fun HomeProgramSection(
         }
 
         if (past.isNotEmpty()) {
-            PastShowsDisclosure(showingPast, past.size) { showingPast = !showingPast }
+            // Covers from the shows that were on last.
+            val covers = past.asReversed().flatMap { Tracklist.covers(tracksOf(it)) }.distinct().take(3)
+            PlayedTodayRow(showingPast, Tracklist.showsCount(past), covers) { showingPast = !showingPast }
             ListDivider()
+            if (showingPast) {
+                past.forEachIndexed { index, show ->
+                    val tracks = tracksOf(show)
+                    ShowRow(
+                        show, english, isFollowing = false, onOpen = { onOpen(show) }, isPast = true, tracks = tracks,
+                        onOpenTracklist = { Tracklist.startOf(show, today)?.let { onOpenTracklist(show, it) } },
+                    ) {}
+                    if (index < past.size - 1) ListDivider()
+                }
+                if (upcoming.isNotEmpty()) {
+                    ListDivider()
+                    Text(
+                        stringResource(R.string.tracklistStillToday), style = Theme.Typography.Copy.labelBold, color = Theme.subtleText,
+                        modifier = Modifier.padding(vertical = 14.dp).semantics { heading() },
+                    )
+                    ListDivider()
+                }
+            }
         }
 
         // Today, the show on air may simply be the day's last one: then
         // nothing is left to list, but there's no "no programme" to say.
-        if (displayed.isEmpty() && currentIndex == null) {
+        if (upcoming.isEmpty() && currentIndex == null) {
             Text(
                 stringResource(R.string.noProgramForDay), style = Theme.Typography.Copy.textSmall,
                 color = Theme.lavender, modifier = Modifier.padding(vertical = Theme.Spacing.md),
             )
         } else {
-            displayed.forEachIndexed { index, show ->
+            upcoming.forEachIndexed { index, show ->
                 ShowRow(show, english, isFollowing = show.id in followed, onOpen = { onOpen(show) }) { onBell(show) }
-                if (index < displayed.size - 1) ListDivider()
+                if (index < upcoming.size - 1) ListDivider()
             }
         }
     }
@@ -153,7 +192,7 @@ private fun DayChip(label: String, day: Int, isSelected: Boolean, modifier: Modi
 }
 
 @Composable
-private fun PastShowsDisclosure(expanded: Boolean, count: Int, onClick: () -> Unit) {
+private fun PlayedTodayRow(expanded: Boolean, count: Int, covers: List<String>, onClick: () -> Unit) {
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     Row(
         Modifier
@@ -163,17 +202,30 @@ private fun PastShowsDisclosure(expanded: Boolean, count: Int, onClick: () -> Un
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            if (expanded) stringResource(R.string.hidePreviousShows) else stringResource(R.string.showPreviousShows, count),
-            style = Theme.Typography.Copy.link, color = Theme.textPrimary, maxLines = 1,
-        )
-        Spacer(Modifier.weight(1f))
+        Column(Modifier.weight(1f).heightIn(min = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.tracklistTodayTitle), style = Theme.Typography.Copy.button, color = Theme.textPrimary)
+            Text(L10nLogic.showsCount(LocalAppLanguage.current.isEnglish, count), style = Theme.Typography.Copy.textSmall, color = Theme.subtleText)
+        }
+        if (!expanded && covers.isNotEmpty()) {
+            TracklistCovers(covers)
+            Spacer(Modifier.width(Theme.Spacing.sm))
+        }
         Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Theme.textPrimary, modifier = Modifier.size(20.dp).rotate(rotation))
     }
 }
 
 @Composable
-private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: () -> Unit = {}, onBell: () -> Unit) {
+private fun ShowRow(
+    show: Show,
+    english: Boolean,
+    isFollowing: Boolean,
+    onOpen: () -> Unit = {},
+    /** Already on today: no bell, and who played in place of the description once enough was recognised. */
+    isPast: Boolean = false,
+    tracks: List<RecognizedTrack> = emptyList(),
+    onOpenTracklist: () -> Unit = {},
+    onBell: () -> Unit,
+) {
     val openLabel = stringResource(R.string.showOpenHint)
     // The bell keeps its own tap; the rest of the row opens the show (1.5).
     Column(
@@ -187,7 +239,7 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
                         show.start, style = Theme.Typography.Numeral.day.copy(lineHeight = 28.sp),
                         color = Theme.textPrimary,
                     )
-                    ReminderBell(show, isFollowing, onBell)
+                    if (!isPast) ReminderBell(show, isFollowing, onBell)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text(show.displayTitle, style = Theme.Typography.Heading.item.copy(lineHeight = 22.sp), color = Theme.textPrimary)
@@ -196,9 +248,37 @@ private fun ShowRow(show: Show, english: Boolean, isFollowing: Boolean, onOpen: 
             }
             ShowArtwork(show, Modifier.size(80.dp).clip(RoundedCornerShape(Theme.Radius.tile)))
         }
-        show.localizedSummary(english)?.let {
+        val artists = if (isPast) Tracklist.leadArtists(tracks) else null
+        if (artists != null) PlayedLine(artists, Tracklist.covers(tracks), onOpenTracklist)
+        else show.localizedSummary(english)?.let {
             Text(it, style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, maxLines = 2)
         }
+    }
+}
+
+/** "Hráli Donald Byrd, Prodigy, Redman a další" with the covers. */
+@Composable
+private fun PlayedLine(artists: List<String>, covers: List<String>, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClickLabel = stringResource(R.string.tracklistOpenHint), role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (covers.isNotEmpty()) TracklistCovers(covers)
+        val lead = stringResource(R.string.tracklistArtistsLead)
+        val more = stringResource(R.string.tracklistArtistsMore)
+        Text(
+            buildAnnotatedString {
+                append("$lead ")
+                withStyle(SpanStyle(color = Theme.textPrimary, fontWeight = FontWeight.Bold)) { append(artists.joinToString(", ")) }
+                append(" $more")
+            },
+            style = Theme.Typography.Copy.body.copy(lineHeight = 20.sp), color = Theme.mutedText, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

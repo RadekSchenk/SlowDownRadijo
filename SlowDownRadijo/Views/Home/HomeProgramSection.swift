@@ -9,7 +9,7 @@ struct HomeProgramSection: View {
     @ObservedObject var scheduleStore: ScheduleStore
     @ObservedObject private var loc = LocalizationManager.shared
     /// The show airing right now, if any — splits *today's* list into
-    /// "already happened" (tucked behind the disclosure) and "still to
+    /// "already happened" (tucked under "Co dnes hrálo") and "still to
     /// come" (always shown). A day other than today has no "now" to split
     /// on, so it just lists the whole day.
     let currentShow: Show?
@@ -19,10 +19,14 @@ struct HomeProgramSection: View {
     /// a sliding active indicator).
     @Namespace private var dayPill
     @State private var isShowingPastShows = false
-    /// Tapping a show opens its page (1.5).
-    var onOpen: (Show) -> Void = { _ in }
+    /// Songs recognised in today's broadcasts (1.8).
+    @StateObject private var tracklists = TodayTracklists()
+    @Environment(\.scenePhase) private var scenePhase
+    /// Tapping a show opens its page (1.5); with a date, on the tracklist
+    /// of the broadcast that started then (1.8).
+    var onOpen: (Show, Date?) -> Void = { _, _ in }
 
-    init(scheduleStore: ScheduleStore, currentShow: Show?, onOpen: @escaping (Show) -> Void = { _ in }) {
+    init(scheduleStore: ScheduleStore, currentShow: Show?, onOpen: @escaping (Show, Date?) -> Void = { _, _ in }) {
         self.scheduleStore = scheduleStore
         self.currentShow = currentShow
         self.onOpen = onOpen
@@ -77,8 +81,18 @@ struct HomeProgramSection: View {
         return Array(selectedDayShows[(index + 1)...])
     }
 
-    private var displayedShows: [Show] {
-        isShowingPastShows ? pastShows + upcomingShows : upcomingShows
+    /// The songs of one of today's earlier shows.
+    private func tracks(of show: Show) -> [RecognizedTrack] {
+        tracklists.tracks(showID: show.id, startsAt: scheduleStore.startDate(for: show))
+    }
+
+    /// Covers for the closed row: from the shows that were on last.
+    private var latestCovers: [URL] {
+        var covers: [URL] = []
+        for show in pastShows.reversed() where covers.count < 3 {
+            covers += Tracklist.covers(tracks(of: show)).filter { !covers.contains($0) }
+        }
+        return Array(covers.prefix(3))
     }
 
     var body: some View {
@@ -103,32 +117,56 @@ struct HomeProgramSection: View {
 
             if !pastShows.isEmpty {
                 VStack(spacing: 0) {
-                    pastShowsDisclosure
+                    playedTodayRow
                     ListDivider()
                 }
                 .movesWithScroll()
+
+                if isShowingPastShows {
+                    rows(pastShows, arePast: true)
+                    if !upcomingShows.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ListDivider()
+                            Text(L10n.tracklistStillToday)
+                                .font(Theme.Typography.Copy.labelBold)
+                                .foregroundStyle(Theme.subtleText)
+                                .padding(.vertical, 14)
+                                .accessibilityAddTraits(.isHeader)
+                            ListDivider()
+                        }
+                        .movesWithScroll()
+                    }
+                }
             }
 
             // Today, the show on air may simply be the day's last one: then
             // nothing is left to list, but there's no "no programme" to say.
-            if displayedShows.isEmpty && currentShowIndex == nil {
+            if upcomingShows.isEmpty && currentShowIndex == nil {
                 Text(L10n.noProgramForDay)
                     .font(Theme.Typography.Copy.textSmall)
                     .foregroundStyle(Theme.lavender)
                     .padding(.vertical, Theme.Spacing.md)
             } else {
+                rows(upcomingShows, arePast: false)
+            }
+        }
+        // Again when the show changes: the one that ended joins the list.
+        .task(id: "\(currentShow?.id ?? "")\(currentShow?.start ?? "")\(scenePhase == .active)\(isShowingPastShows)") {
+            if scenePhase == .active { await tracklists.refresh() }
+        }
+    }
+
+    private func rows(_ shows: [Show], arePast: Bool) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(shows.enumerated()), id: \.offset) { index, show in
+                // Each row with its divider, so they move as one.
                 VStack(spacing: 0) {
-                    ForEach(Array(displayedShows.enumerated()), id: \.offset) { index, show in
-                        // Each row with its divider, so they move as one.
-                        VStack(spacing: 0) {
-                            compactRow(for: show)
-                            if index < displayedShows.count - 1 {
-                                ListDivider()
-                            }
-                        }
-                        .movesWithScroll()
+                    compactRow(for: show, isPast: arePast)
+                    if index < shows.count - 1 {
+                        ListDivider()
                     }
                 }
+                .movesWithScroll()
             }
         }
     }
@@ -182,21 +220,29 @@ struct HomeProgramSection: View {
         .accessibilityIdentifier("day.\(weekday)")
     }
 
-    private var pastShowsDisclosure: some View {
+    /// "Co dnes hrálo · 3 pořady" with the last songs' covers: opens the
+    /// shows that were already on today.
+    private var playedTodayRow: some View {
         Button {
             // Library P21 — accordion: 250ms smooth-out for panel and chevron.
             withAnimation(Motion.accordion) {
                 isShowingPastShows.toggle()
             }
         } label: {
-            HStack {
-                PopNumberText(
-                    text: isShowingPastShows ? L10n.hidePreviousShows : L10n.showPreviousShows(count: pastShows.count),
-                    font: Theme.Typography.Copy.link,
-                    color: Theme.textPrimary
-                )
-                .lineLimit(1)
+            HStack(spacing: Theme.Spacing.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.tracklistTodayTitle)
+                        .font(Theme.Typography.Copy.button)
+                        .foregroundStyle(Theme.textPrimary)
+                    Text(L10n.showsCount(Tracklist.showsCount(pastShows)))
+                        .font(Theme.Typography.Copy.textSmall)
+                        .foregroundStyle(Theme.subtleText)
+                }
                 Spacer(minLength: Theme.Spacing.sm)
+                if !isShowingPastShows, !latestCovers.isEmpty {
+                    TracklistCovers(urls: latestCovers)
+                        .transition(.opacity)
+                }
                 Image(systemName: "chevron.down")
                     .resizable()
                     .scaledToFit()
@@ -205,10 +251,13 @@ struct HomeProgramSection: View {
                     .foregroundStyle(.white)
                     .rotationEffect(.degrees(isShowingPastShows ? 180 : 0))
             }
+            .frame(minHeight: 32)
             .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.playedToday")
     }
 
     /// A show in the list (Figma "Položka programu"): the start time with
@@ -221,7 +270,10 @@ struct HomeProgramSection: View {
     /// about the bottom of the host line, so its edges line up with the
     /// text beside it. The description runs edge to edge underneath, 12pt
     /// below the photo.
-    private func compactRow(for show: Show) -> some View {
+    ///
+    /// A show that was already on has no bell, and in place of the
+    /// description who played in it (1.8), once enough was recognised.
+    private func compactRow(for show: Show, isPast: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 14) {
                 VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
@@ -233,9 +285,11 @@ struct HomeProgramSection: View {
                         // The glyph 10pt after the time (its 44pt tap area
                         // reaches back over the gap), no taller than the
                         // time it sits beside.
-                        ReminderBellButton(show: show, glyphSize: 17)
-                            .padding(.leading, -3)
-                            .frame(height: 28)
+                        if !isPast {
+                            ReminderBellButton(show: show, glyphSize: 17)
+                                .padding(.leading, -3)
+                                .frame(height: 28)
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
@@ -251,25 +305,55 @@ struct HomeProgramSection: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .opensShow { onOpen(show) }
+                    .opensShow { onOpen(show, nil) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 ShowArtworkView(show: show, size: Self.thumbnailSize, cornerRadius: Theme.Radius.tile)
-                    .opensShow { onOpen(show) }
+                    .opensShow { onOpen(show, nil) }
             }
 
-            if let summary = show.localizedSummary {
+            if isPast, let artists = Tracklist.leadArtists(tracks(of: show)) {
+                HStack(alignment: .top, spacing: 10) {
+                    let covers = Tracklist.covers(tracks(of: show))
+                    if !covers.isEmpty {
+                        TracklistCovers(urls: covers)
+                    }
+                    playedLine(artists)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { onOpen(show, scheduleStore.startDate(for: show)) }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(L10n.tracklistOpenHint)
+                .accessibilityIdentifier("home.played.\(show.id)")
+            } else if let summary = show.localizedSummary {
                 Text(summary)
                     .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.mutedText)
                     .manropeLineHeight(20, fontSize: 14)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .opensShow { onOpen(show) }
+                    .opensShow { onOpen(show, nil) }
             }
         }
         .padding(.vertical, Theme.Spacing.md)
+    }
+
+    /// "Hráli Donald Byrd, Prodigy, Redman a další".
+    private func playedLine(_ artists: [String]) -> some View {
+        var line = AttributedString(L10n.tracklistArtistsLead + " ")
+        var names = AttributedString(artists.joined(separator: ", "))
+        names.foregroundColor = Theme.textPrimary
+        names.font = Theme.Typography.Copy.link
+        line += names
+        line += AttributedString(" " + L10n.tracklistArtistsMore)
+        return Text(line)
+            .font(Theme.Typography.Copy.body)
+            .foregroundStyle(Theme.mutedText)
+            .manropeLineHeight(20, fontSize: 14)
+            .lineLimit(2)
     }
 
     private static let thumbnailSize: CGFloat = 80

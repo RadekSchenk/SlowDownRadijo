@@ -25,6 +25,7 @@ import cz.slowdownradijo.app.message.MessageUi
 import cz.slowdownradijo.app.message.VoiceMessageState
 import cz.slowdownradijo.app.news.NewsDetailScreen
 import cz.slowdownradijo.app.news.NewsListScreen
+import cz.slowdownradijo.app.news.NewsPost
 import cz.slowdownradijo.app.news.NewsService
 import cz.slowdownradijo.app.news.NewsStore
 import cz.slowdownradijo.app.ui.components.LocalAnimationsEnabled
@@ -68,6 +69,15 @@ class FeaturesScreenshotTest {
         message(MessageUi(VoiceMessageState.Recorded(File("x.m4a"), 38.0), levels = levels, isPlaying = true, playbackProgress = 0.55))
     }
 
+    /** 1.8: a registered listener sees their account's email instead of the field. */
+    @Test fun messageRecordedAccount() = capture("message_recorded_account_cs") {
+        message(MessageUi(VoiceMessageState.Recorded(File("x.m4a"), 38.0), levels = levels, accountEmail = "posluchac@example.com"))
+    }
+
+    @Test fun messageRecordedInvalidEmail() = capture("message_recorded_email_invalid_cs") {
+        message(MessageUi(VoiceMessageState.Recorded(File("x.m4a"), 38.0), levels = levels, email = "posluchac@"))
+    }
+
     @Test fun messageSentEnglish() = capture("message_sent_en", AppLanguage.EN) { message(MessageUi(VoiceMessageState.Sent)) }
 
     private val posts = NewsService.parse(javaClass.classLoader!!.getResource("web/posts.json")!!.readText())
@@ -75,6 +85,21 @@ class FeaturesScreenshotTest {
     @Test fun newsList() = capture("news_cs") { NewsListScreen(NewsStore.State.Loaded(posts), true, {}, {}, {}) }
 
     @Test fun newsDetail() = capture("news_detail_cs") { NewsDetailScreen(posts[2], {}) }
+
+    /** Links in a post: `<a href>` with its own text, long addresses that wrap, `www.` without https. */
+    @Test fun newsDetailLinks() = capture("news_detail_links_cs") {
+        NewsDetailScreen(
+            NewsPost(
+                1, java.time.Instant.parse("2026-12-20T09:00:00Z"), "Vyhraj 3 ceny pro slowridery",
+                """<p>Soutěž běží pro naše slowridery na <a href="https://slowdownradijo.cz/podpora/">platformách herohero / patreon / forendors</a>.</p>""" +
+                    """<p>herohero: <a href="https://herohero.co/slowdownradijo/invites/SOUTEZ3CENY">https://herohero.co/slowdownradijo/invites/SOUTEZ3CENY</a></p>""" +
+                    """<p>patreon: https://www.patreon.com/SLOWDOWNRADIJO/redeem/B4422</p>""" +
+                    """<p>Výherce vylosujeme během vysílání Morning Coffee (7:00–10:00).<br>info: www.canna-cz.com</p>""",
+                null,
+            ),
+            {},
+        )
+    }
 
     @Test fun feedback() = capture("feedback_cs") { FeedbackScreen("Super appka, jen bych chtěl…", FeedbackForm.State.FAILED, {}, {}, {}, {}) }
 
@@ -102,6 +127,45 @@ class FeaturesScreenshotTest {
     @Test fun showPageTwoHostsEnglish() = capture("show_page_en", AppLanguage.EN) {
         val show = days.flatMap { it.shows }.first { it.id == "grind-time" }
         cz.slowdownradijo.app.shows.ShowDetailContent(show, showInfo, days, wednesday, isOnAir = true, isFollowing = false, onBell = {}, onHost = {})
+    }
+
+    // Tracklist (1.8)
+
+    private fun broadcast(day: Int, songs: Int) =
+        cz.slowdownradijo.app.data.TracklistBroadcast(java.time.Instant.parse("2026-12-%02dT08:00:00Z".format(day)), java.time.Instant.parse("2026-12-%02dT11:00:00Z".format(day)), songs)
+
+    private fun song(artist: String, title: String, from: String, to: String) = cz.slowdownradijo.app.data.RecognizedTrack(
+        "beat-brunch-s-jaro-cossiga", java.time.Instant.parse("2026-12-02T08:00:00Z"), java.time.Instant.parse("2026-12-02T11:00:00Z"), artist, title,
+        playedAt = java.time.Instant.parse("2026-12-02T$from:00Z"), lastHeardAt = java.time.Instant.parse("2026-12-02T$to:00Z"),
+    )
+
+    private val songs = listOf(
+        song("Donald Byrd", "Wind Parade", "08:02", "08:08"),
+        song("Gwen McCrae", "Funky Sensation", "08:09", "08:14"),
+        song("The Supreme Jubilees", "It'll All Be Over", "08:31", "08:35"),
+        song("Tyler, The Creator", "SMUCKERS (feat. Lil Wayne and Kanye West)", "08:36", "08:41"),
+    )
+
+    private fun tracklist(name: String, now: String, language: AppLanguage = AppLanguage.CS) = capture(name, language) {
+        val show = days.flatMap { it.shows }.first { it.id == "beat-brunch-s-jaro-cossiga" }
+        val airings = listOf(broadcast(2, 4), broadcast(1, 31))
+        cz.slowdownradijo.app.shows.ShowDetailContent(
+            show, showInfo, days, java.time.Instant.parse(now), isOnAir = false, isFollowing = false, onBell = {}, onHost = {},
+            tracklist = cz.slowdownradijo.app.shows.TracklistUi(isOpen = true, broadcasts = airings, selected = airings[0].startsAt, tracks = songs),
+        )
+    }
+
+    @Test fun showTracklist() = tracklist("show_tracklist_cs", "2026-12-02T20:00:00Z")
+
+    @Test fun showTracklistLiveEnglish() = tracklist("show_tracklist_live_en", "2026-12-02T08:41:30Z", AppLanguage.EN)
+
+    @Test fun tracklistBroadcasts() = capture("tracklist_broadcasts_cs") {
+        val airings = listOf(broadcast(2, 34), broadcast(1, 31)) + cz.slowdownradijo.app.data.TracklistBroadcast(
+            java.time.Instant.parse("2026-11-30T08:00:00Z"), java.time.Instant.parse("2026-11-30T11:00:00Z"), 1,
+        )
+        Box(Modifier.fillMaxSize().background(Theme.statsCard).padding(top = 28.dp)) {
+            cz.slowdownradijo.app.shows.BroadcastPicker(airings, airings[1].startsAt, java.time.Instant.parse("2026-12-02T20:00:00Z")) {}
+        }
     }
 
     @Test fun hostProfile() = capture("host_profile_cs") {

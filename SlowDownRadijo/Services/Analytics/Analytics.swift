@@ -182,13 +182,15 @@ enum AnalyticsEvent {
     /// `source`: "bell" (Pořady list) or "settings".
     case showReminderChanged(showID: String, isOn: Bool, source: String)
     case showNotificationOpened(showID: String?, listen: Bool)
-    case spotifyOpened(showID: String?)
+    /// `source`: "now_playing" (the home page's header) or "tracklist".
+    case spotifyOpened(showID: String?, source: String)
     /// `target`: "whatsapp", "youtube", "threads", "instagram", "facebook".
     case linkOpened(target: String)
 
     case statsOpened(communityUnlocked: Bool)
     case supportLinkOpened(platform: String)
-    case messageSent(success: Bool, seconds: Int)
+    /// `email` (1.8): none, typed (written in Vzkaz), account.
+    case messageSent(success: Bool, seconds: Int, email: String = "none")
     /// `email` (1.5): "none", "typed" (written in the form) or "account".
     case feedbackSent(success: Bool, email: String = "none")
     // Chat (1.3). Never the text, the names or who wrote what.
@@ -218,6 +220,11 @@ enum AnalyticsEvent {
     case crossAppPromo(action: String, target: String, placement: String)
     /// A show's page or a host's profile opened (1.5).
     case showOpened(showID: String)
+    /// A show's Tracklist (1.8). `source`: home ("Hráli …" under a show that
+    /// was on), tab (on the show's page).
+    case tracklistOpened(showID: String, source: String)
+    /// A song of a tracklist opened in Apple Music.
+    case appleMusicOpened(showID: String?, source: String)
     case hostOpened(hostID: String)
     /// "Tvoje přezdívka" before the first message.
     case chatNicknamePromptShown
@@ -301,6 +308,8 @@ enum AnalyticsEvent {
         case .playbackHandoff: return "playback_handoff"
         case .crossAppPromo: return "cross_app_promo"
         case .showOpened: return "show_opened"
+        case .tracklistOpened: return "tracklist_opened"
+        case .appleMusicOpened: return "apple_music_opened"
         case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
         case .chatNicknameSet: return "chat_nickname_set"
@@ -371,16 +380,16 @@ enum AnalyticsEvent {
             return ["show_id": showID, "on": isOn, "source": source]
         case .showNotificationOpened(let showID, let listen):
             return ["show_id": showID ?? "_", "listen": listen]
-        case .spotifyOpened(let showID):
-            return ["show_id": showID ?? "_"]
+        case .spotifyOpened(let showID, let source), .appleMusicOpened(let showID, let source):
+            return ["show_id": showID ?? "_", "source": source]
         case .linkOpened(let target):
             return ["target": target]
         case .statsOpened(let communityUnlocked):
             return ["community_unlocked": communityUnlocked]
         case .supportLinkOpened(let platform):
             return ["platform": platform]
-        case .messageSent(let success, let seconds):
-            return ["success": success, "duration_s": Self.rounded(seconds, to: 5)]
+        case .messageSent(let success, let seconds, let email):
+            return ["success": success, "duration_s": Self.rounded(seconds, to: 5), "email": email]
         case .feedbackSent(let success, let email):
             return ["success": success, "email": email]
         case .chatOpened(let source, let account):
@@ -399,6 +408,8 @@ enum AnalyticsEvent {
             return ["action": action, "target": target, "placement": placement]
         case .showOpened(let showID):
             return ["show_id": showID]
+        case .tracklistOpened(let showID, let source):
+            return ["show_id": showID, "source": source]
         case .hostOpened(let hostID):
             return ["host_id": hostID]
         case .chatNicknamePromptShown, .adminHostUnlinked:
