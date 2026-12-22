@@ -159,6 +159,7 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 |---|---|---|
 | `chat_reaction` | posluchač dal reakci ke zprávě, vyměnil ji, nebo ji vzal zpět | `emoji` (jedna ze šesti), `added` (false = vzal zpět), `source`: `chip` (klepnutí na reakci pod zprávou) / `menu` (podržení zprávy) / `after_nickname` (po zvolení přezdívky), `account`. Nikdy která zpráva ani čí |
 | `feedback_sent` | nově i vlastnost `email` | `none` / `typed` (napsaný ve formuláři) / `account` (e-mail účtu). Samotný e-mail nikdy |
+| `message_sent` | od 1.8 i vlastnost `email` (e-mail ve Vzkazu) | `none` / `typed` / `account`, jako u `feedback_sent`. Samotný e-mail nikdy |
 | `screen_viewed` | Menu → Jak nás pustit | `screen`: `listen` |
 | `show_opened` | otevřená stránka pořadu (z programu nebo z právě hrajícího pořadu) | `show_id` |
 | `host_opened` | otevřený profil moderátora | `host_id` |
@@ -169,7 +170,7 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 |---|---|
 | Reaguje se | Trends `chat_reaction` (added = true), breakdown `emoji` |
 | Reakce místo zpráv? | Trends `chat_reaction` a `chat_message_sent` vedle sebe |
-| Nechávají lidé kontakt | Trends `feedback_sent`, breakdown `email` |
+| Nechávají lidé kontakt | Trends `feedback_sent`, breakdown `email`; u vzkazů `message_sent`, breakdown `email` |
 | Kde jinde nás poslouchají | Trends `link_opened` (screen Jak nás pustit), breakdown `target` |
 | Které pořady lidi zajímají | Trends `show_opened`, breakdown `show_id` |
 

@@ -188,7 +188,8 @@ enum AnalyticsEvent {
 
     case statsOpened(communityUnlocked: Bool)
     case supportLinkOpened(platform: String)
-    case messageSent(success: Bool, seconds: Int)
+    /// `email` (1.8): none, typed (written in Vzkaz), account.
+    case messageSent(success: Bool, seconds: Int, email: String = "none")
     /// `email` (1.5): "none", "typed" (written in the form) or "account".
     case feedbackSent(success: Bool, email: String = "none")
     // Chat (1.3). Never the text, the names or who wrote what.
@@ -379,8 +380,8 @@ enum AnalyticsEvent {
             return ["community_unlocked": communityUnlocked]
         case .supportLinkOpened(let platform):
             return ["platform": platform]
-        case .messageSent(let success, let seconds):
-            return ["success": success, "duration_s": Self.rounded(seconds, to: 5)]
+        case .messageSent(let success, let seconds, let email):
+            return ["success": success, "duration_s": Self.rounded(seconds, to: 5), "email": email]
         case .feedbackSent(let success, let email):
             return ["success": success, "email": email]
         case .chatOpened(let source, let account):

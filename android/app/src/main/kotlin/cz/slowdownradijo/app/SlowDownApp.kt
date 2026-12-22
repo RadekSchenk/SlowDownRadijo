@@ -142,8 +142,13 @@ class SlowDownApp : Application() {
     val voiceMessage by lazy {
         VoiceMessage(this, scope, VoiceMessageUploader(http.newBuilder().callTimeout(Duration.ofSeconds(60)).build()),
             pauseRadio = { radio.pause(StopReason.VOICE_MESSAGE) },
-            onSent = { success, seconds ->
-                analytics.track(AnalyticsEvent.MessageSent(success, seconds))
+            account = {
+                (account.state.value as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.let { signedIn ->
+                    FeedbackForm.Account(signedIn.email) { sessions.accessToken(createAnonymous = false) }
+                }
+            },
+            onSent = { success, seconds, email ->
+                analytics.track(AnalyticsEvent.MessageSent(success, seconds, email))
                 // "Hlasové vzkazy" on the Profil dashboard.
                 if (success) scope.launch { account.countVoiceMessage() }
             })
