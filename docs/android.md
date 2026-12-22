@@ -214,6 +214,7 @@ android:required="false" />`.
 | "Právě poslouchá" for admins and the superadmin only (040_live_listeners.sql): how many people listen in the apps now, by platform, and the whole station from play.cz, as a card with a yellow dashed edge and "Vidí jen admini" at the top of Statistiky, and a small number with a lock on the home page opposite Menu (under ON-AIR when a host is on) that opens Statistiky; since 1.8 every app that plays says so anonymously, stats on or off, at the start, every minute and when it stops (`live_ping`, 041: no account or id, a random number per launch); older versions count only with stats on, for 6 minutes after an upload; on the Mac the number has the size of "Právě vysíláme" | 1.8 | 1.8 (the same; on the Mac the number sits beside "Právě ve vysílání") |
 | Voice message | 1.0 | 2 |
 | Menu, news, settings, feedback | 1.0 | 2 |
+| News: links in a post open in the browser (`<a href>` with its own text, addresses written out, also `www.…`), the text's colour underlined; `link_opened` target `news` | 1.8 | 1.8 (`LinkAnnotation.Url` and the system browser; iOS `AttributedString` links and the system browser) |
 | Analytics consent, PostHog | 1.0 | 2 (PostHog's capture API, no SDK) |
 | Language switch (cs / en) | 1.0 | 2 |
 | Heading scale, typography | 1.1 | 0 (theme); text size capped as on iOS |

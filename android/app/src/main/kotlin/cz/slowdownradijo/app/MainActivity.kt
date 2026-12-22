@@ -695,7 +695,7 @@ private fun Menu(onClose: () -> Unit) {
                     back = back,
                 )
             },
-            newsDetail = { id, back -> NewsDetailScreen(app.news.post(id), back) },
+            newsDetail = { id, back -> NewsDetailScreen(app.news.post(id), back) { app.analytics.track(AnalyticsEvent.LinkOpened("news")) } },
             listen = { back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.LISTEN) }
                 cz.slowdownradijo.app.menu.ListenScreen(back) { app.analytics.track(AnalyticsEvent.LinkOpened(it)) }
