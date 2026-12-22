@@ -212,6 +212,7 @@ android:required="false" />`.
 | Listening stats (Supabase) | 1.0 | 2 |
 | Voice message | 1.0 | 2 |
 | Menu, news, settings, feedback | 1.0 | 2 |
+| News: links in a post open in the browser (`<a href>` with its own text, addresses written out, also `www.…`), the text's colour underlined; `link_opened` target `news` | 1.8 | 1.8 (`LinkAnnotation.Url` and the system browser; iOS `AttributedString` links and the system browser) |
 | Analytics consent, PostHog | 1.0 | 2 (PostHog's capture API, no SDK) |
 | Language switch (cs / en) | 1.0 | 2 |
 | Heading scale, typography | 1.1 | 0 (theme); text size capped as on iOS |

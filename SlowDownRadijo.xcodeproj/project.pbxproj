@@ -45,6 +45,7 @@
 		2C0C1A1DD703F2D62D12EC57 /* NewsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66D1232EE750409656EAA552 /* NewsService.swift */; };
 		2CABB348B5FF6B0C98D8CA93 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FF8C9E35C7D05E19886C30 /* LocalizationManager.swift */; };
 		2E3ABBCC81EF56D0E2846412 /* SongHistoryLine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE171237D781237499D1108F /* SongHistoryLine.swift */; };
+		308B6BB89E813EC657147B81 /* NewsContentParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7803C3B826660EF45EA45DB8 /* NewsContentParserTests.swift */; };
 		3210C945C5FB168548C5D16D /* SleepTimerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96083930CB218E38F2090672 /* SleepTimerButton.swift */; };
 		32BD43F53ACFB8353139A0E2 /* NewsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF51AE82521775BD7E4EE92 /* NewsListView.swift */; };
 		33D73DA06C87EC7EE576AF4B /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA03B48F822FE6FB5002DC6 /* Analytics.swift */; };
@@ -342,6 +343,7 @@
 		761D525EBBC1B06EB1B2A031 /* SlowDownRadijoMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SlowDownRadijoMac.entitlements; sourceTree = "<group>"; };
 		76A74413EEB07E86A610A9BC /* ShowDividerRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowDividerRow.swift; sourceTree = "<group>"; };
 		779AB7DBCEFF12992574B221 /* ITunesArtworkService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ITunesArtworkService.swift; sourceTree = "<group>"; };
+		7803C3B826660EF45EA45DB8 /* NewsContentParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsContentParserTests.swift; sourceTree = "<group>"; };
 		785B53C322F00255EF254B2F /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		7BADD47AE92FCB3825D65C65 /* VoiceMessageRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceMessageRecorder.swift; sourceTree = "<group>"; };
 		7E01B25C16563C861048BD89 /* StatsCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsCards.swift; sourceTree = "<group>"; };
@@ -783,6 +785,7 @@
 			children = (
 				CAD6DCE99FF6D7CE42ED7831 /* HallOfFameTests.swift */,
 				47427BA7C0AE349B18BB4334 /* HofStoryVideoTests.swift */,
+				7803C3B826660EF45EA45DB8 /* NewsContentParserTests.swift */,
 			);
 			path = SlowDownRadijoTests;
 			sourceTree = "<group>";
@@ -1302,6 +1305,7 @@
 			files = (
 				8831728E9655A3A001C1CC80 /* HallOfFameTests.swift in Sources */,
 				117BE857611D1632B21265E1 /* HofStoryVideoTests.swift in Sources */,
+				308B6BB89E813EC657147B81 /* NewsContentParserTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
