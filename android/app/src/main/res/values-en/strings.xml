@@ -194,7 +194,7 @@
     <string name="settingsFeedbackTryAgain">Try again</string>
     <string name="settingsAbout">Version %1$s (%2$s)</string>
     <string name="settingsStatsTitle">Listening stats</string>
-    <string name="settingsStatsDescription">We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That\'s what powers your stats and your place among listeners.</string>
+    <string name="settingsStatsDescription">We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That\'s what powers your stats and your place among listeners. Even with them off, the app still says only that the radio is playing, with no ID at all, so the station knows how many people are listening now.</string>
     <string name="settingsAnalyticsTitle">Anonymous usage analytics</string>
     <string name="settingsAnalyticsDescription">Helps us see which parts of the app get used and what to improve. No name, e-mail or advertising IDs.</string>
     <string name="analyticsConsentTitle">Help us make the app better?</string>
@@ -241,7 +241,7 @@
     <string name="statsLeaderboardLocked">The leaderboard appears once enough listeners have joined the app. Until then, here’s your own time with the radio.</string>
     <string name="statsRetry">Try again</string>
     <string name="statsOfflineNote">Offline – your rank updates once you’re back online.</string>
-    <string name="statsDisabledMessage">Stats are turned off. Nothing is measured or stored.</string>
+    <string name="statsDisabledMessage">Stats are turned off. Your listening time isn\'t measured or stored.</string>
     <string name="statsEnableAction">Turn on</string>
     <string name="statsHomeTitle">Your listening stats</string>
     <string name="settingsPrivacyPolicy">Privacy Policy</string>
@@ -717,7 +717,7 @@
     <string name="liveListenersAdminsOnly">Admins only</string>
     <string name="liveListenersApple">iPhone and iPad</string>
     <string name="liveListenersStation">The whole station with the web: %1$s · as of %2$s</string>
-    <string name="liveListenersNote">Without people who turned their stats off. On versions before 1.8 a listener leaves the count a few minutes after stopping.</string>
+    <string name="liveListenersNote">Every app playing the radio now, stats on or off. From versions before 1.8 only people with stats on; they leave the count a few minutes after stopping.</string>
     <string name="liveListenersOpenHint">Opens Statistics</string>
     <string name="tracklistTodayTitle">Played today</string>
     <string name="tracklistStillToday">Still to come today</string>

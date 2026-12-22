@@ -1484,8 +1484,8 @@ enum L10n {
 
     static var settingsStatsDescription: String {
         switch lang {
-        case .cs: return "Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači."
-        case .en: return "We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That's what powers your stats and your place among listeners."
+        case .cs: return "Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači. I když je vypneš, appka dál bez jakéhokoli ID hlásí jen to, že rádio právě hraje, aby rádio vědělo, kolik lidí ho teď poslouchá."
+        case .en: return "We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That's what powers your stats and your place among listeners. Even with them off, the app still says only that the radio is playing, with no ID at all, so the station knows how many people are listening now."
         }
     }
 
@@ -1815,8 +1815,8 @@ enum L10n {
 
     static var statsDisabledMessage: String {
         switch lang {
-        case .cs: return "Statistiky jsou vypnuté. Nic se neměří ani neukládá."
-        case .en: return "Stats are turned off. Nothing is measured or stored."
+        case .cs: return "Statistiky jsou vypnuté. Tvůj čas poslechu se neměří ani neukládá."
+        case .en: return "Stats are turned off. Your listening time isn't measured or stored."
         }
     }
 
@@ -5269,8 +5269,8 @@ extension L10n {
 
     static var liveListenersNote: String {
         switch lang {
-        case .cs: return "Bez lidí, kteří mají vypnuté statistiky. U verzí starších než 1.8 zmizí posluchač z počtu až pár minut po vypnutí rádia."
-        case .en: return "Without people who turned their stats off. On versions before 1.8 a listener leaves the count a few minutes after stopping."
+        case .cs: return "Každá appka, ve které teď hraje rádio, i se statistikami vypnutými. Ze starších verzí než 1.8 jen lidé se zapnutými statistikami; z počtu zmizí až pár minut po vypnutí."
+        case .en: return "Every app playing the radio now, stats on or off. From versions before 1.8 only people with stats on; they leave the count a few minutes after stopping."
         }
     }
 

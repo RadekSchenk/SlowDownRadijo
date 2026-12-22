@@ -194,7 +194,7 @@
     <string name="settingsFeedbackTryAgain">Zkusit znovu</string>
     <string name="settingsAbout">Verze %1$s (%2$s)</string>
     <string name="settingsStatsTitle">Statistiky poslechu</string>
-    <string name="settingsStatsDescription">Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači.</string>
+    <string name="settingsStatsDescription">Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači. I když je vypneš, appka dál bez jakéhokoli ID hlásí jen to, že rádio právě hraje, aby rádio vědělo, kolik lidí ho teď poslouchá.</string>
     <string name="settingsAnalyticsTitle">Anonymní měření používání</string>
     <string name="settingsAnalyticsDescription">Pomáhá nám zjistit, které části appky se používají a co zlepšit. Bez jména, e-mailu a reklamních ID.</string>
     <string name="analyticsConsentTitle">Pomůžeš nám appku vylepšovat?</string>
@@ -241,7 +241,7 @@
     <string name="statsLeaderboardLocked">Žebříček se objeví, jakmile se v appce sejde dost posluchačů. Do té doby tu máš svůj vlastní čas s rádiem.</string>
     <string name="statsRetry">Zkusit znovu</string>
     <string name="statsOfflineNote">Offline – pořadí se aktualizuje po připojení.</string>
-    <string name="statsDisabledMessage">Statistiky jsou vypnuté. Nic se neměří ani neukládá.</string>
+    <string name="statsDisabledMessage">Statistiky jsou vypnuté. Tvůj čas poslechu se neměří ani neukládá.</string>
     <string name="statsEnableAction">Zapnout</string>
     <string name="statsHomeTitle">Tvoje statistiky poslechu</string>
     <string name="settingsPrivacyPolicy">Zásady ochrany osobních údajů</string>
@@ -717,7 +717,7 @@
     <string name="liveListenersAdminsOnly">Vidí jen admini</string>
     <string name="liveListenersApple">iPhone a iPad</string>
     <string name="liveListenersStation">Celé rádio i s webem: %1$s · stav %2$s</string>
-    <string name="liveListenersNote">Bez lidí, kteří mají vypnuté statistiky. U verzí starších než 1.8 zmizí posluchač z počtu až pár minut po vypnutí rádia.</string>
+    <string name="liveListenersNote">Každá appka, ve které teď hraje rádio, i se statistikami vypnutými. Ze starších verzí než 1.8 jen lidé se zapnutými statistikami; z počtu zmizí až pár minut po vypnutí.</string>
     <string name="liveListenersOpenHint">Otevře Statistiky</string>
     <string name="tracklistTodayTitle">Co dnes hrálo</string>
     <string name="tracklistStillToday">Dnes ještě uslyšíte</string>

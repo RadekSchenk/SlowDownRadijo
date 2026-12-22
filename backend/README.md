@@ -458,6 +458,15 @@ answers admins and the superadmin only: playing in the last 150 s, plus apps
 before 1.8 seen in the last 6 minutes, by platform, and the whole station's
 latest play.cz count. Rows older than an hour are deleted on the next ping.
 
+`supabase/sql/041_live_sessions.sql` (after 040; on production since 22 Dec 2026):
+the apps now call `live_ping(p_session, p_playing, p_platform)` instead, open to
+`anon`: no account, no listener id, only a random number made at each launch,
+whatever the listener's stats setting. `live_sessions` keeps the present only
+(rows deleted 10 minutes after the last ping, at most 20 000 rows).
+`live_listeners()` counts those, the 1.8 test builds' `live_listening` rows and
+apps before 1.8 with stats on. `listening_ping` can go once no 1.8 test build
+before 041 is in use.
+
 ## Local development
 
 ```

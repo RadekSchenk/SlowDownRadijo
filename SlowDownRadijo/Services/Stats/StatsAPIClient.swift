@@ -72,15 +72,15 @@ actor StatsAPIClient {
         _ = try await authenticatedRPC("record_listening", body: body, creatingAnonymous: true)
     }
 
-    /// "I'm listening now" / "I stopped" (`listening_ping`, 040). Without a
-    /// session, before the first upload, nothing is sent.
+    /// "Plays now" / "stopped" (`live_ping`, 041): anonymous, without a
+    /// session or any id but this launch's random one, stats on or off.
     func pingListening(session: UUID, playing: Bool) async throws {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "statsDryRun") { return }
         #endif
         struct Body: Encodable { let p_session: UUID; let p_playing: Bool; let p_platform: String }
         let body = try JSONEncoder().encode(Body(p_session: session, p_playing: playing, p_platform: Platform.isMac ? "mac" : "ios"))
-        _ = try await authenticatedRPC("listening_ping", body: body, creatingAnonymous: false)
+        _ = try await send(path: "rest/v1/rpc/live_ping", body: body, bearer: nil)
     }
 
     /// The raw `get_my_stats` JSON, or `nil` when this phone has no session

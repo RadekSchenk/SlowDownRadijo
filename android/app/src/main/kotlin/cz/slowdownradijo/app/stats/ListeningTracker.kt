@@ -64,10 +64,12 @@ class ListeningTracker(
     private var ticker: Job? = null
     private var flushJob: Job? = null
     private var lastFlushAttempt = Instant.EPOCH
-    /** This launch, so that this device's "stopped" can't end another one's listening. */
+    /** A random number for this launch only: the server tells one playing app from another by it, and nothing else. */
     private val pingSession = UUID.randomUUID().toString()
-    private var lastPing = Instant.EPOCH
     private var pingJob: Job? = null
+    private var pingTicker: Job? = null
+    /** What the server was last told: it counts everyone playing, stats on or off. */
+    private var toldPlaying = false
 
     val unsyncedRows: List<ListeningRow> get() = queue.inflight?.rows.orEmpty() + queue.pending
     val hasUnconfirmedBatch: Boolean get() = queue.inflight != null
@@ -113,6 +115,7 @@ class ListeningTracker(
     }
 
     private fun refreshAccruing() {
+        refreshLivePing()
         val should = playerIsPlaying && isEnabled()
         if (should == _measuring.value) return
         _measuring.value = should
@@ -123,7 +126,6 @@ class ListeningTracker(
                     delay(tickMillis)
                     accrue()
                     flush(immediate = false)
-                    if (now().epochSecond - lastPing.epochSecond >= PING_GAP) ping(playing = true)
                 }
             }
         } else {
@@ -131,16 +133,28 @@ class ListeningTracker(
             ticker?.cancel()
             ticker = null
         }
-        ping(should)
+    }
+
+    /** "Plays" at the start and every minute, "stopped" at the end, whether stats are on or not; no account, no id. */
+    private fun refreshLivePing() {
+        if (playerIsPlaying == toldPlaying) return
+        toldPlaying = playerIsPlaying
+        ping(playerIsPlaying)
+        pingTicker?.cancel()
+        pingTicker = if (playerIsPlaying) scope.launch {
+            while (isActive) {
+                delay(PING_GAP * 1000)
+                ping(playing = true)
+            }
+        } else null
     }
 
     /**
-     * Tells the server that this device plays, or stopped (1.8, 040_live_listeners.sql).
+     * Tells the server that this app plays, or stopped (1.8, 041_live_sessions.sql).
      * Only the present counts, so a ping that fails is not kept; one after another, so
      * that a quick stop and start arrive in that order.
      */
     private fun ping(playing: Boolean) {
-        lastPing = now()
         val previous = pingJob
         pingJob = scope.launch {
             previous?.join()

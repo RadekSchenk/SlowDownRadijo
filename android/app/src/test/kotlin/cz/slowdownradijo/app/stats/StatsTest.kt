@@ -60,7 +60,7 @@ class StatsTest {
         assertEquals(listOf(ListeningRow("2026-11-10", "beat-brunch", 55)), tracker.unsyncedRows)
     }
 
-    /** "I'm listening now" (1.8): at the start, every minute, at the end; never with stats off. */
+    /** "Plays now" (1.8): at the start, every minute, at the end; also with stats off (anonymous). */
     @Test fun `playing says so every minute and when it stops`() = runTest {
         val api = FakeApi()
         val tracker = tracker(api)
@@ -80,7 +80,7 @@ class StatsTest {
         val quiet = FakeApi()
         tracker(quiet, enabled = { false }).update(isPlaying = true)
         runCurrent()
-        assertEquals(emptyList<Boolean>(), quiet.pings)
+        assertEquals(listOf(true), quiet.pings)
     }
 
     @Test fun `the number of people listening goes away when it is old`() = runTest {
