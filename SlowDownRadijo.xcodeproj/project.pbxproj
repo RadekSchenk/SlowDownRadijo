@@ -101,6 +101,7 @@
 		71D6D3949DE4FE5CEBA472F6 /* WebScheduleService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07A0FB6298D88B63B4B6DF6C /* WebScheduleService.swift */; };
 		7241BF3230095DACB21E2DFD /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 78F19E1B4B9329BBAC3DC873 /* InfoPlist.strings */; };
 		734CE67ED69637F5FD54E0D9 /* VoiceMessageUploadService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB944480FA340A7F8CF3B6EE /* VoiceMessageUploadService.swift */; };
+		73A534CB2B3AEFC2FDBBBB8C /* ReplyEmailField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F67114AB56F2B85519338F /* ReplyEmailField.swift */; };
 		74015580D1BEBE77522DB41E /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23ADE1FE5D478E2414EEBBD5 /* ScreenshotTests.swift */; };
 		7449C3A4F9DE11E8D0981EE5 /* NowPlayingEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564A0A33D4EF7543E59E6825 /* NowPlayingEntry.swift */; };
 		75861ED0E375D85E1BC3B8ED /* VoiceMessageViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16B988B620307084ED49725 /* VoiceMessageViewModel.swift */; };
@@ -250,6 +251,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		00F67114AB56F2B85519338F /* ReplyEmailField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyEmailField.swift; sourceTree = "<group>"; };
 		02708E92931556A0F4220DDB /* SlowDownRadijoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlowDownRadijoApp.swift; sourceTree = "<group>"; };
 		0407CF56AFE0EA0C2237E41A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		04D78F89201F2F5A5E2D7D6A /* ShowRemindersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowRemindersView.swift; sourceTree = "<group>"; };
@@ -763,6 +765,7 @@
 				2015810767A595DA63380A17 /* ListRow.swift */,
 				758EDDDFE9CE7E99E62A5B75 /* ReminderBellButton.swift */,
 				1A17221357C04352A1BE1CD5 /* RemoteArtworkView.swift */,
+				00F67114AB56F2B85519338F /* ReplyEmailField.swift */,
 				7FC1874F9D061ECC0C1B095E /* SafariView.swift */,
 				22FB90D86351B735182924C8 /* ScrollEdgeFade.swift */,
 				2CA69FC26C5A446F68931388 /* ScrollReveal.swift */,
@@ -1220,6 +1223,7 @@
 				22608BE624DFAAE3C52CF47F /* RemoteArtworkView.swift in Sources */,
 				762A9C011E94513BB0C54FFB /* RemoteHistoryService.swift in Sources */,
 				6F96A6E04178E1E855827CAA /* RemotePlayedTrack.swift in Sources */,
+				73A534CB2B3AEFC2FDBBBB8C /* ReplyEmailField.swift in Sources */,
 				46C102F07B0954EC6791DFDE /* ReviewPrompt.swift in Sources */,
 				69B593A0CBD8E29CA598555C /* RootTabView.swift in Sources */,
 				836F6D141560D99FC3CBE464 /* SafariView.swift in Sources */,

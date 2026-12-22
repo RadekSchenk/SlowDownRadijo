@@ -32,6 +32,24 @@ class MessageTest {
         }
     }
 
+    @Test fun `voice message carries a typed email or the account's session`() = runTest {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse())
+            server.enqueue(MockResponse())
+            val file = File.createTempFile("vzkaz", ".m4a").apply { writeBytes(byteArrayOf(0, 0, 0, 24) + "ftypM4A ".toByteArray()) }
+            val uploader = VoiceMessageUploader(OkHttpClient(), server.url("/send-voice-message").toString())
+            uploader.upload(file, email = "posluchac@example.com")
+            val typed = server.takeRequest()
+            val typedBody = typed.body.readUtf8()
+            assertTrue(typedBody.contains("name=\"email\"") && typedBody.contains("\r\n\r\nposluchac@example.com\r\n"))
+            assertEquals(null, typed.getHeader("Authorization"))
+            uploader.upload(file, accessToken = "token")
+            val account = server.takeRequest()
+            assertEquals("Bearer token", account.getHeader("Authorization"))
+            assertTrue(!account.body.readUtf8().contains("name=\"email\""))
+        }
+    }
+
     @Test fun `feedback sends the message with the device`() = runTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse())

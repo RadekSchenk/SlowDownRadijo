@@ -63,7 +63,8 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class SpotifyOpened(showId: String?) : AnalyticsEvent("spotify_opened", mapOf("show_id" to (showId ?: "_")))
     class LinkOpened(target: String) : AnalyticsEvent("link_opened", mapOf("target" to target))
     class StatsOpened(communityUnlocked: Boolean) : AnalyticsEvent("stats_opened", mapOf("community_unlocked" to communityUnlocked))
-    class MessageSent(success: Boolean, seconds: Int) : AnalyticsEvent("message_sent", mapOf("success" to success, "duration_s" to rounded(seconds, 5)))
+    /** [email] (1.8): none, typed (written in Vzkaz), account. */
+    class MessageSent(success: Boolean, seconds: Int, email: String = "none") : AnalyticsEvent("message_sent", mapOf("success" to success, "duration_s" to rounded(seconds, 5), "email" to email))
     /** [email] (1.5): none, typed (written in the form), account. */
     class FeedbackSent(success: Boolean, email: String = "none") : AnalyticsEvent("feedback_sent", mapOf("success" to success, "email" to email))
     // Chat (1.3). Never the text, the names or who wrote what.
