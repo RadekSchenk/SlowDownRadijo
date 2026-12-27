@@ -539,7 +539,17 @@ Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
 
 ## 1.8 (iOS and Mac)
 
-Released automatically after approval.
+Sent for review on 27. 12. 2026, build 2612271308 (iOS and Mac), released
+automatically after approval.
+
+Promotional text: "Poslouchej rádio, kde hudbu vybírají lidi, ne algoritmy.
+Nově: tracklisty pořadů, uložené skladby a víc reakcí v chatu." / "Listen to a
+radio where people pick the music, not algorithms. New: show tracklists, saved
+songs and more chat reactions."
+
+The Mac's review notes say where the Mac differs: "Program > a show >
+Tracklist", "right-click for Apple Music", "click the heart". The open question
+about ShazamKit's licence: `apple-shazamkit-question.md`.
 
 Screenshots: new sets for the iPhone (8), iPad (7) and Mac (6), without a
 contest. 3D devices, made by `tools/appstore/store3d/` (texts in `cards.json`)
