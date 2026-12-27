@@ -80,6 +80,7 @@ class ChatService(
     val state: StateFlow<State> = _state.asStateFlow()
 
     private var channel: RealtimeChannel? = null
+    private var channelCount = 0
     private var listenJob: Job? = null
     private var reactionJob: Job? = null
     private var started = false
@@ -108,7 +109,10 @@ class ChatService(
         reactionJob = null
         val old = channel ?: return
         channel = null
-        scope.launch { runCatching { old.unsubscribe(); supabase.realtime.removeChannel(old) } }
+        scope.launch {
+            runCatching { old.unsubscribe() }
+            runCatching { supabase.realtime.removeChannel(old) }
+        }
     }
 
     suspend fun reload() {
@@ -161,7 +165,10 @@ class ChatService(
 
     private suspend fun subscribe() {
         if (channel != null) return
-        val channel = supabase.channel("chat-messages")
+        // A name of its own each time: `channel()` hands back one that is still
+        // leaving after pause(), and listening on a joined one throws.
+        channelCount += 1
+        val channel = supabase.channel("chat-messages-$channelCount")
         this.channel = channel
         val changes = channel.postgresChangeFlow<PostgresAction>(schema = "public") { table = "chat_messages" }
         val reactionChanges = channel.postgresChangeFlow<PostgresAction>(schema = "public") { table = "chat_reactions" }
@@ -187,6 +194,8 @@ class ChatService(
             }
         }.launchIn(scope)
         runCatching { channel.subscribe() }.onFailure {
+            // Paused (and maybe resumed) meanwhile: the listeners are another channel's.
+            if (this.channel !== channel) return@onFailure
             listenJob?.cancel()
             listenJob = null
             reactionJob?.cancel()
