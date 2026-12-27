@@ -131,9 +131,11 @@ struct MacProgramView: View {
                         // The pill sits on the second line, beside the
                         // host: next to the name it left a narrow list
                         // only "The…".
-                        if isOnAir || show.hostName != nil {
+                        let airing = Reruns.shared.airing(of: show, weekday: calendar.component(.weekday, from: date(for: dayOffset)))
+                        if isOnAir || show.hostName != nil || airing != nil {
                             HStack(spacing: 6) {
                                 if isOnAir { MacLivePill() }
+                                if let airing { AiringTag(airing: airing) }
                                 if let host = show.hostName {
                                     Text(host)
                                         .font(Theme.Typography.Copy.caption)

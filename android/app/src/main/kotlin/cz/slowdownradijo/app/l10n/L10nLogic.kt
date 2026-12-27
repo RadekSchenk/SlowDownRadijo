@@ -1,6 +1,8 @@
 package cz.slowdownradijo.app.l10n
 
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.STATION_ZONE
+import cz.slowdownradijo.app.data.ScheduleStore.Companion.weekdaySundayFirst
+import cz.slowdownradijo.app.data.Tracklist
 import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -169,6 +171,28 @@ object L10nLogic {
             1L -> if (english) "Yesterday, $day" else "Včera, $day"
             else -> day.replaceFirstChar { it.uppercase() }
         }
+    }
+
+    /** "21. 12." under the day's name. */
+    fun tracklistDate(english: Boolean, at: Instant): String = stationDate(english, at, "d. M.", "MMM d")
+
+    /** After "Repríza": when the episode was first on. "ze čtvrtka 24. 12.", on the same day "z dnešních 13:00". */
+    fun airingRerunFrom(english: Boolean, premiere: Instant, now: Instant): String {
+        val first = premiere.atZone(STATION_ZONE)
+        if (first.toLocalDate() == now.atZone(STATION_ZONE).toLocalDate()) {
+            val time = Tracklist.time(premiere)
+            return if (english) "from $time today" else "z dnešních $time"
+        }
+        val days = listOf("z pondělí", "z úterý", "ze středy", "ze čtvrtka", "z pátku", "ze soboty", "z neděle")
+        val date = stationDate(english, premiere, "d. M.", "EEEE, MMM d")
+        return if (english) "from $date" else "${days[first.dayOfWeek.value - 1]} $date"
+    }
+
+    /** "Pá 6:00", or only the time on the day of [day]. */
+    fun airingTime(english: Boolean, at: Instant, day: Instant): String {
+        val time = Tracklist.time(at)
+        val date = at.atZone(STATION_ZONE)
+        return if (date.toLocalDate() == day.atZone(STATION_ZONE).toLocalDate()) time else "${shortDayName(english, date.weekdaySundayFirst())} $time"
     }
 
     /** "Pondělí 21. 12." */

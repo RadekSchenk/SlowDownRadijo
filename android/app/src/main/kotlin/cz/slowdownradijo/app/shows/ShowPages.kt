@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +65,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.analytics.AnalyticsEvent
 import cz.slowdownradijo.app.app
+import cz.slowdownradijo.app.data.Reruns
 import cz.slowdownradijo.app.data.ScheduleDay
 import cz.slowdownradijo.app.data.SharedImages
 import cz.slowdownradijo.app.data.Show
@@ -73,11 +75,13 @@ import cz.slowdownradijo.app.data.spotifySearchUrl
 import cz.slowdownradijo.app.home.ReminderBell
 import cz.slowdownradijo.app.home.ShowArtwork
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
+import cz.slowdownradijo.app.ui.components.AiringTag
 import cz.slowdownradijo.app.ui.components.HeaderIconButton
 import cz.slowdownradijo.app.ui.components.ListDivider
 import cz.slowdownradijo.app.ui.components.ListRowChevron
 import cz.slowdownradijo.app.ui.components.ToastHost
 import cz.slowdownradijo.app.ui.theme.Theme
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 /** A page in the show sheet: the show, or a host opened from it (and their shows from there). */
@@ -122,9 +126,10 @@ fun ShowSheet(
                         val tracklist = page.tracklist
                         val lifecycle = LocalLifecycleOwner.current.lifecycle
                         var attempt by remember(page) { mutableIntStateOf(0) }
+                        val scope = rememberCoroutineScope()
                         LaunchedEffect(page) { if (!tracklist.ui.isOpen) tracklist.loadBroadcasts() }
                         // Only while on screen: the radio keeps the app running in the background.
-                        LaunchedEffect(page, tracklist.ui.isOpen, tracklist.ui.selected, attempt) {
+                        LaunchedEffect(page, tracklist.ui.isOpen, tracklist.ui.day, attempt) {
                             if (tracklist.ui.isOpen) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { tracklist.follow() }
                         }
                         ShowDetailContent(
@@ -141,7 +146,9 @@ fun ShowSheet(
                                     if (open && !tracklist.ui.isOpen) app.analytics.track(AnalyticsEvent.TracklistOpened(page.show.id, "tab"))
                                     tracklist.open(open)
                                 },
-                                onBroadcast = tracklist::select,
+                                onDay = tracklist::select,
+                                onToggle = tracklist::toggle,
+                                onCalendar = { scope.launch { tracklist.loadAll() } },
                                 onRetry = { attempt++ },
                                 songs = rememberSongActions("tracklist"),
                             ),
@@ -237,7 +244,11 @@ fun ShowDetailContent(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) {},
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.Copy.row, color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.Copy.row, color = Theme.textPrimary)
+                                    // Only when the slot is the same on all its days.
+                                    slot.weekdays.map { Reruns.shared.airing(show.id, Reruns.Slot(it, slot.start)) }.distinct().singleOrNull()?.let { AiringTag(it) }
+                                }
                                 Text(ShowSlots.timeLabel(slot), style = Theme.Typography.Copy.row.copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
                             }
                             if (index < slots.size - 1) HorizontalDivider(color = Theme.statsCardRaised)

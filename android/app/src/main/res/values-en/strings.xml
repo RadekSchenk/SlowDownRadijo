@@ -730,8 +730,14 @@
     <string name="showTabTracklist">Tracklist</string>
     <string name="tracklistNow">Right now</string>
     <string name="tracklistPlaying">Now playing</string>
-    <string name="tracklistBroadcastsTitle">Broadcasts</string>
-    <string name="tracklistChooseHint">Chooses another broadcast</string>
+    <string name="tracklistOtherDay">Choose another day</string>
+    <string name="tracklistCalendarTitle">Choose a day</string>
+    <string name="tracklistCalendarNote">Highlighted days have a tracklist.</string>
+    <string name="airingPremiere">Premiere</string>
+    <string name="airingRerun">Rerun</string>
+    <string name="tracklistBlockOpen">Expanded</string>
+    <string name="tracklistBlockClosed">Collapsed</string>
+    <string name="tracklistReruns">Reruns: %1$s</string>
     <string name="tracklistNote">Songs are recognised automatically from the audio. Some may be missing.</string>
     <string name="tracklistEmpty">No songs from this broadcast yet.</string>
     <string name="tracklistFailed">The tracklist couldn\'t be loaded.</string>

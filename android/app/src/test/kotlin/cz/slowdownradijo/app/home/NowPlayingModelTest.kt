@@ -87,6 +87,43 @@ class NowPlayingModelTest {
         assertNull(model.onAir.value.songLine)
     }
 
+    @Test fun `a rerun says which episode it is once its songs agree`() = runTest {
+        val africa = "africa-incorporated-s-chuck-diesal"
+        // Sunday 27 Dec 2026, 10:20 in Prague; first on on Thursday at 15:00.
+        clock = Instant.parse("2026-12-27T09:20:00Z")
+        val start = Instant.parse("2026-12-27T09:00:00Z")
+        val premiere = Instant.parse("2026-12-24T14:00:00Z")
+        var heard = 2
+        val asked = mutableListOf<Instant>()
+        val model = NowPlayingModel(
+            schedule = ScheduleStore(days, now = { clock }), scope = this, latestLogged = { null },
+            recognized = {
+                (0 until heard).map {
+                    cz.slowdownradijo.app.data.RecognizedTrack(africa, start, start.plusSeconds(3600), "A$it", "T", playedAt = start.plusSeconds(it * 240L), lastHeardAt = start.plusSeconds(it * 240L + 200))
+                }
+            },
+            songsOf = { _, at -> asked += at; (0 until 9).map { cz.slowdownradijo.app.data.TracklistSong(at, "a$it", "t") } },
+            rules = { cz.slowdownradijo.app.data.Reruns.parse(java.io.File("../../SlowDownRadijo/Resources/reruns.json").readText()) },
+            now = { clock },
+        )
+        model.update()
+        model.refreshRecognized()
+        advanceUntilIdle()
+        assertEquals(cz.slowdownradijo.app.data.Airing.RERUN, model.onAir.value.airing)
+        assertNull(model.onAir.value.rerunOf)
+        heard = 4
+        clock = clock.plusSeconds(40)
+        model.refreshRecognized()
+        advanceUntilIdle()
+        assertEquals(premiere, model.onAir.value.rerunOf)
+        assertEquals(listOf(premiere), asked)
+        // The next show has nothing of it.
+        clock = Instant.parse("2026-12-27T10:05:00Z")
+        model.update()
+        assertNull(model.onAir.value.airing)
+        assertNull(model.onAir.value.rerunOf)
+    }
+
     @Test fun `without a song the lock screen shows the show and host`() = runTest {
         val model = model()
         model.update()

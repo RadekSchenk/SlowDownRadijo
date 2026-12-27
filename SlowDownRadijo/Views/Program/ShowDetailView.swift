@@ -68,7 +68,7 @@ struct ShowDetailView: View {
     }
 
     /// The tabs come once there is a tracklist to show.
-    private var showsTabs: Bool { tab == .tracklist || !tracklist.broadcasts.isEmpty }
+    private var showsTabs: Bool { tab == .tracklist || !tracklist.episodes.isEmpty }
 
     private func selectTab(_ selected: ShowDetailTab) {
         guard selected != tab else { return }
@@ -163,6 +163,12 @@ struct ShowDetailView: View {
         }
     }
 
+    /// Only when the slot is the same on all its days.
+    private func airing(of slot: ShowSlots.Slot) -> Airing? {
+        let airings = slot.weekdays.map { Reruns.shared.airing(showID: show.id, slot: .init(weekday: $0, start: slot.start)) }
+        return airings.allSatisfy { $0 == airings.first } ? airings.first ?? nil : nil
+    }
+
     @ViewBuilder
     private var schedule: some View {
         let slots = ShowSlots.slots(for: show.id, in: scheduleStore.days)
@@ -180,6 +186,7 @@ struct ShowDetailView: View {
                                 Text(ShowSlots.daysLabel(slot.weekdays))
                                     .font(Theme.Typography.Copy.row)
                                     .foregroundStyle(Theme.textPrimary)
+                                if let airing = airing(of: slot) { AiringTag(airing: airing) }
                                 Spacer(minLength: Theme.Spacing.sm)
                                 Text(ShowSlots.timeLabel(slot))
                                     .font(Theme.Typography.Copy.row)

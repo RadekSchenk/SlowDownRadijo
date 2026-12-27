@@ -482,6 +482,17 @@ device and try again. Tested on Postgres 18 with stubs for `auth`: repeated
 saves, an old removal after a newer save, a clock ahead, broken input, another
 user, an anonymous one, account deletion.
 
+### Premiéra / Repríza (app 1.8)
+
+`supabase/sql/044_show_reruns.sql` (after 043; on production since 2026-12-27): `show_reruns`, which of the
+week's slots repeat which, public to read. `show_rerun_rules()` returns it in the
+shape of the apps' `reruns.json`. **To change it, edit the rows in Supabase
+(Table Editor ▸ `show_reruns`)**; the apps have it within about 15 minutes, no new
+version needed. One row is one rerun (`premiere_day` `mon` … `sun`, Prague time). A show
+without a row has no label. Without an answer, or with an empty one, the apps keep the
+last rules they had, at first those they were shipped with. Tested on Postgres 16:
+run twice, the same answer as `reruns.json`, no writing for `anon`, a wrong time refused.
+
 ## Local development
 
 ```

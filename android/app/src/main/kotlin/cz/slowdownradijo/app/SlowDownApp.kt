@@ -55,6 +55,11 @@ import java.time.Instant
 class SlowDownApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
+    override fun onCreate() {
+        super.onCreate()
+        cz.slowdownradijo.app.data.Reruns.load(this)
+    }
+
     val http: OkHttpClient by lazy {
         OkHttpClient.Builder().callTimeout(Duration.ofSeconds(20)).build()
     }
@@ -104,6 +109,7 @@ class SlowDownApp : Application() {
                 val used = process.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
                 if (used || radio.state.value == PlaybackState.Playing) tracklists.latest() else null
             },
+            songsOf = { showId, startsAt -> tracklists.songs(showId, startsAt) },
             publish = { title, subtitle, show -> radio.updateNowPlaying(title, subtitle, artworkUri(show)) },
             hostedByKicker = { inLanguage(language.language.value).getString(R.string.hostedByKicker) },
         )
@@ -264,7 +270,10 @@ class SlowDownApp : Application() {
             }
         }
         icy.start(scope)
-        nowPlaying.start(icy.track) { schedule.refresh(webSchedule::fetch) }
+        nowPlaying.start(icy.track) {
+            schedule.refresh(webSchedule::fetch)
+            cz.slowdownradijo.app.data.Reruns.refresh(this, fetch = tracklists::rerunRules)
+        }
         // The lock screen's "Moderuje" follows the app's language.
         scope.launch { language.language.drop(1).collect { nowPlaying.publishNowPlaying() } }
         // Listening stats: every way of playing goes through the engine's state.

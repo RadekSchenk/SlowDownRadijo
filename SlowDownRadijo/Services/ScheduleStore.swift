@@ -279,7 +279,7 @@ final class ScheduleStore: ObservableObject {
 }
 
 /// A value behind a lock, for the state every `ScheduleStore` shares.
-private final class LockedValue<Value>: @unchecked Sendable {
+final class LockedValue<Value>: @unchecked Sendable {
     private var value: Value
     private let lock = NSLock()
 
