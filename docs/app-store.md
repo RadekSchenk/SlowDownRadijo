@@ -252,9 +252,9 @@ icon back on 7 Jan 2027 (`docs/winter.md`).
 
 ## App Privacy (the privacy label)
 
-Published like this on 27. 12. 2026. To do in the next version:
-`SlowDownRadijo/PrivacyInfo.xcprivacy` still says Audio Data and Other
-Diagnostic Data are not linked, and lacks Phone Number.
+Published like this on 27. 12. 2026. Matches
+`SlowDownRadijo/PrivacyInfo.xcprivacy` (from the version after 1.8; the 1.8
+build has the older one) and the privacy policy.
 "Do you or your third-party partners collect data from this app?" → Yes.
 Tracking → No for every type.
 
