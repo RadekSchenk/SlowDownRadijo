@@ -42,6 +42,7 @@ final class ChatService: ObservableObject {
 
     private var client: SupabaseClient { AppSupabase.client }
     private var channel: RealtimeChannelV2?
+    private var channelCount = 0
     private var listenTask: Task<Void, Never>?
     private var reactionTask: Task<Void, Never>?
     private var started = false
@@ -97,7 +98,7 @@ final class ChatService: ObservableObject {
         reactionTask = nil
         if let channel {
             self.channel = nil
-            Task { await channel.unsubscribe() }
+            Task { await client.removeChannel(channel) }
         }
     }
 
@@ -152,7 +153,10 @@ final class ChatService: ObservableObject {
 
     private func subscribe() async {
         guard channel == nil else { return }
-        let channel = client.channel("chat-messages")
+        // A name of its own each time: `channel(_:)` hands back one that is
+        // still leaving after pause(), and a joined one takes no listeners.
+        channelCount += 1
+        let channel = client.channel("chat-messages-\(channelCount)")
         self.channel = channel
         let changes = channel.postgresChange(AnyAction.self, schema: "public", table: "chat_messages")
         let reactionChanges = channel.postgresChange(AnyAction.self, schema: "public", table: "chat_reactions")

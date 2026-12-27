@@ -106,19 +106,29 @@ Limit 500 znaků na jazyk (kratší než v App Store).
 **1.8 – čeština**
 
 ```
-• Tracklisty: u pořadů najdeš, co v nich hrálo, den po dni.
-• Uložené skladby: klepni na srdíčko a skladbu najdeš v Profilu.
-• Premiéra, nebo repríza? V programu to teď poznáš na první pohled.
-• Chat: víc reakcí na zprávy, včetně palce nahoru.
+• Tracklisty: co hrálo v pořadech, den po dni.
+• Uložené skladby: srdíčko u skladby, seznam v Profilu.
+• Název skladby je zpátky, v hlavičce i s předchozími.
+• Co dnes hrálo na úvodní obrazovce.
+• V programu poznáš premiéru a reprízu.
+• Chat: palec nahoru a dalších 34 reakcí.
+• K vzkazu můžeš přidat e-mail, ať ti odpovíme.
+• Odkazy v Novinkách jdou otevřít.
+• Opravili jsme pády při návratu do appky a při poslechu na starších telefonech.
 ```
 
 **1.8 – English**
 
 ```
-• Tracklists: see what a show played, day by day.
-• Saved songs: tap the heart and find the song in your Profile.
-• Premiere or rerun? The schedule now tells you at a glance.
-• Chat: more reactions to messages, including a thumbs up.
+• Tracklists: what a show played, day by day.
+• Saved songs: tap the heart, find them in your Profile.
+• Song names are back, with earlier ones in the header.
+• Played today on the home page.
+• The schedule marks premieres and reruns.
+• Chat: a thumbs up and 34 more reactions.
+• Add an e-mail to a voice message so we can reply.
+• Links in News now open.
+• Fixed crashes when coming back to the app and when listening on older phones.
 ```
 
 **1.7 – čeština** (18. 12. 2026)

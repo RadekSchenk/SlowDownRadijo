@@ -539,30 +539,62 @@ Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
 
 ## 1.8 (iOS and Mac)
 
-Build 2612271257 (iOS and Mac), released automatically after approval.
+Released automatically after approval.
 
 Screenshots: new sets for the iPhone (8), iPad (7) and Mac (6), without a
 contest. 3D devices, made by `tools/appstore/store3d/` (texts in `cards.json`)
 from the app's own screens; the iPhone's first two join into one picture.
 
-**1.8 — What's New, Czech** (iOS; the Mac adds the last line)
+**1.8 — What's New, Czech** (iOS)
 
 ```
-• Tracklisty: u pořadů najdeš, co v nich hrálo, den po dni.
-• Uložené skladby: klepni na srdíčko a skladbu najdeš v Profilu.
-• Premiéra, nebo repríza? V programu to teď poznáš na první pohled.
-• Chat: víc reakcí na zprávy, včetně palce nahoru.
-• Mac: přehlednější stránky a ostřejší fotky.
+• Tracklisty: u pořadů nově najdeš, co v nich hrálo. Den po dni, se starším vysíláním v kalendáři.
+• Uložené skladby: klepni na srdíčko u skladby a najdeš ji v Profilu. S účtem i na dalších zařízeních.
+• Co právě hraje: název skladby je zpátky, i na zamčené obrazovce a v autě. U hlavičky se můžeš vrátit až k deseti předchozím.
+• Co dnes hrálo: na úvodní obrazovce uvidíš dnešní pořady i to, koho hrály.
+• Premiéra, nebo repríza? V programu i ve vysílání to poznáš na první pohled.
+• Chat: palec nahoru a pod tlačítkem + dalších 34 reakcí.
+• Vzkaz do rádia: můžeš přidat e-mail, abychom ti mohli odpovědět.
+• Novinky: odkazy v článcích jdou otevřít.
 ```
 
-**1.8 — What's New, English**
+**1.8 — What's New, English** (iOS)
 
 ```
-• Tracklists: see what a show played, day by day.
-• Saved songs: tap the heart and find the song in your Profile.
-• Premiere or rerun? The schedule now tells you at a glance.
-• Chat: more reactions to messages, including a thumbs up.
-• Mac: clearer pages and sharper photos.
+• Tracklists: see what a show played, day by day, with older broadcasts in the calendar.
+• Saved songs: tap the heart beside a song and find it in your Profile. With an account, on your other devices too.
+• Now playing: song names are back, also on the lock screen and in the car. In the header, go back through up to ten earlier songs.
+• Played today: the home page shows today's shows and who they played.
+• Premiere or rerun? You can tell at a glance, in the schedule and on air.
+• Chat: a thumbs up, and 34 more reactions behind the + button.
+• Voice messages: add your e-mail so we can write back.
+• News: links in posts now open.
+```
+
+**1.8 — What's New, Czech** (Mac)
+
+```
+• Tracklisty: u pořadů nově najdeš, co v nich hrálo. Den po dni, se starším vysíláním v kalendáři.
+• Uložené skladby: klepni na srdíčko u skladby a najdeš ji v Profilu. S účtem i na dalších zařízeních.
+• Co právě hraje: název skladby je zpátky, i v přehrávači dole. Šipkami se vrátíš až k deseti předchozím.
+• Premiéra, nebo repríza? V programu i ve vysílání to poznáš na první pohled.
+• Chat: palec nahoru a pod tlačítkem + dalších 34 reakcí.
+• Vzkaz do rádia: můžeš přidat e-mail, abychom ti mohli odpovědět.
+• Novinky: odkazy v článcích jdou otevřít.
+• Program, Statistiky a Profil mají přehlednější stránky, fotky jsou ostřejší.
+```
+
+**1.8 — What's New, English** (Mac)
+
+```
+• Tracklists: see what a show played, day by day, with older broadcasts in the calendar.
+• Saved songs: tap the heart beside a song and find it in your Profile. With an account, on your other devices too.
+• Now playing: song names are back, also in the player bar. Use the arrows to go back through up to ten earlier songs.
+• Premiere or rerun? You can tell at a glance, in the schedule and on air.
+• Chat: a thumbs up, and 34 more reactions behind the + button.
+• Voice messages: add your e-mail so we can write back.
+• News: links in posts now open.
+• Clearer Schedule, Stats and Profile pages, and sharper photos.
 ```
 
 **Notes for 1.8** (the 1.5 notes with 9 replaced):
