@@ -337,6 +337,10 @@ struct HomeView: View {
                         .foregroundStyle(Theme.mutedText)
                         .lineLimit(2)
                 }
+
+                if let airing = nowPlaying.currentAiring {
+                    OnAirAiringLine(airing: airing, rerunOf: nowPlaying.rerunOf)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // 1.5: the show's page.

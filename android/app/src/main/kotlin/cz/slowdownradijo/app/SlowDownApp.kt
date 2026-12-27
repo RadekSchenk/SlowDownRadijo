@@ -55,6 +55,11 @@ import java.time.Instant
 class SlowDownApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
+    override fun onCreate() {
+        super.onCreate()
+        cz.slowdownradijo.app.data.Reruns.load(this)
+    }
+
     val http: OkHttpClient by lazy {
         OkHttpClient.Builder().callTimeout(Duration.ofSeconds(20)).build()
     }
@@ -104,6 +109,7 @@ class SlowDownApp : Application() {
                 val used = process.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
                 if (used || radio.state.value == PlaybackState.Playing) tracklists.latest() else null
             },
+            songsOf = { showId, startsAt -> tracklists.songs(showId, startsAt) },
             publish = { title, subtitle, show -> radio.updateNowPlaying(title, subtitle, artworkUri(show)) },
             hostedByKicker = { inLanguage(language.language.value).getString(R.string.hostedByKicker) },
         )

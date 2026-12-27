@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {"show": "africa-incorporated-s-chuck-diesal", "premiere": {"weekday": 2, "start": "15:00"}, "reruns": [{"weekday": 3, "start": "06:00"}, {"weekday": 7, "start": "10:00"}]},
+    {"show": "africa-incorporated-s-chuck-diesal", "premiere": {"weekday": 5, "start": "15:00"}, "reruns": [{"weekday": 6, "start": "06:00"}, {"weekday": 1, "start": "10:00"}]},
+    {"show": "bass-time", "premiere": {"weekday": 3, "start": "14:00"}, "reruns": [{"weekday": 7, "start": "11:00"}]},
+    {"show": "bonus-beats-s-dj-larose", "premiere": {"weekday": 2, "start": "17:00"}, "reruns": [{"weekday": 5, "start": "05:00"}]},
+    {"show": "britsky-state-of-mind", "premiere": {"weekday": 4, "start": "06:00"}, "reruns": [{"weekday": 7, "start": "08:00"}]},
+    {"show": "groove-lab-s-don-hoblinon", "premiere": {"weekday": 5, "start": "17:00"}, "reruns": [{"weekday": 1, "start": "08:00"}]},
+    {"show": "like-it-slow-s-dj-aphect", "premiere": {"weekday": 5, "start": "20:00"}, "reruns": [{"weekday": 7, "start": "20:00"}]},
+    {"show": "mixtape-medley-s-dj-poem", "premiere": {"weekday": 4, "start": "14:00"}, "reruns": [{"weekday": 5, "start": "06:00"}, {"weekday": 7, "start": "09:00"}]},
+    {"show": "show-podle-majkla", "premiere": {"weekday": 2, "start": "13:00"}, "reruns": [{"weekday": 2, "start": "16:00"}]},
+    {"show": "show-podle-majkla", "premiere": {"weekday": 3, "start": "13:00"}, "reruns": [{"weekday": 3, "start": "16:00"}]},
+    {"show": "show-podle-majkla", "premiere": {"weekday": 4, "start": "13:00"}, "reruns": [{"weekday": 4, "start": "16:00"}]},
+    {"show": "show-podle-majkla", "premiere": {"weekday": 5, "start": "13:00"}, "reruns": [{"weekday": 5, "start": "16:00"}]},
+    {"show": "show-podle-majkla", "premiere": {"weekday": 6, "start": "13:00"}, "reruns": [{"weekday": 6, "start": "16:00"}]}
+  ]
+}

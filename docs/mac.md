@@ -45,7 +45,7 @@ The pages:
 | Page | Mac | Phone counterpart |
 |---|---|---|
 | Živě (`MacLiveView`) | the show on air as a stage (its picture, blurred, as the light behind it; title, host, about, the song with the ones before it, 1.8; "Pustit rádio" and how far the show is), "Dál dnes" as a timeline of the next three shows with their bells, "Tvůj týden": today large, the week and the rank under it, beside the week's bars (`MacWeekChart`), which grow to fill the window; the contest card and the analytics question when they apply | Rádio |
-| Program (`MacProgramView`) | the week's days and the day's shows; a chosen show's page takes their place (1.8), "‹ Program" or Esc goes back to where the list was | Pořady on the home page (with "Co dnes hrálo", 1.8, which the Mac has only as the Tracklist tab on the show's page), the show sheet |
+| Program (`MacProgramView`) | the week's days and the day's shows, with Premiéra / Repríza where a show repeats (1.8); a chosen show's page takes their place (1.8), "‹ Program" or Esc goes back to where the list was | Pořady on the home page (with "Co dnes hrálo", 1.8, which the Mac has only as the Tracklist tab on the show's page), the show sheet |
 | Statistiky | `StatsView`'s Mac branch: open, without cards, one column (1.8); today beside the chart, the numbers between two lines (total, streak, shows heard), the leaderboard with the period beside its title, then the shows as a list with their photos | Statistiky |
 | Vzkaz, Novinky | the phone's pages, in a column | the same |
 | Nastavení | `SettingsView`'s Mac branch: grouped cards in one column (Přehrávání, Upozornění, Vzhled a jazyk; Soukromí, Ostatní with Zpětná vazba, Jak nás pustit, O rádiu) | Menu ▸ Nastavení |

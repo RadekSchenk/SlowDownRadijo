@@ -183,6 +183,11 @@ struct MacLiveView: View {
                             .padding(.top, 6)
                     }
 
+                    if let airing = nowPlaying.currentAiring {
+                        OnAirAiringLine(airing: airing, rerunOf: nowPlaying.rerunOf)
+                            .padding(.top, 10)
+                    }
+
                     if let about = ShowInfo.shared.about(for: show) ?? show.localizedSummary {
                         Text(about)
                             .font(Theme.Typography.Copy.textSmall)
@@ -289,6 +294,10 @@ struct MacLiveView: View {
                                 .font(Theme.Typography.Copy.caption)
                                 .foregroundStyle(Theme.mutedText)
                                 .lineLimit(1)
+                        }
+                        // Only today's shows are here.
+                        if let airing = Reruns.shared.airing(of: show, weekday: ScheduleStore.stationCalendar.component(.weekday, from: AppClock.now)) {
+                            AiringTag(airing: airing)
                         }
                     }
                     Spacer(minLength: 0)

@@ -64,6 +64,27 @@ data class TracklistBroadcast(
     fun isLive(now: Instant): Boolean = startsAt <= now && now < endsAt
 }
 
+/** A song of a broadcast, only to tell whether two broadcasts are the same episode. */
+@Serializable
+data class TracklistSong(
+    @SerialName("starts_at") @Serializable(TimestampSerializer::class) val startsAt: Instant,
+    val artist: String,
+    val title: String,
+)
+
+/** A broadcast in the Tracklist tab, with the later ones that repeated it. */
+data class TracklistEpisode(
+    val broadcast: TracklistBroadcast,
+    val airing: Airing? = null,
+    /** When it was on again, and when it still will be. */
+    val reruns: List<Instant> = emptyList(),
+    /** On air now and a repeat of the episode that started then. */
+    val rerunOf: Instant? = null,
+) {
+    val startsAt: Instant get() = broadcast.startsAt
+    val day: LocalDate get() = startsAt.atZone(STATION_ZONE).toLocalDate()
+}
+
 /** What the screens show from the songs; as `Tracklist` on iOS. */
 object Tracklist {
     fun appleMusicLink(url: String?, artist: String, title: String): String =
@@ -77,6 +98,8 @@ object Tracklist {
     sealed interface Row {
         data class Song(val track: RecognizedTrack) : Row
         data class Gap(val minutes: Int) : Row
+        /** "14:00" above the hour's songs, in long broadcasts. */
+        data class Hour(val hour: Int) : Row
     }
 
     /**
@@ -94,7 +117,73 @@ object Tracklist {
                 add(Row.Song(track))
             }
         }
-        return if (newestFirst) rows.reversed() else rows
+        val ordered = if (newestFirst) rows.reversed() else rows
+        if (tracks.size <= HOURS_FROM) return ordered
+        var last: Int? = null
+        return ordered.flatMap { row ->
+            val hour = (row as? Row.Song)?.track?.playedAt?.atZone(STATION_ZONE)?.hour
+            if (hour == null || hour == last) listOf(row) else listOf(Row.Hour(hour), row).also { last = hour }
+        }
+    }
+
+    /** More songs than this in a broadcast, and its hours are marked. */
+    private const val HOURS_FROM = 25
+
+    /** A song's name for comparing broadcasts. */
+    fun key(artist: String, title: String): String = "$artist|$title".lowercase()
+
+    /**
+     * Whether two broadcasts are the same episode: at least three songs in
+     * common and half of the shorter list. Real repeats share 88 % and more
+     * (not every song is recognised each time), other broadcasts of one show
+     * at most a third.
+     */
+    fun isSameEpisode(a: Set<String>, b: Set<String>): Boolean {
+        val shared = a.intersect(b).size
+        return shared >= 3 && shared * 2 >= minOf(a.size, b.size)
+    }
+
+    /** How long after the first airing a repeat is looked for. */
+    private val RERUN_WINDOW: Duration = Duration.ofDays(8)
+
+    /**
+     * The show's broadcasts, newest first, without the ones that only repeat
+     * an earlier one: those are the earlier one's `reruns`. By the songs, not
+     * the programme, so an episode put in a rerun's place is never hidden.
+     * The one on air always stays.
+     */
+    fun episodes(
+        showId: String, broadcasts: Collection<TracklistBroadcast>, songs: Map<Instant, Set<String>>, rules: Reruns, now: Instant,
+    ): List<TracklistEpisode> {
+        val episodes = mutableListOf<TracklistEpisode>()
+        for (broadcast in broadcasts.sortedBy { it.startsAt }) {
+            var episode = TracklistEpisode(broadcast, rules.airing(showId, broadcast.startsAt))
+            val own = songs[broadcast.startsAt].orEmpty()
+            val isLive = broadcast.isLive(now)
+            val original = if (!rules.repeats(showId)) -1 else episodes.indexOfLast {
+                Duration.between(it.startsAt, broadcast.startsAt) < RERUN_WINDOW && isSameEpisode(songs[it.startsAt].orEmpty(), own)
+            }
+            if (original >= 0) {
+                val first = episodes[original]
+                episodes[original] = first.copy(reruns = first.reruns + broadcast.startsAt, airing = first.airing ?: Airing.PREMIERE)
+                if (!isLive) continue
+                episode = episode.copy(airing = Airing.RERUN, rerunOf = first.startsAt)
+            } else if (episode.airing == Airing.RERUN && !isLive && rules.premiere(showId, broadcast.startsAt) in songs) {
+                // In a rerun's place, but with other songs than the premiere.
+                episode = episode.copy(airing = null)
+            }
+            episodes += episode
+        }
+        return episodes.asReversed().map { episode ->
+            val planned = rules.reruns(showId, episode.startsAt).filter { it > now }
+            episode.copy(reruns = (episode.reruns + planned).distinct().sorted())
+        }
+    }
+
+    /** The first days of the calendar's months, from [last]'s back to [first]'s. */
+    fun months(first: LocalDate, last: LocalDate): List<LocalDate> {
+        val oldest = first.withDayOfMonth(1)
+        return generateSequence(last.withDayOfMonth(1)) { it.minusMonths(1) }.takeWhile { it >= oldest }.toList()
     }
 
     /** How many shows, not broadcasts: The Best of Slow Down is on several times a day. */
@@ -173,9 +262,22 @@ class TracklistService(
         "recognized_tracks", "select" to COLUMNS, "starts_at" to "gte.$since", "order" to "played_at.asc", "limit" to "1000",
     )
 
-    /** One broadcast's songs. */
-    suspend fun tracks(showId: String, startsAt: Instant): List<RecognizedTrack> = get(
-        "recognized_tracks", "select" to COLUMNS, "show_id" to "eq.$showId", "starts_at" to "eq.$startsAt", "order" to "played_at.asc",
+    /** The show's songs from broadcasts that started on [day], in the station's zone. */
+    suspend fun tracks(showId: String, day: LocalDate): List<RecognizedTrack> = get(
+        "recognized_tracks", "select" to COLUMNS, "show_id" to "eq.$showId",
+        "starts_at" to "gte.${day.atStartOfDay(STATION_ZONE).toInstant()}", "starts_at" to "lt.${day.plusDays(1).atStartOfDay(STATION_ZONE).toInstant()}",
+        "order" to "played_at.asc", "limit" to "$PAGE_SIZE",
+    )
+
+    /** Which songs the show's broadcasts had, newest broadcasts first. */
+    suspend fun songs(showId: String, page: Int = 0): List<TracklistSong> = get(
+        "recognized_tracks", "select" to "starts_at,artist,title", "show_id" to "eq.$showId", "order" to "starts_at.desc,played_at.desc",
+        "limit" to "$PAGE_SIZE", "offset" to "${page * PAGE_SIZE}",
+    )
+
+    /** One broadcast's songs, to compare with another's. */
+    suspend fun songs(showId: String, startsAt: Instant): List<TracklistSong> = get(
+        "recognized_tracks", "select" to "starts_at,artist,title", "show_id" to "eq.$showId", "starts_at" to "eq.$startsAt",
     )
 
     /** The last songs recognised, whatever the show, for the home page's header. */
@@ -184,8 +286,9 @@ class TracklistService(
     )
 
     /** The show's broadcasts with songs, newest first. */
-    suspend fun broadcasts(showId: String): List<TracklistBroadcast> = get(
-        "tracklist_broadcasts", "select" to "starts_at,ends_at,songs", "show_id" to "eq.$showId", "order" to "starts_at.desc", "limit" to "60",
+    suspend fun broadcasts(showId: String, limit: Int = PAGE_SIZE, page: Int = 0): List<TracklistBroadcast> = get(
+        "tracklist_broadcasts", "select" to "starts_at,ends_at,songs", "show_id" to "eq.$showId", "order" to "starts_at.desc",
+        "limit" to "$limit", "offset" to "${page * limit}",
     )
 
     private suspend inline fun <reified T> get(table: String, vararg query: Pair<String, String>): List<T> {
@@ -203,6 +306,8 @@ class TracklistService(
     }
 
     companion object {
+        /** The server gives at most this many rows at once. */
+        const val PAGE_SIZE = 1000
         const val BASE_URL = "https://toqoqrshyutyezoyxvlj.supabase.co/rest/v1"
         private const val COLUMNS = "show_id,starts_at,ends_at,artist,title,artwork_url,apple_music_url,played_at,last_heard_at"
     }

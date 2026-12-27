@@ -132,7 +132,7 @@ Odpovídají `PrivacyInfo.xcprivacy` a `docs/analytics-events.md`, oddíl 5.
 - ⬜ Ověřit na telefonu poslední opravy: otevření z upozornění, widget,
   karta souhlasu, přepínač analytiky, jazyk.
 - ⬜ Projít appku v angličtině (anglicky nastavený telefon nově startuje v EN).
-- ⬜ `schedule.json` odpovídá aktuálnímu programu.
+- ⬜ `schedule.json` odpovídá aktuálnímu programu a `reruns.json` jeho reprízám.
 - ⬜ Rozhodnout, zda smazat testovací data statistik (teď 2 posluchači, oba vaše
   zařízení). Není nutné.
 - ⬜ PostHog: zkontrolovat, že je zapnuté „Discard client IP data“.
