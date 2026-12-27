@@ -25,6 +25,10 @@ final class RerunsTests: XCTestCase {
         XCTAssertEqual(rules.premiere(showID: africa, startsAt: date(sunday)), date(thursday))
         XCTAssertNil(rules.premiere(showID: africa, startsAt: date(thursday)))
         XCTAssertEqual(rules.reruns(showID: africa, startsAt: date(thursday)), [date(friday), date(sunday)])
+        // Over the week's end.
+        let aftertaste = "weekend-aftertaste-s-cube-positive"
+        XCTAssertEqual(rules.premiere(showID: aftertaste, startsAt: date("2026-12-28T21:00:00Z")), date("2026-12-27T19:00:00Z"))
+        XCTAssertEqual(rules.reruns(showID: aftertaste, startsAt: date("2026-12-27T19:00:00Z")), [date("2026-12-28T21:00:00Z")])
         // The same day.
         XCTAssertEqual(rules.premiere(showID: "show-podle-majkla", startsAt: date("2026-12-23T15:00:00Z")), date("2026-12-23T12:00:00Z"))
     }

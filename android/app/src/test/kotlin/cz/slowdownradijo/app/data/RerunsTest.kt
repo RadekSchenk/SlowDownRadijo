@@ -37,6 +37,9 @@ class RerunsTest {
         assertEquals(thursday, rules.premiere(africa, sunday))
         assertNull(rules.premiere(africa, thursday))
         assertEquals(listOf(friday, sunday), rules.reruns(africa, thursday))
+        // Over the week's end.
+        assertEquals(Instant.parse("2026-12-27T19:00:00Z"), rules.premiere("weekend-aftertaste-s-cube-positive", Instant.parse("2026-12-28T21:00:00Z")))
+        assertEquals(listOf(Instant.parse("2026-12-28T21:00:00Z")), rules.reruns("weekend-aftertaste-s-cube-positive", Instant.parse("2026-12-27T19:00:00Z")))
         // The same day.
         assertEquals(Instant.parse("2026-12-23T12:00:00Z"), rules.premiere("show-podle-majkla", Instant.parse("2026-12-23T15:00:00Z")))
     }
