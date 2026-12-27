@@ -170,10 +170,10 @@ FONT_EXCEPTIONS = {
 }
 # Emoji and symbols drawn as text: a size, but no typeface to choose.
 EMOJI_FONT_EXCEPTIONS = {
-    "ChatComponents.swift": (4, "emoji of a message and its reactions"),
+    "ChatComponents.swift": (5, "emoji of a message and its reactions"),
     "ChatSheetView.swift": (2, "the emoji row"),
     "SocialLinksRow.swift": (1, "the Facebook logo"),
-    "ChatUi.kt": (4, "emoji of a message and its reactions"),
+    "ChatUi.kt": (5, "emoji of a message and its reactions"),
     "ChatSheet.kt": (2, "the emoji row"),
 }
 # Corners at or above the smallest token that aren't a radius from the scale.

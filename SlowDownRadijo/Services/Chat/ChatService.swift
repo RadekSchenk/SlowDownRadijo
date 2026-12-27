@@ -316,8 +316,12 @@ struct ChatReactionRow: Decodable {
 }
 
 extension ChatService {
-    /// The six reactions, in the order the apps show them.
-    static let reactionEmoji = ["❤️", "🔥", "😂", "👏", "😮", "🙏"]
+    /// The reactions at hand in a message's menu; the rest of
+    /// `ChatStyle.pickerEmoji` is behind its "+" (1.8). The server takes the
+    /// same ones (`043_more_reactions.sql`).
+    static let reactionEmoji = ["👍", "❤️", "🔥", "😂", "👏", "😮"]
+    /// The most chips under a message; the others are counted in "+3".
+    static let reactionChips = 6
 
     /// One chip under a message: "🔥 3", highlighted when it's the listener's.
     struct ReactionCount: Equatable, Identifiable {
@@ -336,10 +340,31 @@ extension ChatService {
         var counts: [String: Int] = [:]
         for (user, emoji) in byUser where !hidden.contains(user) { counts[emoji, default: 0] += 1 }
         let mine = viewer.flatMap { byUser[$0] }
-        return reactionEmoji.compactMap { emoji in
-            guard let count = counts[emoji], count > 0 else { return nil }
-            return ReactionCount(emoji: emoji, count: count, isMine: mine == emoji)
+        // The most used first, then in the menu's order. One this version
+        // doesn't know (from a newer app) still counts, last of its equals.
+        let order = reactionEmoji + ChatStyle.pickerEmoji
+        func place(_ emoji: String) -> Int { order.firstIndex(of: emoji) ?? order.count }
+        return counts
+            .map { ReactionCount(emoji: $0.key, count: $0.value, isMine: mine == $0.key) }
+            .sorted { ($1.count, place($0.emoji), $0.emoji) < ($0.count, place($1.emoji), $1.emoji) }
+    }
+
+    /// The chips that fit under a message and how many kinds are left out.
+    /// The listener's own one is always among them.
+    static func reactionChips(_ counts: [ReactionCount]) -> (shown: [ReactionCount], more: Int) {
+        guard counts.count > reactionChips else { return (counts, 0) }
+        var shown = Array(counts.prefix(reactionChips - 1))
+        if let mine = counts.first(where: \.isMine), !shown.contains(mine) {
+            shown[shown.count - 1] = mine
         }
+        return (shown, counts.count - shown.count)
+    }
+
+    /// The menu's row: the usual six, the last one giving way to the
+    /// listener's own when that came from "+".
+    static func reactionRow(mine: String?) -> [String] {
+        guard let mine, !reactionEmoji.contains(mine) else { return reactionEmoji }
+        return reactionEmoji.dropLast() + [mine]
     }
 
     /// The listener's own reaction, if any.

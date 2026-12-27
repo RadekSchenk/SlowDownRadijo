@@ -300,16 +300,30 @@ struct ChatOutgoingRow: View {
 
 /// The chips under a message: "❤️ 2  🔥 5", the listener's own one tinted.
 /// Tapping a chip adds that reaction (or takes it back); holding one lists
-/// who reacted.
+/// who reacted. More kinds than fit are behind "+3" (1.8), which lists them too.
 struct ChatReactionChips: View {
     let counts: [ChatService.ReactionCount]
     var onTap: ((String) -> Void)? = nil
     var onHold: (() -> Void)? = nil
 
     var body: some View {
+        let chips = ChatService.reactionChips(counts)
         HStack(spacing: 6) {
-            ForEach(counts) { reaction in
+            ForEach(chips.shown) { reaction in
                 chip(reaction)
+            }
+            if chips.more > 0 {
+                Button { onHold?() } label: {
+                    Text("+\(chips.more)")
+                        .font(Theme.Typography.Copy.captionStrong)
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.mutedText)
+                        .padding(.horizontal, Theme.Spacing.sm)
+                        .frame(height: 26)
+                        .background(Theme.statsCardRaised, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(L10n.chatReactionsTitle), +\(chips.more)")
             }
         }
         .padding(.top, 2)
@@ -344,30 +358,71 @@ struct ChatReactionChips: View {
     }
 }
 
-/// The six reactions at the top of a message's menu; the listener's own one
-/// circled.
+/// The reactions at the top of a message's menu, the listener's own one
+/// circled: six at hand, the rest unfolded by "+" (1.8).
 struct ChatReactionStrip: View {
     let mine: String?
     let onPick: (String) -> Void
 
+    @State private var showsAll = false
+
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(ChatService.reactionEmoji, id: \.self) { emoji in
-                Button { onPick(emoji) } label: {
-                    Text(emoji)
-                        .font(.system(size: 26))
-                        .frame(width: 46, height: 46)
-                        .background(
-                            Circle().fill(mine == emoji ? Theme.liveRed.opacity(0.22) : Theme.statsCardRaised)
-                        )
-                        .overlay(Circle().strokeBorder(mine == emoji ? Theme.liveRed.opacity(0.7) : .clear, lineWidth: 1.5))
+        let row = ChatService.reactionRow(mine: mine)
+        VStack(spacing: Theme.Spacing.sm) {
+            HStack(spacing: 0) {
+                ForEach(row, id: \.self) { emoji in
+                    button(emoji) {
+                        circle(mine == emoji) { Text(emoji).font(.system(size: 24)) }
+                    }
+                }
+                Button {
+                    withAnimation(Motion.smoothOut(Motion.fast)) { showsAll.toggle() }
+                } label: {
+                    circle(false) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                            .rotationEffect(.degrees(showsAll ? 45 : 0))
+                    }
                 }
                 .buttonStyle(.plain)
-                .frame(maxWidth: .infinity)
-                .accessibilityLabel(emoji)
-                .accessibilityAddTraits(mine == emoji ? .isSelected : [])
+                .accessibilityLabel(L10n.chatReactionsMore)
+                .accessibilityValue(showsAll ? L10n.chatReactionsMoreOpen : "")
+                .accessibilityIdentifier("chat.reactions.more")
+            }
+            if showsAll {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 0) {
+                    ForEach(ChatStyle.pickerEmoji.filter { !row.contains($0) }, id: \.self) { emoji in
+                        button(emoji) {
+                            Text(emoji)
+                                .font(.system(size: 26))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 44)
+                                .contentShape(Rectangle())
+                        }
+                    }
+                }
+                .transition(.opacity)
             }
         }
+    }
+
+    private func button(_ emoji: String, @ViewBuilder label: () -> some View) -> some View {
+        Button { onPick(emoji) } label: { label() }
+            .buttonStyle(.plain)
+            .accessibilityLabel(emoji)
+            .accessibilityAddTraits(mine == emoji ? .isSelected : [])
+    }
+
+    /// The whole seventh of the row takes the tap, not just the circle.
+    private func circle(_ isMine: Bool, @ViewBuilder content: () -> some View) -> some View {
+        content()
+            .frame(width: 42, height: 42)
+            .background(Circle().fill(isMine ? Theme.liveRed.opacity(0.22) : Theme.statsCardRaised))
+            .overlay(Circle().strokeBorder(isMine ? Theme.liveRed.opacity(0.7) : .clear, lineWidth: 1.5))
+            .frame(maxWidth: .infinity)
+            .frame(height: 46)
+            .contentShape(Rectangle())
     }
 }
 

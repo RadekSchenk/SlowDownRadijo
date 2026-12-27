@@ -4836,6 +4836,21 @@ extension L10n {
         }
     }
 
+    /// "+" after the reactions in a message's menu (1.8).
+    static var chatReactionsMore: String {
+        switch lang {
+        case .cs: return "Další reakce"
+        case .en: return "More reactions"
+        }
+    }
+
+    static var chatReactionsMoreOpen: String {
+        switch lang {
+        case .cs: return "rozbaleno"
+        case .en: return "expanded"
+        }
+    }
+
     static var chatReactionsFailed: String {
         switch lang {
         case .cs: return "Reakce se nepodařilo načíst"
