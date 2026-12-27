@@ -92,7 +92,7 @@ struct SlowrideDashboard: View {
 
     var body: some View {
         let summary = stats.summary
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: Platform.isMac ? Theme.Spacing.xl : 20) {
             header
             counters(summary)
             buttons
@@ -216,7 +216,7 @@ struct SlowrideDashboard: View {
     private func tile(_ share: ListeningStatsSummary.ShowShare, rank: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Color.clear
-                .aspectRatio(1, contentMode: .fit)
+                .aspectRatio(Platform.isMac ? 1.5 : 1, contentMode: .fit)
                 .overlay { ShowShareArtwork(share: share) }
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.clear, Theme.background.opacity(0.85)], startPoint: .center, endPoint: .bottom)
@@ -260,22 +260,8 @@ struct ShowShareArtwork: View {
     let share: ListeningStatsSummary.ShowShare
 
     var body: some View {
-        Group {
-            if let name = share.artworkName, UIImage(named: name) != nil {
-                Image(name).resizable().scaledToFill()
-            } else if let url = share.imageURL {
-                AsyncImage(url: url) { phase in
-                    if case .success(let image) = phase {
-                        image.resizable().scaledToFill()
-                    } else {
-                        ShowArtworkPlaceholder(cornerRadius: 0)
-                    }
-                }
-            } else {
-                ShowArtworkPlaceholder(cornerRadius: 0)
-            }
-        }
-        .accessibilityHidden(true)
+        ArtworkImage(source: ArtworkImage<ShowArtworkPlaceholder>.source(asset: share.artworkName, url: share.imageURL)) { ShowArtworkPlaceholder(cornerRadius: 0) }
+            .accessibilityHidden(true)
     }
 }
 

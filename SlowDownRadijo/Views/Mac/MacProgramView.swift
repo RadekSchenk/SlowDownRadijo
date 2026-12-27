@@ -1,27 +1,17 @@
 import SwiftUI
 
 /// The Mac's Program (Figma 12634:396): the week's days under the title,
-/// the day's shows on the left, the chosen show's page on the right.
+/// the day's shows, and the chosen show's page in their place ("‹ Program"
+/// goes back). Beside the chat there isn't room for both at once.
 struct MacProgramView: View {
     @ObservedObject var scheduleStore: ScheduleStore
     @ObservedObject var nowPlaying: NowPlayingViewModel
-    /// The show to open, from Živě or the sidebar.
+    /// The show whose page is open; `nil`: the list.
     @Binding var selection: Show?
 
     @ObservedObject private var loc = LocalizationManager.shared
     /// Days from today: 0 today … 6.
     @State private var dayOffset = 0
-    /// The page's width. Beside the wide chat a narrow page shows the list
-    /// or the chosen show, one at a time ("‹ Program" goes back).
-    @State private var pageWidth: CGFloat = 1000
-    @State private var showsNarrowDetail = false
-    /// The first selection is the page's own default, not a show opened.
-    @State private var selectingDefault = false
-    private var isNarrow: Bool { pageWidth < 760 }
-    /// The list's width beside the show's page: up to 520, leaving the
-    /// page at least 360.
-    private var listWidth: CGFloat { min(520, max(380, pageWidth - 360)) }
-
     private var calendar: Calendar { ScheduleStore.stationCalendar }
 
     private func date(for offset: Int) -> Date {
@@ -33,58 +23,19 @@ struct MacProgramView: View {
     }
 
     var body: some View {
-        Group {
-            if isNarrow {
-                if showsNarrowDetail, selection != nil {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Button {
-                            showsNarrowDetail = false
-                        } label: {
-                            Label(L10n.tabProgram, systemImage: "chevron.left")
-                                .font(Theme.Typography.Copy.link)
-                                .foregroundStyle(Theme.mutedText)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(MacHoverStyle())
-                        .keyboardShortcut(.cancelAction)
-                        .padding(.top, 40)
-                        .padding(.leading, Theme.Spacing.xl)
-                        detail
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                } else {
-                    listColumn
-                        .frame(maxWidth: 560, alignment: .leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } else {
-                HStack(alignment: .top, spacing: 0) {
-                    listColumn
-                        // The list keeps its width and the show's page gives
-                        // way: a squeezed list cut names to "Show podle Ma…"
-                        // while the page beside it had room to spare.
-                        .frame(width: listWidth)
-
-                    Rectangle()
-                        .fill(Theme.hairline(0.08))
-                        .frame(width: 1)
-
-                    detail
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+        ZStack(alignment: .topLeading) {
+            // Stays under the show's page: back is where the listener left.
+            listColumn
+                .opacity(selection == nil ? 1 : 0)
+                .allowsHitTesting(selection == nil)
+                .accessibilityHidden(selection != nil)
+            if let selection {
+                detail(selection)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .background(Theme.background)
-        .onAppear(perform: selectDefault)
         .onChange(of: selection) { _, show in
-            // A show opened from Živě or the sidebar shows its page.
-            if selectingDefault {
-                selectingDefault = false
-            } else if show != nil {
-                showsNarrowDetail = true
-            }
             // Opened from elsewhere: the show's next day in the list.
             guard let show, !shows(for: dayOffset).contains(show) else { return }
             if let offset = (0..<7).first(where: { shows(for: $0).contains(show) }) {
@@ -99,16 +50,9 @@ struct MacProgramView: View {
             dayPicker
             list
         }
+        .frame(maxWidth: Platform.macColumn, alignment: .leading)
         .padding(.top, 56)
-        .padding(.leading, Theme.Spacing.xl)
-        .padding(.trailing, 20)
-    }
-
-    private func selectDefault() {
-        if selection == nil {
-            selectingDefault = true
-            selection = nowPlaying.currentShow ?? shows(for: 0).first
-        }
+        .macPageColumn()
     }
 
     // MARK: Days
@@ -120,7 +64,6 @@ struct MacProgramView: View {
                 let day = date(for: offset)
                 Button {
                     dayOffset = offset
-                    selection = offset == 0 ? (nowPlaying.currentShow ?? shows(for: 0).first) : shows(for: offset).first
                 } label: {
                     VStack(spacing: 2) {
                         Text(offset == 0 ? L10n.today : L10n.shortDayName(weekday: calendar.component(.weekday, from: day)))
@@ -130,7 +73,7 @@ struct MacProgramView: View {
                             .opacity(0.75)
                     }
                     .foregroundStyle(isSelected ? .white : Theme.mutedText)
-                    .frame(minWidth: 40, maxWidth: 52, minHeight: 46, maxHeight: 46)
+                    .frame(width: 52, height: 46)
                     .background(isSelected ? Theme.liveRed : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
                     .contentShape(Rectangle())
                 }
@@ -154,6 +97,7 @@ struct MacProgramView: View {
                 .padding(.bottom, Theme.Spacing.xl)
             }
             .scrollIndicators(.automatic)
+            .macHidesTopScrollEdge()
             .onAppear {
                 if let current = nowPlaying.currentShow, dayOffset == 0 {
                     proxy.scrollTo(current.id + current.start, anchor: .top)
@@ -165,11 +109,9 @@ struct MacProgramView: View {
     private func row(_ show: Show) -> some View {
         let isOnAir = dayOffset == 0 && nowPlaying.currentShow?.id == show.id && nowPlaying.currentShow?.start == show.start
         let isPast = dayOffset == 0 && !isOnAir && hasEnded(show)
-        let isSelected = selection == show
         return HStack(spacing: 10) {
             Button {
                 selection = show
-                showsNarrowDetail = true
             } label: {
                 HStack(spacing: 12) {
                     Text(show.start)
@@ -181,7 +123,7 @@ struct MacProgramView: View {
                     MacShowImage(show: show, cornerRadius: Theme.Radius.tile)
                         .frame(width: 48, height: 48)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(show.localizedName)
+                        Text(show.displayTitle)
                             .font(Theme.Typography.Copy.button)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(2)
@@ -203,20 +145,17 @@ struct MacProgramView: View {
                     }
                     Spacer(minLength: 0)
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(MacCardButtonStyle())
 
             ReminderBellButton(show: show, glyphSize: 15)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, Theme.Spacing.sm)
+        // The rows' text under the title's, their hover past it.
+        .padding(.horizontal, -12)
         .opacity(isPast ? 0.5 : 1)
-        .background {
-            RoundedRectangle(cornerRadius: Theme.Radius.toast, style: .continuous)
-                .fill(isSelected ? Theme.statsCardRaised : .clear)
-        }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func hasEnded(_ show: Show) -> Bool {
@@ -226,21 +165,31 @@ struct MacProgramView: View {
 
     // MARK: Detail
 
-    @ViewBuilder
-    private var detail: some View {
-        if let show = selection {
+    private func detail(_ show: Show) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                selection = nil
+            } label: {
+                Label(L10n.tabProgram, systemImage: "chevron.left")
+                    .font(Theme.Typography.Copy.link)
+                    .foregroundStyle(Theme.mutedText)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(MacHoverStyle())
+            .keyboardShortcut(.cancelAction)
+            .accessibilityIdentifier("program.back")
+
             NavigationStack {
                 ShowDetailView(show: show, scheduleStore: scheduleStore, showsTopBar: false)
-                    .frame(maxWidth: 640, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 36)
-                    .padding(.horizontal, Theme.Spacing.page)
                     .background(Theme.background)
             }
-            .background(Theme.background)
-            .id(show)
-        } else {
-            Color.clear
+            // The page brings the phone's own margins.
+            .padding(.horizontal, -Theme.Spacing.page)
         }
+        .frame(maxWidth: Platform.macColumn, alignment: .leading)
+        .padding(.top, 56)
+        .macPageColumn()
+        .background(Theme.background)
+        .id(show)
     }
 }

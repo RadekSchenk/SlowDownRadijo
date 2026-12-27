@@ -353,6 +353,10 @@ enum Platform {
         return false
         #endif
     }
+
+    /// The width of a Mac page's one column (Nastavení, Statistiky, Program,
+    /// Profil), so they all start and end on the same lines.
+    static let macColumn: CGFloat = 760
 }
 
 extension Color {

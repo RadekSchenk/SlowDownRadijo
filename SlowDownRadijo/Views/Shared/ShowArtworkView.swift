@@ -12,33 +12,9 @@ struct ShowArtworkView: View {
     var cornerRadius: CGFloat = Theme.Radius.tile
 
     var body: some View {
-        artwork
+        ArtworkImage(source: ArtworkImage<ShowArtworkPlaceholder>.source(asset: show.artworkName, url: show.imageURL)) { ShowArtworkPlaceholder(cornerRadius: 0) }
             .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var artwork: some View {
-        if let name = show.artworkName, UIImage(named: name) != nil {
-            Image(name)
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-        } else if let url = show.imageURL {
-            AsyncImage(url: url, transaction: Transaction(animation: Motion.smoothOut(Motion.fast))) { phase in
-                if case .success(let image) = phase {
-                    image
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: size, height: size)
-                        .transition(.opacity)
-                } else {
-                    ShowArtworkPlaceholder(cornerRadius: 0)
-                }
-            }
-        } else {
-            ShowArtworkPlaceholder(cornerRadius: 0)
-        }
     }
 }

@@ -147,6 +147,7 @@
 		9F993A8DD882243A3021C7B0 /* RadioAlarmMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD066C4FE705D492CDDA2681 /* RadioAlarmMetadata.swift */; };
 		A1BA93CD386E81DA9FE411A0 /* ContestDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A08D143094505EFB02B864BB /* ContestDemo.swift */; };
 		A22E511D5C193ECDAD5AFFFE /* AudioOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0C689E57DD7C0B88B858EAB /* AudioOutput.swift */; };
+		A47EEC7721B2272C3F553125 /* ArtworkImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E910C72FBDE33E2A4267A26 /* ArtworkImage.swift */; };
 		A670317991FA6F8B836BC716 /* TracklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CA7689D0C3D6A8C7990B00A /* TracklistView.swift */; };
 		A91BA23B8EE76427F35FC131 /* ContestAdmin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6BE778437D4356192ECC34 /* ContestAdmin.swift */; };
 		AA5479EBEE81275B5F272706 /* NicknameViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B80BD2EA97104ED3A35CC40D /* NicknameViews.swift */; };
@@ -379,6 +380,7 @@
 		9CBD0E0AF540E7AFE6527FC4 /* NewsContentParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsContentParser.swift; sourceTree = "<group>"; };
 		9D2470C49CD8B3B20DA9895F /* StatsHomeBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsHomeBlock.swift; sourceTree = "<group>"; };
 		9DA262A7D2FD16E6B7A774A5 /* ChatModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatModels.swift; sourceTree = "<group>"; };
+		9E910C72FBDE33E2A4267A26 /* ArtworkImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkImage.swift; sourceTree = "<group>"; };
 		9F23391374D5E984B83EE88C /* RadioPlayerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioPlayerService.swift; sourceTree = "<group>"; };
 		9FA1E63248D132035BE43055 /* MacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacApp.swift; sourceTree = "<group>"; };
 		9FCD6316895C7E3EC10F3CA2 /* ChatComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatComponents.swift; sourceTree = "<group>"; };
@@ -779,6 +781,7 @@
 				927E72A85EDEB8C416B7BA45 /* ActionButtons.swift */,
 				1780F600BC06B70CD9781356 /* AnimatedBrandLogo.swift */,
 				D2A6E76D5B25F1547D447F13 /* AppHeaderView.swift */,
+				9E910C72FBDE33E2A4267A26 /* ArtworkImage.swift */,
 				D586E39AA7BC35C063E18F8F /* BackHeaderView.swift */,
 				2015810767A595DA63380A17 /* ListRow.swift */,
 				758EDDDFE9CE7E99E62A5B75 /* ReminderBellButton.swift */,
@@ -1142,6 +1145,7 @@
 				EFB34607AE11B38EAEF9E3B6 /* AppHeaderView.swift in Sources */,
 				64A2EADA323319E574951819 /* AppServices.swift in Sources */,
 				D3FEA96BD7A91CC1A6F129F3 /* AppSupabase.swift in Sources */,
+				A47EEC7721B2272C3F553125 /* ArtworkImage.swift in Sources */,
 				A22E511D5C193ECDAD5AFFFE /* AudioOutput.swift in Sources */,
 				E65D232CECCD19E8463C8CDC /* BackHeaderView.swift in Sources */,
 				01F250A6EE836504AB050CAC /* CarPlaySceneDelegate.swift in Sources */,

@@ -348,9 +348,7 @@ struct HostAvatar: View {
     var body: some View {
         Group {
             if let name = host.imageName, UIImage(named: name) != nil {
-                Image(name)
-                    .resizable()
-                    .scaledToFill()
+                ArtworkImage(source: .asset(name)) { Color.clear }
             } else {
                 Text(host.initials)
                     .font(Theme.Typography.Manrope.extraBold(size: size * 0.34))

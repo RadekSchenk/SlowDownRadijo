@@ -6,7 +6,8 @@ struct SavedSongsSection: View {
     @ObservedObject private var store = SavedSongsStore.shared
     @ObservedObject private var loc = LocalizationManager.shared
 
-    private static let covers = 4
+    /// The Mac's column is twice as wide.
+    private static let covers = Platform.isMac ? 8 : 4
 
     var body: some View {
         NavigationLink(value: ProfileView.Route.savedSongs) {
@@ -44,7 +45,7 @@ struct SavedSongsSection: View {
                     }
                 }
             }
-            .padding(.vertical, Theme.Spacing.sm)
+            .padding(.vertical, Platform.isMac ? 0 : Theme.Spacing.sm)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
