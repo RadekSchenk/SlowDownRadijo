@@ -105,16 +105,7 @@
 
 ## 4. Štítky soukromí (App Privacy)
 
-Odpovídají `PrivacyInfo.xcprivacy` a `docs/analytics-events.md`, oddíl 5.
-
-| Data | Účel | Propojeno s identitou | Sledování |
-|---|---|---|---|
-| Identifiers ▸ User ID (anonymní ID statistik) | App Functionality | Ano | Ne |
-| Identifiers ▸ Device ID (náhodné ID PostHogu) | Analytics | Ne | Ne |
-| Usage Data ▸ Product Interaction | App Functionality, Analytics | Ano (statistiky) | Ne |
-| User Content ▸ Audio Data (vzkaz) | App Functionality | Ne | Ne |
-| User Content ▸ Other User Content (zpětná vazba) | App Functionality | Ne | Ne |
-| Diagnostics ▸ Other Diagnostic Data | App Functionality | Ne | Ne |
+Platná tabulka je v `docs/app-store.md`, oddíl App Privacy.
 
 ## 5. Postup nahrání
 

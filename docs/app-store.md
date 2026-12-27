@@ -252,20 +252,22 @@ icon back on 7 Jan 2027 (`docs/winter.md`).
 
 ## App Privacy (the privacy label)
 
-Matches `SlowDownRadijo/PrivacyInfo.xcprivacy` and the privacy policy.
+Published like this on 27. 12. 2026. Matches
+`SlowDownRadijo/PrivacyInfo.xcprivacy` (from the version after 1.8; the 1.8
+build has the older one) and the privacy policy.
 "Do you or your third-party partners collect data from this app?" → Yes.
 Tracking → No for every type.
 
 | Data type | What it is | Purposes | Linked to the user |
 |---|---|---|---|
-| Contact Info → Email Address | The account's e-mail (1.3: optional account, only to write in the chat); 1.5: an e-mail the listener may add to feedback, for the reply | App Functionality | Yes |
+| Contact Info → Email Address | The account's e-mail (1.3: optional account, only to write in the chat); 1.5 and 1.8: an e-mail the listener may add to feedback or a voice message, for the reply | App Functionality | Yes |
 | Contact Info → Phone Number | 1.3: the phone number a Slowrider leaves when entering a contest, to contact the winner; deleted 30 days after the draw | App Functionality | Yes |
 | Identifiers → User ID | The random anonymous ID behind the listening stats, which becomes the account when the listener signs in; the chat nickname | App Functionality | Yes |
 | Identifiers → Device ID | PostHog's random analytics ID, only with consent | Analytics | No |
 | Usage Data → Product Interaction | Listening seconds per day and show; with consent, which features are used | App Functionality, Analytics | Yes |
-| User Content → Audio Data | Voice messages the listener records and sends | App Functionality | No |
+| User Content → Audio Data | Voice messages the listener records and sends; since 1.8 they can carry the listener's e-mail | App Functionality | Yes |
 | User Content → Other User Content | Chat messages (public in the app, with the nickname); the text of feedback messages | App Functionality | Yes |
-| Diagnostics → Other Diagnostic Data | App and iOS version and device model sent with feedback | App Functionality | No |
+| Diagnostics → Other Diagnostic Data | App and iOS version and device model sent with feedback, which can carry the listener's e-mail | App Functionality | Yes |
 
 Not collected: name, location, health, financial info, contacts,
 browsing or search history, purchases, photos, crash data, sensitive
