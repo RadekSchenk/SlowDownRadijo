@@ -27,7 +27,7 @@ struct ProfileView: View {
     @State private var registerReason: RegisterReason?
 
     enum Route: Hashable {
-        case email, nickname, hiddenUsers, rules
+        case email, nickname, hiddenUsers, rules, savedSongs
         /// Síň slávy (1.7) and a badge's detail.
         case hallOfFame
         case hofBadge(HofKind)
@@ -45,11 +45,13 @@ struct ProfileView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    AppHeaderView()
-                        .padding(.top, AppHeaderView.topInset)
+                    if !Platform.isMac {
+                        AppHeaderView()
+                            .padding(.top, AppHeaderView.topInset)
+                    }
 
                     content
-                        .padding(.top, Platform.isMac ? 16 : Theme.Spacing.md)
+                        .padding(.top, Platform.isMac ? 0 : Theme.Spacing.md)
                         .padding(.bottom, 36)
                         .animation(Motion.smoothOut(Motion.medium), value: stateKey)
                 }
@@ -57,6 +59,7 @@ struct ProfileView: View {
                 .scrollsToTopOnTabReselect()
             }
             .ignoresSafeArea(edges: .top)
+            .macHidesTopScrollEdge()
             .background(Theme.background.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
@@ -66,6 +69,7 @@ struct ProfileView: View {
                     case .nickname: NicknameEditView()
                     case .hiddenUsers: HiddenUsersView()
                     case .rules: ChatRulesView()
+                    case .savedSongs: SavedSongsView(onSignIn: { path.removeAll() })
                     case .hallOfFame: HallOfFameView(onBack: { path.removeLast() })
                     case .hofBadge(let kind): HofBadgeDetailView(kind: kind)
                     case .admin(let admin): adminDestination(admin)
@@ -97,6 +101,13 @@ struct ProfileView: View {
             Button(L10n.cancel, role: .cancel) {}
         } message: {
             Text(account.isSignedIn ? L10n.deleteAccountConfirmBody : L10n.deleteDataConfirmBody)
+        }
+        // "Zobrazit" after saving a song; also when this page is only now built.
+        .onReceive(SavedSongsStore.shared.$openRequest.compactMap { $0 }) { _ in
+            isShowingPrivacyPolicy = false
+            registerReason = nil
+            path = [.savedSongs]
+            Task { SavedSongsStore.shared.finishOpenRequest() }
         }
         .task { await account.refresh() }
         .task { await HallOfFameService.shared.refresh() }
@@ -139,14 +150,15 @@ struct ProfileView: View {
     // MARK: - M2
 
     private var signedOut: some View {
-        columns {
+        page {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 pageTitle
+                SavedSongsSection()
                 ProfileHeading(title: L10n.slowriderTitle, bodyText: L10n.slowriderBenefitsIntro, titleFont: Theme.Typography.Heading.hero)
                 SlowriderBenefits()
                 SignInButtons(onEmail: { path.append(.email) })
             }
-        } right: {
+        } settings: {
             ProfileSection(title: L10n.profileOtherSection) {
                 rulesRow
                 ListDivider()
@@ -159,16 +171,17 @@ struct ProfileView: View {
     // MARK: - M7
 
     private func anonymous(_ me: AccountService.Me) -> some View {
-        columns {
+        page {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 pageTitle
                 identity(name: me.nickname ?? "", subtitle: L10n.profileWritingWithoutAccount, isHost: false)
                 if me.blocked || me.mutedUntil.map({ $0 > Date() }) == true {
                     MutedBanner(mutedUntil: me.mutedUntil, blocked: me.blocked)
                 }
+                SavedSongsSection()
                 SlowriderCard(nickname: me.nickname ?? "") { registerReason = .init(id: "profile_card") }
             }
-        } right: {
+        } settings: {
             ProfileSection(title: L10n.profileChatSection) {
                 Button { registerReason = .init(id: "nickname_change") } label: {
                     HStack(spacing: Theme.Spacing.sm) {
@@ -213,7 +226,7 @@ struct ProfileView: View {
     // MARK: - M1 / M3 / M4 / M10 / M11
 
     private func signedIn(method: AccountService.SignInMethod?, email: String?, me: AccountService.Me?) -> some View {
-        columns {
+        page {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 pageTitle
                 if me == nil {
@@ -231,7 +244,7 @@ struct ProfileView: View {
             if let me {
                 SlowrideDashboard(me: me, onOpenStats: onOpenStats)
             }
-        } right: {
+        } settings: {
 
             // Figma "Soutěže" P1/P2: contests for admins and the superadmin,
             // moderators and admins for the superadmin only.
@@ -312,23 +325,11 @@ struct ProfileView: View {
         }
     }
 
-    /// One column on the phone; on the Mac (Figma 12639:756) who the
-    /// listener is on the left, the settings on the right.
-    @ViewBuilder
-    private func columns<Left: View, Right: View>(@ViewBuilder _ left: () -> Left, @ViewBuilder right: () -> Right) -> some View {
-        if Platform.isMac {
-            HStack(alignment: .top, spacing: 56) {
-                VStack(alignment: .leading, spacing: Theme.Spacing.xl) { left() }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                VStack(alignment: .leading, spacing: Theme.Spacing.xl) { right() }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                    .padding(.top, 72)
-            }
-        } else {
-            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                left()
-                right()
-            }
+    /// Who the listener is, then the settings.
+    private func page<Who: View, Settings: View>(@ViewBuilder _ who: () -> Who, @ViewBuilder settings: () -> Settings) -> some View {
+        VStack(alignment: .leading, spacing: Platform.isMac ? 44 : Theme.Spacing.xl) {
+            who()
+            settings()
         }
     }
 
@@ -404,12 +405,13 @@ struct ProfileView: View {
 }
 
 /// Profil's column: the phone's (and tablet's) 20pt margins and centred
-/// column; the Mac's wider page.
+/// column; the Mac's page, one column at the height of its other pages.
 private struct ProfileColumn: ViewModifier {
     func body(content: Content) -> some View {
         if Platform.isMac {
             content
-                .padding(.top, Theme.Spacing.xl)
+                .frame(maxWidth: Platform.macColumn, alignment: .leading)
+                .padding(.top, 56)
                 .macPageColumn()
         } else {
             content

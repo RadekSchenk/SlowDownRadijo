@@ -60,13 +60,7 @@ struct MacPlayerBar: View {
     @ViewBuilder
     private var cover: some View {
         if let url = nowPlaying.songArtworkURL ?? nowPlaying.trackArtworkURL {
-            AsyncImage(url: url) { phase in
-                if case .success(let image) = phase {
-                    image.resizable().scaledToFill()
-                } else {
-                    showCover
-                }
-            }
+            ArtworkImage(source: .url(url)) { showCover }
         } else {
             showCover
         }
@@ -75,7 +69,7 @@ struct MacPlayerBar: View {
     @ViewBuilder
     private var showCover: some View {
         if let artwork = nowPlaying.showArtwork {
-            Image(uiImage: artwork).resizable().scaledToFill()
+            ArtworkImage(source: .image(artwork)) { Color.clear }
         } else if let show = nowPlaying.currentShow {
             MacShowImage(show: show, cornerRadius: 0)
         } else {

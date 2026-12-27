@@ -34,6 +34,9 @@ struct SettingsView: View {
                 phoneContent
             }
         }
+        // At the same height as the Mac's other pages.
+        .ignoresSafeArea(edges: Platform.isMac ? .top : [])
+        .macHidesTopScrollEdge()
         .background(Theme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { Analytics.shared.screen(.settings) }
@@ -188,7 +191,7 @@ struct SettingsView: View {
                 }
                 .padding(.top, Theme.Spacing.xs)
             }
-            .frame(maxWidth: 680, alignment: .leading)
+            .frame(maxWidth: Platform.macColumn, alignment: .leading)
         }
         .padding(.top, 56)
         .padding(.bottom, Theme.Spacing.xxl)

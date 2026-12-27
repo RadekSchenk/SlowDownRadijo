@@ -17,6 +17,18 @@ import androidx.compose.runtime.LaunchedEffect
 import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.ui.components.OnAirBadge
 import cz.slowdownradijo.app.data.RecentSong
+import cz.slowdownradijo.app.data.SavedSong
+import cz.slowdownradijo.app.shows.HEART_WIDTH
+import cz.slowdownradijo.app.shows.SongActions
+import cz.slowdownradijo.app.shows.SongHeart
+import cz.slowdownradijo.app.shows.SongTouchArea
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import cz.slowdownradijo.app.l10n.AppLanguage
 import kotlinx.coroutines.delay
 import androidx.compose.animation.expandVertically
@@ -57,11 +69,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.Role
 import cz.slowdownradijo.app.R
-import cz.slowdownradijo.app.data.NowPlayingTrack
 import cz.slowdownradijo.app.data.SongLine
 import cz.slowdownradijo.app.player.AudioOutputInfo
 import cz.slowdownradijo.app.l10n.L10nLogic
@@ -94,14 +104,15 @@ data class HomeUi(
     val playingElsewhere: String? = null,
     /** How many listen now (1.8); set for admins only. */
     val liveListeners: cz.slowdownradijo.app.stats.LiveListeners.Snapshot? = null,
+    /** A show's name by its id, for the songs saved from the header. */
+    val showNames: Map<String, String> = emptyMap(),
 )
 
 class HomeActions(
     val togglePlay: () -> Unit = {},
     val openSleepTimer: () -> Unit = {},
-    val openSong: (NowPlayingTrack) -> Unit = {},
-    /** The note beside a recognised song: its Apple Music address. */
-    val openAppleMusic: (String) -> Unit = {},
+    /** The song's: Spotify, Apple Music, the heart. */
+    val songs: SongActions = SongActions(),
     val openMenu: () -> Unit = {},
     val openStats: () -> Unit = {},
     val openOutputPicker: () -> Unit = {},
@@ -186,7 +197,12 @@ private fun NowPlayingHeader(ui: HomeUi, actions: HomeActions) {
             exit = fadeOut() + shrinkVertically(),
         ) {
             ui.onAir.songLine?.let { line ->
-                SongHistoryLine(line, line.earlier ?: ui.earlierSongs, ui.now, Modifier.padding(top = Theme.Spacing.md), actions)
+                SongHistoryLine(line, line.earlier ?: ui.earlierSongs, ui.now, Modifier.padding(top = Theme.Spacing.md), actions.songs) { song ->
+                    // A song from the stream's titles is the show's on air.
+                    val showId = song.showId ?: ui.onAir.show?.id
+                    val name = ui.showNames[showId] ?: ui.onAir.show?.takeIf { it.id == showId }?.displayTitle
+                    SavedSong(song.artist, song.title, song.artworkUrl, song.appleMusicUrl, showId, name, song.playedAt)
+                }
             }
         }
 
@@ -343,8 +359,11 @@ private fun SongHistoryLine(
     earlier: List<RecentSong>,
     now: Instant,
     modifier: Modifier,
-    actions: HomeActions,
+    actions: SongActions,
+    saved: (RecentSong) -> SavedSong,
 ) {
+    /** The height of each page's song without "před 6 min", for the heart beside it. */
+    val songHeights = remember { mutableStateMapOf<Int, Int>() }
     val pages = if (earlier.isEmpty()) 1 else earlier.size + 2
     val pager = rememberPagerState { pages }
     // A new song playing now: back to it.
@@ -354,75 +373,79 @@ private fun SongHistoryLine(
         delay(10_000)
         pager.animateScrollToPage(0, animationSpec = Motion.smoothOut(Motion.VERY_SLOW))
     }
-    HorizontalPager(
-        state = pager,
-        // Page 0, the song playing now, on the right; the oldest on the left.
-        reverseLayout = true,
-        userScrollEnabled = earlier.isNotEmpty(),
-        verticalAlignment = Alignment.Top,
-        modifier = modifier.fillMaxWidth().animateContentSize(),
-    ) { page ->
-        when {
-            page == 0 && line.isPlaying -> SongLink(line.song, actions)
-            page <= earlier.size -> {
-                val song = if (page == 0) line.song else earlier[page - 1]
-                val english = LocalAppLanguage.current == AppLanguage.EN
-                Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
-                    SongLink(song, actions)
-                    Text(
-                        L10nLogic.playedAgo(english, Duration.between(song.playedAt, now).toMinutes().toInt()),
-                        style = Theme.Typography.Copy.label,
-                        color = Theme.mutedText,
-                    )
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        HorizontalPager(
+            state = pager,
+            // Page 0, the song playing now, on the right; the oldest on the left.
+            reverseLayout = true,
+            userScrollEnabled = earlier.isNotEmpty(),
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.weight(1f).overhang(SONG_TOUCH_PADDING).animateContentSize(),
+        ) { page ->
+            when {
+                page == 0 && line.isPlaying -> SongLink(saved(line.song), actions, SONG_TOUCH_PADDING) { songHeights[page] = it }
+                page <= earlier.size -> {
+                    val song = if (page == 0) line.song else earlier[page - 1]
+                    val english = LocalAppLanguage.current == AppLanguage.EN
+                    Column {
+                        SongLink(saved(song), actions, Theme.Spacing.xs) { songHeights[page] = it }
+                        Text(
+                            L10nLogic.playedAgo(english, Duration.between(song.playedAt, now).toMinutes().toInt()),
+                            style = Theme.Typography.Copy.label,
+                            color = Theme.mutedText,
+                            modifier = Modifier.padding(bottom = SONG_TOUCH_PADDING),
+                        )
+                    }
                 }
+                else -> Text(
+                    stringResource(R.string.noEarlierSongs),
+                    style = Theme.Typography.Copy.body.copy(lineHeight = 20.3.sp),
+                    color = Theme.mutedText,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = SONG_TOUCH_PADDING),
+                )
             }
-            else -> Text(
-                stringResource(R.string.noEarlierSongs),
-                style = Theme.Typography.Copy.body.copy(lineHeight = 20.3.sp),
-                color = Theme.mutedText,
-                modifier = Modifier.fillMaxWidth(),
-            )
+        }
+        // The heart of the song showing. Beside the pages, not in them: a page is
+        // cut to its line of text, and the heart needs more to be easy to hit.
+        val page = pager.currentPage
+        val shown = if (page == 0) line.song else earlier.getOrNull(page - 1)
+        if (shown == null) {
+            Spacer(Modifier.width(HEART_WIDTH))
+        } else {
+            val height = songHeights[page]?.let { with(LocalDensity.current) { it.toDp() } } ?: 20.dp
+            Box(Modifier.height(height), contentAlignment = Alignment.Center) { SongHeart(saved(shown), actions, Modifier.requiredHeight(48.dp)) }
         }
     }
+}
+
+/** Above and below the song line, so one line of text is 48 dp to the touch. */
+private val SONG_TOUCH_PADDING = 14.dp
+
+/** Lets the content be higher by [by] above and below without taking the room. */
+private fun Modifier.overhang(by: Dp) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val over = by.roundToPx()
+    layout(placeable.width, (placeable.height - 2 * over).coerceAtLeast(0)) { placeable.place(0, -over) }
 }
 
 /** "Artist – Title" and the Spotify mark; opens a Spotify search. */
 @Composable
-private fun SongLink(song: RecentSong, actions: HomeActions) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SpotifyLink(song.track, Modifier.weight(1f)) { actions.openSong(song.track) }
-        song.appleMusicUrl?.let { url ->
-            // As beside a song in the Tracklist; Apple asks for it with ShazamKit's songs.
-            Box(
-                Modifier.size(38.dp, 24.dp).clickable(role = Role.Button) { actions.openAppleMusic(url) },
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Icon(
-                    Icons.Rounded.MusicNote, "${song.artist}, ${song.title}: ${stringResource(R.string.tracklistAppleMusicHint)}",
-                    tint = Theme.subtleText, modifier = Modifier.size(20.dp),
-                )
-            }
+private fun SongLink(song: SavedSong, actions: SongActions, below: Dp, onHeight: (Int) -> Unit) {
+    val name = "${song.artist} – ${song.title}"
+    SongTouchArea(song, name, actions) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = SONG_TOUCH_PADDING, bottom = below).onSizeChanged { onHeight(it.height) },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
+        ) {
+            Text(
+                name,
+                style = Theme.Typography.Copy.body.copy(lineHeight = 20.3.sp),
+                color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Image(painterResource(R.drawable.spotify_icon), contentDescription = null, modifier = Modifier.size(19.dp, 19.6.dp))
         }
-    }
-}
-
-@Composable
-private fun SpotifyLink(track: NowPlayingTrack, modifier: Modifier, onClick: () -> Unit) {
-    val hint = stringResource(R.string.spotifyFindAction)
-    Row(
-        modifier
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = "${track.artist} – ${track.title}. $hint" },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm),
-    ) {
-        Text(
-            "${track.artist} – ${track.title}",
-            style = Theme.Typography.Copy.body.copy(lineHeight = 20.3.sp),
-            color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        Image(painterResource(R.drawable.spotify_icon), contentDescription = null, modifier = Modifier.size(19.dp, 19.6.dp))
     }
 }
 

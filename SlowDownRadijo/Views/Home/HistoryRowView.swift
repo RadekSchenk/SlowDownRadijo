@@ -11,7 +11,7 @@ struct HistoryRowView: View {
     /// as "this just fell from Now Playing" rather than silently appearing.
     var isFresh: Bool = false
 
-    @EnvironmentObject private var favorites: FavoriteTrackStore
+    @ObservedObject private var saved = SavedSongsStore.shared
     @EnvironmentObject private var previewPlayer: PreviewPlayerService
 
     var body: some View {
@@ -37,9 +37,9 @@ struct HistoryRowView: View {
                     hasNoITunesMatch: track.hasNoITunesMatch,
                     showsCardBackground: false,
                     favorite: FavoriteButtonState(
-                        isFavorite: favorites.isFavorite(artist: track.artist, title: track.title),
+                        isFavorite: saved.isSaved(artist: track.artist, title: track.title),
                         action: {
-                            favorites.toggle(artist: track.artist, title: track.title, artworkURL: track.artworkURL)
+                            saved.toggle(SavedSong(artist: track.artist, title: track.title, artworkURL: track.artworkURL, playedAt: track.playedAt), source: "now_playing")
                         }
                     ),
                     preview: PreviewButtonState(
@@ -76,7 +76,7 @@ struct HistoryRowView: View {
     }
 
     private var previewPlayback: PreviewPlaybackState {
-        let key = FavoriteTrack.normalize(artist: track.artist, title: track.title)
+        let key = SavedSong.key(artist: track.artist, title: track.title)
         guard previewPlayer.activeKey == key else { return .idle }
         return previewPlayer.isLoading ? .loading : .playing
     }

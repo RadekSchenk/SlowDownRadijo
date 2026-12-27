@@ -153,6 +153,8 @@ enum AnalyticsScreen: String {
     /// The Mac app's Program page (docs/mac.md); phones show the programme
     /// on home.
     case program
+    /// 1.8: Profil → Uložené skladby.
+    case savedSongs = "saved_songs"
 }
 
 /// Every event the app sends — names and properties in one place, the same
@@ -182,7 +184,7 @@ enum AnalyticsEvent {
     /// `source`: "bell" (Pořady list) or "settings".
     case showReminderChanged(showID: String, isOn: Bool, source: String)
     case showNotificationOpened(showID: String?, listen: Bool)
-    /// `source`: "now_playing" (the home page's header) or "tracklist".
+    /// `source`: "now_playing" (the home page's header), "tracklist" or "saved".
     case spotifyOpened(showID: String?, source: String)
     /// `target`: "whatsapp", "youtube", "threads", "instagram", "facebook".
     case linkOpened(target: String)
@@ -225,6 +227,10 @@ enum AnalyticsEvent {
     case tracklistOpened(showID: String, source: String)
     /// A song of a tracklist opened in Apple Music.
     case appleMusicOpened(showID: String?, source: String)
+    /// The heart beside a song (1.8). `source`: "now_playing", "tracklist",
+    /// "saved" (the list). Never which song.
+    case songSaved(showID: String?, source: String)
+    case songUnsaved(showID: String?, source: String)
     case hostOpened(hostID: String)
     /// "Tvoje přezdívka" before the first message.
     case chatNicknamePromptShown
@@ -310,6 +316,8 @@ enum AnalyticsEvent {
         case .showOpened: return "show_opened"
         case .tracklistOpened: return "tracklist_opened"
         case .appleMusicOpened: return "apple_music_opened"
+        case .songSaved: return "song_saved"
+        case .songUnsaved: return "song_unsaved"
         case .hostOpened: return "host_opened"
         case .chatNicknamePromptShown: return "chat_nickname_prompt_shown"
         case .chatNicknameSet: return "chat_nickname_set"
@@ -380,7 +388,8 @@ enum AnalyticsEvent {
             return ["show_id": showID, "on": isOn, "source": source]
         case .showNotificationOpened(let showID, let listen):
             return ["show_id": showID ?? "_", "listen": listen]
-        case .spotifyOpened(let showID, let source), .appleMusicOpened(let showID, let source):
+        case .spotifyOpened(let showID, let source), .appleMusicOpened(let showID, let source),
+             .songSaved(let showID, let source), .songUnsaved(let showID, let source):
             return ["show_id": showID ?? "_", "source": source]
         case .linkOpened(let target):
             return ["target": target]

@@ -45,11 +45,18 @@ The pages:
 | Page | Mac | Phone counterpart |
 |---|---|---|
 | Živě (`MacLiveView`) | the show on air as a stage (its picture, blurred, as the light behind it; title, host, about, the song with the ones before it, 1.8; "Pustit rádio" and how far the show is), "Dál dnes" as a timeline of the next three shows with their bells, "Tvůj týden": today large, the week and the rank under it, beside the week's bars (`MacWeekChart`), which grow to fill the window; the contest card and the analytics question when they apply | Rádio |
-| Program (`MacProgramView`) | the week's days, the day's shows on the left, the chosen show's page on the right; on a page under 760 pt one at a time (the show's page with "‹ Program") | Pořady on the home page (with "Co dnes hrálo", 1.8, which the Mac has only as the Tracklist tab on the show's page), the show sheet |
-| Statistiky | `StatsView`'s Mac branch: open, without cards; today beside the chart, the numbers between two lines (plus the number of shows heard), the leaderboard beside the shows | Statistiky |
+| Program (`MacProgramView`) | the week's days and the day's shows; a chosen show's page takes their place (1.8), "‹ Program" or Esc goes back to where the list was | Pořady on the home page (with "Co dnes hrálo", 1.8, which the Mac has only as the Tracklist tab on the show's page), the show sheet |
+| Statistiky | `StatsView`'s Mac branch: open, without cards, one column (1.8); today beside the chart, the numbers between two lines (total, streak, shows heard), the leaderboard with the period beside its title, then the shows as a list with their photos | Statistiky |
 | Vzkaz, Novinky | the phone's pages, in a column | the same |
-| Nastavení | `SettingsView`'s Mac branch: grouped cards in two columns (Přehrávání, Upozornění, Vzhled a jazyk; Soukromí, Ostatní with Zpětná vazba, Jak nás pustit, O rádiu) | Menu ▸ Nastavení |
-| Profil | `ProfileView` in two columns: who you are on the left, the settings on the right | Profil |
+| Nastavení | `SettingsView`'s Mac branch: grouped cards in one column (Přehrávání, Upozornění, Vzhled a jazyk; Soukromí, Ostatní with Zpětná vazba, Jak nás pustit, O rádiu) | Menu ▸ Nastavení |
+| Profil | `ProfileView` in one column (1.8): who you are, then the settings | Profil |
+
+Nastavení, Statistiky, Program and Profil share one column (`Platform.macColumn`)
+with the title at the same height, and every page hides the system's edge
+effect (`macHidesTopScrollEdge`), a strip that lit up under the pointer.
+
+Photos go through `ArtworkImage`: on the Mac each is first made exactly as big
+as it is drawn. Left to the system, a 1600 px photo in a 48 pt row was grainy.
 
 Elsewhere:
 
@@ -58,7 +65,7 @@ Elsewhere:
 | Text | Dynamic Type, capped at XXXL | every Manrope text 15 % larger (`Theme.Typography.Manrope.scale`): the Mac has no Dynamic Type setting |
 | Menu pill / ON-AIR header (`AppHeaderView`) | on every tab | not shown: the sidebar and the menu bar do its work |
 | Menu bar | — | **Rádio → Pustit / Pozastavit rádio** (⌘P); **Zobrazení → Živě, Program, Statistiky, Vzkaz, Novinky** (⌘1–⌘5) ; **Nápověda → Jak nás pustit, O rádiu, Zpětná vazba**; no New / Print (`MacCommands` in `App/MacApp.swift`) |
-| Window | — | no title text, at least 1280 × 760 (`.macWindowStyle()`): sidebar, page and chat side by side; a page narrower than its content shows fewer "Dál dnes" cards and a narrower Program list |
+| Window | — | no title text, at least 1280 × 760 (`.macWindowStyle()`): sidebar, page and chat side by side; a page narrower than its content shows fewer "Dál dnes" cards |
 | Show reminders | notification "Právě začíná" with "Poslouchat" | the same, as a macOS notification; when notifications are off, the toast names System Settings and its button opens the app's entry under Notifications there |
 | Launch | the system launch screen, then `SplashScreenView` | no system launch screen: `SplashScreenView` shows the bare wordmark (`BrandLogo`), larger, without the purple slab; once per launch, not when the window is opened again from the Dock (the radio keeps playing with the window closed) |
 | Sleep timer | in the player | not offered |

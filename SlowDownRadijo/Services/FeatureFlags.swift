@@ -6,10 +6,8 @@ import Foundation
 /// to be the entire job of bringing a feature back.
 enum FeatureFlags {
     /// "Právě hraje" (now-playing track row) and "Co hrálo" (recent-plays
-    /// list) on the home screen, plus the "Oblíbené" tab — which only
-    /// existed to show/manage tracks favorited from those two lists and
-    /// has no reason to exist without them. Turned off 2026-10-06 at
-    /// RadekSchenk's request.
+    /// list) on the home screen. Turned off 2026-10-06 at RadekSchenk's
+    /// request. (Its "Oblíbené" tab went in 1.8: songs are saved in Profil.)
     static let nowPlayingHistoryAndFavorites = false
 
     /// The standalone "Program" tab (`ProgramView`) — turned off

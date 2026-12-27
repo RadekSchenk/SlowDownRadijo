@@ -71,6 +71,8 @@ struct MacShell: View {
     }
 
     private func select(_ target: MacPage) {
+        // Program in the sidebar is the list, also from a show's page.
+        if target == .program { programSelection = nil }
         page = target
     }
 
@@ -84,8 +86,8 @@ struct MacShell: View {
                     scheduleStore: scheduleStore,
                     openPage: select,
                     openShow: { show in
-                        programSelection = show
                         select(.program)
+                        programSelection = show
                     }
                 )
             }

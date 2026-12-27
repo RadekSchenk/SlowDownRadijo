@@ -34,6 +34,8 @@ enum class AnalyticsScreen(val id: String) {
     LISTEN("listen"), ABOUT("about"),
     /** The Mac app's Program page (docs/mac.md); not used on Android, which shows the programme on home. */
     PROGRAM("program"),
+    /** 1.8: Profil → Uložené skladby. */
+    SAVED_SONGS("saved_songs"),
 }
 
 /** The events, with the iOS names and properties (`AnalyticsEvent` in Analytics.swift). */
@@ -100,6 +102,9 @@ sealed class AnalyticsEvent(val name: String, val properties: Map<String, Any>) 
     class TracklistOpened(showId: String, source: String) : AnalyticsEvent("tracklist_opened", mapOf("show_id" to showId, "source" to source))
     /** A song of a tracklist opened in Apple Music. */
     class AppleMusicOpened(showId: String?, source: String) : AnalyticsEvent("apple_music_opened", mapOf("show_id" to (showId ?: "_"), "source" to source))
+    /** The heart beside a song (1.8). [source]: now_playing, tracklist, saved. Never which song. */
+    class SongSaved(showId: String?, source: String) : AnalyticsEvent("song_saved", mapOf("show_id" to (showId ?: "_"), "source" to source))
+    class SongUnsaved(showId: String?, source: String) : AnalyticsEvent("song_unsaved", mapOf("show_id" to (showId ?: "_"), "source" to source))
     class HostOpened(hostId: String) : AnalyticsEvent("host_opened", mapOf("host_id" to hostId))
     /** "Tvoje přezdívka" before the first message. */
     class ChatNicknamePromptShown : AnalyticsEvent("chat_nickname_prompt_shown", emptyMap())

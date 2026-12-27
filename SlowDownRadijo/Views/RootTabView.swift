@@ -9,11 +9,10 @@ struct RootTabView: View {
     @StateObject private var nowPlayingViewModel: NowPlayingViewModel
     @StateObject private var historyViewModel: HistoryViewModel
     @StateObject private var voiceMessageViewModel: VoiceMessageViewModel
-    @StateObject private var favoriteTrackStore = FavoriteTrackStore()
     @StateObject private var previewPlayer: PreviewPlayerService
     @StateObject private var statsStore: ListeningStatsStore
 
-    /// The Statistiky page's tab tag (0 radio, 1–2 feature-flagged, 3 Vzkaz,
+    /// The Statistiky page's tab tag (0 radio, 1 feature-flagged, 3 Vzkaz,
     /// 4 Podpora).
     private static let statsTab = 5
     /// Profil (1.3): signing in, the nickname, the account.
@@ -102,7 +101,6 @@ struct RootTabView: View {
             }
         }
         .tint(Theme.liveRed)
-        .environmentObject(favoriteTrackStore)
         .environmentObject(previewPlayer)
         .environmentObject(statsStore)
         .environment(\.isHostedShowOnAir, nowPlayingViewModel.currentShow?.hostName != nil)
@@ -170,6 +168,11 @@ struct RootTabView: View {
                 player.play(trigger: .notification)
             }
         }
+        // "Zobrazit" after saving a song: Profil pushes the list itself.
+        .onReceive(SavedSongsStore.shared.$openRequest.compactMap { $0 }) { _ in
+            selectedTab = Self.profileTab
+            macPage = .profile
+        }
         // The Mac's menu bar: Zobrazení → Živě, Program, … (⌘1–⌘5), ⌘, …
         .onReceive(AppNavigator.shared.pageRequests) { page in
             macPage = page
@@ -202,10 +205,6 @@ struct RootTabView: View {
 
             if FeatureFlags.standaloneProgramTab {
                 tabPage(1) { ProgramView(scheduleStore: scheduleStore) }
-            }
-
-            if FeatureFlags.nowPlayingHistoryAndFavorites {
-                tabPage(2) { FavoritesView() }
             }
 
             tabPage(3) {

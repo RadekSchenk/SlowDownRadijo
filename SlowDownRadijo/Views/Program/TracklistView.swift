@@ -149,7 +149,7 @@ struct ShowTracklistView: View {
                 ListDivider()
                 switch row {
                 case .song(let track):
-                    TracklistSongRow(track: track, isPlaying: track.id == playing, showID: show.id)
+                    TracklistSongRow(track: track, isPlaying: track.id == playing, showName: show.displayTitle)
                 case .gap(let minutes, _):
                     TracklistGapRow(minutes: minutes)
                 }
@@ -172,100 +172,28 @@ struct ShowTracklistView: View {
     }
 }
 
-/// A song: when it started, its cover, title and artist. Opens a Spotify
-/// search, as the song in the home page's header; the note beside it opens
-/// Apple Music, which Apple asks for with ShazamKit's songs.
+/// A song: when it started, its cover, title and artist, and the heart.
 private struct TracklistSongRow: View {
     let track: RecognizedTrack
     let isPlaying: Bool
-    let showID: String
+    let showName: String
 
-    @Environment(\.openURL) private var openURL
     @ScaledMetric(relativeTo: .footnote) private var timeWidth: CGFloat = 40
 
     var body: some View {
-        HStack(spacing: 0) {
-            spotifyButton
-            if let url = track.appleMusicLink {
-                AppleMusicButton(url: url, artist: track.artist, title: track.title, showID: showID, source: "tracklist")
-            }
+        SongRow(
+            song: SavedSong(track, showName: showName),
+            kicker: isPlaying ? L10n.tracklistPlaying : nil,
+            accessibilityLabel: [isPlaying ? L10n.tracklistPlaying : TracklistTime.text(track.playedAt), track.artist, track.title].joined(separator: ", "),
+            source: "tracklist"
+        ) {
+            Text(TracklistTime.text(track.playedAt))
+                .font(Theme.Typography.Copy.body.monospacedDigit())
+                .foregroundStyle(isPlaying ? Theme.liveRed : Theme.subtleText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: timeWidth, alignment: .leading)
         }
-    }
-
-    private var spotifyButton: some View {
-        Button {
-            guard let url = spotifySearchURL(artist: track.artist, title: track.title) else { return }
-            Analytics.shared.track(.spotifyOpened(showID: showID, source: "tracklist"))
-            openURL(url)
-        } label: {
-            HStack(spacing: 12) {
-                Text(TracklistTime.text(track.playedAt))
-                    .font(Theme.Typography.Copy.body.monospacedDigit())
-                    .foregroundStyle(isPlaying ? Theme.liveRed : Theme.subtleText)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: timeWidth, alignment: .leading)
-                RemoteArtworkView(url: track.thumbnailURL, cornerRadius: 4)
-                    .frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 3) {
-                    if isPlaying {
-                        Text(L10n.tracklistPlaying)
-                            .font(Theme.Typography.Copy.captionStrong)
-                            .foregroundStyle(Theme.liveRed)
-                    }
-                    Text(track.title)
-                        .font(Theme.Typography.Copy.button)
-                        .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(2)
-                    Text(track.artist)
-                        .font(Theme.Typography.Copy.textSmall)
-                        .foregroundStyle(Theme.subtleText)
-                        .lineLimit(1)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Image("SpotifyIcon")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 19, height: 19.62)
-            }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([isPlaying ? L10n.tracklistPlaying : TracklistTime.text(track.playedAt), track.artist, track.title].joined(separator: ", "))
-        .accessibilityHint(L10n.spotifyFindAction)
-        .accessibilityAddTraits([.isButton, .isLink])
-    }
-}
-
-/// The note beside a recognised song: opens it in Apple Music.
-struct AppleMusicButton: View {
-    let url: URL
-    let artist: String
-    let title: String
-    let showID: String?
-    /// For `appleMusicOpened`: "tracklist" / "now_playing".
-    let source: String
-
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
-        Button {
-            Analytics.shared.track(.appleMusicOpened(showID: showID, source: source))
-            openURL(url)
-        } label: {
-            Image(systemName: "music.note")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(Theme.subtleText)
-                .frame(width: 44, height: 44, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Apple Music, \(artist), \(title)")
-        .accessibilityHint(L10n.tracklistAppleMusicHint)
-        .accessibilityAddTraits(.isLink)
     }
 }
 

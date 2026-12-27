@@ -72,7 +72,7 @@ nástroj za ním se dá vyměnit nebo doplnit (Google Analytics) beze změny vol
 | `sleep_timer_set` | nastavení časovače | `option`: `5m`, `10m`, `15m`, `30m`, `45m`, `60m`, `end_of_show` |
 | `show_reminder_changed` | zapnutí/vypnutí upozornění na pořad | `show_id`, `on`, `source`: `bell` / `settings` |
 | `show_notification_opened` | klepnutí na upozornění na pořad | `show_id`, `listen` (tlačítko „Poslouchat“) |
-| `spotify_opened` | klepnutí na právě hrající skladbu nebo (od 1.8) na skladbu v tracklistu | `show_id`; `source`: `now_playing` / `tracklist` (od 1.8) |
+| `spotify_opened` | klepnutí na právě hrající skladbu nebo (od 1.8) na skladbu v tracklistu | `show_id`; `source`: `now_playing` / `tracklist` / `saved` (od 1.8, Uložené skladby) |
 | `link_opened` | WhatsApp, sociální sítě v menu | `target`: `whatsapp`, `youtube`, `threads`, `instagram`, `facebook` |
 | `stats_opened` | otevření záložky Statistiky | `community_unlocked` |
 | `support_link_opened` | klepnutí na platformu podpory | `platform` (id platformy) |
@@ -223,7 +223,9 @@ Mac appka posílá stejné události jako iOS a pozná se podle `$os` = `macOS`.
 | událost | kdy | vlastnosti |
 |---|---|---|
 | `tracklist_opened` | otevřený Tracklist pořadu | `show_id`; `source`: `home` („Hráli …“ u pořadu v „Co dnes hrálo“) / `tab` (záložka na stránce pořadu) |
-| `apple_music_opened` | nota u skladby v tracklistu nebo v hlavičce: otevře ji v Apple Music | `show_id`; `source`: `now_playing` / `tracklist`. Nikdy která skladba |
+| `apple_music_opened` | „Otevřít v Apple Music“ v nabídce po podržení skladby | `show_id`; `source`: `now_playing` / `tracklist` / `saved`. Nikdy která skladba |
+| `song_saved` | srdíčko: skladba uložená | `show_id`; `source`: `now_playing` / `tracklist` / `saved` (vrácení odebrané). Nikdy která skladba |
+| `song_unsaved` | srdíčko: skladba odebraná z uložených | `show_id`; `source` jako u `song_saved` |
 
 | otázka | jak |
 |---|---|

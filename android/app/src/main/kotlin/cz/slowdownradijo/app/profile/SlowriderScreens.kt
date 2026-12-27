@@ -144,7 +144,10 @@ fun SlowriderCard(nickname: String, onRegister: () -> Unit) {
  * favourite shows as a grid of photos.
  */
 @Composable
-fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant, onOpenStats: () -> Unit = {}, onEditNickname: () -> Unit = {}) {
+fun SlowrideDashboard(
+    me: AccountService.Me, stats: SlowrideStats, now: Instant, onOpenStats: () -> Unit = {}, onEditNickname: () -> Unit = {},
+    savedSongs: List<cz.slowdownradijo.app.data.SavedSong> = emptyList(), onSavedSongs: () -> Unit = {},
+) {
     val english = LocalAppLanguage.current.isEnglish
     val zone = ZoneId.of("Europe/Prague")
     val days = me.registeredAt?.let {
@@ -176,6 +179,7 @@ fun SlowrideDashboard(me: AccountService.Me, stats: SlowrideStats, now: Instant,
             if (!me.isHost) ProfileButton(stringResource(R.string.profileEditNickname), onEditNickname, Modifier.weight(1f))
             ProfileButton(stringResource(R.string.profileMyStats), onOpenStats, Modifier.weight(1f))
         }
+        SavedSongsSection(savedSongs, onSavedSongs)
         if (stats.topShows.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.profileFavouriteShows), style = Theme.Typography.Copy.leadStrong, color = Theme.textPrimary)
