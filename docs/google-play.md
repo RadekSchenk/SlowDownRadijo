@@ -103,7 +103,7 @@ No music. No life.
 
 Limit 500 znaků na jazyk (kratší než v App Store).
 
-**1.8 – čeština**
+**1.8 – čeština** (27. 12. 2026, versionCode 143)
 
 ```
 • Tracklisty: co hrálo v pořadech, den po dni.
