@@ -254,7 +254,13 @@ final class RadioPlayerService: NSObject, ObservableObject {
         }
     }
 
-    private var outputVolume: Float { rampVolume * appVolume }
+    private var outputVolume: Float {
+        #if DEBUG
+        // The store's Mac pictures (`MacStoreSnapshot`): playing, but not heard.
+        if UserDefaults.standard.bool(forKey: "storeSnapshots") { return 0 }
+        #endif
+        return rampVolume * appVolume
+    }
 
     private var rampVolume: Float {
         guard let rampStart else { return 1 }

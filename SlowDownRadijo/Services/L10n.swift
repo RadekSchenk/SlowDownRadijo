@@ -48,16 +48,6 @@ enum L10n {
         }
     }
 
-    /// Short tab-bar label — kept distinct from `favoritesTitle` ("Oblíbené
-    /// skladby"), which is the fuller on-page heading, matching how every
-    /// other tab pairs a one-word tab label with its own page title.
-    static var tabFavorites: String {
-        switch lang {
-        case .cs: return "Oblíbené"
-        case .en: return "Favorites"
-        }
-    }
-
     // MARK: - Home
 
     static var onAir: String { "ON-AIR" }
@@ -515,20 +505,6 @@ enum L10n {
         }
     }
 
-    static func showPreviousShows(count: Int) -> String {
-        switch lang {
-        case .cs: return "Zobrazit předchozí pořady (\(count))"
-        case .en: return "Show previous shows (\(count))"
-        }
-    }
-
-    static var hidePreviousShows: String {
-        switch lang {
-        case .cs: return "Skrýt předchozí pořady"
-        case .en: return "Hide previous shows"
-        }
-    }
-
     /// Two-letter weekday abbreviation, independent of `schedule.json`'s
     /// (always-Czech) `dayName` field — `weekday` is `Calendar`'s
     /// Sunday-first numbering (1...7).
@@ -902,78 +878,6 @@ enum L10n {
         }
     }
 
-    // MARK: - Favorites
-
-    static var favoritesTitle: String {
-        switch lang {
-        case .cs: return "Oblíbené skladby"
-        case .en: return "Favorite tracks"
-        }
-    }
-
-    static var favoritesEmptyTitle: String {
-        switch lang {
-        case .cs: return "Zatím žádné oblíbené"
-        case .en: return "No favorites yet"
-        }
-    }
-
-    static var favoritesEmptyBody: String {
-        switch lang {
-        case .cs: return "Klepni na srdce u skladby v Co hrálo a uložíš si ji sem."
-        case .en: return "Tap the heart on a track in Co hrálo to save it here."
-        }
-    }
-
-    static var favoritesDeleteTitle: String {
-        switch lang {
-        case .cs: return "Smazat ze seznamu?"
-        case .en: return "Remove from favorites?"
-        }
-    }
-
-    static func favoritesDeleteMessage(trackTitle: String) -> String {
-        switch lang {
-        case .cs: return "Opravdu chceš smazat „\(trackTitle)“ z oblíbených skladeb?"
-        case .en: return "Are you sure you want to remove “\(trackTitle)” from your favorites?"
-        }
-    }
-
-    static var favoritesDeleteConfirm: String {
-        switch lang {
-        case .cs: return "Smazat"
-        case .en: return "Remove"
-        }
-    }
-
-    static var favoritesDeleteCancel: String {
-        switch lang {
-        case .cs: return "Zrušit"
-        case .en: return "Cancel"
-        }
-    }
-
-    static var favoritesIntroTitle: String {
-        switch lang {
-        case .cs: return "Skladba uložena"
-        case .en: return "Track saved"
-        }
-    }
-
-    static var favoritesIntroBody: String {
-        switch lang {
-        case .cs: return "Kdykoliv klepneš na srdce, skladba se uloží do záložky Oblíbené, kde se k ní můžeš kdykoliv vrátit."
-        case .en: return "Whenever you tap the heart, the track is saved to the Favorites tab, where you can come back to it anytime."
-        }
-    }
-
-    static var favoritesIntroDismiss: String {
-        switch lang {
-        case .cs: return "Rozumím"
-        case .en: return "Got it"
-        }
-    }
-
     static var previewPlayAction: String {
         switch lang {
         case .cs: return "Přehrát ukázku"
@@ -995,20 +899,6 @@ enum L10n {
         }
     }
 
-    static var favoriteAddAction: String {
-        switch lang {
-        case .cs: return "Přidat do oblíbených"
-        case .en: return "Add to favorites"
-        }
-    }
-
-    static var favoriteRemoveAction: String {
-        switch lang {
-        case .cs: return "Odebrat z oblíbených"
-        case .en: return "Remove from favorites"
-        }
-    }
-
     static var spotifyFindAction: String {
         switch lang {
         case .cs: return "Najít na Spotify"
@@ -1023,6 +913,21 @@ enum L10n {
         switch lang {
         case .cs: return "před \(duration)"
         case .en: return "\(duration) ago"
+        }
+    }
+
+    /// The arrows beside the song on the Mac, where a mouse can't swipe.
+    static var songEarlier: String {
+        switch lang {
+        case .cs: return "Předchozí skladba"
+        case .en: return "Previous song"
+        }
+    }
+
+    static var songLater: String {
+        switch lang {
+        case .cs: return "Novější skladba"
+        case .en: return "Newer song"
         }
     }
 
@@ -1483,8 +1388,8 @@ enum L10n {
 
     static var settingsStatsDescription: String {
         switch lang {
-        case .cs: return "Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači."
-        case .en: return "We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That's what powers your stats and your place among listeners."
+        case .cs: return "Měříme jen čas, kdy rádio hraje, pod anonymním ID – bez jména a e-mailu. Díky tomu uvidíš své statistiky a své místo mezi posluchači. I když je vypneš, appka dál bez jakéhokoli ID hlásí jen to, že rádio právě hraje, aby rádio vědělo, kolik lidí ho teď poslouchá."
+        case .en: return "We only measure how long the radio plays, under an anonymous ID – no name or e-mail. That's what powers your stats and your place among listeners. Even with them off, the app still says only that the radio is playing, with no ID at all, so the station knows how many people are listening now."
         }
     }
 
@@ -1814,8 +1719,8 @@ enum L10n {
 
     static var statsDisabledMessage: String {
         switch lang {
-        case .cs: return "Statistiky jsou vypnuté. Nic se neměří ani neukládá."
-        case .en: return "Stats are turned off. Nothing is measured or stored."
+        case .cs: return "Statistiky jsou vypnuté. Tvůj čas poslechu se neměří ani neukládá."
+        case .en: return "Stats are turned off. Your listening time isn't measured or stored."
         }
     }
 
@@ -2328,8 +2233,8 @@ extension L10n {
 
     static var signOutConfirmBody: String {
         switch lang {
-        case .cs: return "Chat budeš dál vidět. Psát půjde po novém přihlášení."
-        case .en: return "You’ll still see the chat. To write, sign in again."
+        case .cs: return "Chat budeš dál vidět, psát půjde po novém přihlášení. Uložené skladby zmizí z tohohle zařízení, v účtu ti zůstanou."
+        case .en: return "You’ll still see the chat; to write, sign in again. Saved songs leave this device but stay in your account."
         }
     }
 
@@ -2342,8 +2247,8 @@ extension L10n {
 
     static var deleteAccountConfirmBody: String {
         switch lang {
-        case .cs: return "Smažeme přezdívku, přihlášení i statistiky poslechu. Tvoje zprávy v chatu zůstanou jako „Smazaný účet“. Vrátit to nepůjde."
-        case .en: return "We’ll delete your nickname, sign‑in and listening stats. Your chat messages stay as “Deleted account”. This can’t be undone."
+        case .cs: return "Smažeme přezdívku, přihlášení, statistiky poslechu i uložené skladby. Tvoje zprávy v chatu zůstanou jako „Smazaný účet“. Vrátit to nepůjde."
+        case .en: return "We’ll delete your nickname, sign‑in, listening stats and saved songs. Your chat messages stay as “Deleted account”. This can’t be undone."
         }
     }
 
@@ -3288,8 +3193,8 @@ extension L10n {
 
     static var benefitStatsBody: String {
         switch lang {
-        case .cs: return "Poslech se ukládá k účtu, takže ti zůstane i na novém telefonu."
-        case .en: return "Listening is saved to your account, so it moves with you to a new phone."
+        case .cs: return "Poslech i uložené skladby máš u účtu, takže ti zůstanou i na novém telefonu."
+        case .en: return "Your listening and saved songs are kept in your account, so they move with you to a new phone."
         }
     }
 
@@ -3316,8 +3221,8 @@ extension L10n {
 
     static var slowriderBenefitsIntro: String {
         switch lang {
-        case .cs: return "Poslouchat i psát do chatu můžeš bez účtu. Registrace ti k tomu přidá:"
-        case .en: return "You can listen and write in the chat without an account. Registering adds:"
+        case .cs: return "Poslouchat, psát do chatu i ukládat skladby můžeš bez účtu. Registrace ti k tomu přidá:"
+        case .en: return "You can listen, write in the chat and save songs without an account. Registering adds:"
         }
     }
 
@@ -4931,6 +4836,21 @@ extension L10n {
         }
     }
 
+    /// "+" after the reactions in a message's menu (1.8).
+    static var chatReactionsMore: String {
+        switch lang {
+        case .cs: return "Další reakce"
+        case .en: return "More reactions"
+        }
+    }
+
+    static var chatReactionsMoreOpen: String {
+        switch lang {
+        case .cs: return "rozbaleno"
+        case .en: return "expanded"
+        }
+    }
+
     static var chatReactionsFailed: String {
         switch lang {
         case .cs: return "Reakce se nepodařilo načíst"
@@ -4950,6 +4870,22 @@ extension L10n {
         switch lang {
         case .cs: return "tvoje reakce"
         case .en: return "your reaction"
+        }
+    }
+
+    // MARK: - Vzkaz e-mail (1.8)
+
+    static var messageEmailHint: String {
+        switch lang {
+        case .cs: return "Když nám necháš e-mail, můžeme ti na vzkaz odpovědět. Na nic jiného ho nepoužijeme."
+        case .en: return "Leave your email and we can reply to your message. We won't use it for anything else."
+        }
+    }
+
+    static func messageEmailAccount(_ email: String) -> String {
+        switch lang {
+        case .cs: return "Kdybychom ti chtěli na vzkaz odpovědět, ozveme se na \(email), e-mail tvého účtu."
+        case .en: return "If we want to reply to your message, we'll write to \(email), your account's email."
         }
     }
 
@@ -5225,6 +5161,401 @@ extension L10n {
         case .cs: return "Otevře profil moderátora"
         case .en: return "Opens the host's profile"
         }
+    }
+
+    // MARK: - Právě poslouchá (1.8, admins only)
+
+    static var liveListenersTitle: String {
+        switch lang {
+        case .cs: return "Právě poslouchá"
+        case .en: return "Listening now"
+        }
+    }
+
+    static var liveListenersAdminsOnly: String {
+        switch lang {
+        case .cs: return "Vidí jen admini"
+        case .en: return "Admins only"
+        }
+    }
+
+    /// After the number: "9 lidí v appkách".
+    static func liveListenersPeople(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(czechPlural(count, "člověk", "lidé", "lidí")) v appkách"
+        case .en: return count == 1 ? "person in the apps" : "people in the apps"
+        }
+    }
+
+    static var liveListenersApple: String {
+        switch lang {
+        case .cs: return "iPhone a iPad"
+        case .en: return "iPhone and iPad"
+        }
+    }
+
+    /// The whole station from play.cz, and when it was counted.
+    static func liveListenersStation(_ count: String, _ time: String) -> String {
+        switch lang {
+        case .cs: return "Celé rádio i s webem: \(count) · stav \(time)"
+        case .en: return "The whole station with the web: \(count) · as of \(time)"
+        }
+    }
+
+    static var liveListenersNote: String {
+        switch lang {
+        case .cs: return "Každá appka, ve které teď hraje rádio, i se statistikami vypnutými. Ze starších verzí než 1.8 jen lidé se zapnutými statistikami; z počtu zmizí až pár minut po vypnutí."
+        case .en: return "Every app playing the radio now, stats on or off. From versions before 1.8 only people with stats on; they leave the count a few minutes after stopping."
+        }
+    }
+
+    static var liveListenersOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře Statistiky"
+        case .en: return "Opens Statistics"
+        }
+    }
+
+    // MARK: - Saved songs (1.8)
+
+    static var savedSongsTitle: String {
+        switch lang {
+        case .cs: return "Uložené skladby"
+        case .en: return "Saved songs"
+        }
+    }
+
+    /// Profil, before the first saved song.
+    static var savedSongsHint: String {
+        switch lang {
+        case .cs: return "Klepni na srdíčko u skladby a najdeš ji tady."
+        case .en: return "Tap the heart next to a song and you’ll find it here."
+        }
+    }
+
+    static var savedSongsEmptyTitle: String {
+        switch lang {
+        case .cs: return "Zatím tu nic není"
+        case .en: return "Nothing here yet"
+        }
+    }
+
+    static var savedSongsEmptyBody: String {
+        switch lang {
+        case .cs: return "Klepni na srdíčko u skladby, která právě hraje, nebo v tracklistu pořadu."
+        case .en: return "Tap the heart next to the song playing now or in a show’s tracklist."
+        }
+    }
+
+    /// The list without an account; `savedSongsSignIn` follows on its own line.
+    static var savedSongsOnDevice: String {
+        switch lang {
+        case .cs: return "Skladby máš jen v tomhle zařízení. S účtem je budeš mít i na dalších."
+        case .en: return "Your songs are only on this device. With an account you’ll have them on your others too."
+        }
+    }
+
+    static var savedSongsSignIn: String {
+        switch lang {
+        case .cs: return "Přihlásit se"
+        case .en: return "Sign in"
+        }
+    }
+
+    static var songSave: String {
+        switch lang {
+        case .cs: return "Uložit skladbu"
+        case .en: return "Save song"
+        }
+    }
+
+    static var songUnsave: String {
+        switch lang {
+        case .cs: return "Odebrat z uložených"
+        case .en: return "Remove from saved"
+        }
+    }
+
+    static var songSavedToast: String {
+        switch lang {
+        case .cs: return "Uloženo"
+        case .en: return "Saved"
+        }
+    }
+
+    static var songSavedShow: String {
+        switch lang {
+        case .cs: return "Zobrazit"
+        case .en: return "Show"
+        }
+    }
+
+    static var songUnsavedToast: String {
+        switch lang {
+        case .cs: return "Odebráno z uložených"
+        case .en: return "Removed from saved"
+        }
+    }
+
+    static var songUnsavedUndo: String {
+        switch lang {
+        case .cs: return "Vrátit"
+        case .en: return "Undo"
+        }
+    }
+
+    /// Apple asks for the link with songs from ShazamKit; in the song's menu (long press).
+    static var appleMusicOpenAction: String {
+        switch lang {
+        case .cs: return "Otevřít v Apple Music"
+        case .en: return "Open in Apple Music"
+        }
+    }
+
+    /// Where a saved song was heard: "Beat Brunch · 25. 12."
+    static func savedSongHeard(show: String?, _ date: Date?) -> String {
+        [show, date.map { stationDate($0, cs: "d. M.", en: "MMM d") }].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    // MARK: - Tracklist (1.8)
+
+    /// Home page: the row that opens today's earlier shows.
+    static var tracklistTodayTitle: String {
+        switch lang {
+        case .cs: return "Co dnes hrálo"
+        case .en: return "Played today"
+        }
+    }
+
+    static var tracklistStillToday: String {
+        switch lang {
+        case .cs: return "Dnes ještě uslyšíte"
+        case .en: return "Still to come today"
+        }
+    }
+
+    /// "Hráli Donald Byrd, Prodigy, Redman a další" under a show that was on; the names between are bold.
+    static var tracklistArtistsLead: String {
+        switch lang {
+        case .cs: return "Hráli"
+        case .en: return "We played"
+        }
+    }
+
+    static var tracklistArtistsMore: String {
+        switch lang {
+        case .cs: return "a další"
+        case .en: return "and more"
+        }
+    }
+
+    static var tracklistOpenHint: String {
+        switch lang {
+        case .cs: return "Otevře tracklist"
+        case .en: return "Opens the tracklist"
+        }
+    }
+
+    static var showTabAbout: String {
+        switch lang {
+        case .cs: return "O pořadu"
+        case .en: return "About"
+        }
+    }
+
+    static var showTabTracklist: String {
+        switch lang {
+        case .cs: return "Tracklist"
+        case .en: return "Tracklist"
+        }
+    }
+
+    static var tracklistNow: String {
+        switch lang {
+        case .cs: return "Právě teď"
+        case .en: return "Right now"
+        }
+    }
+
+    static var tracklistPlaying: String {
+        switch lang {
+        case .cs: return "Právě hraje"
+        case .en: return "Now playing"
+        }
+    }
+
+    /// The calendar button beside the days.
+    static var tracklistOtherDay: String {
+        switch lang {
+        case .cs: return "Vybrat jiný den"
+        case .en: return "Choose another day"
+        }
+    }
+
+    static var tracklistCalendarTitle: String {
+        switch lang {
+        case .cs: return "Vyber den"
+        case .en: return "Choose a day"
+        }
+    }
+
+    static var tracklistCalendarNote: String {
+        switch lang {
+        case .cs: return "Zvýrazněné dny mají tracklist."
+        case .en: return "Highlighted days have a tracklist."
+        }
+    }
+
+    /// The label of a show’s first airing in the week, and of a repeat.
+    static var airingPremiere: String {
+        switch lang {
+        case .cs: return "Premiéra"
+        case .en: return "Premiere"
+        }
+    }
+
+    static var airingRerun: String {
+        switch lang {
+        case .cs: return "Repríza"
+        case .en: return "Rerun"
+        }
+    }
+
+    /// VoiceOver: whether a broadcast's songs are listed under it.
+    static var tracklistBlockOpen: String {
+        switch lang {
+        case .cs: return "Rozbaleno"
+        case .en: return "Expanded"
+        }
+    }
+
+    static var tracklistBlockClosed: String {
+        switch lang {
+        case .cs: return "Sbaleno"
+        case .en: return "Collapsed"
+        }
+    }
+
+    /// Under an episode: "Reprízy: Pá 6:00, Ne 10:00".
+    static func tracklistReruns(_ times: String) -> String {
+        switch lang {
+        case .cs: return "Reprízy: \(times)"
+        case .en: return "Reruns: \(times)"
+        }
+    }
+
+    /// After "Repríza": when the episode was first on. "ze čtvrtka 24. 12.",
+    /// on the same day "z dnešních 13:00".
+    static func airingRerunFrom(_ premiere: Date, now: Date = AppClock.now) -> String {
+        let calendar = ScheduleStore.stationCalendar
+        if calendar.isDate(premiere, inSameDayAs: now) {
+            let time = TracklistTime.text(premiere)
+            return lang == .cs ? "z dnešních \(time)" : "from \(time) today"
+        }
+        let days = ["z neděle", "z pondělí", "z úterý", "ze středy", "ze čtvrtka", "z pátku", "ze soboty"]
+        let date = stationDate(premiere, cs: "d. M.", en: "EEEE, MMM d")
+        return lang == .cs ? "\(days[calendar.component(.weekday, from: premiere) - 1]) \(date)" : "from \(date)"
+    }
+
+    /// "Pá 6:00", or only the time on the day of `day`.
+    static func airingTime(_ date: Date, from day: Date) -> String {
+        let calendar = ScheduleStore.stationCalendar
+        let time = TracklistTime.text(date)
+        return calendar.isDate(date, inSameDayAs: day) ? time : "\(shortDayName(weekday: calendar.component(.weekday, from: date))) \(time)"
+    }
+
+    static var tracklistNote: String {
+        switch lang {
+        case .cs: return "Skladby poznáváme automaticky ze zvuku. Některé mohou chybět."
+        case .en: return "Songs are recognised automatically from the audio. Some may be missing."
+        }
+    }
+
+    static var tracklistEmpty: String {
+        switch lang {
+        case .cs: return "Z tohohle vysílání zatím žádné skladby nemáme."
+        case .en: return "No songs from this broadcast yet."
+        }
+    }
+
+    static var tracklistFailed: String {
+        switch lang {
+        case .cs: return "Tracklist se nepodařilo načíst."
+        case .en: return "The tracklist couldn't be loaded."
+        }
+    }
+
+    /// "3 pořady", "5 pořadů".
+    static func showsCount(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(count) \(czechPlural(count, "pořad", "pořady", "pořadů"))"
+        case .en: return count == 1 ? "1 show" : "\(count) shows"
+        }
+    }
+
+    /// "34 skladeb".
+    static func songsCount(_ count: Int) -> String {
+        switch lang {
+        case .cs: return "\(count) \(czechPlural(count, "skladba", "skladby", "skladeb"))"
+        case .en: return count == 1 ? "1 song" : "\(count) songs"
+        }
+    }
+
+    /// Under "Právě teď": "od 9:00 · zatím 8 skladeb".
+    static func tracklistLiveSummary(since time: String, songs: Int) -> String {
+        switch lang {
+        case .cs: return "od \(time) · zatím \(songsCount(songs))"
+        case .en: return "since \(time) · \(songsCount(songs)) so far"
+        }
+    }
+
+    /// Nothing recognised for a while (at least ten minutes).
+    static func tracklistGap(minutes: Int) -> String {
+        switch lang {
+        case .cs: return "\(minutes) minut bez rozpoznané skladby"
+        case .en: return "\(minutes) minutes without a recognised song"
+        }
+    }
+
+    /// "Dnes, pondělí 21. prosince", "Včera, …", "Pondělí 14. prosince".
+    static func tracklistDay(_ date: Date, now: Date = AppClock.now) -> String {
+        let calendar = ScheduleStore.stationCalendar
+        let day = stationDate(date, cs: "EEEE d. MMMM", en: "EEEE, MMMM d")
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day
+        switch (days, lang) {
+        case (0, .cs): return "Dnes, \(day)"
+        case (0, .en): return "Today, \(day)"
+        case (1, .cs): return "Včera, \(day)"
+        case (1, .en): return "Yesterday, \(day)"
+        default: return day.prefix(1).uppercased() + day.dropFirst()
+        }
+    }
+
+    /// "21. 12." under the day's name.
+    static func tracklistDate(_ date: Date) -> String { stationDate(date, cs: "d. M.", en: "MMM d") }
+
+    /// "Pondělí 21. 12."
+    static func tracklistShortDay(_ date: Date) -> String {
+        let day = stationDate(date, cs: "EEEE d. M.", en: "EEEE, MMM d")
+        return day.prefix(1).uppercased() + day.dropFirst()
+    }
+
+    /// "Prosinec 2026"
+    static func tracklistMonth(_ date: Date) -> String {
+        let month = stationDate(date, cs: "LLLL yyyy", en: "LLLL yyyy")
+        return month.prefix(1).uppercased() + month.dropFirst()
+    }
+
+    private static func stationDate(_ date: Date, cs: String, en: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: lang == .cs ? "cs_CZ" : "en_US")
+        formatter.timeZone = ScheduleStore.stationCalendar.timeZone
+        formatter.dateFormat = lang == .cs ? cs : en
+        return formatter.string(from: date)
+    }
+
+    private static func czechPlural(_ count: Int, _ one: String, _ few: String, _ many: String) -> String {
+        count == 1 ? one : (2...4).contains(count) ? few : many
     }
 
     // MARK: - About the station (1.5)

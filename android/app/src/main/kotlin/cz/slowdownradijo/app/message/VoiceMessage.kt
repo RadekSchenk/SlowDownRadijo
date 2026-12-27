@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.os.Build
+import cz.slowdownradijo.app.feedback.FeedbackForm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,13 +33,19 @@ sealed interface VoiceMessageState {
     data object Sent : VoiceMessageState
 }
 
-/** Posts the recording to the `send-voice-message` function, as `VoiceMessageUploadService.swift`. */
+/**
+ * Posts the recording to the `send-voice-message` function, as `VoiceMessageUploadService.swift`.
+ * [email]: typed in Vzkaz (optional); [accessToken]: a registered listener's session, so the
+ * server can reply to the account's email (1.8).
+ */
 class VoiceMessageUploader(private val client: OkHttpClient, private val endpoint: String = ENDPOINT) {
-    suspend fun upload(file: File) = withContext(Dispatchers.IO) {
-        val body = MultipartBody.Builder().setType(MultipartBody.FORM)
-            .addFormDataPart("audio", file.name, file.asRequestBody("audio/m4a".toMediaType()))
-            .build()
-        client.newCall(Request.Builder().url(endpoint).post(body).build()).execute().use {
+    suspend fun upload(file: File, email: String? = null, accessToken: String? = null) = withContext(Dispatchers.IO) {
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+        if (email != null) form.addFormDataPart("email", email)
+        val body = form.addFormDataPart("audio", file.name, file.asRequestBody("audio/m4a".toMediaType())).build()
+        val request = Request.Builder().url(endpoint).post(body)
+        if (accessToken != null) request.header("Authorization", "Bearer $accessToken")
+        client.newCall(request.build()).execute().use {
             if (!it.isSuccessful) throw IOException("send-voice-message: ${it.code}")
         }
     }
@@ -59,8 +66,19 @@ class VoiceMessage(
     private val scope: CoroutineScope,
     private val uploader: VoiceMessageUploader,
     private val pauseRadio: () -> Unit,
-    private val onSent: (success: Boolean, seconds: Int) -> Unit = { _, _ -> },
+    /** A registered listener's email and a way to their session, when signed in (1.8). */
+    private val account: () -> FeedbackForm.Account? = { null },
+    /** [email]: none, typed, account. */
+    private val onSent: (success: Boolean, seconds: Int, email: String) -> Unit = { _, _, _ -> },
 ) {
+    /** Optional, so the station can reply (1.8). Kept for the next message. */
+    private val _email = MutableStateFlow("")
+    val email: StateFlow<String> = _email.asStateFlow()
+    fun editEmail(text: String) { _email.value = text }
+
+    /** A registered listener's email, when the account has one: used instead of the field. */
+    val accountEmail: String? get() = account()?.email?.takeIf { it.isNotBlank() }
+
     private val _state = MutableStateFlow<VoiceMessageState>(VoiceMessageState.Ready)
     val state: StateFlow<VoiceMessageState> = _state.asStateFlow()
     private val _elapsed = MutableStateFlow(0.0)
@@ -188,16 +206,26 @@ class VoiceMessage(
 
     fun submit() {
         val recorded = _state.value as? VoiceMessageState.Recorded ?: return
+        if (!FeedbackForm.isEmailValid(_email.value)) return
         stopPlayback()
         _state.value = VoiceMessageState.Sending(recorded.file, recorded.seconds)
+        val signedIn = account()
+        val typed = if (accountEmail == null) _email.value.trim() else ""
+        val kind = when {
+            accountEmail != null -> "account"
+            typed.isEmpty() -> "none"
+            else -> "typed"
+        }
         scope.launch {
             try {
-                uploader.upload(recorded.file)
+                // Only a registered listener's session: the server reads the account's email from it.
+                val token = signedIn?.let { runCatching { it.accessToken() }.getOrNull() }
+                uploader.upload(recorded.file, typed.ifEmpty { null }, token)
                 recorded.file.delete()
                 _state.value = VoiceMessageState.Sent
-                onSent(true, recorded.seconds.toInt())
+                onSent(true, recorded.seconds.toInt(), kind)
             } catch (_: Exception) {
-                onSent(false, recorded.seconds.toInt())
+                onSent(false, recorded.seconds.toInt(), kind)
                 _uploadFailed.value = true
                 _state.value = recorded
             }

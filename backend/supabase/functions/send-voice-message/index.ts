@@ -3,7 +3,13 @@
 // attachment via Resend to the station's inbox. The app never talks to
 // Resend directly — RESEND_API_KEY only ever lives in this function's
 // environment (set via `supabase secrets set`), never in client code.
+//
+// A contact (1.8), so the station can reply: an optional `email` form field,
+// or a registered listener's session (Authorization: Bearer) for the
+// account's email — see ../_shared/contact.ts. Either becomes the Reply-To.
+// Apps before 1.8 send neither.
 
+import { contact } from "../_shared/contact.ts";
 import { allowRelay } from "../_shared/rate-limit.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -59,6 +65,8 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Too many messages, try again later" }, 429);
   }
 
+  const { replyTo, line: contactLine } = await contact(req, form.get("email"));
+
   const base64 = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""));
 
   const resendResponse = await fetch("https://api.resend.com/emails", {
@@ -73,7 +81,8 @@ Deno.serve(async (req) => {
       from: "Slow Down Rádijo <vzkaz@radekschenk.cz>",
       to: [RECIPIENT_EMAIL],
       subject: "Vzkaz do rádia ze Slow Down Rádijo appky",
-      text: "Ahoj, posílám vzkaz pro rádio (nahrávka v příloze).",
+      text: `Ahoj, posílám vzkaz pro rádio (nahrávka v příloze).\n\n---\n${contactLine}`,
+      ...(replyTo ? { reply_to: replyTo } : {}),
       attachments: [
         {
           // Fixed name: the sender doesn't get to choose what the

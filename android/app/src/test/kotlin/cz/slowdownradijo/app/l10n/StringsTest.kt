@@ -20,7 +20,7 @@ class StringsTest {
     @Test fun `placeholders keep their order per language`() {
         assertEquals("Po v 9:00", context.inLanguage(AppLanguage.CS).getString(R.string.nextAiring, "Po", "9:00"))
         assertEquals("Mo at 9:00", context.inLanguage(AppLanguage.EN).getString(R.string.nextAiring, "Mo", "9:00"))
-        assertEquals("Zobrazit předchozí pořady (3)", context.inLanguage(AppLanguage.CS).getString(R.string.showPreviousShows, 3))
+        assertEquals("12 minut bez rozpoznané skladby", context.inLanguage(AppLanguage.CS).getString(R.string.tracklistGap, 12))
     }
 
     @Test fun `Android text replaces the iOS one`() {

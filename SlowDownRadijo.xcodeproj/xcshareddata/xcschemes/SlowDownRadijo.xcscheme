@@ -44,6 +44,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "3C4F0452E63404111ADBC0F6"
+               BuildableName = "SlowDownRadijoTests.xctest"
+               BlueprintName = "SlowDownRadijoTests"
+               ReferencedContainer = "container:SlowDownRadijo.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "C48FA2FFC45C53E5A4B920DD"
                BuildableName = "SlowDownRadijoUITests.xctest"
                BlueprintName = "SlowDownRadijoUITests"

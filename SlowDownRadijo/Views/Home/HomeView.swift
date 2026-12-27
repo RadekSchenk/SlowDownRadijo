@@ -10,7 +10,6 @@ struct HomeView: View {
     @ObservedObject var history: HistoryViewModel
     @ObservedObject var scheduleStore: ScheduleStore
     @ObservedObject private var loc = LocalizationManager.shared
-    @EnvironmentObject private var favorites: FavoriteTrackStore
     @EnvironmentObject private var previewPlayer: PreviewPlayerService
     @Environment(\.openURL) private var openURL
     @ObservedObject private var analytics = Analytics.shared
@@ -20,22 +19,26 @@ struct HomeView: View {
     /// Tapping the stats block jumps to the Statistiky tab.
     var onOpenStats: () -> Void = {}
 
-    /// One-shot: flips true the first time a favorite is ever added, so the
-    /// explainer sheet below only appears once, ever.
-    @AppStorage("hasSeenFavoritesIntro") private var hasSeenFavoritesIntro = false
     /// "Zimní vzhled" (WinterSeason): snow in the header, the bauble on the logo.
     @AppStorage(WinterSeason.enabledKey) private var winterLookEnabled = true
-    @State private var isShowingFavoritesIntro = false
     /// The chat sheet, opened from the home page section — with the
     /// keyboard up when the listener tapped the field.
     @State private var chatOpening: ChatOpening?
     /// The show whose page is open (1.5): from the programme or the show on air.
-    @State private var detailShow: Show?
+    @State private var detailShow: OpenedShow?
     /// The running contest: its card under the player and its page.
     @ObservedObject private var contests = ContestService.shared
     @State private var openContest: ContestService.Contest?
     @State private var contestToDismiss: ContestService.Contest?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isHostedShowOnAir) private var isHostedShowOnAir
+
+    struct OpenedShow: Identifiable {
+        let show: Show
+        /// The broadcast whose tracklist to open on.
+        var broadcast: Date?
+        var id: String { "\(show.id)|\(show.start)|\(broadcast?.timeIntervalSince1970 ?? 0)" }
+    }
 
     struct ChatOpening: Identifiable {
         let id = UUID()
@@ -46,6 +49,13 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 0) {
                 AppHeaderView()
+                    .overlay(alignment: .topTrailing) {
+                        // Admins only: how many listen now. Under ON-AIR
+                        // when it's there; the logo leaves no room beside it.
+                        LiveListenersChip(onOpen: onOpenStats)
+                            .padding(.top, isHostedShowOnAir ? 54 : Theme.Spacing.md)
+                    }
+                    .zIndex(1)
                     .padding(.top, AppHeaderView.topInset)
 
                 nowPlayingHeader
@@ -101,7 +111,7 @@ struct HomeView: View {
                     .transition(.reveal)
                 }
 
-                HomeProgramSection(scheduleStore: scheduleStore, currentShow: nowPlaying.currentShow) { detailShow = $0 }
+                HomeProgramSection(scheduleStore: scheduleStore, currentShow: nowPlaying.currentShow) { detailShow = OpenedShow(show: $0, broadcast: $1) }
                     .padding(.top, Theme.Spacing.xl)
 
                 if FeatureFlags.nowPlayingHistoryAndFavorites {
@@ -138,26 +148,29 @@ struct HomeView: View {
         // below the true top edge (see `StatsView`).
         .ignoresSafeArea(edges: .top)
         .background(Theme.background.ignoresSafeArea())
+        .followsLiveListeners()
         .onAppear {
             if FeatureFlags.nowPlayingHistoryAndFavorites { history.loadIfNeeded() }
         }
         .refreshable {
             if FeatureFlags.nowPlayingHistoryAndFavorites { history.refresh() }
         }
-        .onChange(of: favorites.favorites.count) { oldCount, newCount in
-            guard FeatureFlags.nowPlayingHistoryAndFavorites, newCount > oldCount, !hasSeenFavoritesIntro else { return }
-            hasSeenFavoritesIntro = true
-            isShowingFavoritesIntro = true
+        // "Zobrazit" after saving a song: the list is in Profil, under the sheets.
+        .onReceive(SavedSongsStore.shared.$openRequest.compactMap { $0 }) { _ in
+            detailShow = nil
+            chatOpening = nil
+            openContest = nil
         }
         // "Otevřít chat" after linking a DJ account.
         .onReceive(ChatService.shared.$openRequestID.compactMap { $0 }) { _ in
             Analytics.shared.track(.chatOpened(source: "invite", account: AccountService.shared.analyticsAccount))
             chatOpening = ChatOpening(withKeyboard: false)
         }
-        .sheet(item: $detailShow) { show in
+        .sheet(item: $detailShow) { opened in
             NavigationStack {
-                ShowDetailView(show: show, scheduleStore: scheduleStore)
+                ShowDetailView(show: opened.show, scheduleStore: scheduleStore, tracklistOf: opened.broadcast)
             }
+            .toastOverlay()
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(Theme.Radius.sheet)
@@ -212,10 +225,6 @@ struct HomeView: View {
         .onReceive(AccountService.shared.$state.removeDuplicates().dropFirst()) { _ in
             Task { await contests.refresh() }
         }
-        .sheet(isPresented: $isShowingFavoritesIntro) {
-            FavoritesIntroView()
-                .appTextSizeLimit()
-        }
         // A returning listener: the App Store's own rating dialog, once the
         // home screen has been up a moment (not over the launch cover, and
         // not on top of the analytics question).
@@ -263,9 +272,9 @@ struct HomeView: View {
                 .fadesOutUnderTopEdge()
                 .padding(.top, 10)
 
-            if let track = nowPlaying.verifiedTrack {
+            if let line = nowPlaying.songLine {
                 SongHistoryLine(
-                    current: track,
+                    line: line,
                     showStart: currentShowStart,
                     shows: scheduleStore.days.flatMap(\.shows),
                     showID: nowPlaying.currentShow?.id,
@@ -279,7 +288,7 @@ struct HomeView: View {
             playerControls
                 .padding(.top, Theme.Spacing.md)
         }
-        .animation(Motion.cardResize, value: nowPlaying.verifiedTrack)
+        .animation(Motion.cardResize, value: nowPlaying.songLine)
         // Figma "Značka a navigace" (89pt): the 66pt `AppHeaderView` bar,
         // and the logo 22pt below its top edge.
         .padding(.top, Self.logoTop - AppHeaderView.topInset - Self.headerHeight)
@@ -328,12 +337,16 @@ struct HomeView: View {
                         .foregroundStyle(Theme.mutedText)
                         .lineLimit(2)
                 }
+
+                if let airing = nowPlaying.currentAiring {
+                    OnAirAiringLine(airing: airing, rerunOf: nowPlaying.rerunOf)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // 1.5: the show's page.
             .contentShape(Rectangle())
             .onTapGesture {
-                if let show = nowPlaying.currentShow { detailShow = show }
+                if let show = nowPlaying.currentShow { detailShow = OpenedShow(show: show) }
             }
             .accessibilityAddTraits(nowPlaying.currentShow != nil ? .isButton : [])
             .accessibilityHint(nowPlaying.currentShow != nil ? L10n.showOpenHint : "")
@@ -344,11 +357,7 @@ struct HomeView: View {
 
     /// When the show on air began — yesterday's date for one that started
     /// before midnight.
-    private var currentShowStart: Date? {
-        guard let show = nowPlaying.currentShow,
-              let start = scheduleStore.startDate(for: show) else { return nil }
-        return start > Date() ? start.addingTimeInterval(-24 * 3600) : start
-    }
+    private var currentShowStart: Date? { nowPlaying.currentShowStart }
 
     /// "Listening controls": progress with times, then the player row.
     private var playerControls: some View {
@@ -470,7 +479,7 @@ struct HomeView: View {
     private var nowPlayingPreview: PreviewButtonState? {
         guard let track = nowPlaying.track, !track.artist.isEmpty, !track.title.isEmpty,
               !nowPlaying.currentTrackHasNoITunesMatch else { return nil }
-        let key = FavoriteTrack.normalize(artist: track.artist, title: track.title)
+        let key = SavedSong.key(artist: track.artist, title: track.title)
         let playback: PreviewPlaybackState = previewPlayer.activeKey != key
             ? .idle
             : (previewPlayer.isLoading ? .loading : .playing)

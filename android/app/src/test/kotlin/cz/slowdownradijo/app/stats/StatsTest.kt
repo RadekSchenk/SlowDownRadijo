@@ -33,6 +33,8 @@ class StatsTest {
         val batches = mutableListOf<Pair<String, List<ListeningRow>>>()
         var fail = false
         var snapshot: StatsSnapshot? = null
+        val pings = mutableListOf<Boolean>()
+        override suspend fun pingListening(session: String, playing: Boolean) { pings += playing }
         override suspend fun recordListening(batchId: String, rows: List<ListeningRow>, appVersion: String) {
             if (fail) throw StatsApi.Failure.Transport()
             batches += batchId to rows.map { it.copy() }
@@ -56,6 +58,44 @@ class StatsTest {
         clock = clock.plusSeconds(120)
         tracker.accrue()
         assertEquals(listOf(ListeningRow("2026-11-10", "beat-brunch", 55)), tracker.unsyncedRows)
+    }
+
+    /** "Plays now" (1.8): at the start, every minute, at the end; also with stats off (anonymous). */
+    @Test fun `playing says so every minute and when it stops`() = runTest {
+        val api = FakeApi()
+        val tracker = tracker(api)
+        tracker.update(isPlaying = true)
+        runCurrent()
+        assertEquals(listOf(true), api.pings)
+        repeat(12) {
+            clock = clock.plusSeconds(10)
+            testScheduler.advanceTimeBy(10_000)
+            runCurrent()
+        }
+        assertEquals(listOf(true, true, true), api.pings)
+        tracker.update(isPlaying = false)
+        runCurrent()
+        assertEquals(listOf(true, true, true, false), api.pings)
+
+        val quiet = FakeApi()
+        tracker(quiet, enabled = { false }).update(isPlaying = true)
+        runCurrent()
+        assertEquals(listOf(true), quiet.pings)
+    }
+
+    @Test fun `the number of people listening goes away when it is old`() = runTest {
+        var answer: String? = """{"total": 9, "ios": 6, "android": 1, "mac": 2, "station": 49, "station_at": "2026-12-21T20:55:00+00:00"}"""
+        val live = LiveListeners({ answer ?: throw java.io.IOException() }, now = { clock })
+        live.refresh()
+        assertEquals(9, live.snapshot.value?.total)
+        assertEquals(Instant.parse("2026-12-21T20:55:00Z"), live.snapshot.value?.stationAt)
+        answer = null
+        clock = clock.plusSeconds(60)
+        live.refresh()
+        assertEquals(9, live.snapshot.value?.total)
+        clock = clock.plusSeconds(180)
+        live.refresh()
+        assertNull(live.snapshot.value)
     }
 
     @Test fun `stopping uploads what built up, under one batch id until confirmed`() = runTest {

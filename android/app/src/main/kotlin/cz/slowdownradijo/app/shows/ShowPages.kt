@@ -39,8 +39,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,28 +58,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.analytics.AnalyticsEvent
 import cz.slowdownradijo.app.app
+import cz.slowdownradijo.app.data.Reruns
 import cz.slowdownradijo.app.data.ScheduleDay
 import cz.slowdownradijo.app.data.SharedImages
 import cz.slowdownradijo.app.data.Show
 import cz.slowdownradijo.app.data.ShowInfo
 import cz.slowdownradijo.app.data.ShowSlots
+import cz.slowdownradijo.app.data.spotifySearchUrl
 import cz.slowdownradijo.app.home.ReminderBell
 import cz.slowdownradijo.app.home.ShowArtwork
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
+import cz.slowdownradijo.app.ui.components.AiringTag
 import cz.slowdownradijo.app.ui.components.HeaderIconButton
 import cz.slowdownradijo.app.ui.components.ListDivider
 import cz.slowdownradijo.app.ui.components.ListRowChevron
 import cz.slowdownradijo.app.ui.components.ToastHost
 import cz.slowdownradijo.app.ui.theme.Theme
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 /** A page in the show sheet: the show, or a host opened from it (and their shows from there). */
 private sealed interface ShowPage {
-    data class OfShow(val show: Show) : ShowPage
+    class OfShow(val show: Show, val tracklist: ShowTracklistState) : ShowPage
     data class OfHost(val host: ShowInfo.Host) : ShowPage
 }
 
@@ -86,11 +96,20 @@ private sealed interface ShowPage {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShowSheet(show: Show, followed: Set<String>, onBell: (Show) -> Unit, onDismiss: () -> Unit) {
+fun ShowSheet(
+    show: Show,
+    followed: Set<String>,
+    onBell: (Show) -> Unit,
+    /** Opens on the tracklist of the broadcast that started then (1.8). */
+    tracklistOf: Instant? = null,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
     val app = context.app
     val days by app.schedule.days.collectAsStateWithLifecycle()
-    val stack = remember(show.id) { mutableStateListOf<ShowPage>(ShowPage.OfShow(show)) }
+    fun page(of: Show, broadcast: Instant? = null) = ShowPage.OfShow(of, ShowTracklistState(app.tracklists, of.id, broadcast))
+    val stack = remember(show.id, tracklistOf) { mutableStateListOf<ShowPage>(page(show, tracklistOf)) }
+    LaunchedEffect(Unit) { if (tracklistOf != null) app.analytics.track(AnalyticsEvent.TracklistOpened(show.id, "home")) }
     val back: () -> Unit = { if (stack.size > 1) stack.removeAt(stack.lastIndex) else onDismiss() }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -104,6 +123,15 @@ fun ShowSheet(show: Show, followed: Set<String>, onBell: (Show) -> Unit, onDismi
                 when (val page = stack.last()) {
                     is ShowPage.OfShow -> {
                         LaunchedEffect(page.show.id) { app.analytics.track(AnalyticsEvent.ShowOpened(page.show.id)) }
+                        val tracklist = page.tracklist
+                        val lifecycle = LocalLifecycleOwner.current.lifecycle
+                        var attempt by remember(page) { mutableIntStateOf(0) }
+                        val scope = rememberCoroutineScope()
+                        LaunchedEffect(page) { if (!tracklist.ui.isOpen) tracklist.loadBroadcasts() }
+                        // Only while on screen: the radio keeps the app running in the background.
+                        LaunchedEffect(page, tracklist.ui.isOpen, tracklist.ui.day, attempt) {
+                            if (tracklist.ui.isOpen) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { tracklist.follow() }
+                        }
                         ShowDetailContent(
                             page.show, app.showInfo, days, Instant.now(),
                             isOnAir = app.schedule.currentShow()?.id == page.show.id,
@@ -112,13 +140,25 @@ fun ShowSheet(show: Show, followed: Set<String>, onBell: (Show) -> Unit, onDismi
                             onHost = { stack.add(ShowPage.OfHost(it)) },
                             isRoot = stack.size == 1,
                             onClose = back,
+                            tracklist = tracklist.ui,
+                            tracklistActions = TracklistActions(
+                                onTab = { open ->
+                                    if (open && !tracklist.ui.isOpen) app.analytics.track(AnalyticsEvent.TracklistOpened(page.show.id, "tab"))
+                                    tracklist.open(open)
+                                },
+                                onDay = tracklist::select,
+                                onToggle = tracklist::toggle,
+                                onCalendar = { scope.launch { tracklist.loadAll() } },
+                                onRetry = { attempt++ },
+                                songs = rememberSongActions("tracklist"),
+                            ),
                         )
                     }
                     is ShowPage.OfHost -> {
                         LaunchedEffect(page.host.id) { app.analytics.track(AnalyticsEvent.HostOpened(page.host.id)) }
                         HostProfileContent(
                             page.host, app.showInfo, days,
-                            onShow = { stack.add(ShowPage.OfShow(it)) },
+                            onShow = { stack.add(page(it)) },
                             onLink = { link ->
                                 app.analytics.track(AnalyticsEvent.LinkOpened("host_${link.kind}"))
                                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url))) }
@@ -145,6 +185,8 @@ fun ShowDetailContent(
     onHost: (ShowInfo.Host) -> Unit,
     isRoot: Boolean = true,
     onClose: () -> Unit = {},
+    tracklist: TracklistUi = TracklistUi(),
+    tracklistActions: TracklistActions = TracklistActions(),
 ) {
     val english = LocalAppLanguage.current.isEnglish
     val today = stringResource(R.string.showToday)
@@ -179,6 +221,12 @@ fun ShowDetailContent(
             }
         }
 
+        if (tracklist.showsTabs) ShowDetailTabs(tracklist.isOpen, tracklistActions.onTab)
+        if (tracklist.isOpen) {
+            ShowTracklist(show.displayTitle, tracklist, now, tracklistActions)
+            return@PageColumn
+        }
+
         info.about(show, english)?.let {
             Text(it, style = Theme.Typography.Copy.reading.copy(lineHeight = 24.sp), color = Theme.textPrimary.copy(alpha = 0.92f))
         }
@@ -196,7 +244,11 @@ fun ShowDetailContent(
                                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 14.dp).semantics(mergeDescendants = true) {},
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.Copy.row, color = Theme.textPrimary, modifier = Modifier.weight(1f))
+                                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(ShowSlots.daysLabel(slot.weekdays, english), style = Theme.Typography.Copy.row, color = Theme.textPrimary)
+                                    // Only when the slot is the same on all its days.
+                                    slot.weekdays.map { Reruns.shared.airing(show.id, Reruns.Slot(it, slot.start)) }.distinct().singleOrNull()?.let { AiringTag(it) }
+                                }
                                 Text(ShowSlots.timeLabel(slot), style = Theme.Typography.Copy.row.copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
                             }
                             if (index < slots.size - 1) HorizontalDivider(color = Theme.statsCardRaised)

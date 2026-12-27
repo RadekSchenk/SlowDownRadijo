@@ -22,24 +22,28 @@ struct RemoteArtworkView: View {
 
     @ViewBuilder
     private func content(size: CGSize) -> some View {
-        AsyncImage(url: url) { phase in
-            switch phase {
-            case .success(let image):
-                image
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: size.width, height: size.height)
-                    .clipped()
-            case .failure:
-                placeholder
-            case .empty:
-                if url == nil {
+        if Platform.isMac {
+            ArtworkImage(source: url.map { .url($0) }) { placeholder }
+        } else {
+            AsyncImage(url: url) { phase in
+                switch phase {
+                case .success(let image):
+                    image
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: size.width, height: size.height)
+                        .clipped()
+                case .failure:
                     placeholder
-                } else {
-                    loadingView
+                case .empty:
+                    if url == nil {
+                        placeholder
+                    } else {
+                        loadingView
+                    }
+                @unknown default:
+                    placeholder
                 }
-            @unknown default:
-                placeholder
             }
         }
     }

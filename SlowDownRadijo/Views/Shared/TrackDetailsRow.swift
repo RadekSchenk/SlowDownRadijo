@@ -7,7 +7,7 @@ enum PreviewPlaybackState: Equatable {
 }
 
 /// Non-nil `favorite` on `TrackDetailsRow` opts a row into the bigger
-/// "Co hrálo"/Favorites card layout, with a labeled action pill row below
+/// "Co hrálo" card layout, with a labeled action pill row below
 /// the title/artist. `preview` is independent of that — it just adds the
 /// play/pause badge over the artwork — and works in the compact layout too
 /// (the "Nyní" now-playing row has a preview badge but no pills, matching
@@ -116,7 +116,7 @@ struct TrackDetailsRow: View {
                 FlowLayout(spacing: Theme.Spacing.sm) {
                     if let favorite {
                         ActionPillButton(
-                            label: favorite.isFavorite ? L10n.favoriteRemoveAction : L10n.favoriteAddAction,
+                            label: favorite.isFavorite ? L10n.songUnsave : L10n.songSave,
                             tint: Theme.gold,
                             action: favorite.action
                         )

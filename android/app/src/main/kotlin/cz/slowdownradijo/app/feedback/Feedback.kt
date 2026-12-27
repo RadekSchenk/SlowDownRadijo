@@ -219,7 +219,11 @@ fun FeedbackScreen(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 128.dp).semantics { contentDescription = placeholder },
                         )
                     }
-                    FeedbackEmail(email, onEditEmail, accountEmail, enabled = state != FeedbackForm.State.SENDING)
+                    ReplyEmailField(
+                        email, onEditEmail, accountEmail, enabled = state != FeedbackForm.State.SENDING,
+                        hint = stringResource(R.string.settingsFeedbackEmailHint),
+                        accountNote = { stringResource(R.string.settingsFeedbackEmailAccount, it) },
+                    )
                     PrimaryActionButton(
                         stringResource(if (state == FeedbackForm.State.SENDING) R.string.settingsFeedbackSending else R.string.settingsFeedbackSend),
                         enabled = message.trim().length >= 3 && state != FeedbackForm.State.SENDING && FeedbackForm.isEmailValid(email),
@@ -234,13 +238,23 @@ fun FeedbackScreen(
     }
 }
 
-/** 1.5: an optional email so we can ask about the details; a registered listener's account email instead. */
+/**
+ * An optional email so the station can get back to the listener (`ReplyEmailField.swift`):
+ * Zpětná vazba (1.5) and Vzkaz (1.8). A registered listener's account email instead of the field.
+ */
 @Composable
-private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail: String?, enabled: Boolean) {
+fun ReplyEmailField(
+    email: String,
+    onEdit: (String) -> Unit,
+    accountEmail: String?,
+    enabled: Boolean = true,
+    hint: String,
+    accountNote: @Composable (String) -> String,
+) {
     if (accountEmail != null) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
             Icon(Icons.Outlined.Email, contentDescription = null, tint = Theme.mutedText, modifier = Modifier.size(16.dp).padding(top = 2.dp))
-            Text(stringResource(R.string.settingsFeedbackEmailAccount, accountEmail), style = Theme.Typography.Copy.label, color = Theme.mutedText)
+            Text(accountNote(accountEmail), style = Theme.Typography.Copy.label, color = Theme.mutedText)
         }
         return
     }
@@ -264,7 +278,7 @@ private fun FeedbackEmail(email: String, onEdit: (String) -> Unit, accountEmail:
             )
         }
         if (FeedbackForm.isEmailValid(email)) {
-            Text(stringResource(R.string.settingsFeedbackEmailHint), style = Theme.Typography.Copy.label, color = Theme.mutedText)
+            Text(hint, style = Theme.Typography.Copy.label, color = Theme.mutedText)
         } else {
             Text(stringResource(R.string.settingsFeedbackEmailInvalid), style = Theme.Typography.Copy.label, color = Theme.statusError)
         }

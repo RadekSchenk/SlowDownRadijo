@@ -105,6 +105,7 @@ struct MacLiveView: View {
         .background(Theme.background)
         .task { await contests.refresh() }
         .task { await stats.refreshAll() }
+        .followsLiveListeners()
         .sheet(isPresented: $showsPhoneApps) {
             PhoneAppsSheet()
         }
@@ -158,8 +159,12 @@ struct MacLiveView: View {
                 .padding(.leading, -style.sideWidth)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    MacLivePill(text: L10n.macOnAirNow)
-                        .padding(.bottom, 14)
+                    HStack(spacing: Theme.Spacing.sm) {
+                        MacLivePill(text: L10n.macOnAirNow)
+                        // Admins only: how many listen now (1.8).
+                        LiveListenersChip(onOpen: { openPage(.stats) }, matchesLivePill: true)
+                    }
+                    .padding(.bottom, 14)
 
                     Button { openShow(show) } label: {
                         Text(show.localizedName)
@@ -178,6 +183,11 @@ struct MacLiveView: View {
                             .padding(.top, 6)
                     }
 
+                    if let airing = nowPlaying.currentAiring {
+                        OnAirAiringLine(airing: airing, rerunOf: nowPlaying.rerunOf)
+                            .padding(.top, 10)
+                    }
+
                     if let about = ShowInfo.shared.about(for: show) ?? show.localizedSummary {
                         Text(about)
                             .font(Theme.Typography.Copy.textSmall)
@@ -186,6 +196,19 @@ struct MacLiveView: View {
                             .lineLimit(2)
                             .frame(maxWidth: 520, alignment: .leading)
                             .padding(.top, 10)
+                    }
+
+                    // As in the phone's header: the song, the ones before it.
+                    if let line = nowPlaying.songLine {
+                        SongHistoryLine(
+                            line: line,
+                            showStart: nowPlaying.currentShowStart,
+                            shows: scheduleStore.days.flatMap(\.shows),
+                            showID: show.id,
+                            layout: .compact
+                        )
+                        .frame(maxWidth: 520, alignment: .leading)
+                        .padding(.top, Theme.Spacing.md)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,6 +228,10 @@ struct MacLiveView: View {
         guard let day = scheduleStore.day(for: calendar.component(.weekday, from: now)) else { return [] }
         let minute = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
         return day.shows.filter { show in
+            #if DEBUG
+            // Stays out of the store (the station's call).
+            if isStoreDemo, show.id == "show-podle-majkla" { return false }
+            #endif
             let parts = show.start.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2 else { return false }
             return parts[0] * 60 + parts[1] > minute
@@ -271,6 +298,10 @@ struct MacLiveView: View {
                                 .font(Theme.Typography.Copy.caption)
                                 .foregroundStyle(Theme.mutedText)
                                 .lineLimit(1)
+                        }
+                        // Only today's shows are here.
+                        if let airing = Reruns.shared.airing(of: show, weekday: ScheduleStore.stationCalendar.component(.weekday, from: AppClock.now)) {
+                            AiringTag(airing: airing)
                         }
                     }
                     Spacer(minLength: 0)

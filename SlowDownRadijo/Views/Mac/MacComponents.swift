@@ -13,26 +13,11 @@ struct MacShowImage: View {
 
     var body: some View {
         Color.clear
-            .overlay { artwork }
+            .overlay {
+                ArtworkImage(source: ArtworkImage<ShowArtworkPlaceholder>.source(asset: show.artworkName, url: show.imageURL)) { ShowArtworkPlaceholder(cornerRadius: 0) }
+            }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var artwork: some View {
-        if let name = show.artworkName, UIImage(named: name) != nil {
-            Image(name).resizable().scaledToFill()
-        } else if let url = show.imageURL {
-            AsyncImage(url: url, transaction: Transaction(animation: Motion.smoothOut(Motion.fast))) { phase in
-                if case .success(let image) = phase {
-                    image.resizable().scaledToFill().transition(.opacity)
-                } else {
-                    ShowArtworkPlaceholder(cornerRadius: 0)
-                }
-            }
-        } else {
-            ShowArtworkPlaceholder(cornerRadius: 0)
-        }
     }
 }
 

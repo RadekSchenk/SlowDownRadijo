@@ -20,12 +20,18 @@ enum VoiceMessageUploadError: LocalizedError {
 enum VoiceMessageUploadService {
     static let endpoint = URL(string: "https://toqoqrshyutyezoyxvlj.supabase.co/functions/v1/send-voice-message")!
 
-    static func upload(fileURL: URL) async throws {
+    /// `email`: typed in Vzkaz (optional). `accessToken`: a registered
+    /// listener's session, so the server can reply to the account's e-mail
+    /// (1.8, as `FeedbackUploadService`).
+    static func upload(fileURL: URL, email: String? = nil, accessToken: String? = nil) async throws {
         let boundary = UUID().uuidString
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try body(for: fileURL, boundary: boundary)
+        if let accessToken {
+            request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try body(for: fileURL, email: email, boundary: boundary)
 
         let data: Data
         let response: URLResponse
@@ -45,9 +51,14 @@ enum VoiceMessageUploadService {
         let error: String
     }
 
-    private static func body(for fileURL: URL, boundary: String) throws -> Data {
+    private static func body(for fileURL: URL, email: String?, boundary: String) throws -> Data {
         let audioData = try Data(contentsOf: fileURL)
         var body = Data()
+        if let email {
+            body.append("--\(boundary)\r\n".data(using: .utf8)!)
+            body.append("Content-Disposition: form-data; name=\"email\"\r\n\r\n".data(using: .utf8)!)
+            body.append("\(email)\r\n".data(using: .utf8)!)
+        }
         body.append("--\(boundary)\r\n".data(using: .utf8)!)
         body.append(
             "Content-Disposition: form-data; name=\"audio\"; filename=\"\(fileURL.lastPathComponent)\"\r\n"

@@ -48,6 +48,8 @@ final class ListeningTracker {
     private static let immediateThresholdSeconds = 10
     private static let immediateFlushGap: TimeInterval = 30
     private static let maxRowsPerBatch = 200
+    /// "Plays now" (1.8, 041_live_sessions.sql), renewed this often.
+    private static let pingGap: TimeInterval = 60
 
     private struct Batch: Codable {
         let id: UUID
@@ -83,6 +85,13 @@ final class ListeningTracker {
     /// cancel it.
     private var flushTask: Task<Void, Never>?
     private var lastFlushAttempt = Date.distantPast
+    /// A random number for this launch only: the server tells one playing
+    /// app from another by it, and nothing else.
+    private let pingSession = UUID()
+    private var pingTask: Task<Void, Never>?
+    private var pingTimer: Timer?
+    /// What the server was last told: it counts everyone playing, stats on or off.
+    private var toldPlaying = false
 
     private init() {
         StatsConfig.restorePreferenceIfNeeded()
@@ -175,6 +184,7 @@ final class ListeningTracker {
     var isMeasuring: Bool { isAccruing }
 
     private func refreshAccruingState() {
+        refreshLivePing()
         let shouldAccrue = playerIsPlaying && StatsConfig.isEnabled
         guard shouldAccrue != isAccruing else { return }
         isAccruing = shouldAccrue
@@ -186,6 +196,22 @@ final class ListeningTracker {
             lastTick = nil
             stopTimer()
         }
+    }
+
+    /// "Plays" at the start and every minute, "stopped" at the end, whether
+    /// "Statistiky poslechu" is on or not: no account and no id go with it.
+    private func refreshLivePing() {
+        guard playerIsPlaying != toldPlaying else { return }
+        toldPlaying = playerIsPlaying
+        ping(playing: playerIsPlaying)
+        pingTimer?.invalidate()
+        pingTimer = nil
+        guard playerIsPlaying else { return }
+        let timer = Timer(timeInterval: Self.pingGap, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.ping(playing: true) }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        pingTimer = timer
     }
 
     private func startTimer() {
@@ -206,6 +232,25 @@ final class ListeningTracker {
     private func tick() {
         accrue()
         flush(immediate: false)
+    }
+
+    /// Tells the server that this device plays, or stopped. Only the present
+    /// counts, so a ping that fails is not kept; one after another, so that
+    /// a quick stop and start arrive in that order.
+    private func ping(playing: Bool) {
+        let background = BackgroundTask()
+        background.id = UIApplication.shared.beginBackgroundTask(withName: "listening-ping") {
+            UIApplication.shared.endBackgroundTask(background.id)
+            background.id = .invalid
+        }
+        pingTask = Task { [previous = pingTask, pingSession] in
+            await previous?.value
+            try? await StatsAPIClient.shared.pingListening(session: pingSession, playing: playing)
+            if background.id != .invalid {
+                UIApplication.shared.endBackgroundTask(background.id)
+                background.id = .invalid
+            }
+        }
     }
 
     private func accrue(now: Date = Date()) {

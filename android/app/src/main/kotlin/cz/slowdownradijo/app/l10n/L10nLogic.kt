@@ -1,5 +1,9 @@
 package cz.slowdownradijo.app.l10n
 
+import cz.slowdownradijo.app.data.ScheduleStore.Companion.STATION_ZONE
+import cz.slowdownradijo.app.data.ScheduleStore.Companion.weekdaySundayFirst
+import cz.slowdownradijo.app.data.Tracklist
+import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -133,4 +137,75 @@ object L10nLogic {
     /** A long date in the app's language, not the phone's. */
     fun formattedDate(english: Boolean, date: LocalDate): String =
         date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(if (english) Locale.US else Locale.forLanguageTag("cs-CZ")))
+
+    // Tracklist (1.8), as in L10n.swift.
+
+    private fun czechPlural(count: Int, one: String, few: String, many: String) = when (count) {
+        1 -> one
+        in 2..4 -> few
+        else -> many
+    }
+
+    /** "3 pořady", "5 pořadů". */
+    fun showsCount(english: Boolean, count: Int): String =
+        if (english) (if (count == 1) "1 show" else "$count shows") else "$count ${czechPlural(count, "pořad", "pořady", "pořadů")}"
+
+    /** After the number of people listening now: "9 lidí v appkách". */
+    fun liveListenersPeople(english: Boolean, count: Int): String =
+        if (english) (if (count == 1) "person in the apps" else "people in the apps") else "${czechPlural(count, "člověk", "lidé", "lidí")} v appkách"
+
+    /** "34 skladeb". */
+    fun songsCount(english: Boolean, count: Int): String =
+        if (english) (if (count == 1) "1 song" else "$count songs") else "$count ${czechPlural(count, "skladba", "skladby", "skladeb")}"
+
+    /** Under "Právě teď": "od 9:00 · zatím 8 skladeb". */
+    fun tracklistLiveSummary(english: Boolean, since: String, songs: Int): String =
+        if (english) "since $since · ${songsCount(true, songs)} so far" else "od $since · zatím ${songsCount(false, songs)}"
+
+    /** "Dnes, pondělí 21. prosince", "Včera, …", "Pondělí 14. prosince". */
+    fun tracklistDay(english: Boolean, at: Instant, now: Instant): String {
+        val day = stationDate(english, at, "EEEE d. MMMM", "EEEE, MMMM d")
+        val days = java.time.temporal.ChronoUnit.DAYS.between(at.atZone(STATION_ZONE).toLocalDate(), now.atZone(STATION_ZONE).toLocalDate())
+        return when (days) {
+            0L -> if (english) "Today, $day" else "Dnes, $day"
+            1L -> if (english) "Yesterday, $day" else "Včera, $day"
+            else -> day.replaceFirstChar { it.uppercase() }
+        }
+    }
+
+    /** "21. 12." under the day's name. */
+    fun tracklistDate(english: Boolean, at: Instant): String = stationDate(english, at, "d. M.", "MMM d")
+
+    /** After "Repríza": when the episode was first on. "ze čtvrtka 24. 12.", on the same day "z dnešních 13:00". */
+    fun airingRerunFrom(english: Boolean, premiere: Instant, now: Instant): String {
+        val first = premiere.atZone(STATION_ZONE)
+        if (first.toLocalDate() == now.atZone(STATION_ZONE).toLocalDate()) {
+            val time = Tracklist.time(premiere)
+            return if (english) "from $time today" else "z dnešních $time"
+        }
+        val days = listOf("z pondělí", "z úterý", "ze středy", "ze čtvrtka", "z pátku", "ze soboty", "z neděle")
+        val date = stationDate(english, premiere, "d. M.", "EEEE, MMM d")
+        return if (english) "from $date" else "${days[first.dayOfWeek.value - 1]} $date"
+    }
+
+    /** "Pá 6:00", or only the time on the day of [day]. */
+    fun airingTime(english: Boolean, at: Instant, day: Instant): String {
+        val time = Tracklist.time(at)
+        val date = at.atZone(STATION_ZONE)
+        return if (date.toLocalDate() == day.atZone(STATION_ZONE).toLocalDate()) time else "${shortDayName(english, date.weekdaySundayFirst())} $time"
+    }
+
+    /** "Pondělí 21. 12." */
+    fun tracklistShortDay(english: Boolean, at: Instant): String =
+        stationDate(english, at, "EEEE d. M.", "EEEE, MMM d").replaceFirstChar { it.uppercase() }
+
+    /** Where a saved song was heard: "Beat Brunch · 25. 12." */
+    fun savedSongHeard(english: Boolean, show: String?, at: Instant?): String =
+        listOfNotNull(show, at?.let { stationDate(english, it, "d. M.", "MMM d") }).joinToString(" · ")
+
+    /** "Prosinec 2026" */
+    fun tracklistMonth(english: Boolean, at: Instant): String = stationDate(english, at, "LLLL yyyy", "LLLL yyyy").replaceFirstChar { it.uppercase() }
+
+    private fun stationDate(english: Boolean, at: Instant, cs: String, en: String): String =
+        DateTimeFormatter.ofPattern(if (english) en else cs, if (english) Locale.US else Locale.forLanguageTag("cs-CZ")).format(at.atZone(STATION_ZONE))
 }

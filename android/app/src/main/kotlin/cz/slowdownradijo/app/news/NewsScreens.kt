@@ -27,7 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -89,7 +95,7 @@ fun NewsListScreen(state: NewsStore.State, notificationsOn: Boolean, onNotificat
 
 /** A post (`NewsDetailView.swift`): photo, date, title, then its paragraphs, images and videos. */
 @Composable
-fun NewsDetailScreen(post: NewsPost?, back: () -> Unit) {
+fun NewsDetailScreen(post: NewsPost?, back: () -> Unit, onLinkOpened: () -> Unit = {}) {
     val english = LocalAppLanguage.current.isEnglish
     val context = LocalContext.current
     Column(
@@ -105,7 +111,7 @@ fun NewsDetailScreen(post: NewsPost?, back: () -> Unit) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
             for (block in post.blocks) when (block) {
-                is NewsBlock.Paragraph -> Text(block.text, style = Theme.Typography.Copy.reading, color = Theme.textPrimary)
+                is NewsBlock.Paragraph -> Paragraph(block, onLinkOpened)
                 is NewsBlock.Image -> RemoteImage(block.url, Modifier.fillMaxWidth().height(200.dp))
                 is NewsBlock.Video -> PrimaryActionButton(stringResource(R.string.newsWatchVideo), icon = Icons.Rounded.PlayArrow) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(block.url))) }
@@ -113,6 +119,25 @@ fun NewsDetailScreen(post: NewsPost?, back: () -> Unit) {
             }
         }
     }
+}
+
+/** A paragraph whose links open in the browser: the text's colour, underlined (as on iOS). */
+@Composable
+private fun Paragraph(block: NewsBlock.Paragraph, onLinkOpened: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    val text = buildAnnotatedString {
+        append(block.text)
+        for (link in block.links) {
+            addLink(
+                LinkAnnotation.Url(link.url, TextLinkStyles(SpanStyle(color = Theme.textPrimary, textDecoration = TextDecoration.Underline))) {
+                    onLinkOpened()
+                    runCatching { uriHandler.openUri(link.url) }
+                },
+                link.start, link.end,
+            )
+        }
+    }
+    Text(text, style = Theme.Typography.Copy.reading, color = Theme.textPrimary)
 }
 
 @Composable

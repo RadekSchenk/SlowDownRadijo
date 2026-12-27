@@ -33,7 +33,7 @@ final class PlayHistoryStore {
 
     init() {
         do {
-            // Explicit, distinct file — see `FavoriteTrackStore` for why:
+            // Explicit, distinct file — not the default one:
             // `ModelContainer(for:)` without one defaults every SwiftData
             // container in the app to the same `default.store` file no
             // matter which type is passed in.

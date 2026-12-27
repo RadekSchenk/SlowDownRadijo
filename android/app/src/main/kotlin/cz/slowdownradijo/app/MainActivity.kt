@@ -75,6 +75,7 @@ import cz.slowdownradijo.app.stats.StatsContent
 import cz.slowdownradijo.app.stats.StatsHomeBlock
 import cz.slowdownradijo.app.stats.StatsUi
 import java.time.Instant
+import androidx.lifecycle.repeatOnLifecycle
 import cz.slowdownradijo.app.ui.theme.contentColumn
 
 class MainActivity : ComponentActivity() {
@@ -111,6 +112,12 @@ class MainActivity : ComponentActivity() {
             var tab by rememberSaveable { mutableStateOf(Tab.RADIO) }
             var menuOpen by rememberSaveable { mutableStateOf(false) }
             selectTab = { tab = it; menuOpen = false }
+
+            // "Zobrazit" after saving a song; the Profil page opens the list itself.
+            val openingSaved by app.savedSongs.openRequest.collectAsStateWithLifecycle()
+            androidx.compose.runtime.LaunchedEffect(openingSaved) {
+                if (openingSaved) selectTab(Tab.PROFILE)
+            }
 
             ProvideAppLanguage(language) {
                 CompositionLocalProvider(LocalReduceMotion provides systemReducesMotion()) {
@@ -187,6 +194,7 @@ class MainActivity : ComponentActivity() {
         app.reminders.reschedule()
         app.chat.resume()
         app.hallOfFame.foreground()
+        app.savedSongs.scheduleSync()
         app.listeningDevices.setForeground(true)
     }
 
@@ -240,6 +248,7 @@ private fun StatsPage(onOpenMenu: () -> Unit) {
                 onPeriodChanged = { period, ranked -> app.analytics.track(AnalyticsEvent.StatsPeriodChanged(period.id, ranked)) },
                 hallOfFame = hall,
                 onOpenHallOfFame = { app.hallOfFame.open("stats") },
+                liveListeners = cz.slowdownradijo.app.stats.liveListenersUi(),
             )
         }
     }
@@ -303,6 +312,9 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
     val playing by message.isPlaying.collectAsStateWithLifecycle()
     val progress by message.playbackProgress.collectAsStateWithLifecycle()
     val uploadFailed by message.uploadFailed.collectAsStateWithLifecycle()
+    val messageEmail by message.email.collectAsStateWithLifecycle()
+    val accountState by app.account.state.collectAsStateWithLifecycle()
+    val messageAccountEmail = (accountState as? cz.slowdownradijo.app.account.AccountService.State.SignedIn)?.email?.takeIf { it.isNotBlank() }
     var micDenied by remember { mutableStateOf(false) }
     var startAfterGrant by remember { mutableStateOf<(() -> Unit)?>(null) }
     val permission = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -331,7 +343,7 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
         androidx.compose.foundation.layout.Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         AppHeader(hostedShowOnAir = onAir.show?.hostName != null, onMenu = onOpenMenu)
         MessageContent(
-            MessageUi(state, elapsed, levels, playing, progress),
+            MessageUi(state, elapsed, levels, playing, progress, messageEmail, messageAccountEmail),
             MessageActions(
                 start = { withMic(message::startRecording) },
                 stop = message::stopRecording,
@@ -342,6 +354,7 @@ private fun MessagePage(onOpenMenu: () -> Unit, onBackToRadio: () -> Unit) {
                 discard = message::discardRecording,
                 recordAnother = message::recordAnother,
                 backToRadio = onBackToRadio,
+                editEmail = message::editEmail,
             ),
         )
     }
@@ -388,9 +401,10 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
             delay(2_000)
         }
     }
-    val earlierSongs by produceState(emptyList<cz.slowdownradijo.app.data.RecentSong>(), onAir.verifiedTrack, onAir.showStart) {
+    val earlierSongs by produceState(emptyList<cz.slowdownradijo.app.data.RecentSong>(), onAir.verifiedTrack, onAir.showStart, onAir.songLine?.earlier == null) {
         value = emptyList()
-        val track = onAir.verifiedTrack ?: return@produceState
+        // Recognised songs bring theirs with them.
+        val track = onAir.verifiedTrack?.takeIf { onAir.songLine?.earlier == null } ?: return@produceState
         value = app.earlierSongs(track, onAir.showStart)
     }
     val winterLook by app.settings.winterLook.collectAsStateWithLifecycle()
@@ -400,22 +414,33 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     var showingAlarm by rememberSaveable { mutableStateOf(false) }
     /** The show whose page is open (1.5): from the programme or the show on air. */
     var openedShow by remember { mutableStateOf<cz.slowdownradijo.app.data.Show?>(null) }
+    var openedTracklist by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Instant?>(null) }
+    // Today's songs for "Co dnes hrálo": when the app opens and when the show changes.
+    var todayTracks by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(emptyList<cz.slowdownradijo.app.data.RecognizedTrack>()) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.LaunchedEffect(onAir.show?.id, onAir.show?.start) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.todayTracks()?.let { todayTracks = it } }
+    }
+    // Back in the app: the song now, not at the next tick.
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.nowPlaying.refreshRecognized() }
+    }
+    // "Zobrazit" after saving a song: the list is in Profil, not under a show's page.
+    val openingSaved by app.savedSongs.openRequest.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(openingSaved) { if (openingSaved) openedShow = null }
     val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
         HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
-            playingElsewhere = playingElsewhere?.kind),
+            playingElsewhere = playingElsewhere?.kind, liveListeners = cz.slowdownradijo.app.stats.liveListenersUi()?.now,
+            showNames = remember(days) { days.flatMap { it.shows }.associate { it.id to it.displayTitle } }),
         HomeActions(
             togglePlay = { app.radio.togglePlayPause() },
             listenHere = { app.radio.play(PlayTrigger.HANDOFF) },
             openSleepTimer = { showingSleepTimer = true },
             openAlarm = { showingAlarm = true },
-            openSong = { track ->
-                app.analytics.track(AnalyticsEvent.SpotifyOpened(onAir.show?.id))
-                spotifySearchUrl(track.artist, track.title)?.let {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
-                }
-            },
+            songs = cz.slowdownradijo.app.shows.rememberSongActions("now_playing"),
             openMenu = onOpenMenu,
+            openStats = onOpenStats,
             openShow = { openedShow = it },
             openOutputPicker = {
                 app.analytics.track(AnalyticsEvent.OutputPickerOpened(output.kind))
@@ -536,7 +561,9 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 app.analytics.track(AnalyticsEvent.ShowReminderChanged(show.id, on, "bell"))
             },
             modifier = Modifier.padding(top = Theme.Spacing.xl),
-            onOpen = { openedShow = it },
+            onOpen = { openedShow = it; openedTracklist = null },
+            todayTracks = todayTracks,
+            onOpenTracklist = { show, broadcast -> openedShow = show; openedTracklist = broadcast },
         )
     }
     openedShow?.let { show ->
@@ -547,7 +574,8 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
                 toggleReminder(s, on)
                 app.analytics.track(AnalyticsEvent.ShowReminderChanged(s.id, on, "bell"))
             },
-        ) { openedShow = null }
+            tracklistOf = openedTracklist,
+        ) { openedShow = null; openedTracklist = null }
     }
     if (showingAlarm) {
         val context = androidx.compose.ui.platform.LocalContext.current
@@ -673,7 +701,7 @@ private fun Menu(onClose: () -> Unit) {
                     back = back,
                 )
             },
-            newsDetail = { id, back -> NewsDetailScreen(app.news.post(id), back) },
+            newsDetail = { id, back -> NewsDetailScreen(app.news.post(id), back) { app.analytics.track(AnalyticsEvent.LinkOpened("news")) } },
             listen = { back ->
                 androidx.compose.runtime.LaunchedEffect(Unit) { app.analytics.screen(AnalyticsScreen.LISTEN) }
                 cz.slowdownradijo.app.menu.ListenScreen(back) { app.analytics.track(AnalyticsEvent.LinkOpened(it)) }

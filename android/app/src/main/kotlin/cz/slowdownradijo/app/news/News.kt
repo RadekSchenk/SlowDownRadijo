@@ -35,10 +35,14 @@ data class NewsPost(val id: Int, val dateGmt: Instant, val title: String, val co
 }
 
 sealed interface NewsBlock {
-    data class Paragraph(val text: String) : NewsBlock
+    /** [links] are where the text links out: `<a href>` in the post, or an address written out in it. */
+    data class Paragraph(val text: String, val links: List<NewsLink> = emptyList()) : NewsBlock
     data class Image(val url: String) : NewsBlock
     data class Video(val url: String) : NewsBlock
 }
+
+/** A link in a paragraph: characters [start, end) of its text open [url] (`NewsLink` in `NewsContentParser.swift`). */
+data class NewsLink(val start: Int, val end: Int, val url: String)
 
 /** Paragraphs, images and embedded videos from a post's HTML, as `NewsContentParser.swift`. */
 object NewsContentParser {
@@ -65,10 +69,69 @@ object NewsContentParser {
         val normalized = raw.replace(Regex("</p>", RegexOption.IGNORE_CASE), "\n\n")
             .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
         for (chunk in normalized.split("\n\n")) {
+            // An <a href> keeps its text between two marks, so the link survives taking the tags out.
+            val urls = mutableListOf<String?>()
+            val marked = anchor.replace(chunk) { match ->
+                urls += linkUrl(HtmlText.decodeEntities(match.groupValues[1].trim()))
+                LINK_START + match.groupValues[2].replace(Regex("<[^>]+>"), "") + LINK_END
+            }
             // Line breaks inside a paragraph stay; tags and entities go.
-            val text = chunk.split("\n").joinToString("\n") { HtmlText.plain(it) }.trim()
-            if (text.isNotEmpty()) into += NewsBlock.Paragraph(text)
+            val plain = marked.split("\n").joinToString("\n") { HtmlText.plain(it) }
+            val (text, links) = links(plain, urls)
+            if (text.isNotEmpty()) into += NewsBlock.Paragraph(text, links)
         }
+    }
+
+    private const val LINK_START = '\uE000'
+    private const val LINK_END = '\uE001'
+    private val anchor = Regex("""<a\s[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>((?:(?!<a[\s>]).)*?)</a>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+
+    /** Addresses written out in the text, also without `https://`. */
+    private val bareUrl = Regex("""(?:https?://|www\.)[^\s<>"\u00A0]+""", RegexOption.IGNORE_CASE)
+    private const val TRAILING = ".,;:!?)]}'\"…»“”"
+
+    /** Only web and e-mail links open; `www.…` gets `https://`. */
+    private fun linkUrl(raw: String): String? = when {
+        raw.startsWith("http://", true) || raw.startsWith("https://", true) || raw.startsWith("mailto:", true) -> raw
+        raw.startsWith("www.", true) -> "https://$raw"
+        else -> null
+    }
+
+    /** Takes the marks out and trims; links from the marks first, then the addresses in the rest of the text. */
+    private fun links(marked: String, urls: List<String?>): Pair<String, List<NewsLink>> {
+        val text = StringBuilder()
+        val links = mutableListOf<NewsLink>()
+        var start = -1
+        var index = 0
+        for (char in marked) when (char) {
+            LINK_START -> start = text.length
+            LINK_END -> {
+                val url = urls.getOrNull(index++)
+                if (start >= 0 && url != null) links += NewsLink(start, text.length, url)
+                start = -1
+            }
+            // A space next to a mark would double the one beside it.
+            ' ' -> if (text.lastOrNull() != ' ' && text.lastOrNull() != '\u00A0') text.append(char)
+            else -> text.append(char)
+        }
+        // Trim the paragraph and every link's ends, as the text shown.
+        val lead = text.indexOfFirst { !it.isWhitespace() && it != '\u00A0' }.let { if (it < 0) text.length else it }
+        val trimmed = text.toString().trim { it.isWhitespace() || it == '\u00A0' }
+        fun shrink(link: NewsLink): NewsLink? {
+            var s = (link.start - lead).coerceIn(0, trimmed.length)
+            var e = (link.end - lead).coerceIn(s, trimmed.length)
+            while (s < e && (trimmed[s].isWhitespace() || trimmed[s] == '\u00A0')) s++
+            while (e > s && (trimmed[e - 1].isWhitespace() || trimmed[e - 1] == '\u00A0')) e--
+            return if (s < e) link.copy(start = s, end = e) else null
+        }
+        val anchors = links.mapNotNull(::shrink)
+        val written = bareUrl.findAll(trimmed).mapNotNull { match ->
+            val e = match.range.first + match.value.trimEnd { it in TRAILING }.length
+            val s = match.range.first
+            val url = linkUrl(trimmed.substring(s, e)) ?: return@mapNotNull null
+            if (anchors.any { s < it.end && it.start < e }) null else NewsLink(s, e, url)
+        }
+        return trimmed to (anchors + written).sortedBy { it.start }
     }
 }
 

@@ -5,6 +5,9 @@ stats, has its own section further down):
 
 1. `send-voice-message` — receives a recorded voice message from the app and
    relays it as an email attachment via [Resend](https://resend.com).
+   From 1.8 with a contact, as `send-feedback`: an optional `email` form field
+   or a registered listener's session, as the Reply-To
+   (`functions/_shared/contact.ts`, shared by both).
 2. `send-feedback` — receives an in-app feedback message (Menu ▸ Zpětná
    vazba) and relays it as a plain email via Resend, same pattern as
    `send-voice-message` above, sharing the same `RESEND_API_KEY` secret.
@@ -438,6 +441,64 @@ Tested locally on Postgres 16 with stubs for `auth.uid()` / `auth.jwt()`:
 nickname rules, 24 h limit, anonymous users rejected, mute / block / unmute
 rights, delete and undo, one pin, rate limit (5 per 30 s, 60 per hour),
 hide / report, account deletion leaving messages as "Smazaný účet".
+
+### Tracklists (app 1.8)
+
+`supabase/sql/039_tracklist.sql` (after 038; on production since 21 Dec 2026):
+`recognized_tracks` and the view `tracklist_broadcasts`, public to read. Only
+`record_recognized_tracks(p_key, p_tracks)` writes, with a key whose SHA-256
+is in `tracklist_writers`; without a row there nobody can write. The Mac
+listener that fills it: `tools/tracklist/README.md`.
+
+### Právě poslouchá (app 1.8)
+
+`supabase/sql/040_live_listeners.sql` (after 039; on production since 21 Dec 2026):
+`live_listening`, one row per listener while they play, readable by nobody.
+`listening_ping(p_session, p_playing, p_platform)` (signed-in listeners who
+already have a `listeners` row) writes it at the start, every minute and at the
+end; a stop counts only from the launch that started it. `live_listeners()`
+answers admins and the superadmin only: playing in the last 150 s, plus apps
+before 1.8 seen in the last 6 minutes, by platform, and the whole station's
+latest play.cz count. Rows older than an hour are deleted on the next ping.
+
+`supabase/sql/041_live_sessions.sql` (after 040; on production since 22 Dec 2026):
+the apps now call `live_ping(p_session, p_playing, p_platform)` instead, open to
+`anon`: no account, no listener id, only a random number made at each launch,
+whatever the listener's stats setting. `live_sessions` keeps the present only
+(rows deleted 10 minutes after the last ping, at most 20 000 rows).
+`live_listeners()` counts those, the 1.8 test builds' `live_listening` rows and
+apps before 1.8 with stats on. `listening_ping` can go once no 1.8 test build
+before 041 is in use.
+
+### Uložené skladby (app 1.8)
+
+`supabase/sql/042_saved_songs.sql` (after 041; on production since 2026-12-27):
+`saved_songs`, one row per song a registered listener saved, readable by
+nobody directly. `sync_saved_songs(p_changes)` takes what changed on the device
+(saved / removed, at most 500) and returns the account's whole list; anonymous
+users are refused (`not_registered`), their songs stay on the phone. Deleted
+with the account. Without an answer the apps keep the songs on the
+device and try again. Tested on Postgres 18 with stubs for `auth`: repeated
+saves, an old removal after a newer save, a clock ahead, broken input, another
+user, an anonymous one, account deletion.
+
+### Víc reakcí (app 1.8)
+
+`supabase/sql/043_more_reactions.sql` (after 031; on production since 2026-12-27):
+`toggle_chat_reaction` takes the 40 emoji of the apps' picker (👍 among them)
+instead of six. Without it the new ones are refused with `reaction_invalid`.
+1.5 to 1.7 keep sending their six and leave out the ones they don't know.
+
+### Premiéra / Repríza (app 1.8)
+
+`supabase/sql/044_show_reruns.sql` (after 043; on production since 2026-12-27): `show_reruns`, which of the
+week's slots repeat which, public to read. `show_rerun_rules()` returns it in the
+shape of the apps' `reruns.json`. **To change it, edit the rows in Supabase
+(Table Editor ▸ `show_reruns`)**; the apps have it within about 15 minutes, no new
+version needed. One row is one rerun (`premiere_day` `mon` … `sun`, Prague time). A show
+without a row has no label. Without an answer, or with an empty one, the apps keep the
+last rules they had, at first those they were shipped with. Tested on Postgres 16:
+run twice, the same answer as `reruns.json`, no writing for `anon`, a wrong time refused.
 
 ## Local development
 

@@ -79,6 +79,8 @@ fun StatsContent(
     /** Síň slávy (1.7): the last month's winners under the leaderboard; none before the first. */
     hallOfFame: cz.slowdownradijo.app.hof.HallOfFame? = null,
     onOpenHallOfFame: () -> Unit = {},
+    /** How many listen now (1.8); `null` for anyone but admins. */
+    liveListeners: LiveListenersUi? = null,
 ) {
     val english = LocalAppLanguage.current.isEnglish
     val summary = ui.summary
@@ -87,6 +89,7 @@ fun StatsContent(
             Text(stringResource(R.string.statsTitle), style = Theme.Typography.Heading.page.copy(lineHeight = 30.sp), color = Theme.textPrimary)
             BodyText(stringResource(R.string.statsSubtitle))
         }
+        liveListeners?.let { LiveListenersCard(it) }
         if (!ui.enabled) {
             Column(
                 Modifier.fillMaxWidth().background(Theme.statsCard, RoundedCornerShape(Theme.Radius.button)).padding(20.dp),

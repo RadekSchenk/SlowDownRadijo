@@ -78,46 +78,14 @@ struct FeedbackView: View {
 
     /// 1.5: an optional e-mail so we can ask about the details; a
     /// registered listener's account e-mail is used instead.
-    @ViewBuilder
     private var emailSection: some View {
-        if let accountEmail = feedbackViewModel.accountEmail {
-            Label {
-                Text(L10n.settingsFeedbackEmailAccount(accountEmail))
-            } icon: {
-                Image(systemName: "envelope")
-            }
-            .font(Theme.Typography.Copy.label)
-            .foregroundStyle(Theme.mutedText)
-        } else {
-            VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
-                Text(L10n.settingsFeedbackEmailLabel)
-                    .font(Theme.Typography.Copy.link)
-                    .foregroundStyle(Theme.textPrimary)
-                TextField("", text: $feedbackViewModel.email, prompt: Text(L10n.settingsFeedbackEmailPlaceholder).foregroundColor(Theme.subtleText))
-                    .font(Theme.Typography.Copy.reading)
-                    .foregroundStyle(Theme.textPrimary)
-                    .tint(Theme.liveRed)
-                    .keyboardType(.emailAddress)
-                    .textContentType(.emailAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .disabled(feedbackViewModel.state == .sending)
-                    .padding(.horizontal, 12)
-                    .frame(height: 48)
-                    .background(Theme.hairline(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
-                    .accessibilityLabel(L10n.settingsFeedbackEmailLabel)
-                if feedbackViewModel.isEmailValid {
-                    Text(L10n.settingsFeedbackEmailHint)
-                        .font(Theme.Typography.Copy.label)
-                        .foregroundStyle(Theme.mutedText)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text(L10n.settingsFeedbackEmailInvalid)
-                        .font(Theme.Typography.Copy.label)
-                        .foregroundStyle(Theme.statusError)
-                }
-            }
-        }
+        ReplyEmailField(
+            email: $feedbackViewModel.email,
+            accountEmail: feedbackViewModel.accountEmail,
+            hint: L10n.settingsFeedbackEmailHint,
+            accountNote: L10n.settingsFeedbackEmailAccount,
+            isDisabled: feedbackViewModel.state == .sending
+        )
     }
 
     private var sentConfirmation: some View {

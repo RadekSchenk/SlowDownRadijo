@@ -111,6 +111,9 @@ data class ProfileActions(
     val onOpenHallOfFame: () -> Unit = {},
     /** "Ukázat mě v Síni slávy" switched (true = hidden). */
     val onHallOfFameHidden: (Boolean) -> Unit = {},
+    /** "Uložené skladby" (1.8), newest first. */
+    val savedSongs: List<cz.slowdownradijo.app.data.SavedSong> = emptyList(),
+    val onSavedSongs: () -> Unit = {},
 )
 
 /**
@@ -163,6 +166,7 @@ private fun SignedOut(busy: Boolean, actions: ProfileActions) {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xl)) {
         Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.lg)) {
             Text(stringResource(R.string.profileTitle), style = Theme.Typography.Heading.page, color = Theme.textPrimary)
+            SavedSongsSection(actions.savedSongs, actions.onSavedSongs)
             ProfileHeading(stringResource(R.string.slowriderTitle), stringResource(R.string.slowriderBenefitsIntro), hero = true)
             SlowriderBenefits()
             SignInButtons(busy, actions.onApple, actions.onGoogle, actions.onEmail)
@@ -202,6 +206,7 @@ private fun Anonymous(me: AccountService.Me, actions: ProfileActions, now: Insta
             Text(stringResource(R.string.profileTitle), style = Theme.Typography.Heading.page, color = Theme.textPrimary)
             Identity(me.nickname.orEmpty(), stringResource(R.string.profileWritingWithoutAccount))
             if (me.blocked || (me.mutedUntil?.isAfter(now) == true)) MutedBanner(me.mutedUntil, me.blocked, now)
+            SavedSongsSection(actions.savedSongs, actions.onSavedSongs)
             SlowriderCard(me.nickname.orEmpty()) { actions.onRegister("profile_card") }
         }
         ProfileSection(stringResource(R.string.profileChatSection)) {
@@ -231,7 +236,7 @@ private fun SignedIn(state: State.SignedIn, actions: ProfileActions, now: Instan
             if (me == null) Identity(state.email.orEmpty(), stringResource(R.string.signedInWith, method))
             if (me != null && (me.blocked || (me.mutedUntil?.isAfter(now) == true))) MutedBanner(me.mutedUntil, me.blocked, now)
         }
-        if (me != null) SlowrideDashboard(me, stats, now, actions.onOpenStats, actions.onNickname)
+        if (me != null) SlowrideDashboard(me, stats, now, actions.onOpenStats, actions.onNickname, actions.savedSongs, actions.onSavedSongs)
         // "Ocenění" (1.7), for Slowriders who can appear in Síň slávy.
         actions.hallOfFame?.let { hof ->
             if (me?.nickname != null) cz.slowdownradijo.app.hof.HofAwardsSection(hof, actions.onOpenBadge, actions.onOpenHallOfFame)

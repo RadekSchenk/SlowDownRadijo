@@ -1,12 +1,12 @@
 # Zásady ochrany osobních údajů — Slow Down Rádijo (aplikace)
 
-*Poslední aktualizace: 17. prosince 2026 (verze aplikace 1.7: Síň slávy, úprava odeslané zprávy v chatu)*
+*Poslední aktualizace: 27. prosince 2026 (verze aplikace 1.8: uložené skladby)*
 
 Tento dokument popisuje, jaké údaje aplikace Slow Down Rádijo pro iOS a Android zpracovává. Aplikaci provozuje **Slow Down Radio s.r.o.**, IČO 23309440, se sídlem Jeseniova 1575/69, Žižkov, 130 00 Praha 3 (kontakt: info@slowdownradijo.cz). Technickou stránku aplikace a zpětnou vazbu má na starosti jsem@radekschenk.cz.
 
 ## Účet je dobrovolný
 
-Rádio, program, statistiky poslechu i chat posluchačů fungují bez registrace. Psát do chatu můžeš pod přezdívkou i bez účtu. **Registrace (Slowrider)** je dobrovolná: přidá správu profilu včetně změny přezdívky a statistiky uložené k účtu, které ti zůstanou i na novém telefonu, a umožní **soutěžit o ceny**. Co se ukládá, popisujeme níže v části „Chat posluchačů a účet“. Neshromažďujeme reklamní ID ani identifikátory zařízení od Applu nebo Googlu a aplikace nikoho nesleduje napříč jinými appkami nebo weby.
+Rádio, program, statistiky poslechu i chat posluchačů fungují bez registrace. Psát do chatu můžeš pod přezdívkou i bez účtu. **Registrace (Slowrider)** je dobrovolná: přidá správu profilu včetně změny přezdívky a statistiky a uložené skladby u účtu, které ti zůstanou i na novém telefonu, a umožní **soutěžit o ceny**. Co se ukládá, popisujeme níže v části „Chat posluchačů a účet“. Neshromažďujeme reklamní ID ani identifikátory zařízení od Applu nebo Googlu a aplikace nikoho nesleduje napříč jinými appkami nebo weby.
 
 Bez účtu aplikace používá nanejvýš dvě **náhodná anonymní ID**, která spolu nejsou nijak propojená: jedno pro statistiky poslechu a druhé pro anonymní měření používání, jen pokud s ním souhlasíš (viz níže). Žádné z nich nevzniká z tvého jména, e-mailu, telefonu ani z identifikátoru zařízení a nelze z nich tebe jako osobu odvodit. Když se přihlásíš, stane se z ID pro statistiky poslechu tvůj účet (viz níže), aby ti statistiky zůstaly.
 
@@ -24,8 +24,19 @@ Bez účtu aplikace používá nanejvýš dvě **náhodná anonymní ID**, kter�
 - **Právní základ:** oprávněný zájem provozovatele rádia znát poslechovost a nabídnout posluchačům statistiky (čl. 6 odst. 1 písm. f) GDPR).
 - **Doba uchování:** do smazání — kdykoli v appce (Menu ▸ Nastavení ▸ Smazat moje statistiky), nebo automaticky po 24 měsících, kdy appku nepoužiješ.
 - **Co po smazání zůstane:** když statistiky smažeš ručně, zmizí úplně, včetně tvého podílu na celkovém čase všech posluchačů. Při automatickém smazání po 24 měsících nepoužívání odstraníme celý tvůj záznam a ze žebříčku zmizíš; jen **celkový počet odposlouchaných sekund** se přičte do jednoho anonymního souhrnného čísla, aby celkový čas posluchačů neklesal. Toto číslo neobsahuje žádné ID ani jiný údaj, podle kterého by šlo kohokoli určit.
-- **Vypnutí:** v Menu ▸ Nastavení ▸ Statistiky poslechu. Po vypnutí se nic neměří ani neodesílá; už uložené údaje zůstanou, dokud je nesmažeš.
+- **Vypnutí:** v Menu ▸ Nastavení ▸ Statistiky poslechu. Po vypnutí se čas poslechu neměří ani neodesílá (zůstane jen anonymní hlášení, že rádio hraje, popsané níže); už uložené údaje zůstanou, dokud je nesmažeš.
 - **Po přihlášení** zůstanou statistiky u tvého účtu: anonymní ID pro statistiky se při prvním přihlášení změní na tvůj účet, takže o naměřený čas nepřijdeš. Ostatním posluchačům se ani pak nezobrazuje nic, co by tě identifikovalo. Když se odhlásíš, začne se v telefonu počítat znovu pod novým anonymním ID.
+
+**Počet lidí, kteří právě poslouchají (od verze 1.8, i při vypnutých statistikách):**
+- Když rádio v appce hraje, appka hlásí serveru jen to, že **hraje** (na začátku, pak každou minutu a při vypnutí), a jestli jde o iPhone či iPad, Android, nebo Mac. K tomu posílá **náhodné číslo**, které vznikne při každém spuštění appky znovu a slouží jen k tomu, aby se jedna hrající appka nepočítala dvakrát. Neposílá žádné ID, účet, přezdívku ani údaje o zařízení a do databáze se neukládá IP adresa.
+- Server si drží jen tento okamžitý stav a smaže ho nejpozději 10 minut po posledním hlášení; žádnou historii neukládáme. Slouží jen k jednomu souhrnnému číslu, kolik lidí teď poslouchá v appkách, které vidí pouze správci rádia. Z hlášení nejde nikoho určit ani je propojit s jeho statistikami.
+- **Právní základ:** oprávněný zájem rádia znát okamžitou poslechovost (čl. 6 odst. 1 písm. f) GDPR). Hlášení se posílá, i když statistiky poslechu vypneš, protože neobsahuje nic, co by tě identifikovalo.
+
+**Uložené skladby (od verze 1.8):**
+- Skladbu, která hraje nebo je v tracklistu, si můžeš uložit srdíčkem. **Bez účtu** zůstává seznam jen v tvém zařízení, nikam se neodesílá a zmizí s odinstalováním aplikace.
+- **S účtem** ukládáme seznam i na server, abys ho měl(a) na všech svých zařízeních: interpret a název skladby, odkaz na obal a na Apple Music, pořad a čas, kdy skladba hrála, a kdy sis ji uložil(a). Při přihlášení se k účtu přidají i skladby, které sis v zařízení uložil(a) předtím.
+- Seznam vidíš jen ty, ostatním posluchačům se neukazuje. Skladbu smažeme ze serveru, jakmile ji odebereš; celý seznam se smaže s účtem. Po odhlášení zmizí ze zařízení a v účtu zůstane.
+- **Právní základ:** plnění smlouvy, tedy poskytnutí funkce, kterou sis zapnul(a) tím, že si skladbu uložíš a máš účet (čl. 6 odst. 1 písm. b) GDPR).
 
 **Souhrnné přehledy poslechovosti (z údajů statistik poslechu):**
 - Ze stejných údajů (anonymní ID, sekundy poslechu po dnech a pořadech) sestavujeme pro rádio **souhrnné přehledy**: kolik posluchačů appku používá denně, týdně a měsíčně, kolik průměrně a celkem poslouchají, jak často se vracejí (příležitostní, pravidelní a věrní posluchači), které pořady se poslouchají nejvíc a v jaké kvalitě zvuku se poslouchá.
@@ -45,7 +56,7 @@ Bez účtu aplikace používá nanejvýš dvě **náhodná anonymní ID**, kter�
 - **Doba uchování:** zprávy 90 dní (v appce se zobrazuje posledních 7 dní); záznamy o ztlumení 30 dní po jeho konci; nahlášení se smažou spolu se zprávou. Účet a profil do doby, než účet nebo údaje smažeš.
 - **Archiv a statistiky chatu:** po 90 dnech zprávu z chatu smažeme a její text si ponecháme v interním archivu **bez vazby na účet, ID i přezdívku** (zůstane jen text, čas, pořad a to, jestli psal posluchač, nebo moderátor). Archiv a denní souhrnná čísla (počty zpráv, pisatelů, pořady, kde se nejvíc píše) slouží jen rádiu k analýzám, nejsou veřejné a nepředáváme je dál. Text zprávy může sám obsahovat osobní údaje, které do něj autor napsal, proto do zpráv nepiš nic, co nechceš sdílet. **Právní základ:** oprávněný zájem rádia porozumět, jak se chat používá (čl. 6 odst. 1 písm. f) GDPR).
 - **Souhrnné počty registrací:** z údajů o účtech sestavujeme pro rádio jen počty registrací podle dne, platformy (iOS/Android) a způsobu přihlášení, bez jakékoli vazby na konkrétní účet. **Právní základ:** oprávněný zájem rádia vědět, kolik lidí se registruje (čl. 6 odst. 1 písm. f) GDPR).
-- **Smazání účtu:** kdykoli v appce (Profil ▸ Smazat účet, bez registrace Profil ▸ Smazat moje údaje). Smaže se účet, e-mail, přezdívka, statistiky poslechu, seznam skrytých uživatelů i tvoje nahlášení. Tvoje už odeslané zprávy zůstanou v chatu do konce 90denní lhůty bez přezdívky, jako „Smazaný účet“, aby konverzace dávala smysl. Smazání účtu smaže i tvoje odpovědi v soutěžích a telefonní číslo (viz níže).
+- **Smazání účtu:** kdykoli v appce (Profil ▸ Smazat účet, bez registrace Profil ▸ Smazat moje údaje). Smaže se účet, e-mail, přezdívka, statistiky poslechu, uložené skladby, seznam skrytých uživatelů i tvoje nahlášení. Tvoje už odeslané zprávy zůstanou v chatu do konce 90denní lhůty bez přezdívky, jako „Smazaný účet“, aby konverzace dávala smysl. Smazání účtu smaže i tvoje odpovědi v soutěžích a telefonní číslo (viz níže).
 
 **Síň slávy (jen registrovaní Slowriders s přezdívkou, lze vypnout):**
 - Vždy 1. dne v měsíci v 7:00 vyhlásíme **Posluchače měsíce** (kdo v appce poslouchal nejvíc) a **Diskutujícího měsíce** (kdo napsal do chatu nejvíc zpráv), 1. ledna i za celý rok. Do Síně slávy se dostanou první tři místa.
@@ -92,7 +103,8 @@ Obojí se odesílá přes zabezpečené API a doručuje e-mailem přes službu [
 - **Přihlášení přes Apple a Google** — když zvolíš „Pokračovat s Apple“ nebo „Pokračovat s Google“, přihlášení proběhne u nich a appka od nich dostane jen identifikátor účtu a e-mail (u Applu případně skrytý). Další zpracování se řídí zásadami Applu a Googlu.
 - **Apple iTunes Search API** — vyhledání obalu alba a krátké ukázky skladby podle názvu/interpreta; appka posílá jen text názvu a interpreta, nic osobního.
 - **slowdownradijo.cz** — appka čte veřejný obsah webu (rubrika Novinky) přes standardní WordPress rozhraní.
-- **Spotify** — když klepneš na právě hrající skladbu, otevře se vyhledávání této skladby na Spotify (v aplikaci Spotify nebo v prohlížeči). Spotify se tak dozví jen název skladby a interpreta; další zpracování už se řídí zásadami Spotify. Bez klepnutí appka se Spotify nekomunikuje.
+- **Spotify** — když klepneš na právě hrající skladbu, na skladbu v tracklistu pořadu nebo v Uložených skladbách, otevře se vyhledávání této skladby na Spotify (v aplikaci Spotify nebo v prohlížeči). Spotify se tak dozví jen název skladby a interpreta; další zpracování už se řídí zásadami Spotify. Bez klepnutí appka se Spotify nekomunikuje.
+- **Apple Music** — když skladbu podržíš a zvolíš „Otevřít v Apple Music“, otevře se tahle skladba v Apple Music (v aplikaci nebo v prohlížeči). Další zpracování se řídí zásadami Applu.
 - **Platformy podpory (Herohero, Patreon, Forendors)** a **sociální sítě** — appka na ně jen odkazuje. Pokud odkaz otevřeš, řídí se zpracování údajů zásadami daného webu.
 
 ## Mikrofon

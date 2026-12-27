@@ -25,9 +25,21 @@ final class NowPlayingViewModel: ObservableObject {
     /// there's genuinely no clip to play, so the button shouldn't show.
     @Published private(set) var currentTrackHasNoITunesMatch = false
     @Published private(set) var currentShow: Show?
-    /// `track`, but only while `TrackTrust` is sure it's a real song playing
-    /// right now — what the home screen shows under the host.
+    /// The song playing right now: recognised in the broadcast (1.8), or
+    /// `track` while `TrackTrust` is sure it's a real one.
     @Published private(set) var verifiedTrack: NowPlayingTrack?
+    /// What the home screen shows under the host: `verifiedTrack`, or the
+    /// last song recognised in the show, and the ones before it.
+    @Published private(set) var songLine: SongLine?
+    /// The recognised song's cover, while it plays.
+    @Published private(set) var songArtworkURL: URL?
+    /// The show on air repeats the episode that was first on then (1.8);
+    /// `nil` until enough songs heard say so.
+    @Published private(set) var rerunOf: Date?
+    /// The airing whose premiere's songs are in `premiereSongs`.
+    private var rerunStart: Date?
+    private var premiereSongs: Set<String>?
+    private var premiereFetchedAt = Date.distantPast
     @Published private(set) var showArtwork: UIImage?
     /// Fraction (0...1) of `currentShow`'s scheduled block elapsed right now.
     @Published private(set) var showProgress: Double = 0
@@ -51,6 +63,12 @@ final class NowPlayingViewModel: ObservableObject {
     private var trackConfirmedStart: Date?
     private var lastServerCheck = Date.distantPast
     private var serverCheckTask: Task<Void, Never>?
+    /// The last songs recognised in the broadcast.
+    private var recognized: [RecognizedTrack] = []
+    private var recognizedFetchedAt = Date.distantPast
+    private var recognizedTask: Task<Void, Never>?
+    /// Every other tick of the 20s timer.
+    private static let recognizedInterval: TimeInterval = 30
     private var allShows: [Show] { scheduleStore.days.flatMap(\.shows) }
     private var playbackAnalytics: PlaybackAnalytics?
 
@@ -115,14 +133,29 @@ final class NowPlayingViewModel: ObservableObject {
             .store(in: &cancellables)
 
         updateShowState()
+        refreshRecognized()
+        // Back in the app after a while: the song now, not at the next tick.
+        // On the Mac also a window that was covered or on another desktop.
+        for name in [UIApplication.didBecomeActiveNotification, UIScene.willEnterForegroundNotification, UIScene.didActivateNotification] {
+            NotificationCenter.default.publisher(for: name)
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self] _ in
+                    self?.updateShowState()
+                    self?.updateVerifiedTrack()
+                    self?.refreshRecognized()
+                }
+                .store(in: &cancellables)
+        }
         // Ticks every 20s so the progress bar advances smoothly rather than
         // jumping once a minute; recomputing the schedule lookup is cheap.
         showRefreshTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.updateShowState()
                 self?.updateVerifiedTrack()
+                self?.refreshRecognized()
                 // At most every `ScheduleStore.refreshInterval`.
                 await self?.scheduleStore.refresh()
+                await self?.refreshReruns()
             }
         }
 
@@ -134,6 +167,7 @@ final class NowPlayingViewModel: ObservableObject {
         showArtworkTask?.cancel()
         trackArtworkTask?.cancel()
         serverCheckTask?.cancel()
+        recognizedTask?.cancel()
     }
 
     var displayTitle: String {
@@ -142,6 +176,18 @@ final class NowPlayingViewModel: ObservableObject {
 
     var showName: String {
         currentShow?.localizedName ?? "Slow Down Rádijo"
+    }
+
+    /// Whether the show on air is a premiere or a rerun, by its slot.
+    var currentAiring: Airing? {
+        guard let currentShow, let currentShowStart else { return nil }
+        return Reruns.shared.airing(showID: currentShow.id, startsAt: currentShowStart)
+    }
+
+    /// When the show on air began (yesterday for one over midnight).
+    var currentShowStart: Date? {
+        guard let currentShow, let start = scheduleStore.startDate(for: currentShow, relativeTo: AppClock.now) else { return nil }
+        return start > AppClock.now ? start.addingTimeInterval(-24 * 3600) : start
     }
 
     /// For the sleep timer's "Konec pořadu" option.
@@ -215,6 +261,17 @@ final class NowPlayingViewModel: ObservableObject {
         // song line without waiting for one on the live stream.
         if let forced = UserDefaults.standard.string(forKey: "debugVerifiedTrack") {
             verifiedTrack = NowPlayingTrack.parse(streamTitle: forced)
+            songLine = verifiedTrack.map { SongLine(song: RecentSong(artist: $0.artist, title: $0.title, playedAt: AppClock.now), isPlaying: true, earlier: nil) }
+            // `-debugSongAgo 37`: the song heard 37 min ago, with earlier ones to page through.
+            let ago = UserDefaults.standard.integer(forKey: "debugSongAgo")
+            if ago > 0, let song = verifiedTrack {
+                let at = AppClock.now.addingTimeInterval(TimeInterval(-ago * 60))
+                verifiedTrack = nil
+                songLine = SongLine(
+                    song: RecentSong(artist: song.artist, title: song.title, playedAt: at), isPlaying: false,
+                    earlier: (1...3).map { RecentSong(artist: "Khruangbin", title: "Maria También \($0)", playedAt: at.addingTimeInterval(TimeInterval(-$0 * 300))) }
+                )
+            }
             return
         }
         #endif
@@ -232,11 +289,89 @@ final class NowPlayingViewModel: ObservableObject {
                 checkServerStart(for: track)
             }
         }
+        // What was heard goes before what the stream says.
+        var line: SongLine?
+        if let currentShow, let currentShowStart {
+            line = Tracklist.songLine(recognized, showID: currentShow.id, startsAt: currentShowStart, at: now)
+        }
+        var artwork: URL?
+        if let heard = line, heard.isPlaying {
+            trusted = NowPlayingTrack(artist: heard.song.artist, title: heard.song.title)
+            artwork = recognized.first { $0.playedAt == heard.song.playedAt }?.thumbnailURL
+        } else if let song = trusted {
+            let earlier = line.map { [$0.song] + ($0.earlier ?? []) }?
+                .filter { !TrackTrust.matches(song, artist: $0.artist, title: $0.title) }
+            line = SongLine(song: RecentSong(artist: song.artist, title: song.title, playedAt: trackConfirmedStart ?? now), isPlaying: true, earlier: earlier)
+        }
+        if artwork != songArtworkURL { songArtworkURL = artwork }
+        if line != songLine {
+            withAnimation(.easeInOut(duration: 0.35)) { songLine = line }
+        }
         guard trusted != verifiedTrack else { return }
         withAnimation(.easeInOut(duration: 0.35)) {
             verifiedTrack = trusted
         }
         publishNowPlaying()
+    }
+
+    /// By the scenes, not `applicationState`: a Mac window beside the one
+    /// being worked in is still seen.
+    private var isOnScreen: Bool {
+        UIApplication.shared.connectedScenes.contains { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }
+    }
+
+    /// Reads the last recognised songs, while someone sees or hears
+    /// them. On failure what was read stays; it ages by itself.
+    private func refreshRecognized() {
+        guard Date().timeIntervalSince(recognizedFetchedAt) >= Self.recognizedInterval,
+              playbackState == .playing || isOnScreen else { return }
+        recognizedFetchedAt = Date()
+        recognizedTask?.cancel()
+        recognizedTask = Task { [weak self] in
+            guard let tracks = try? await TracklistService.latest(), !Task.isCancelled, let self else { return }
+            self.recognized = tracks
+            self.updateRerun()
+            self.updateVerifiedTrack()
+        }
+    }
+
+    /// The server's rules (1.8): the labels everywhere follow a change.
+    private func refreshReruns() async {
+        guard await Reruns.refresh() else { return }
+        rerunStart = nil
+        updateRerun()
+        objectWillChange.send()
+        scheduleStore.objectWillChange.send()
+    }
+
+    /// Compares the songs heard in a rerun with those of its premiere.
+    private func updateRerun() {
+        guard let currentShow, let start = currentShowStart,
+              let premiere = Reruns.shared.premiere(showID: currentShow.id, startsAt: start) else {
+            rerunStart = nil
+            if rerunOf != nil { rerunOf = nil }
+            return
+        }
+        if rerunStart != start {
+            rerunStart = start
+            premiereSongs = nil
+            premiereFetchedAt = .distantPast
+            if rerunOf != nil { rerunOf = nil }
+        }
+        guard rerunOf == nil else { return }
+        guard let premiereSongs else {
+            guard Date().timeIntervalSince(premiereFetchedAt) > 60 else { return }
+            premiereFetchedAt = Date()
+            Task { [weak self] in
+                guard let songs = try? await TracklistService.songs(showID: currentShow.id, startsAt: premiere),
+                      let self, self.rerunStart == start else { return }
+                self.premiereSongs = Set(songs.map { Tracklist.key(artist: $0.artist, title: $0.title) })
+                self.updateRerun()
+            }
+            return
+        }
+        let heard = recognized.filter { $0.showID == currentShow.id && $0.startsAt == start }
+        if Tracklist.isSameEpisode(premiereSongs, Set(heard.map { Tracklist.key(artist: $0.artist, title: $0.title) })) { rerunOf = premiere }
     }
 
     /// Asks `played_tracks` (logged every minute by `collect-now-playing`)
@@ -298,6 +433,7 @@ final class NowPlayingViewModel: ObservableObject {
             currentShow = show
             loadShowArtwork(for: show)
         }
+        updateRerun()
 
         if let show {
             showProgress = scheduleStore.progress(for: show, at: now)

@@ -66,6 +66,23 @@ class HomeScreenshotTest {
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
+    /** Songs recognised in the broadcast (1.8): the note beside Spotify; nothing known now, the last one with its time. */
+    @Test fun recognisedSongFromEarlier() {
+        val (onAir, now) = onAir("2026-11-09T12:30:00Z")
+        val song = cz.slowdownradijo.app.data.RecentSong("Dames Brown", "What Would You Do? (feat. Andrés & Amp Fiddler)", now.minusSeconds(6 * 60), "https://music.apple.com")
+        capture("home_song_recognised_cs", AppLanguage.CS) {
+            HomeScreen(HomeUi(onAir.copy(songLine = cz.slowdownradijo.app.data.SongLine(song, false, listOf(song))), PlaybackState.Playing, null, now), HomeActions())
+        }
+    }
+
+    /** Admins (1.8): how many listen now, under ON-AIR with a host, else in its place. */
+    @Test fun liveListenersUnderOnAir() {
+        val (onAir, now) = onAir("2026-11-09T12:30:00Z")
+        capture("home_live_listeners_cs", AppLanguage.CS) {
+            HomeScreen(HomeUi(onAir, PlaybackState.Playing, null, now, liveListeners = cz.slowdownradijo.app.stats.LiveListeners.Snapshot(9, 6, 1, 2)), HomeActions())
+        }
+    }
+
     /** Monday 13:30: Show podle Majkla, hosted, a song verified, playing, a sleep timer running. */
     @Test fun playingHostedShowWithSong() {
         val (onAir, now) = onAir("2026-11-09T12:30:00Z", NowPlayingTrack("Khruangbin", "Maria También"))

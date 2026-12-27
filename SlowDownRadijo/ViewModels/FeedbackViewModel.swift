@@ -15,10 +15,7 @@ final class FeedbackViewModel: ObservableObject {
     @Published var email = ""
 
     /// A registered listener's e-mail, when the account has one.
-    var accountEmail: String? {
-        if case .signedIn(_, let email, _) = AccountService.shared.state, let email, !email.isEmpty { return email }
-        return nil
-    }
+    var accountEmail: String? { ReplyEmailField.accountEmail }
 
     private var isSignedIn: Bool {
         if case .signedIn = AccountService.shared.state { return true }
@@ -26,14 +23,8 @@ final class FeedbackViewModel: ObservableObject {
     }
 
     /// Empty, or something that looks like an e-mail.
-    var isEmailValid: Bool {
-        let text = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty || Self.looksLikeEmail(text)
-    }
+    var isEmailValid: Bool { ReplyEmailField.isValid(email) }
 
-    static func looksLikeEmail(_ text: String) -> Bool {
-        text.count <= 254 && text.range(of: #"^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$"#, options: .regularExpression) != nil
-    }
     @Published private(set) var state: FeedbackState = .idle
 
     private static let minLength = 3

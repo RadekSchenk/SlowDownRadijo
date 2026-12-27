@@ -37,7 +37,8 @@ class ReviewPrompt(
     /** Credits [seconds] of listening to today. */
     fun addListening(seconds: Long) {
         if (seconds <= 0) return
-        val today = LocalDate.ofInstant(now(), zone())
+        // Not LocalDate.ofInstant: only Android 14 has it, older phones crash.
+        val today = now().atZone(zone()).toLocalDate()
         val editor = prefs.edit()
         val key = DAY + today
         editor.putLong(key, prefs.getLong(key, 0) + seconds)

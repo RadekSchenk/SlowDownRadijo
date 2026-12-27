@@ -50,7 +50,11 @@ enum WinterSeason {
 
     /// The season, or a preview of it.
     static func isWinter(_ date: Date = Date(), defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: previewKey) || isSeason(date)
+        #if DEBUG
+        // The store's pictures stay up after the winter.
+        if defaults.bool(forKey: "storeDemo") { return false }
+        #endif
+        return defaults.bool(forKey: previewKey) || isSeason(date)
     }
 
     /// The look is on: winter, and the listener hasn't turned it off.

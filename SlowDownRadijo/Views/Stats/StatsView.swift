@@ -46,6 +46,7 @@ struct StatsView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        .macHidesTopScrollEdge()
         .background(Theme.background.ignoresSafeArea())
         .refreshable {
             await stats.refreshAll(force: true)
@@ -55,6 +56,7 @@ struct StatsView: View {
         // the page alive between them.
         .task { await stats.refreshAll() }
         .task { await HallOfFameService.shared.refresh() }
+        .followsLiveListeners()
         .sheet(isPresented: Platform.isMac ? .constant(false) : $isShowingHallOfFame) {
             HallOfFameSheet()
         }
@@ -73,12 +75,15 @@ struct StatsView: View {
 
     // MARK: - Mac
 
-    /// The Mac's Statistiky (Figma 12633:280): open, without cards — today
-    /// beside the week's chart, the numbers between two lines, the
-    /// leaderboard beside the shows, everyone together at the end.
+    /// The Mac's Statistiky (Figma 12633:280): open, without cards, one
+    /// thing under another — today with the week's chart, the numbers
+    /// between two lines, the leaderboard, the shows, everyone together.
     private func macContent(_ summary: ListeningStatsSummary) -> some View {
         VStack(alignment: .leading, spacing: 44) {
             MacPageTitle(title: L10n.statsTitle, subtitle: L10n.statsSubtitle)
+
+            LiveListenersCard()
+                .frame(maxWidth: 560, alignment: .leading)
 
             if statsEnabled {
                 HStack(alignment: .bottom, spacing: 64) {
@@ -105,42 +110,30 @@ struct StatsView: View {
                 }
                 .animation(Motion.smoothOut(Motion.medium), value: stats.isMeasuring)
 
-                StatStrip(items: stripItems(summary) + [
+                // Without the week's place: the leaderboard is right under it.
+                StatStrip(items: stripItems(summary).filter { $0.label != L10n.statsPeriodWeekLabel } + [
                     .init(value: "\(summary.shows.count)", label: L10n.macShowsHeard),
                 ])
 
                 lastWeekCard(summary)
 
-                HStack(alignment: .top, spacing: 56) {
-                    leaderboard(summary)
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                        Text(L10n.statsShowsTitle)
-                            .font(Theme.Typography.Copy.leadStrong)
-                            .foregroundStyle(Theme.textPrimary)
-                        if let top = summary.shows.first {
-                            ForEach(Array(summary.shows.prefix(8).enumerated()), id: \.element.id) { index, share in
-                                HStack(alignment: .center, spacing: 12) {
-                                    Text("\(index + 1)")
-                                        .font(Theme.Typography.Copy.bodyStrong.monospacedDigit())
-                                        .foregroundStyle(index == 0 ? Theme.liveText : Theme.lavender)
-                                        .frame(width: 18, alignment: .trailing)
-                                    ShowBarRow(
-                                        share: share,
-                                        fraction: Double(share.seconds) / Double(max(top.seconds, 1)),
-                                        isLeader: share.id == top.id
-                                    )
-                                }
-                            }
-                        } else {
-                            StatsBodyText(L10n.statsEmptyShows)
+                leaderboard(summary)
+
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(L10n.statsShowsTitle)
+                        .font(Theme.Typography.Heading.section)
+                        .foregroundStyle(Theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    if let top = summary.shows.first {
+                        ForEach(summary.shows.prefix(8)) { share in
+                            MacShowShareRow(share: share, fraction: Double(share.seconds) / Double(max(top.seconds, 1)), isLeader: share.id == top.id)
                         }
+                    } else {
+                        StatsBodyText(L10n.statsEmptyShows)
                     }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
 
                 HofStatsPreview { openHallOfFame() }
-                    .frame(maxWidth: 560, alignment: .leading)
 
                 if stats.communityUnlocked {
                     VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
@@ -162,6 +155,7 @@ struct StatsView: View {
             explanation
                 .frame(maxWidth: 640, alignment: .leading)
         }
+        .frame(maxWidth: Platform.macColumn, alignment: .leading)
         .padding(.top, 56)
         .padding(.bottom, Theme.Spacing.xxl)
         .macPageColumn()
@@ -179,6 +173,8 @@ struct StatsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 StatsBodyText(L10n.statsSubtitle)
             }
+
+            LiveListenersCard()
 
             if statsEnabled {
                 todayCard(summary)
@@ -260,12 +256,17 @@ struct StatsView: View {
         let period = selectedPeriod
         let standing = summary.period(period)
         return StatsPanel(spacing: Theme.Spacing.md) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: Platform.isMac ? .center : .firstTextBaseline) {
                 Text(standing.rank == nil && stats.communityUnlocked ? L10n.statsPersonalTitle : L10n.statsLeaderboardTitle)
-                    .font(Theme.Typography.Copy.leadStrong)
+                    .font(Platform.isMac ? Theme.Typography.Heading.section : Theme.Typography.Copy.leadStrong)
                     .foregroundStyle(Theme.textPrimary)
+                    .fixedSize(horizontal: Platform.isMac, vertical: false)
                 Spacer()
-                if stats.communityUnlocked {
+                if stats.communityUnlocked, Platform.isMac {
+                    // Beside the title, where the phone names the period.
+                    PeriodPicker(selection: $periodRaw)
+                        .frame(maxWidth: 340)
+                } else if stats.communityUnlocked {
                     Text(Self.label(period))
                         .font(Theme.Typography.Copy.label)
                         .foregroundStyle(Theme.mutedText)
@@ -275,7 +276,7 @@ struct StatsView: View {
             if !stats.communityUnlocked {
                 StatsBodyText(L10n.statsLeaderboardLocked)
             } else {
-                PeriodPicker(selection: $periodRaw)
+                if !Platform.isMac { PeriodPicker(selection: $periodRaw) }
 
                 if let rank = standing.rank {
                     rankRow(rank: rank, of: standing.ranked, period: period)
@@ -573,6 +574,42 @@ struct StatsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// A show in the Mac's list: its photo, the name and the host, how much of
+/// the most listened one it is, and the time, each in its column.
+private struct MacShowShareRow: View {
+    let share: ListeningStatsSummary.ShowShare
+    let fraction: Double
+    let isLeader: Bool
+
+    var body: some View {
+        HStack(spacing: 14) {
+            ShowShareArtwork(share: share)
+                .frame(width: 44, height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tile, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(share.name)
+                    .font(Theme.Typography.Copy.button)
+                    .foregroundStyle(Theme.textPrimary)
+                if let host = share.hostName {
+                    Text(host)
+                        .font(Theme.Typography.Copy.caption)
+                        .foregroundStyle(Theme.mutedText)
+                }
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            ShareBar(fraction: fraction, accent: isLeader, height: 4)
+                .frame(width: 140)
+            Text(StatsFormat.duration(seconds: share.seconds))
+                .font(Theme.Typography.Copy.bodyStrong.monospacedDigit())
+                .foregroundStyle(isLeader ? Theme.textPrimary : Theme.mutedText)
+                .lineLimit(1)
+                .frame(width: 112, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

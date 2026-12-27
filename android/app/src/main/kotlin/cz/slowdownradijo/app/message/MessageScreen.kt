@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import cz.slowdownradijo.app.ui.components.Motion
 import cz.slowdownradijo.app.R
+import cz.slowdownradijo.app.feedback.FeedbackForm
+import cz.slowdownradijo.app.feedback.ReplyEmailField
 import cz.slowdownradijo.app.home.tabular
 import cz.slowdownradijo.app.ui.components.ListDivider
 import cz.slowdownradijo.app.ui.components.PauseIcon
@@ -59,6 +61,10 @@ data class MessageUi(
     val levels: List<Float> = List(VoiceMessage.SEGMENTS) { 0f },
     val isPlaying: Boolean = false,
     val playbackProgress: Double = 0.0,
+    /** Optional, so the station can reply (1.8). */
+    val email: String = "",
+    /** A registered listener's email: shown instead of the field. */
+    val accountEmail: String? = null,
 )
 
 class MessageActions(
@@ -71,6 +77,7 @@ class MessageActions(
     val discard: () -> Unit = {},
     val recordAnother: () -> Unit = {},
     val backToRadio: () -> Unit = {},
+    val editEmail: (String) -> Unit = {},
 )
 
 private val successGreen = Theme.successGreen
@@ -148,8 +155,17 @@ private fun Recorded(ui: MessageUi, seconds: Double, actions: MessageActions) {
         }
         ListDivider()
     }
+    // 1.8: an optional email, so the station can reply.
+    ReplyEmailField(
+        ui.email, actions.editEmail, ui.accountEmail,
+        hint = stringResource(R.string.messageEmailHint),
+        accountNote = { stringResource(R.string.messageEmailAccount, it) },
+    )
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PrimaryActionButton(stringResource(R.string.sendToRadio), icon = Icons.AutoMirrored.Rounded.Send, onClick = actions.submit)
+        PrimaryActionButton(
+            stringResource(R.string.sendToRadio), enabled = FeedbackForm.isEmailValid(ui.email),
+            icon = Icons.AutoMirrored.Rounded.Send, onClick = actions.submit,
+        )
         SecondaryActionButton(stringResource(R.string.recordAgain), onClick = actions.retry)
     }
     TextLink(stringResource(R.string.discardMessage), Icons.Rounded.Delete) { confirmingDiscard = true }

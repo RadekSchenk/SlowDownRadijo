@@ -54,14 +54,31 @@ struct NewsDetailView: View {
         }
     }
 
+    /// The paragraph with its links: the text's colour, underlined (as on
+    /// Android), opening in the browser.
+    static func linked(_ text: String, _ links: [NewsLink]) -> AttributedString {
+        var attributed = AttributedString(text)
+        for link in links {
+            guard let range = Range(link.range, in: attributed) else { continue }
+            attributed[range].link = link.url
+            attributed[range].underlineStyle = .single
+        }
+        return attributed
+    }
+
     @ViewBuilder
     private func blockView(_ block: NewsContentBlock) -> some View {
         switch block {
-        case .paragraph(let text):
-            Text(text)
+        case .paragraph(let text, let links):
+            Text(Self.linked(text, links))
                 .font(Theme.Typography.Copy.reading)
                 .foregroundStyle(Theme.textPrimary)
+                .tint(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+                .environment(\.openURL, OpenURLAction { url in
+                    Analytics.shared.track(.linkOpened(target: "news"))
+                    return .systemAction(url)
+                })
         case .image(let url):
             RemoteArtworkView(url: url, cornerRadius: 2)
                 .frame(maxWidth: .infinity)

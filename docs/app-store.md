@@ -537,6 +537,78 @@ Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
 - Menu > "Slow Down na Macu" shares the App Store link; on the Mac, a card on Živě and Settings > "Appka do mobilu" show App Store and Google Play QR codes. Nothing to buy.
 ```
 
+## 1.8 (iOS and Mac)
+
+Released automatically after approval.
+
+Screenshots: new sets for the iPhone (8), iPad (7) and Mac (6), without a
+contest. 3D devices, made by `tools/appstore/store3d/` (texts in `cards.json`)
+from the app's own screens; the iPhone's first two join into one picture.
+
+**1.8 — What's New, Czech** (iOS)
+
+```
+• Tracklisty: u pořadů nově najdeš, co v nich hrálo. Den po dni, se starším vysíláním v kalendáři.
+• Uložené skladby: klepni na srdíčko u skladby a najdeš ji v Profilu. S účtem i na dalších zařízeních.
+• Co právě hraje: název skladby je zpátky, i na zamčené obrazovce a v autě. U hlavičky se můžeš vrátit až k deseti předchozím.
+• Co dnes hrálo: na úvodní obrazovce uvidíš dnešní pořady i to, koho hrály.
+• Premiéra, nebo repríza? V programu i ve vysílání to poznáš na první pohled.
+• Chat: palec nahoru a pod tlačítkem + dalších 34 reakcí.
+• Vzkaz do rádia: můžeš přidat e-mail, abychom ti mohli odpovědět.
+• Novinky: odkazy v článcích jdou otevřít.
+```
+
+**1.8 — What's New, English** (iOS)
+
+```
+• Tracklists: see what a show played, day by day, with older broadcasts in the calendar.
+• Saved songs: tap the heart beside a song and find it in your Profile. With an account, on your other devices too.
+• Now playing: song names are back, also on the lock screen and in the car. In the header, go back through up to ten earlier songs.
+• Played today: the home page shows today's shows and who they played.
+• Premiere or rerun? You can tell at a glance, in the schedule and on air.
+• Chat: a thumbs up, and 34 more reactions behind the + button.
+• Voice messages: add your e-mail so we can write back.
+• News: links in posts now open.
+```
+
+**1.8 — What's New, Czech** (Mac)
+
+```
+• Tracklisty: u pořadů nově najdeš, co v nich hrálo. Den po dni, se starším vysíláním v kalendáři.
+• Uložené skladby: klepni na srdíčko u skladby a najdeš ji v Profilu. S účtem i na dalších zařízeních.
+• Co právě hraje: název skladby je zpátky, i v přehrávači dole. Šipkami se vrátíš až k deseti předchozím.
+• Premiéra, nebo repríza? V programu i ve vysílání to poznáš na první pohled.
+• Chat: palec nahoru a pod tlačítkem + dalších 34 reakcí.
+• Vzkaz do rádia: můžeš přidat e-mail, abychom ti mohli odpovědět.
+• Novinky: odkazy v článcích jdou otevřít.
+• Program, Statistiky a Profil mají přehlednější stránky, fotky jsou ostřejší.
+```
+
+**1.8 — What's New, English** (Mac)
+
+```
+• Tracklists: see what a show played, day by day, with older broadcasts in the calendar.
+• Saved songs: tap the heart beside a song and find it in your Profile. With an account, on your other devices too.
+• Now playing: song names are back, also in the player bar. Use the arrows to go back through up to ten earlier songs.
+• Premiere or rerun? You can tell at a glance, in the schedule and on air.
+• Chat: a thumbs up, and 34 more reactions behind the + button.
+• Voice messages: add your e-mail so we can write back.
+• News: links in posts now open.
+• Clearer Schedule, Stats and Profile pages, and sharper photos.
+```
+
+**Notes for 1.8** (the 1.5 notes with 9 replaced):
+
+```
+9. NEW IN 1.8
+- Tracklist (tap a show's title > Tracklist, also "Co dnes hrálo" on Rádio): the songs a show played, by date. The station recognises them from its own broadcast with ShazamKit, outside the app; the app only shows the list. Tap a song to search it on Spotify; press and hold for Apple Music.
+- Saved songs: tap the heart beside a song; the list is in Profil > Uložené skladby. Works without an account; with one it syncs between devices and is deleted with the account.
+- Schedule: shows are marked Premiéra (first broadcast) or Repríza (rerun).
+- Chat: more emoji reactions (press and hold a message, then +).
+- Vzkaz: an optional e-mail so the station can reply to a voice message.
+- Anonymous count of apps playing now (a random number per launch, no account or id); only the station's admins see it.
+```
+
 ## 1.7 (iOS and Mac)
 
 Sent for review on 18. 12. 2026, build 2612172340 (iOS and Mac), released

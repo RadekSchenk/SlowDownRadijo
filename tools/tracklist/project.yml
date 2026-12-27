@@ -1,0 +1,33 @@
+# The Mac listener that recognises songs from the live stream (README.md).
+name: TracklistListener
+options:
+  bundleIdPrefix: cz.slowdownradijo
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: 9W8BX34TJH
+targets:
+  TracklistListener:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+      # The programme as the app has it: the web's week over the bundled one.
+      - path: ../../SlowDownRadijo/Models/Show.swift
+      - path: ../../SlowDownRadijo/Services/ScheduleStore.swift
+      - path: ../../SlowDownRadijo/Services/WebScheduleService.swift
+      - path: ../../SlowDownRadijo/Resources/schedule.json
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        LSUIElement: true
+    settings:
+      base:
+        # Its App ID needs the ShazamKit App Service (Apple Developer).
+        PRODUCT_BUNDLE_IDENTIFIER: cz.slowdownradijo.tracklist
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: Listener.entitlements
+        ENABLE_HARDENED_RUNTIME: "YES"

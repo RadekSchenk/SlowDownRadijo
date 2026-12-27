@@ -18,6 +18,24 @@ struct ShowDetailView: View {
 
     @ObservedObject private var loc = LocalizationManager.shared
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var tracklist: ShowTracklistModel
+    @State private var tab: ShowDetailTab
+    /// Coming back from a host's profile isn't another opening.
+    @State private var wasOpened = false
+
+    /// `tracklistOf`: opens on the Tracklist of the broadcast that started then.
+    init(show: Show, scheduleStore: ScheduleStore, isRoot: Bool = true, showsTopBar: Bool = true, tracklistOf broadcast: Date? = nil) {
+        self.show = show
+        self.scheduleStore = scheduleStore
+        self.isRoot = isRoot
+        self.showsTopBar = showsTopBar
+        _tracklist = StateObject(wrappedValue: ShowTracklistModel(showID: show.id, broadcast: broadcast))
+        var opensTracklist = broadcast != nil
+        #if DEBUG && targetEnvironment(macCatalyst)
+        if MacStoreSnapshot.isAutomatic { opensTracklist = true }
+        #endif
+        _tab = State(initialValue: opensTracklist ? .tracklist : .about)
+    }
 
     private var info: ShowInfo { .shared }
 
@@ -29,33 +47,13 @@ struct ShowDetailView: View {
                 }
                 header
 
-                if let about = info.about(for: show) {
-                    Text(about)
-                        .font(Theme.Typography.Copy.reading)
-                        .foregroundStyle(Theme.textPrimary.opacity(0.92))
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
+                if showsTabs {
+                    ShowDetailTabs(selection: Binding(get: { tab }, set: { selectTab($0) }))
                 }
 
-                schedule
-
-                let hosts = info.hosts(for: show)
-                if !hosts.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        SectionTitle(text: L10n.showHostsTitle)
-                            .padding(.bottom, Theme.Spacing.xs)
-                        ForEach(hosts) { host in
-                            ListDivider()
-                            NavigationLink {
-                                HostProfileView(host: host, scheduleStore: scheduleStore)
-                            } label: {
-                                HostRow(host: host)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityHint(L10n.hostOpenHint)
-                        }
-                        ListDivider()
-                    }
+                switch tab {
+                case .about: about
+                case .tracklist: ShowTracklistView(show: show, model: tracklist)
                 }
             }
             .padding(.horizontal, Theme.Spacing.page)
@@ -64,7 +62,54 @@ struct ShowDetailView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { Analytics.shared.track(.showOpened(showID: show.id)) }
+        .onAppear {
+            guard !wasOpened else { return }
+            wasOpened = true
+            Analytics.shared.track(.showOpened(showID: show.id))
+            if tab == .tracklist { Analytics.shared.track(.tracklistOpened(showID: show.id, source: "home")) }
+        }
+        .task { await tracklist.loadBroadcasts() }
+    }
+
+    /// The tabs come once there is a tracklist to show.
+    private var showsTabs: Bool { tab == .tracklist || !tracklist.episodes.isEmpty }
+
+    private func selectTab(_ selected: ShowDetailTab) {
+        guard selected != tab else { return }
+        tab = selected
+        if selected == .tracklist { Analytics.shared.track(.tracklistOpened(showID: show.id, source: "tab")) }
+    }
+
+    @ViewBuilder
+    private var about: some View {
+        if let about = info.about(for: show) {
+            Text(about)
+                .font(Theme.Typography.Copy.reading)
+                .foregroundStyle(Theme.textPrimary.opacity(0.92))
+                .lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+
+        schedule
+
+        let hosts = info.hosts(for: show)
+        if !hosts.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(text: L10n.showHostsTitle)
+                    .padding(.bottom, Theme.Spacing.xs)
+                ForEach(hosts) { host in
+                    ListDivider()
+                    NavigationLink {
+                        HostProfileView(host: host, scheduleStore: scheduleStore)
+                    } label: {
+                        HostRow(host: host)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(L10n.hostOpenHint)
+                }
+                ListDivider()
+            }
+        }
     }
 
     @ViewBuilder
@@ -122,6 +167,12 @@ struct ShowDetailView: View {
         }
     }
 
+    /// Only when the slot is the same on all its days.
+    private func airing(of slot: ShowSlots.Slot) -> Airing? {
+        let airings = slot.weekdays.map { Reruns.shared.airing(showID: show.id, slot: .init(weekday: $0, start: slot.start)) }
+        return airings.allSatisfy { $0 == airings.first } ? airings.first ?? nil : nil
+    }
+
     @ViewBuilder
     private var schedule: some View {
         let slots = ShowSlots.slots(for: show.id, in: scheduleStore.days)
@@ -139,6 +190,7 @@ struct ShowDetailView: View {
                                 Text(ShowSlots.daysLabel(slot.weekdays))
                                     .font(Theme.Typography.Copy.row)
                                     .foregroundStyle(Theme.textPrimary)
+                                if let airing = airing(of: slot) { AiringTag(airing: airing) }
                                 Spacer(minLength: Theme.Spacing.sm)
                                 Text(ShowSlots.timeLabel(slot))
                                     .font(Theme.Typography.Copy.row)
@@ -307,9 +359,7 @@ struct HostAvatar: View {
     var body: some View {
         Group {
             if let name = host.imageName, UIImage(named: name) != nil {
-                Image(name)
-                    .resizable()
-                    .scaledToFill()
+                ArtworkImage(source: .asset(name)) { Color.clear }
             } else {
                 Text(host.initials)
                     .font(Theme.Typography.Manrope.extraBold(size: size * 0.34))

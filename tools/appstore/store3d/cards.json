@@ -1,0 +1,567 @@
+{
+ "sizes": {
+  "iphone": {
+   "px": [
+    1206,
+    2622
+   ],
+   "css": {
+    "top": 13,
+    "h1": 12,
+    "pw": 86,
+    "logo": 33,
+    "lg": 9,
+    "pb": 8
+   },
+   "device": {
+    "width": 0.8,
+    "x": 0.5,
+    "y": 0.735
+   }
+  },
+  "play": {
+   "px": [
+    1080,
+    1920
+   ],
+   "css": {
+    "top": 8,
+    "h1": 10.6,
+    "pw": 88,
+    "logo": 28,
+    "lg": 6,
+    "pb": 6
+   },
+   "device": {
+    "width": 0.7,
+    "x": 0.5,
+    "y": 0.82
+   }
+  },
+  "ipad": {
+   "px": [
+    2064,
+    2752
+   ],
+   "css": {
+    "top": 9,
+    "h1": 9.6,
+    "pw": 90,
+    "logo": 26,
+    "lg": 6,
+    "pb": 7,
+    "oneline": 1
+   },
+   "device": {
+    "width": 0.86,
+    "x": 0.5,
+    "y": 0.79
+   }
+  },
+  "mac": {
+   "px": [
+    2880,
+    1800
+   ],
+   "css": {
+    "top": 6,
+    "h1": 8.2,
+    "pw": 95,
+    "logo": 26,
+    "lg": 8,
+    "pb": 9,
+    "oneline": 1
+   },
+   "device": {
+    "width": 0.62,
+    "x": 0.5,
+    "y": 0.985,
+    "turn": [
+     3,
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "people": [
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtMorningCoffee.imageset/ShowArtMorningCoffee.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtBeatBrunch.imageset/ShowArtBeatBrunch.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtDigginTime.imageset/ShowArtDigginTime.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtMixtapeMedley.imageset/ShowArtMixtapeMedley.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtBritskyStateOfMind.imageset/ShowArtBritskyStateOfMind.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtAfricaIncorporated.imageset/ShowArtAfricaIncorporated.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtLikeItSlow.imageset/ShowArtLikeItSlow.jpg",
+  "/SlowDownRadijo/Resources/Assets.xcassets/ShowArtBonusBeats.imageset/ShowArtBonusBeats.jpg"
+ ],
+ "words": {
+  "cs": {
+   "hero": {
+    "h": "Hudba vybraná\nlidmi, ne\nalgoritmy.",
+    "p": "Hip hop, soul, jazz a funk\nve dne v noci.",
+    "pills": [
+     "ŽIVÉ VYSÍLÁNÍ",
+     "VLASTNÍ POŘADY"
+    ]
+   },
+   "people": {
+    "h": "Pořady, které dělají lidi"
+   },
+   "tracklist": {
+    "h": "Co to\nzrovna hrálo?",
+    "p": "Tracklisty pořadů den po dni.\nSkladbu si uložíš srdíčkem."
+   },
+   "chat": {
+    "h": "Pokecej\ns ostatními.",
+    "p": "Živý chat s moderátory i posluchači.\nA nově i víc reakcí."
+   },
+   "programme": {
+    "h": "Nic už\nti neuteče.",
+    "p": "Program na celý týden, premiéry,\nreprízy a připomínky."
+   },
+   "stats": {
+    "h": "Tvůj čas\ns rádiem.",
+    "p": "Kolik posloucháš a jak si vedeš\nv týdenním žebříčku."
+   },
+   "hof": {
+    "h": "Dostaň se\ndo Síně slávy.",
+    "p": "Každý měsíc vyhlašujeme\nnejvěrnější posluchače."
+   },
+   "message": {
+    "h": "Ozvi se\ndo vysílání.",
+    "p": "Nahraj hlasový vzkaz\na pošli ho rovnou do studia."
+   },
+   "profile": {
+    "h": "Staň se\nSlowriderem.",
+    "p": "Ocenění, uložené skladby\na oblíbené pořady na jednom místě."
+   }
+  },
+  "en": {
+   "hero": {
+    "h": "Picked by\npeople, not\nalgorithms.",
+    "p": "Hip hop, soul, jazz and funk\nday and night.",
+    "pills": [
+     "LIVE RADIO",
+     "ORIGINAL SHOWS"
+    ]
+   },
+   "people": {
+    "h": "Shows made by people"
+   },
+   "tracklist": {
+    "h": "What was\nthat song?",
+    "p": "Every show’s tracklist, day by day.\nSave a song with the heart."
+   },
+   "chat": {
+    "h": "Chat along\nwith the show.",
+    "p": "Live chat with hosts and listeners.\nNow with more reactions."
+   },
+   "programme": {
+    "h": "Never miss\na show.",
+    "p": "The whole week’s schedule, premieres,\nreruns and reminders."
+   },
+   "stats": {
+    "h": "Your time\nwith the radio.",
+    "p": "How much you listen and where you rank\non the weekly leaderboard."
+   },
+   "hof": {
+    "h": "Make it to the\nHall of Fame.",
+    "p": "Every month we announce\nour most loyal listeners."
+   },
+   "message": {
+    "h": "Get your voice\non the radio.",
+    "p": "Record a voice message\nand send it to the studio."
+   },
+   "profile": {
+    "h": "Become\na Slowrider.",
+    "p": "Awards, saved songs and\nfavourite shows in one place."
+   }
+  }
+ },
+ "cards": {
+  "iphone": [
+   {
+    "text": "hero",
+    "hero": 1,
+    "shot": "1 home",
+    "span": 2,
+    "part": 0,
+    "sun": [
+     1.13,
+     0.5,
+     1.0,
+     0.5
+    ],
+    "device": {
+     "turn": [
+      -34,
+      6,
+      -50
+     ],
+     "width": 0.95,
+     "x": 1.1,
+     "y": 0.525
+    }
+   },
+   {
+    "text": "people",
+    "people": 1,
+    "shot": "1 home",
+    "span": 2,
+    "part": 1,
+    "sun": [
+     0.1299999999999999,
+     0.5,
+     1.0,
+     0.5
+    ],
+    "device": {
+     "turn": [
+      -34,
+      6,
+      -50
+     ],
+     "width": 0.95,
+     "x": 1.1,
+     "y": 0.525
+    },
+    "css": {
+     "pb": 9,
+     "tile": 15.5
+    }
+   },
+   {
+    "text": "tracklist",
+    "shot": "8 tracklist",
+    "sun": [
+     0.5,
+     0.54,
+     1.06,
+     0.34
+    ]
+   },
+   {
+    "text": "chat",
+    "shot": "2 chat",
+    "sun": [
+     0.5,
+     0.54,
+     1.06,
+     0.34
+    ]
+   },
+   {
+    "text": "programme",
+    "shot": "5 programme",
+    "sun": [
+     0.5,
+     0.54,
+     1.06,
+     0.34
+    ]
+   },
+   {
+    "text": "stats",
+    "shot": "4 stats",
+    "sun": [
+     0.5,
+     0.54,
+     1.06,
+     0.34
+    ]
+   },
+   {
+    "text": "hof",
+    "shot": "7 halloffame",
+    "sun": [
+     0.5,
+     0.54,
+     1.06,
+     0.34
+    ]
+   },
+   {
+    "text": "message",
+    "shot": "6 message",
+    "sun": [
+     0.5,
+     0.54,
+     1.06,
+     0.34
+    ]
+   }
+  ],
+  "play": [
+   {
+    "text": "hero",
+    "hero": 1,
+    "shot": "1 home",
+    "span": 2,
+    "part": 0,
+    "sun": [
+     1.13,
+     0.47,
+     1.0,
+     0.5
+    ],
+    "device": {
+     "turn": [
+      -34,
+      6,
+      -50
+     ],
+     "width": 0.8,
+     "x": 1.12,
+     "y": 0.5
+    }
+   },
+   {
+    "text": "people",
+    "people": 1,
+    "shot": "1 home",
+    "span": 2,
+    "part": 1,
+    "sun": [
+     0.1299999999999999,
+     0.47,
+     1.0,
+     0.5
+    ],
+    "device": {
+     "turn": [
+      -34,
+      6,
+      -50
+     ],
+     "width": 0.8,
+     "x": 1.12,
+     "y": 0.5
+    },
+    "css": {
+     "pb": 7,
+     "tile": 13.5
+    }
+   },
+   {
+    "text": "tracklist",
+    "shot": "8 tracklist",
+    "sun": [
+     0.5,
+     0.645,
+     1.0,
+     0.34
+    ]
+   },
+   {
+    "text": "chat",
+    "shot": "2 chat",
+    "sun": [
+     0.5,
+     0.645,
+     1.0,
+     0.34
+    ]
+   },
+   {
+    "text": "programme",
+    "shot": "5 programme",
+    "sun": [
+     0.5,
+     0.645,
+     1.0,
+     0.34
+    ]
+   },
+   {
+    "text": "stats",
+    "shot": "4 stats",
+    "sun": [
+     0.5,
+     0.645,
+     1.0,
+     0.34
+    ]
+   },
+   {
+    "text": "hof",
+    "shot": "7 halloffame",
+    "sun": [
+     0.5,
+     0.645,
+     1.0,
+     0.34
+    ]
+   },
+   {
+    "text": "message",
+    "shot": "6 message",
+    "sun": [
+     0.5,
+     0.645,
+     1.0,
+     0.34
+    ]
+   }
+  ],
+  "ipad": [
+   {
+    "text": "hero",
+    "hero": 1,
+    "shot": "1 home",
+    "sun": [
+     0.8,
+     0.68,
+     0.95,
+     0.5
+    ],
+    "device": {
+     "turn": [
+      -32,
+      5,
+      -28
+     ],
+     "width": 0.74,
+     "x": 0.8,
+     "y": 0.745
+    }
+   },
+   {
+    "text": "tracklist",
+    "shot": "8 tracklist",
+    "sun": [
+     0.5,
+     0.68,
+     1.04,
+     0.3
+    ]
+   },
+   {
+    "text": "chat",
+    "shot": "2 chat",
+    "sun": [
+     0.5,
+     0.68,
+     1.04,
+     0.3
+    ]
+   },
+   {
+    "text": "programme",
+    "shot": "5 programme",
+    "sun": [
+     0.5,
+     0.68,
+     1.04,
+     0.3
+    ]
+   },
+   {
+    "text": "stats",
+    "shot": "4 stats",
+    "sun": [
+     0.5,
+     0.68,
+     1.04,
+     0.3
+    ]
+   },
+   {
+    "text": "hof",
+    "shot": "7 halloffame",
+    "sun": [
+     0.5,
+     0.68,
+     1.04,
+     0.3
+    ]
+   },
+   {
+    "text": "message",
+    "shot": "6 message",
+    "sun": [
+     0.5,
+     0.68,
+     1.04,
+     0.3
+    ]
+   }
+  ],
+  "mac": [
+   {
+    "text": "hero",
+    "hero": 1,
+    "shot": "1-live",
+    "sun": [
+     0.7,
+     0.52,
+     0.55,
+     0.55
+    ],
+    "device": {
+     "turn": [
+      13,
+      -26,
+      2
+     ],
+     "width": 0.55,
+     "x": 0.7,
+     "y": 0.76
+    },
+    "css": {
+     "h1": 9.6,
+     "pb": 9
+    }
+   },
+   {
+    "text": "tracklist",
+    "shot": "3-tracklist",
+    "sun": [
+     0.5,
+     0.7,
+     0.72,
+     0.26
+    ]
+   },
+   {
+    "text": "programme",
+    "shot": "2-program",
+    "sun": [
+     0.5,
+     0.7,
+     0.72,
+     0.26
+    ]
+   },
+   {
+    "text": "stats",
+    "shot": "4-stats",
+    "sun": [
+     0.5,
+     0.7,
+     0.72,
+     0.26
+    ]
+   },
+   {
+    "text": "message",
+    "shot": "5-message",
+    "sun": [
+     0.5,
+     0.7,
+     0.72,
+     0.26
+    ]
+   },
+   {
+    "text": "profile",
+    "shot": "6-profile",
+    "sun": [
+     0.5,
+     0.7,
+     0.72,
+     0.26
+    ]
+   }
+  ]
+ }
+}

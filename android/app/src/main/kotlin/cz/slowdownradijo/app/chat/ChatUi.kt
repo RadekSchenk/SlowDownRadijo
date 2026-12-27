@@ -1,5 +1,12 @@
 package cz.slowdownradijo.app.chat
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -390,16 +397,17 @@ fun ChatMessageRow(
 
 /**
  * The chips under a message: "❤️ 2  🔥 5", the listener's own one tinted. Tapping a chip
- * adds that reaction (or takes it back); holding one lists who reacted. As `ChatReactionChips`
- * on iOS.
+ * adds that reaction (or takes it back); holding one lists who reacted. More kinds than fit
+ * are behind "+3" (1.8), which lists them too. As `ChatReactionChips` on iOS.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) -> Unit)?, onHold: (() -> Unit)?) {
     val mineLabel = stringResource(R.string.chatReactionMine)
     val namesLabel = stringResource(R.string.chatReactionsTitle)
+    val (shown, more) = ChatService.reactionChips(counts)
     Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        counts.forEach { reaction ->
+        shown.forEach { reaction ->
             val label = stringResource(R.string.chatReactionCount, reaction.emoji, reaction.count) +
                 if (reaction.isMine) ", $mineLabel" else ""
             Row(
@@ -429,29 +437,83 @@ fun ChatReactionChips(counts: List<ChatService.ReactionCount>, onTap: ((String) 
                 )
             }
         }
+        if (more > 0) {
+            Box(
+                Modifier
+                    .height(26.dp)
+                    .clip(RoundedCornerShape(Theme.Radius.pill))
+                    .background(Theme.statsCardRaised)
+                    .clickable { onHold?.invoke() }
+                    .semantics { contentDescription = "$namesLabel, +$more" }
+                    .padding(horizontal = Theme.Spacing.sm),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("+$more", style = Theme.Typography.Copy.captionStrong.copy(fontFeatureSettings = "tnum"), color = Theme.mutedText)
+            }
+        }
     }
 }
 
-/** The six reactions at the top of a message's menu; the listener's own one circled. */
+/**
+ * The reactions at the top of a message's menu, the listener's own one circled: six at hand,
+ * the rest unfolded by "+" (1.8).
+ */
 @Composable
-fun ChatReactionStrip(mine: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth()) {
-        ChatService.REACTION_EMOJI.forEach { emoji ->
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier
-                        .size(46.dp)
-                        .clip(CircleShape)
-                        .background(if (mine == emoji) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCardRaised)
-                        .then(if (mine == emoji) Modifier.border(1.5.dp, Theme.liveRed.copy(alpha = 0.7f), CircleShape) else Modifier)
-                        .clickable { onPick(emoji) }
-                        .semantics { selected = mine == emoji },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(emoji, fontSize = 24.sp)
+fun ChatReactionStrip(mine: String?, onPick: (String) -> Unit, modifier: Modifier = Modifier, startsOpen: Boolean = false) {
+    var showsAll by rememberSaveable { mutableStateOf(startsOpen) }
+    val row = ChatService.reactionRow(mine)
+    val moreLabel = stringResource(R.string.chatReactionsMore)
+    val openLabel = stringResource(R.string.chatReactionsMoreOpen)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.Spacing.sm)) {
+        Row(Modifier.fillMaxWidth()) {
+            row.forEach { emoji ->
+                ReactionCell(mine == emoji, { onPick(emoji) }, Modifier.weight(1f).semantics { selected = mine == emoji }) {
+                    Text(emoji, fontSize = 22.sp)
+                }
+            }
+            ReactionCell(
+                false, { showsAll = !showsAll },
+                Modifier.weight(1f).semantics {
+                    contentDescription = moreLabel
+                    if (showsAll) stateDescription = openLabel
+                },
+            ) {
+                Icon(
+                    if (showsAll) Icons.Rounded.Close else Icons.Rounded.Add,
+                    contentDescription = null, tint = Theme.textPrimary, modifier = Modifier.size(22.dp),
+                )
+            }
+        }
+        AnimatedVisibility(showsAll, enter = fadeIn(), exit = fadeOut()) {
+            // Not a lazy grid: the menu itself scrolls.
+            Column {
+                CHAT_PICKER_EMOJI.filter { it !in row }.chunked(7).forEach { line ->
+                    Row(Modifier.fillMaxWidth()) {
+                        line.forEach { emoji ->
+                            Box(Modifier.weight(1f).height(48.dp).clickable { onPick(emoji) }, contentAlignment = Alignment.Center) {
+                                Text(emoji, fontSize = 24.sp)
+                            }
+                        }
+                        repeat(7 - line.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }
+    }
+}
+
+/** A seventh of the reactions' row; all of it takes the tap, not just the circle. */
+@Composable
+private fun ReactionCell(isMine: Boolean, onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
+    Box(modifier.height(48.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(42.dp)
+                .clip(CircleShape)
+                .background(if (isMine) Theme.liveRed.copy(alpha = 0.22f) else Theme.statsCardRaised)
+                .then(if (isMine) Modifier.border(1.5.dp, Theme.liveRed.copy(alpha = 0.7f), CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) { content() }
     }
 }
 

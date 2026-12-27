@@ -6,10 +6,10 @@ import UIKit
 /// its own Spotify search, with how long ago it played under it. After the
 /// last one a note says there are no earlier ones here.
 ///
-/// Only songs from the show on air, and only while they follow on from
-/// each other: the list stops at the first gap of more than a quarter of
-/// an hour, so a swipe never jumps from the song playing now to one from an
-/// hour ago. Swiping right goes back in time (the way Spotify's player goes
+/// Only songs from the show on air: the ones recognised in the broadcast
+/// (1.8), each with when it played; without them the server's log of the
+/// stream's titles (`RecentSongs`). When nothing is recognised right now the
+/// line stays on the last song, with how long ago it played. Swiping right goes back in time (the way Spotify's player goes
 /// to the previous track). Left alone for 10 seconds it slides back to the
 /// song playing now.
 ///
@@ -20,7 +20,7 @@ import UIKit
 /// the song showing, so a long earlier song doesn't leave a gap under a
 /// short one.
 struct SongHistoryLine: View {
-    let current: NowPlayingTrack
+    let line: SongLine
     /// When the show on air began.
     let showStart: Date?
     /// The schedule, for `TrackTrust`'s placeholder check.
@@ -43,7 +43,10 @@ struct SongHistoryLine: View {
 
     @Environment(\.openURL) private var openURL
 
-    @State private var earlier: [RecentSong] = []
+    /// From the log of the stream's titles, when the line has none itself.
+    @State private var logged: [RecentSong] = []
+    private var earlier: [RecentSong] { line.earlier ?? logged }
+    private var current: NowPlayingTrack { NowPlayingTrack(artist: line.song.artist, title: line.song.title) }
     /// The page showing: 0 is the song playing now, 1…`earlier.count` the
     /// earlier ones, then the end note.
     @State private var visible: Int? = 0
@@ -54,6 +57,12 @@ struct SongHistoryLine: View {
     /// and how wide a page is, for `rowHeight`.
     @State private var contentX: CGFloat = 0
     @State private var pageWidth: CGFloat = 0
+    /// Each song's own height without "před 6 min", for the heart beside it.
+    @State private var songHeights: [Int: CGFloat] = [:]
+
+    /// Above and below each page, so a one-line song is 44 pt to the touch;
+    /// taken back outside, the line looks no taller.
+    private var touchPadding: CGFloat { isCompact ? 12 : 0 }
 
     /// The row's height follows the finger: between two pages it blends
     /// their heights by how far the swipe has got, so the progress bar and
@@ -73,11 +82,75 @@ struct SongHistoryLine: View {
     private var pageIDs: [Int] { earlier.isEmpty ? [0] : Array(0...(earlier.count + 1)) }
 
     var body: some View {
+        if Platform.isMac {
+            // A mouse can't swipe.
+            HStack(alignment: .top, spacing: Theme.Spacing.sm) {
+                if !earlier.isEmpty {
+                    arrow("chevron.left", label: L10n.songEarlier, isOn: (visible ?? 0) < earlier.count + 1) { visible = (visible ?? 0) + 1 }
+                }
+                macPage
+                heart
+                if !earlier.isEmpty {
+                    arrow("chevron.right", label: L10n.songLater, isOn: (visible ?? 0) > 0) { visible = max((visible ?? 0) - 1, 0) }
+                }
+            }
+            // Outside the page: a new page must not restart them.
+            .modifier(PageTasks(line: self))
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                pager
+                heart
+            }
+        }
+    }
+
+    /// The heart of the song showing. Beside the pages, not in them: a page
+    /// is cut to its line of text, and the heart needs more to be easy to hit.
+    @ViewBuilder
+    private var heart: some View {
+        let id = visible ?? 0
+        if isCompact, let song = song(at: id) {
+            SongHeartButton(song: saved(song), source: "now_playing")
+                .frame(height: 44)
+                .frame(height: songHeights[id] ?? 20)
+        } else if isCompact {
+            // The end note: the pages keep their width.
+            Color.clear.frame(width: SongHeartButton.width, height: 1)
+        }
+    }
+
+    private func song(at id: Int) -> RecentSong? {
+        id == 0 ? line.song : id <= earlier.count ? earlier[id - 1] : nil
+    }
+
+    private func saved(_ song: RecentSong) -> SavedSong {
+        // A song from the stream's titles is the show's on air.
+        let id = song.showID ?? showID
+        return SavedSong(artist: song.artist, title: song.title, artworkURL: song.artworkURL, appleMusicURL: song.appleMusicURL,
+                         showID: id, showName: shows.first { $0.id == id }?.displayTitle, playedAt: song.playedAt)
+    }
+
+    private func arrow(_ symbol: String, label: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button { withAnimation(.smooth(duration: 0.35), action) } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.mutedText)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isOn ? 1 : 0.3)
+        .disabled(!isOn)
+        .accessibilityLabel(label)
+    }
+
+    private var pager: some View {
         ScrollView(.horizontal) {
             // Oldest on the left, the song playing now on the right.
             HStack(alignment: .top, spacing: 0) {
                 ForEach(pageIDs.reversed(), id: \.self) { id in
                     page(id)
+                        .padding(.vertical, touchPadding)
                         .frame(maxWidth: .infinity, alignment: frameAlignment)
                         // Its own full height, whatever the row allows.
                         .fixedSize(horizontal: false, vertical: true)
@@ -101,16 +174,47 @@ struct SongHistoryLine: View {
         .scrollDisabled(earlier.isEmpty)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .frame(height: rowHeight)
-        .task(id: current) {
-            showNow()
-            earlier = await RecentSongs.load(before: current, since: showStart, shows: shows)
+        .padding(.vertical, -touchPadding)
+        .modifier(PageTasks(line: self))
+    }
+
+    /// The Mac: only the page the arrows chose, no scrolling. A scroll view
+    /// kept its offset in points when its width changed (the arrows
+    /// appearing, the window resized) and showed the end of one page and
+    /// the start of the next.
+    private var macPage: some View {
+        let id = min(visible ?? 0, pageIDs.last ?? 0)
+        return page(id)
+            .frame(maxWidth: .infinity, alignment: frameAlignment)
+            .fixedSize(horizontal: false, vertical: true)
+            .id(id)
+            .transition(.opacity)
+    }
+
+    /// Loads the logged songs for a new song, and goes back to the song
+    /// playing 10 s after the listener looked back.
+    private struct PageTasks: ViewModifier {
+        let line: SongHistoryLine
+
+        func body(content: Content) -> some View {
+            content
+                .task(id: line.current) { await line.songChanged() }
+                .task(id: line.visible) { await line.lookedBack() }
         }
-        .task(id: visible) {
-            guard (visible ?? 0) != 0 else { return }
-            try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled else { return }
-            showNow()
-        }
+    }
+
+    private func songChanged() async {
+        showNow()
+        logged = []
+        guard line.earlier == nil else { return }
+        logged = await RecentSongs.load(before: current, since: showStart, shows: shows)
+    }
+
+    private func lookedBack() async {
+        guard (visible ?? 0) != 0 else { return }
+        try? await Task.sleep(for: .seconds(10))
+        guard !Task.isCancelled else { return }
+        showNow()
     }
 
     private func showNow() {
@@ -121,17 +225,13 @@ struct SongHistoryLine: View {
     @ViewBuilder
     private func page(_ id: Int) -> some View {
         if id == 0 {
-            songLink(artist: current.artist, title: current.title)
-        } else if id <= earlier.count {
-            let song = earlier[id - 1]
-            VStack(alignment: isCompact ? .leading : .center, spacing: Theme.Spacing.xs) {
-                songLink(artist: song.artist, title: song.title)
-                TimelineView(.periodic(from: .now, by: 30)) { context in
-                    Text(L10n.playedAgo(minutes: Int(context.date.timeIntervalSince(song.playedAt) / 60)))
-                        .font(Theme.Typography.Copy.label)
-                        .foregroundStyle(Theme.mutedText)
-                }
+            if line.isPlaying {
+                songLink(line.song, id: id, isDated: false)
+            } else {
+                datedSong(line.song, id: id)
             }
+        } else if id <= earlier.count {
+            datedSong(earlier[id - 1], id: id)
         } else {
             Text(L10n.noEarlierSongs)
                 .font(isCompact ? Theme.Typography.Copy.body : Theme.Typography.Copy.lead)
@@ -141,25 +241,38 @@ struct SongHistoryLine: View {
         }
     }
 
+    /// A song with how long ago it played.
+    private func datedSong(_ song: RecentSong, id: Int) -> some View {
+        VStack(alignment: isCompact ? .leading : .center, spacing: Theme.Spacing.xs) {
+            songLink(song, id: id, isDated: true)
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                Text(L10n.playedAgo(minutes: Int(context.date.timeIntervalSince(song.playedAt) / 60)))
+                    .font(Theme.Typography.Copy.label)
+                    .foregroundStyle(Theme.mutedText)
+            }
+        }
+    }
+
     /// "Artist – Title" in white with the green Spotify mark after the last
     /// word; text and mark open a Spotify search for artist + title.
     @ViewBuilder
-    private func songLink(artist: String, title: String) -> some View {
+    private func songLink(_ song: RecentSong, id: Int, isDated: Bool) -> some View {
         if isCompact {
-            compactSongLink(artist: artist, title: title)
+            compactSongLink(saved(song), id: id, isDated: isDated)
         } else {
-            centeredSongLink(artist: artist, title: title)
+            centeredSongLink(artist: song.artist, title: song.title)
         }
     }
 
     /// Figma "Právě hraje": the song on the left, up to two lines, the
-    /// Spotify mark 8pt after it at the row's right end.
-    private func compactSongLink(artist: String, title: String) -> some View {
+    /// Spotify mark 8pt after it at the row's right end. Held (a right
+    /// click on the Mac): Apple Music.
+    private func compactSongLink(_ song: SavedSong, id: Int, isDated: Bool) -> some View {
         Button {
-            openSpotify(artist: artist, title: title)
+            SlowDownRadijo.openSpotify(song, source: "now_playing", with: openURL)
         } label: {
             HStack(spacing: Theme.Spacing.sm) {
-                Text(verbatim: "\(artist) – \(title)")
+                Text(verbatim: "\(song.artist) – \(song.title)")
                     .font(Theme.Typography.Copy.body)
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.leading)
@@ -172,26 +285,31 @@ struct SongHistoryLine: View {
                     .scaledToFit()
                     .frame(width: 19, height: 19.62)
             }
-            .contentShape(Rectangle())
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { songHeights[id] = $0 }
+            .contentShape(TouchArea(above: touchPadding, below: isDated ? Theme.Spacing.xs : touchPadding))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(artist) – \(title)")
+        .accessibilityLabel("\(song.artist) – \(song.title)")
         .accessibilityHint(L10n.spotifyFindAction)
         .accessibilityAddTraits(.isButton)
+        .songMenu(song, source: "now_playing")
     }
 
-    private func openSpotify(artist: String, title: String) {
-        if let url = spotifySearchURL(artist: artist, title: title) {
-            Analytics.shared.track(.spotifyOpened(showID: showID))
-            openURL(url)
+    /// The song's touch area, over the padding around the line.
+    private struct TouchArea: Shape {
+        let above: CGFloat
+        let below: CGFloat
+
+        func path(in rect: CGRect) -> Path {
+            Path(CGRect(x: rect.minX, y: rect.minY - above, width: rect.width, height: rect.height + above + below))
         }
     }
 
     private func centeredSongLink(artist: String, title: String) -> some View {
         Button {
             if let url = spotifySearchURL(artist: artist, title: title) {
-                Analytics.shared.track(.spotifyOpened(showID: showID))
+                Analytics.shared.track(.spotifyOpened(showID: showID, source: "now_playing"))
                 openURL(url)
             }
         } label: {
@@ -231,6 +349,27 @@ struct RecentSong: Equatable {
     let artist: String
     let title: String
     let playedAt: Date
+    /// For a recognised song: Apple asks for the link with ShazamKit's songs.
+    var appleMusicURL: URL?
+    var artworkURL: URL?
+    /// The show it was recognised in; `nil` for the stream's titles.
+    var showID: String?
+}
+
+extension RecentSong {
+    init(_ track: RecognizedTrack) {
+        self.init(artist: track.artist, title: track.title, playedAt: track.playedAt, appleMusicURL: track.appleMusicURL,
+                  artworkURL: track.artworkURL, showID: track.showID)
+    }
+}
+
+/// What the header's song line shows.
+struct SongLine: Equatable {
+    let song: RecentSong
+    /// `false`: the last song recognised, nothing is known to play now.
+    let isPlaying: Bool
+    /// `nil`: to be read from the log of the stream's titles.
+    let earlier: [RecentSong]?
 }
 
 /// The songs before the one playing now, from the server's play log

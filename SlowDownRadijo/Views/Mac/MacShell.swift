@@ -60,6 +60,12 @@ struct MacShell: View {
         .toggleStyle(.switch)
         .ignoresSafeArea()
         .onAppear { Analytics.shared.screen(.chat) }
+        #if DEBUG
+        .onReceive(AppNavigator.shared.showRequests) { id in
+            select(.program)
+            programSelection = scheduleStore.days.flatMap(\.shows).first { $0.id == id }
+        }
+        #endif
         .onChange(of: page) { _, newPage in
             visited.insert(newPage)
             Analytics.shared.screen(newPage.analyticsScreen)
@@ -71,6 +77,8 @@ struct MacShell: View {
     }
 
     private func select(_ target: MacPage) {
+        // Program in the sidebar is the list, also from a show's page.
+        if target == .program { programSelection = nil }
         page = target
     }
 
@@ -84,8 +92,8 @@ struct MacShell: View {
                     scheduleStore: scheduleStore,
                     openPage: select,
                     openShow: { show in
-                        programSelection = show
                         select(.program)
+                        programSelection = show
                     }
                 )
             }
