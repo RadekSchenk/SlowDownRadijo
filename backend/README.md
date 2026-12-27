@@ -472,7 +472,7 @@ before 041 is in use.
 
 ### Uložené skladby (app 1.8)
 
-`supabase/sql/042_saved_songs.sql` (after 041; **not on production yet**):
+`supabase/sql/042_saved_songs.sql` (after 041; on production since 2026-12-27):
 `saved_songs`, one row per song a registered listener saved, readable by
 nobody directly. `sync_saved_songs(p_changes)` takes what changed on the device
 (saved / removed, at most 500) and returns the account's whole list; anonymous
