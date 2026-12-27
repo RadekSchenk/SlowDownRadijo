@@ -477,7 +477,7 @@ before 041 is in use.
 nobody directly. `sync_saved_songs(p_changes)` takes what changed on the device
 (saved / removed, at most 500) and returns the account's whole list; anonymous
 users are refused (`not_registered`), their songs stay on the phone. Deleted
-with the account. Until it is on production the apps keep the songs on the
+with the account. Without an answer the apps keep the songs on the
 device and try again. Tested on Postgres 18 with stubs for `auth`: repeated
 saves, an old removal after a newer save, a clock ahead, broken input, another
 user, an anonymous one, account deletion.
