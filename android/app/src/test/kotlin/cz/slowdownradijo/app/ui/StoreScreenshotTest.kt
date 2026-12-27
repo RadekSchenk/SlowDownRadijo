@@ -72,7 +72,7 @@ import java.time.LocalDate
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h731dp-normal-notlong-notround-any-420dpi-keyshidden-nonav")
+@Config(qualifiers = "w411dp-h850dp-normal-long-notround-any-420dpi-keyshidden-nonav")
 class StoreScreenshotTest {
     @get:Rule val compose = createComposeRule()
 
@@ -139,6 +139,16 @@ class StoreScreenshotTest {
         msg(10, 2.0, "groove_petr", if (en) "Could I ask for something by Erykah Badu? 🙏" else "Můžu poprosit o něco od Erykah Badu? 🙏"),
     )
 
+    private val myId = "u-cevapcicidisko"
+    private fun reacted(vararg emoji: String, mine: String? = null): Map<String, String> =
+        emoji.withIndex().associate { (i, e) -> "r$i" to e } + (mine?.let { mapOf(myId to it) } ?: emptyMap())
+    /** As `StoreDemo.reactions` on iOS. */
+    private val reactions = mapOf(
+        2L to reacted("👍", "👍", "😂"), 3L to reacted("😂", "😂", "😂", "👏"),
+        4L to reacted("🔥", "🔥", "🔥", "🔥", "🙌", "🙌", mine = "🔥"), 5L to reacted("☕️", "❤️", "❤️"),
+        10L to reacted("👍", "👍", "👍", "👍", "👍", "❤️", mine = "👍"),
+    )
+
     private fun chat(language: AppLanguage) = capture("2_chat", language) {
         val messages = chatMessages(language == AppLanguage.EN)
         val pinned = messages.first().copy(pinnedAtText = now.minusSeconds(38 * 60).toString())
@@ -150,7 +160,7 @@ class StoreScreenshotTest {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)))
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 ChatContent(
-                    state = ChatService.State(messages = messages, pinned = pinned, loaded = true, lastSeenId = 10),
+                    state = ChatService.State(messages = messages, pinned = pinned, loaded = true, lastSeenId = 10, reactions = reactions),
                     show = show,
                     writer = ChatWriter(signedIn = true, name = "cevapcicidisko", role = "listener", mutedUntil = null, blocked = false),
                     draft = "", onDraft = {}, onSend = { _, _ -> }, onRetry = {}, onClose = {}, onRules = {}, onSeen = {},
@@ -175,11 +185,15 @@ class StoreScreenshotTest {
         StatsSummary.ShowShare("africa-incorporated-s-chuck-diesal", "Africa Incorporated", "Chuck Diesal", null, "ShowArtAfricaIncorporated", 6 * 3600, 0.07),
     )
 
+    private val savedSongs get() = listOf(7, 4, 2).map { brunchSongs[it] }.map { (offset, artist, title) ->
+        cz.slowdownradijo.app.data.SavedSong(artist, title, showId = brunch, showName = "Beat Brunch", playedAt = Instant.parse("2026-11-13T08:00:00Z").plusSeconds(offset.toLong()))
+    }
+
     private fun profile(language: AppLanguage) = capture("3_profile", language) {
         RootScreen(Tab.PROFILE, {}, menuOpen = false, menu = {}) {
             tabPage {
                 ProfileContent(
-                    AccountService.State.SignedIn(AccountService.SignInMethod.APPLE, null, me), busy = false, ProfileActions(), now,
+                    AccountService.State.SignedIn(AccountService.SignInMethod.APPLE, null, me), busy = false, ProfileActions(savedSongs = savedSongs), now,
                     SlowrideStats(310_440, shows.take(3)),
                 )
             }
@@ -194,6 +208,13 @@ class StoreScreenshotTest {
         },
         weekSeconds = 580 * 60, weekStart = LocalDate.parse("2026-11-10"), weekEnd = LocalDate.parse("2026-11-16"),
         shows = shows, showsSeconds = 82 * 3600,
+        periods = mapOf(
+            cz.slowdownradijo.app.stats.StatsPeriod.WEEK to cz.slowdownradijo.app.stats.PeriodStanding(
+                seconds = 8 * 3600 + 40 * 60, previousSeconds = 7 * 3600 + 20 * 60, rank = 4, ranked = 412, isOpen = true,
+                aheadSeconds = 9 * 3600 + 10 * 60, behindSeconds = 7 * 3600 + 55 * 60,
+            ),
+        ),
+        streakDays = 6,
     )
 
     private fun stats(language: AppLanguage) = capture("4_stats", language) {
@@ -223,6 +244,43 @@ class StoreScreenshotTest {
             }
         }
     }
+
+    // A show's tracklist (1.8), the same songs as `StoreDemo.brunchSongs` on iOS; no covers.
+    private val brunch = "beat-brunch-s-jaro-cossiga"
+    private val brunchSongs = listOf(
+        Triple(25, "Jorge Ben Jor", "Taj Mahal"), Triple(262, "Toro y Moi", "Rose Quartz"), Triple(529, "FKJ", "Go Back Home"),
+        Triple(772, "Omasta", "Morrow"), Triple(1013, "Stevie Wonder", "My Cherie Amour"), Triple(1197, "The Isley Brothers", "Work to Do"),
+        Triple(1391, "Al Green", "Let's Stay Together"), Triple(1604, "Us3", "Cantaloop (Flip Fantasia)"),
+        Triple(1880, "Bobby Womack & Peace", "Across 110th Street"), Triple(2110, "Dwele", "A.N.G.E.L. (Reprise)"),
+        Triple(2372, "St Germain", "Sure Thing"), Triple(2760, "Roy Ayers", "Funk in the Hole"), Triple(3022, "Jill Scott", "A Long Walk"),
+        Triple(3301, "Ronnie Foster", "Mystic Brew"), Triple(3480, "A Tribe Called Quest", "Electric Relaxation"),
+    )
+
+    private fun tracklist(language: AppLanguage) = capture("8_tracklist", language) {
+        val days = store.days.value
+        val start = Instant.parse("2026-11-13T08:00:00Z")
+        val airings = listOf(0L, 1, 2, 3, 4, 7, 8, 9, 10, 11).map { start.minusSeconds(it * 86_400) }.map {
+            cz.slowdownradijo.app.data.TracklistEpisode(cz.slowdownradijo.app.data.TracklistBroadcast(it, it.plusSeconds(3 * 3600), brunchSongs.size))
+        }
+        val tracks = brunchSongs.map { (offset, artist, title) ->
+            cz.slowdownradijo.app.data.RecognizedTrack(
+                brunch, start, start.plusSeconds(3 * 3600), artist, title,
+                playedAt = start.plusSeconds(offset.toLong()), lastHeardAt = start.plusSeconds(offset + 170L),
+            )
+        }
+        Box(Modifier.fillMaxSize().background(Theme.background)) { cz.slowdownradijo.app.shows.ShowDetailContent(
+            days.flatMap { it.shows }.first { it.id == brunch },
+            cz.slowdownradijo.app.data.ShowInfo.parse(File("../../SlowDownRadijo/Resources/hosts.json").readText()),
+            days, now, isOnAir = false, isFollowing = true, onBell = {}, onHost = {},
+            tracklist = cz.slowdownradijo.app.shows.TracklistUi(isOpen = true, episodes = airings, day = airings[0].day, open = start, tracks = tracks),
+            tracklistActions = cz.slowdownradijo.app.shows.TracklistActions(
+                songs = cz.slowdownradijo.app.shows.SongActions(saved = setOf("fkj|go back home", "stevie wonder|my cherie amour", "us3|cantaloop (flip fantasia)")),
+            ),
+        ) }
+    }
+
+    @Test fun tracklistCs() = tracklist(AppLanguage.CS)
+    @Test fun tracklistEn() = tracklist(AppLanguage.EN)
 
     // Síň slávy (1.7) with sample winners, a few weeks after November was announced.
     private fun hofAward(kind: String, period: String, place: Int, name: String?, value: Long) =

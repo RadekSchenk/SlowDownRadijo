@@ -228,6 +228,10 @@ struct MacLiveView: View {
         guard let day = scheduleStore.day(for: calendar.component(.weekday, from: now)) else { return [] }
         let minute = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
         return day.shows.filter { show in
+            #if DEBUG
+            // Stays out of the store (the station's call).
+            if isStoreDemo, show.id == "show-podle-majkla" { return false }
+            #endif
             let parts = show.start.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2 else { return false }
             return parts[0] * 60 + parts[1] > minute

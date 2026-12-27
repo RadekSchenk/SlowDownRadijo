@@ -670,8 +670,9 @@ struct PendingInvite: Identifiable, Equatable {
 #if DEBUG
 extension ChatService {
     /// Screenshots and previews.
-    func preview(messages: [ChatMessage], pinned: ChatMessage? = nil, lastSeenID: Int64? = nil) {
+    func preview(messages: [ChatMessage], pinned: ChatMessage? = nil, lastSeenID: Int64? = nil, reactions: [Int64: [UUID: String]] = [:]) {
         self.messages = messages
+        self.reactions = reactions
         self.pinned = pinned
         self.isLoaded = true
         if let lastSeenID { self.lastSeenID = lastSeenID }

@@ -30,7 +30,11 @@ struct ShowDetailView: View {
         self.isRoot = isRoot
         self.showsTopBar = showsTopBar
         _tracklist = StateObject(wrappedValue: ShowTracklistModel(showID: show.id, broadcast: broadcast))
-        _tab = State(initialValue: broadcast == nil ? .about : .tracklist)
+        var opensTracklist = broadcast != nil
+        #if DEBUG && targetEnvironment(macCatalyst)
+        if MacStoreSnapshot.isAutomatic { opensTracklist = true }
+        #endif
+        _tab = State(initialValue: opensTracklist ? .tracklist : .about)
     }
 
     private var info: ShowInfo { .shared }

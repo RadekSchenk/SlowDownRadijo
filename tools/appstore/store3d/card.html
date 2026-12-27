@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:M;font-weight:500;src:url(/SlowDownRadijo/Resources/Fonts/Manrope-Medium.ttf)}
+@font-face{font-family:M;font-weight:700;src:url(/SlowDownRadijo/Resources/Fonts/Manrope-Bold.ttf)}
+@font-face{font-family:M;font-weight:800;src:url(/SlowDownRadijo/Resources/Fonts/Manrope-ExtraBold.ttf)}
+*{margin:0;box-sizing:border-box}
+body{background:#120E25;color:#fff;font:500 calc(3.95*var(--u))/1.36 M;overflow:hidden;width:var(--w);height:var(--h);position:relative}
+#sky,#sun,canvas{position:absolute;left:0;top:0}
+#sky i{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.copy{position:absolute;left:0;right:0;top:calc(var(--top)*var(--u));text-align:center;display:flex;flex-direction:column;align-items:center;z-index:3}
+.copy img,.copy svg.mark{display:block}
+.mark{width:calc(8.4*var(--u));height:calc(8.4*var(--u));margin-bottom:calc(3.6*var(--u))}
+h1{font-weight:800;font-size:calc(var(--h1)*var(--u));line-height:1.08;letter-spacing:-.028em;text-wrap:balance;white-space:pre-line}
+p{color:#C9C1E6;margin-top:calc(2.6*var(--u));max-width:calc(var(--pw)*var(--u));text-wrap:balance;white-space:pre-line}
+.hero{align-items:flex-start;text-align:left;left:calc(7.6*var(--u))}
+.hero .logo{width:calc(var(--logo)*var(--u));margin-bottom:calc(var(--lg)*var(--u))}
+.pills{position:absolute;z-index:3;left:calc(7.6*var(--u));bottom:calc(var(--pb,7)*var(--u));display:flex;flex-direction:column;align-items:flex-start;gap:calc(1.8*var(--u))}
+.pill{font-weight:800;font-size:calc(3.5*var(--u));line-height:1;letter-spacing:.02em;padding:calc(2*var(--u)) calc(3.2*var(--u));border-radius:99em;background:#fff;color:#1d1638;display:flex;align-items:center;gap:calc(1.7*var(--u));white-space:nowrap}
+.pill.live{background:#DB304E;color:#fff}.pill.live:before{content:"";width:calc(2*var(--u));height:calc(2*var(--u));border-radius:50%;background:#fff}
+.tag{font-weight:800;font-size:calc(2.9*var(--u));letter-spacing:.07em;line-height:1;padding:calc(1.35*var(--u)) calc(2.3*var(--u));border-radius:99em;background:#DB304E;margin-bottom:calc(2.6*var(--u))}
+.people{position:absolute;z-index:3;left:0;right:0;bottom:calc(var(--pb,7)*var(--u));text-align:center}
+.people b{display:block;font-weight:800;font-size:calc(4.5*var(--u));letter-spacing:-.01em;margin-bottom:calc(3.2*var(--u))}
+.people div{display:grid;grid-template-columns:repeat(4,calc(var(--tile,17)*var(--u)));gap:calc(2.6*var(--u));justify-content:center}
+.people img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:calc(4*var(--u));display:block}
+</style><body><div id="sky"></div><div id="sun"></div>
+<script type="importmap">{"imports":{"three":"/_three/build/three.module.js","three/addons/":"/_three/examples/jsm/"}}</script>
+<script type="module">
+import { handheld, macbook, load, draw, THREE } from "./scene.js";
+const q = new URLSearchParams(location.search), kind = q.get("p"), lang = q.get("l"), index = +q.get("i");
+const { sizes, cards, words, people } = await (await fetch("cards.json")).json();
+const size = sizes[kind], [W, H] = size.px, card = cards[kind][index - 1], t = words[lang], root = document.documentElement.style;
+const u = (kind === "mac" ? W * 0.42 : kind === "ipad" ? W * 0.72 : W) / 100, px = (n) => n * u;
+root.setProperty("--u", u + "px"); root.setProperty("--w", W + "px"); root.setProperty("--h", H + "px");
+for (const [k, v] of Object.entries({ ...size.css, ...card.css })) root.setProperty("--" + k, v);
+const shots = (name) => `/_shots/${kind}-${lang}/${encodeURIComponent(name)}.png`;
+
+// The sky runs on from card to card.
+const clouds = [["#C4183A", .62], ["#6B3FA0", .7], ["#E0206A", .4], ["#3B1F7A", .95], ["#C4183A", .5], ["#5A34A8", .75]];
+for (let n = -1; n < cards[kind].length * 2 + 2; n++) {
+  const [c, a] = clouds[(n + 12) % 6], i = document.createElement("i"), r = Math.max(W, H * .5) * .62;
+  Object.assign(i.style, { width: 2 * r + "px", height: 2 * r + "px", left: (n * .62 + .1 - (index - 1)) * W + "px", top: H * (n % 2 ? .04 : .93) + "px", background: `radial-gradient(closest-side,${c}, transparent)`, opacity: a * (n % 2 ? .72 : .5) });
+  sky.append(i);
+}
+// The sun from the station's logo: upright bars cut to a circle.
+const sunSvg = (id, cls = "") => {
+  const bars = [[2, 3.2], [8, 4.6], [16, 6.4], [26, 8.6], [38.5, 11.5], [54, 11], [68.4, 9], [80, 6.6], [89.2, 4.6], [95.8, 3]];
+  return `<svg class="${cls}" viewBox="0 0 100 100"><defs><linearGradient id="${id}"><stop stop-color="#FAB817"/><stop offset=".5" stop-color="#E8652B"/><stop offset="1" stop-color="#DB304E"/></linearGradient></defs><g fill="url(#${id})">` +
+    bars.map(([x, w]) => { const m = Math.abs(x + w / 2 - 50), hh = Math.sqrt(Math.max(0, 2500 - m * m)); return `<path d="M${x} ${50 - hh + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${50 + hh - w / 2}a${w / 2} ${w / 2} 0 0 1 ${-w} 0z"/>`; }).join("") +
+    `</g></svg>`.replace("</g>", "</g>");
+};
+const fixGradient = (html, id) => html.replace(`<linearGradient id="${id}">`, `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">`);
+if (card.sun) {
+  const [x, y, d, o] = card.sun; sun.innerHTML = fixGradient(sunSvg("a"), "a");
+  Object.assign(sun.firstChild.style, { position: "absolute", width: d * W + "px", height: d * W + "px", left: (x - d / 2) * W + "px", top: y * H - d * W / 2 + "px", opacity: o });
+}
+const texts = { ...(t[card.text] ?? {}) };
+if (size.css.oneline && !card.hero && texts.h) texts.h = texts.h.replace("\n", " ");
+if (card.hero) document.body.insertAdjacentHTML("beforeend", `<div class="copy hero"><img class="logo" src="/Pictures/Logo/slow%20down%20radijo_logo_05_no%20background.png"><h1>${texts.h}</h1><p>${texts.p}</p></div>` + (texts.pills ? `<div class="pills">${texts.pills.map((x, i) => `<div class="pill ${i ? "" : "live"}">${x}</div>`).join("")}</div>` : ""));
+else if (card.people) document.body.insertAdjacentHTML("beforeend", `<div class="people"><b>${texts.h}</b><div>${people.map((x) => `<img src="${x}">`).join("")}</div></div>`);
+else document.body.insertAdjacentHTML("beforeend", `<div class="copy">${fixGradient(sunSvg("b", "mark"), "b")}<h1>${texts.h}</h1><p>${texts.p}</p></div>`);
+if (card.people) {/* no other copy */}
+
+const texture = await load(shots(card.shot));
+const span = card.span ?? 1, SS = kind === "ipad" ? 1.5 : 2, canvas = document.createElement("canvas");
+canvas.width = W * span * SS; canvas.height = H * SS;
+Object.assign(canvas.style, { width: W * span + "px", height: H + "px", left: -(card.part ?? 0) * W + "px", zIndex: 2, filter: `drop-shadow(0 ${px(2)}px ${px(4)}px #0008)` });
+document.body.append(canvas);
+const fov = 18, z = 9, unit = H / (2 * z * Math.tan(fov * Math.PI / 360));
+const device = kind === "mac" ? macbook(texture, card.open ?? 100) : handheld(texture, kind === "play" ? "android" : kind);
+const d = { ...size.device, ...card.device }, group = new THREE.Group();
+device.rotation.set(...(d.turn ?? [0, 0, 0]).map(THREE.MathUtils.degToRad), d.order ?? "ZYX");
+group.add(device); group.scale.setScalar(d.width * W / unit / (kind === "mac" ? 1.69 : 1.11));
+group.position.set((d.x - .5 * span) * W / unit, (.5 - d.y) * H / unit, 0);
+draw(canvas, group, { fov, z });
+await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode()));
+requestAnimationFrame(() => requestAnimationFrame(() => { document.title = "ready"; }));
+</script>
