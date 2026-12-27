@@ -27,13 +27,15 @@ class RerunsRefreshTest {
     @Test fun aChangeOnTheServer() = runTest {
         Reruns.load(context)
         assertEquals(Airing.RERUN, Reruns.shared.airing(bonus, thursday))
-        Reruns.refresh(context) { changed }
+        // Later than any other test in the process asked.
+        val now = java.time.Instant.parse("2100-01-01T00:00:00Z")
+        Reruns.refresh(context, now) { changed }
         assertNull(Reruns.shared.airing(bonus, thursday))
         // The next start, offline.
         Reruns.shared = Reruns()
         Reruns.load(context)
         assertEquals(Airing.RERUN, Reruns.shared.airing(bonus, Reruns.Slot(5, "06:00")))
         // Asked again only after a while.
-        Reruns.refresh(context) { error("too soon") }
+        Reruns.refresh(context, now.plusSeconds(60)) { error("too soon") }
     }
 }

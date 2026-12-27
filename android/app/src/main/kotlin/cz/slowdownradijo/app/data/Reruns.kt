@@ -95,8 +95,7 @@ data class Reruns(val rules: List<Rule> = emptyList()) {
         private var nextFetch: Instant = Instant.MIN
 
         /** Asks the server, at most every 15 minutes; on failure the rules stay as they were. */
-        suspend fun refresh(context: Context, fetch: suspend () -> String) {
-            val now = Instant.now()
+        suspend fun refresh(context: Context, now: Instant = Instant.now(), fetch: suspend () -> String) {
             if (now < nextFetch) return
             // Offline: tried again in a minute.
             nextFetch = now.plusSeconds(60)
