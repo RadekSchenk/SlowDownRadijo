@@ -155,6 +155,7 @@ final class NowPlayingViewModel: ObservableObject {
                 self?.refreshRecognized()
                 // At most every `ScheduleStore.refreshInterval`.
                 await self?.scheduleStore.refresh()
+                await self?.refreshReruns()
             }
         }
 
@@ -332,6 +333,15 @@ final class NowPlayingViewModel: ObservableObject {
             self.updateRerun()
             self.updateVerifiedTrack()
         }
+    }
+
+    /// The server's rules (1.8): the labels everywhere follow a change.
+    private func refreshReruns() async {
+        guard await Reruns.refresh() else { return }
+        rerunStart = nil
+        updateRerun()
+        objectWillChange.send()
+        scheduleStore.objectWillChange.send()
     }
 
     /// Compares the songs heard in a rerun with those of its premiere.

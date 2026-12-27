@@ -14,7 +14,7 @@ final class RerunsTests: XCTestCase {
     private let songs: Set<String> = ["a|1", "b|2", "c|3", "d|4"]
 
     func testTheWeeksSlots() {
-        let rules = Reruns.shared
+        let rules = Reruns.bundled
         XCTAssertEqual(rules.airing(showID: africa, startsAt: date(thursday)), .premiere)
         XCTAssertEqual(rules.airing(showID: africa, startsAt: date(sunday)), .rerun)
         XCTAssertEqual(rules.airing(showID: africa, slot: .init(weekday: 1, start: "10:00")), .rerun)
@@ -33,10 +33,20 @@ final class RerunsTests: XCTestCase {
         XCTAssertEqual(rules.premiere(showID: "show-podle-majkla", startsAt: date("2026-12-23T15:00:00Z")), date("2026-12-23T12:00:00Z"))
     }
 
+    /// What `show_rerun_rules()` answers (044_show_reruns.sql).
+    func testTheServersRules() throws {
+        let answer = #"{"rules": [{"show": "x", "premiere": {"start": "20:00", "weekday": 1}, "reruns": [{"start": "22:00", "weekday": 2}]}]}"#
+        let rules = try XCTUnwrap(Reruns.parse(Data(answer.utf8)))
+        XCTAssertEqual(rules.airing(showID: "x", slot: .init(weekday: 2, start: "22:00")), .rerun)
+        // Never takes the labels away by mistake.
+        XCTAssertNil(Reruns.parse(Data(#"{"rules": []}"#.utf8)))
+        XCTAssertNil(Reruns.parse(Data(#"{"message": "not found"}"#.utf8)))
+    }
+
     func testRepeatsJoinTheirPremiere() {
         let list = Tracklist.episodes(
             showID: africa, broadcasts: [broadcast(friday), broadcast(thursday)],
-            songs: [date(thursday): songs, date(friday): ["a|1", "b|2", "c|3"]], rules: .shared, now: date("2026-12-25T10:00:00Z")
+            songs: [date(thursday): songs, date(friday): ["a|1", "b|2", "c|3"]], rules: .bundled, now: date("2026-12-25T10:00:00Z")
         )
         XCTAssertEqual(list.map(\.id), [date(thursday)])
         XCTAssertEqual(list.first?.airing, .premiere)
@@ -47,7 +57,7 @@ final class RerunsTests: XCTestCase {
     func testADifferentEpisodeInARerunsPlaceIsNotHidden() {
         let list = Tracklist.episodes(
             showID: africa, broadcasts: [broadcast(friday), broadcast(thursday)],
-            songs: [date(thursday): songs, date(friday): ["x|1", "y|2", "z|3", "a|1"]], rules: .shared, now: date("2026-12-28T10:00:00Z")
+            songs: [date(thursday): songs, date(friday): ["x|1", "y|2", "z|3", "a|1"]], rules: .bundled, now: date("2026-12-28T10:00:00Z")
         )
         XCTAssertEqual(list.map(\.id), [date(friday), date(thursday)])
         XCTAssertNil(list.first?.airing)
@@ -55,14 +65,14 @@ final class RerunsTests: XCTestCase {
     }
 
     func testARerunWithoutItsPremiereStays() {
-        let list = Tracklist.episodes(showID: africa, broadcasts: [broadcast(friday)], songs: [date(friday): songs], rules: .shared, now: date("2026-12-28T10:00:00Z"))
+        let list = Tracklist.episodes(showID: africa, broadcasts: [broadcast(friday)], songs: [date(friday): songs], rules: .bundled, now: date("2026-12-28T10:00:00Z"))
         XCTAssertEqual(list.map(\.airing), [.rerun])
     }
 
     func testARerunOnAirStaysOpen() {
         let list = Tracklist.episodes(
             showID: africa, broadcasts: [broadcast(friday), broadcast(thursday)],
-            songs: [date(thursday): songs, date(friday): ["a|1", "b|2", "c|3"]], rules: .shared, now: date("2026-12-25T05:30:00Z")
+            songs: [date(thursday): songs, date(friday): ["a|1", "b|2", "c|3"]], rules: .bundled, now: date("2026-12-25T05:30:00Z")
         )
         XCTAssertEqual(list.map(\.id), [date(friday), date(thursday)])
         XCTAssertEqual(list.first?.airing, .rerun)
@@ -72,7 +82,7 @@ final class RerunsTests: XCTestCase {
     func testAShowThatNeverRepeatsIsNotCompared() {
         let list = Tracklist.episodes(
             showID: "the-best-of-slow-down", broadcasts: [broadcast(friday), broadcast(thursday)],
-            songs: [date(thursday): songs, date(friday): songs], rules: .shared, now: date("2026-12-28T10:00:00Z")
+            songs: [date(thursday): songs, date(friday): songs], rules: .bundled, now: date("2026-12-28T10:00:00Z")
         )
         XCTAssertEqual(list.count, 2)
         XCTAssertEqual(list.compactMap(\.airing), [])

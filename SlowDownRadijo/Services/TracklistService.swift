@@ -61,7 +61,14 @@ enum TracklistService {
         #if DEBUG
         if StoreDemo.isOn { return [] }
         #endif
-        var components = URLComponents(url: baseURL.appendingPathComponent(table), resolvingAgainstBaseURL: false)!
+        return try await Tracklist.decoder().decode([Row].self, from: data(table, query))
+    }
+
+    /// `Reruns` as the server has them.
+    static func rerunRules() async throws -> Data { try await data("rpc/show_rerun_rules", []) }
+
+    private static func data(_ path: String, _ query: [(String, String)]) async throws -> Data {
+        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         components.queryItems = query.map { URLQueryItem(name: $0.0, value: $0.1) }
         var request = URLRequest(url: components.url!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
@@ -69,7 +76,7 @@ enum TracklistService {
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             throw URLError(.badServerResponse)
         }
-        return try Tracklist.decoder().decode([Row].self, from: data)
+        return data
     }
 }
 

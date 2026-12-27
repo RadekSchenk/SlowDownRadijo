@@ -5,13 +5,14 @@ enum Airing: Equatable {
     case premiere, rerun
 }
 
-/// Which of the week's slots repeat which (1.8), from `reruns.json`. The
-/// web's programme doesn't say; the slots were found by comparing the songs
+/// Which of the week's slots repeat which (1.8), from the
+/// server (044_show_reruns.sql), so that a change needs no new version;
+/// until it answers, from `reruns.json`. The web's programme doesn't say; the slots were found by comparing the songs
 /// of the broadcasts (`recognized_tracks`). Shows that never repeat aren't
 /// in the file and have no label. As `Reruns.kt` on Android, which reads
 /// the same file.
-struct Reruns: Decodable {
-    struct Slot: Decodable, Hashable {
+struct Reruns: Codable, Equatable {
+    struct Slot: Codable, Hashable {
         /// Sunday-first 1...7, as in `schedule.json`.
         let weekday: Int
         let start: String
@@ -25,7 +26,7 @@ struct Reruns: Decodable {
         func isSame(as other: Slot) -> Bool { weekday == other.weekday && minutes == other.minutes }
     }
 
-    struct Rule: Decodable {
+    struct Rule: Codable, Equatable {
         let show: String
         let premiere: Slot
         let reruns: [Slot]
@@ -33,7 +34,50 @@ struct Reruns: Decodable {
 
     let rules: [Rule]
 
-    static let shared: Reruns = {
+    /// The rules in use: the server's last ones, else the bundled ones.
+    static var shared: Reruns { state.withLock { $0.rules } }
+
+    private struct State {
+        var rules: Reruns
+        var fetchedAt = Date.distantPast
+    }
+
+    private static let state = LockedValue(State(rules: cacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap(parse) ?? bundled))
+
+    private static var cacheURL: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("reruns-web.json")
+    }
+
+    /// `nil` for an answer that can't be the rules; an empty list is one too.
+    static func parse(_ data: Data) -> Reruns? {
+        guard let reruns = try? JSONDecoder().decode(Reruns.self, from: data), !reruns.rules.isEmpty else { return nil }
+        return reruns
+    }
+
+    /// Asks the server, at most as often as the programme is asked for.
+    /// True when the rules changed; on failure they stay as they were.
+    static func refresh() async -> Bool {
+        let isDue = state.withLock { state -> Bool in
+            guard Date().timeIntervalSince(state.fetchedAt) > ScheduleStore.refreshInterval else { return false }
+            state.fetchedAt = Date()
+            return true
+        }
+        guard isDue else { return false }
+        guard let data = try? await TracklistService.rerunRules(), let fetched = parse(data) else {
+            // Offline: tried again in a minute, not in a quarter of an hour.
+            state.withLock { $0.fetchedAt = Date().addingTimeInterval(60 - ScheduleStore.refreshInterval) }
+            return false
+        }
+        if let cacheURL { try? data.write(to: cacheURL, options: .atomic) }
+        return state.withLock { state in
+            guard state.rules != fetched else { return false }
+            state.rules = fetched
+            return true
+        }
+    }
+
+    /// `reruns.json`: the rules shipped with the app.
+    static let bundled: Reruns = {
         guard let url = Bundle.main.url(forResource: "reruns", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let reruns = try? JSONDecoder().decode(Reruns.self, from: data) else {

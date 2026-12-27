@@ -270,7 +270,10 @@ class SlowDownApp : Application() {
             }
         }
         icy.start(scope)
-        nowPlaying.start(icy.track) { schedule.refresh(webSchedule::fetch) }
+        nowPlaying.start(icy.track) {
+            schedule.refresh(webSchedule::fetch)
+            cz.slowdownradijo.app.data.Reruns.refresh(this, tracklists::rerunRules)
+        }
         // The lock screen's "Moderuje" follows the app's language.
         scope.launch { language.language.drop(1).collect { nowPlaying.publishNowPlaying() } }
         // Listening stats: every way of playing goes through the engine's state.

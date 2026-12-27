@@ -1,17 +1,25 @@
 package cz.slowdownradijo.app.data
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.STATION_ZONE
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.weekdaySundayFirst
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import java.io.File
 import java.time.Instant
 
 /** Whether an airing is the first one of its episode or a repeat (1.8). */
 enum class Airing { PREMIERE, RERUN }
 
 /**
- * Which of the week's slots repeat which (1.8), from `reruns.json` (shared
- * with iOS, `Reruns.swift`). The web's programme doesn't say; the slots were
+ * Which of the week's slots repeat which (1.8), from the server
+ * (044_show_reruns.sql), so that a change needs no new version; until it answers,
+ * from `reruns.json` (shared with iOS, `Reruns.swift`). The web's programme doesn't say; the slots were
  * found by comparing the songs of the broadcasts (`recognized_tracks`).
  * Shows that never repeat aren't in the file and have no label.
  */
@@ -69,13 +77,40 @@ data class Reruns(val rules: List<Rule> = emptyList()) {
     }
 
     companion object {
-        /** The app's rules, read at its start ([load]). */
-        @Volatile var shared: Reruns = Reruns()
+        /** The rules in use: the server's last ones, else the bundled ones ([load]). The screens follow it. */
+        var shared: Reruns by mutableStateOf(Reruns())
 
         fun parse(text: String): Reruns = ScheduleStore.json.decodeFromString(serializer(), text)
 
+        /** `null` for an answer that can't be the rules; an empty list is one too. */
+        fun parseOrNull(text: String): Reruns? = runCatching { parse(text) }.getOrNull()?.takeIf { it.rules.isNotEmpty() }
+
         fun load(context: Context) {
-            shared = context.assets.open("reruns.json").bufferedReader().use { parse(it.readText()) }
+            shared = runCatching { cacheFile(context).readText() }.getOrNull()?.let(::parseOrNull)
+                ?: context.assets.open("reruns.json").bufferedReader().use { parse(it.readText()) }
+        }
+
+        private fun cacheFile(context: Context) = File(context.cacheDir, "reruns-web.json")
+
+        private var nextFetch: Instant = Instant.MIN
+
+        /** Asks the server, at most every 15 minutes; on failure the rules stay as they were. */
+        suspend fun refresh(context: Context, fetch: suspend () -> String) {
+            val now = Instant.now()
+            if (now < nextFetch) return
+            // Offline: tried again in a minute.
+            nextFetch = now.plusSeconds(60)
+            val text = try {
+                fetch()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return
+            }
+            val fetched = parseOrNull(text) ?: return
+            nextFetch = now.plusSeconds(15 * 60)
+            withContext(Dispatchers.IO) { runCatching { cacheFile(context).writeText(text) } }
+            if (fetched != shared) shared = fetched
         }
     }
 }

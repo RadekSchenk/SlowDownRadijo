@@ -44,6 +44,15 @@ class RerunsTest {
         assertEquals(Instant.parse("2026-12-23T12:00:00Z"), rules.premiere("show-podle-majkla", Instant.parse("2026-12-23T15:00:00Z")))
     }
 
+    /** What `show_rerun_rules()` answers (044_show_reruns.sql). */
+    @Test fun theServersRules() {
+        val server = Reruns.parseOrNull("""{"rules": [{"show": "x", "premiere": {"start": "20:00", "weekday": 1}, "reruns": [{"start": "22:00", "weekday": 2}]}]}""")
+        assertEquals(Airing.RERUN, server?.airing("x", Reruns.Slot(2, "22:00")))
+        // Never takes the labels away by mistake.
+        assertNull(Reruns.parseOrNull("""{"rules": []}"""))
+        assertNull(Reruns.parseOrNull("""{"message": "not found"}"""))
+    }
+
     @Test fun repeatsJoinTheirPremiere() {
         val list = episodes(mapOf(thursday to songs, friday to setOf("a|1", "b|2", "c|3")), Instant.parse("2026-12-25T10:00:00Z"))
         assertEquals(listOf(thursday), list.map { it.startsAt })
