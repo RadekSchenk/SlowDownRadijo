@@ -484,7 +484,7 @@ user, an anonymous one, account deletion.
 
 ### Premiéra / Repríza (app 1.8)
 
-`supabase/sql/044_show_reruns.sql` (after 043): `show_reruns`, which of the
+`supabase/sql/044_show_reruns.sql` (after 043; on production since 2026-12-27): `show_reruns`, which of the
 week's slots repeat which, public to read. `show_rerun_rules()` returns it in the
 shape of the apps' `reruns.json`. **To change it, edit the rows in Supabase
 (Table Editor ▸ `show_reruns`)**; the apps have it within about 15 minutes, no new
