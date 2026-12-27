@@ -552,14 +552,44 @@ class ChatService(
     )
 
     companion object {
-        /** The six reactions, in the order the apps show them. */
-        val REACTION_EMOJI = listOf("❤️", "🔥", "😂", "👏", "😮", "🙏")
+        /**
+         * The reactions at hand in a message's menu; the rest of [CHAT_PICKER_EMOJI] is behind its
+         * "+" (1.8). The server takes the same ones (`043_more_reactions.sql`).
+         */
+        val REACTION_EMOJI = listOf("👍", "❤️", "🔥", "😂", "👏", "😮")
+
+        /** The most chips under a message; the others are counted in "+3". */
+        const val REACTION_CHIPS = 6
 
         fun reactionCounts(byUser: Map<String, String>, hidden: Set<String>, viewer: String?): List<ReactionCount> {
             val counts = byUser.filterKeys { it !in hidden }.values.groupingBy { it }.eachCount()
             val mine = viewer?.let { byUser[it] }
-            return REACTION_EMOJI.mapNotNull { emoji -> counts[emoji]?.takeIf { it > 0 }?.let { ReactionCount(emoji, it, mine == emoji) } }
+            // The most used first, then in the menu's order. One this version doesn't know (from a
+            // newer app) still counts, last of its equals.
+            val order = (REACTION_EMOJI + CHAT_PICKER_EMOJI).distinct()
+            fun place(emoji: String) = order.indexOf(emoji).let { if (it < 0) order.size else it }
+            return counts.map { (emoji, count) -> ReactionCount(emoji, count, mine == emoji) }
+                .sortedWith(compareByDescending<ReactionCount> { it.count }.thenBy { place(it.emoji) }.thenBy { it.emoji })
         }
+
+        /**
+         * The chips that fit under a message and how many kinds are left out. The listener's own
+         * one is always among them.
+         */
+        fun reactionChips(counts: List<ReactionCount>): Pair<List<ReactionCount>, Int> {
+            if (counts.size <= REACTION_CHIPS) return counts to 0
+            val first = counts.take(REACTION_CHIPS - 1)
+            val mine = counts.firstOrNull { it.isMine }
+            val shown = if (mine != null && mine !in first) first.dropLast(1) + mine else first
+            return shown to counts.size - shown.size
+        }
+
+        /**
+         * The menu's row: the usual six, the last one giving way to the listener's own when that
+         * came from "+".
+         */
+        fun reactionRow(mine: String?): List<String> =
+            if (mine == null || mine in REACTION_EMOJI) REACTION_EMOJI else REACTION_EMOJI.dropLast(1) + mine
 
         const val HISTORY_DAYS = 7L
         const val HISTORY_LIMIT = 300L

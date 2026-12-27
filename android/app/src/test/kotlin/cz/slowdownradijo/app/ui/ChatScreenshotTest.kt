@@ -102,7 +102,11 @@ class ChatScreenshotTest {
     private val reactions = mapOf(
         4L to mapOf("u-nela" to "❤️", "u-marty" to "❤️", "u-vinylovy_tom" to "🔥"),
         5L to mapOf("u-nela" to "🙏", "u-jana" to "🙏", "u-tom" to "🙏", "u-marty" to "👏"),
-        10L to mapOf("u-vinylovy_tom" to "🔥", "u-jana" to "🔥"),
+        // More kinds than fit (1.8): the listener's own stays, the rest is "+3".
+        10L to mapOf(
+            "a" to "👍", "b" to "👍", "c" to "❤️", "d" to "🔥", "e" to "😂", "f" to "👏", "g" to "🎵", "h" to "🙌",
+            "u-vinylovy_tom" to "🍺",
+        ),
     )
 
     @Test fun sheetReactions() = capture("chat_sheet_reactions_cs") {
@@ -114,6 +118,10 @@ class ChatScreenshotTest {
             today[1], listOf(cz.slowdownradijo.app.chat.ChatMenuAction.REPLY, cz.slowdownradijo.app.chat.ChatMenuAction.COPY),
             null, now, myReaction = "🔥", onReact = {},
         ) {}
+    }
+
+    @Test fun menuAllReactions() = capture("chat_menu_all_reactions_cs") {
+        cz.slowdownradijo.app.chat.ChatReactionStrip("🍺", {}, startsOpen = true)
     }
 
     @Test fun sheetReplying() = capture("chat_sheet_replying_cs") {

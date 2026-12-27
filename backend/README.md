@@ -482,6 +482,13 @@ device and try again. Tested on Postgres 18 with stubs for `auth`: repeated
 saves, an old removal after a newer save, a clock ahead, broken input, another
 user, an anonymous one, account deletion.
 
+### Víc reakcí (app 1.8)
+
+`supabase/sql/043_more_reactions.sql` (after 031; on production since 2026-12-27):
+`toggle_chat_reaction` takes the 40 emoji of the apps' picker (👍 among them)
+instead of six. Without it the new ones are refused with `reaction_invalid`.
+1.5 to 1.7 keep sending their six and leave out the ones they don't know.
+
 ### Premiéra / Repríza (app 1.8)
 
 `supabase/sql/044_show_reruns.sql` (after 043; on production since 2026-12-27): `show_reruns`, which of the

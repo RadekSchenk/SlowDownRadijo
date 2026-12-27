@@ -157,7 +157,7 @@ Na iOS se `radio_alarm_saved` pošle, jen když budík dostal povolení.
 
 | událost | kdy | vlastnosti |
 |---|---|---|
-| `chat_reaction` | posluchač dal reakci ke zprávě, vyměnil ji, nebo ji vzal zpět | `emoji` (jedna ze šesti), `added` (false = vzal zpět), `source`: `chip` (klepnutí na reakci pod zprávou) / `menu` (podržení zprávy) / `after_nickname` (po zvolení přezdívky), `account`. Nikdy která zpráva ani čí |
+| `chat_reaction` | posluchač dal reakci ke zprávě, vyměnil ji, nebo ji vzal zpět | `emoji` (do 1.7 jedna ze šesti, od 1.8 jedna ze čtyřiceti), `added` (false = vzal zpět), `source`: `chip` (klepnutí na reakci pod zprávou) / `menu` (podržení zprávy) / `after_nickname` (po zvolení přezdívky), `account`. Nikdy která zpráva ani čí |
 | `feedback_sent` | nově i vlastnost `email` | `none` / `typed` (napsaný ve formuláři) / `account` (e-mail účtu). Samotný e-mail nikdy |
 | `message_sent` | od 1.8 i vlastnost `email` (e-mail ve Vzkazu) | `none` / `typed` / `account`, jako u `feedback_sent`. Samotný e-mail nikdy |
 | `screen_viewed` | Menu → Jak nás pustit | `screen`: `listen` |
