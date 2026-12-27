@@ -484,7 +484,7 @@ user, an anonymous one, account deletion.
 
 ### Víc reakcí (app 1.8)
 
-`supabase/sql/043_more_reactions.sql` (after 031) **before 1.8 goes out**:
+`supabase/sql/043_more_reactions.sql` (after 031; on production since 2026-12-27):
 `toggle_chat_reaction` takes the 40 emoji of the apps' picker (👍 among them)
 instead of six. Without it the new ones are refused with `reaction_invalid`.
 1.5 to 1.7 keep sending their six and leave out the ones they don't know.
