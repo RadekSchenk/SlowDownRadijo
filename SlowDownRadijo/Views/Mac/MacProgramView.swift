@@ -11,7 +11,14 @@ struct MacProgramView: View {
 
     @ObservedObject private var loc = LocalizationManager.shared
     /// Days from today: 0 today … 6.
-    @State private var dayOffset = 0
+    @State private var dayOffset = MacProgramView.firstDay
+    private static var firstDay: Int {
+        #if DEBUG && targetEnvironment(macCatalyst)
+        // Saturday: the weekdays have Show podle Majkla, which stays out of the store.
+        if MacStoreSnapshot.isAutomatic { return 5 }
+        #endif
+        return 0
+    }
     private var calendar: Calendar { ScheduleStore.stationCalendar }
 
     private func date(for offset: Int) -> Date {

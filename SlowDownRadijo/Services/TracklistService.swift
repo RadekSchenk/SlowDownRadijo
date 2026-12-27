@@ -59,7 +59,7 @@ enum TracklistService {
 
     private static func get<Row: Decodable>(_ table: String, _ query: [(String, String)]) async throws -> [Row] {
         #if DEBUG
-        if StoreDemo.isOn { return [] }
+        if StoreDemo.isOn { return StoreDemo.tracklist(Row.self, query) }
         #endif
         return try await Tracklist.decoder().decode([Row].self, from: data(table, query))
     }

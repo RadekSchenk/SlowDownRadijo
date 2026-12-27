@@ -14,36 +14,26 @@ final class AppStoreScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
     private var language = "cs"
 
-    func testAppStoreScreenshots() {
-        continueAfterFailure = true
-        language = ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"] ?? "cs"
-        app = XCUIApplication()
-        app.launchArguments += [
-            "-app.language", language,
-            // Nothing from CI in the station's listening stats.
-            "-statsDryRun", "YES",
-            // No consent card on the home screen, and nothing sent from CI.
-            "-analytics.consent", "denied",
-            // Morning Coffee on air, the sample chat, Slowrider and stats.
-            "-storeDemo", "YES",
-            // No contest on the home page (1.7: the home page as most
-            // listeners see it); sample Síň slávy winners instead.
-            "-hofDemo", "YES",
-            // Times as a listener here sees them: the CI Mac runs on UTC
-            // and a US region (2:00 PM for the 15:00 end of a show).
-            "-AppleLocale", language == "cs" ? "cs_CZ" : "en_GB",
-            // A song the station really played (Beat Brunch, 4 Nov 2026):
-            // mixtape and talk shows send no song titles, so the live
-            // stream may have none to confirm while the screens are taken.
-            "-debugVerifiedTrack", "Khruangbin - Maria También",
-            // Vzkaz with a recorded message ready to send, rather than the
-            // empty screen (the CI simulator has no microphone).
-            "-debugRecordedVoiceMessage", "YES",
-        ]
-        app.launchEnvironment["TZ"] = "Europe/Prague"
-        app.launch()
-        XCTAssertTrue(app.buttons["tab.0"].waitForExistence(timeout: 60))
+    /// A show's tracklist (1.8): Beat Brunch, opened from Monday's programme.
+    func testTracklistScreenshot() {
+        launch()
+        let row = NSPredicate(format: "label BEGINSWITH %@", "Beat Brunch")
+        // Profil, kept behind this tab, may have a "Beat Brunch" too.
+        func brunch() -> XCUIElement? {
+            app.descendants(matching: .any).matching(row).allElementsBoundByIndex.first { $0.isHittable }
+        }
+        for _ in 0..<8 where brunch() == nil { scroll(by: 300) }
+        guard let brunch = brunch() else { return XCTFail("Beat Brunch is not in the programme") }
+        brunch.tap()
+        let tab = app.buttons["show.tab.tracklist"]
+        guard tab.waitForExistence(timeout: 10) else { return XCTFail("no tracklist on the show's page") }
+        tab.tap()
+        sleep(3)
+        capture("8 tracklist")
+    }
 
+    func testAppStoreScreenshots() {
+        launch()
         // The radio playing, with a confirmed song under the show.
         let song = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " – ")).firstMatch
         _ = song.waitForExistence(timeout: 30)
@@ -120,6 +110,37 @@ final class AppStoreScreenshotTests: XCTestCase {
         app.buttons["tab.3"].tap()
         sleep(3)
         capture("6 message")
+    }
+
+    private func launch() {
+        continueAfterFailure = true
+        language = ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"] ?? "cs"
+        app = XCUIApplication()
+        app.launchArguments += [
+            "-app.language", language,
+            // Nothing from CI in the station's listening stats.
+            "-statsDryRun", "YES",
+            // No consent card on the home screen, and nothing sent from CI.
+            "-analytics.consent", "denied",
+            // Morning Coffee on air, the sample chat, Slowrider and stats.
+            "-storeDemo", "YES",
+            // No contest on the home page (1.7: the home page as most
+            // listeners see it); sample Síň slávy winners instead.
+            "-hofDemo", "YES",
+            // Times as a listener here sees them: the CI Mac runs on UTC
+            // and a US region (2:00 PM for the 15:00 end of a show).
+            "-AppleLocale", language == "cs" ? "cs_CZ" : "en_GB",
+            // A song the station really played (Beat Brunch, 4 Nov 2026):
+            // mixtape and talk shows send no song titles, so the live
+            // stream may have none to confirm while the screens are taken.
+            "-debugVerifiedTrack", "Khruangbin - Maria También",
+            // Vzkaz with a recorded message ready to send, rather than the
+            // empty screen (the CI simulator has no microphone).
+            "-debugRecordedVoiceMessage", "YES",
+        ]
+        app.launchEnvironment["TZ"] = "Europe/Prague"
+        app.launch()
+        XCTAssertTrue(app.buttons["tab.0"].waitForExistence(timeout: 60))
     }
 
     /// Shows that must not appear in the App Store screenshots (the

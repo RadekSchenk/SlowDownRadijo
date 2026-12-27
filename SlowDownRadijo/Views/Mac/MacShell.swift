@@ -60,6 +60,12 @@ struct MacShell: View {
         .toggleStyle(.switch)
         .ignoresSafeArea()
         .onAppear { Analytics.shared.screen(.chat) }
+        #if DEBUG
+        .onReceive(AppNavigator.shared.showRequests) { id in
+            select(.program)
+            programSelection = scheduleStore.days.flatMap(\.shows).first { $0.id == id }
+        }
+        #endif
         .onChange(of: page) { _, newPage in
             visited.insert(newPage)
             Analytics.shared.screen(newPage.analyticsScreen)

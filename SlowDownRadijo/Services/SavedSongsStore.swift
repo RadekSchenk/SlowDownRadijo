@@ -90,6 +90,13 @@ final class SavedSongsStore: ObservableObject {
                 return try await AppSupabase.client.rpc("sync_saved_songs", params: Params(p_changes: changes)).execute().data
             }
         )
+        #if DEBUG
+        if StoreDemo.isOn {
+            pending = [:]
+            show(StoreDemo.savedSongs)
+            return
+        }
+        #endif
         AccountService.shared.$state
             .map { state in if case .signedIn = state { return true } else { return false } }
             .removeDuplicates()

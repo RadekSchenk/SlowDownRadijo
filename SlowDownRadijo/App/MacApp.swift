@@ -79,6 +79,10 @@ enum MacPage: String, CaseIterable, Hashable {
 final class AppNavigator {
     static let shared = AppNavigator()
     let pageRequests = PassthroughSubject<MacPage, Never>()
+    #if DEBUG
+    /// The store's pictures open a show's page by its id.
+    let showRequests = PassthroughSubject<String, Never>()
+    #endif
     private init() {}
 }
 
@@ -150,13 +154,43 @@ enum MacStoreSnapshot {
     }
 
     static func resizeWindow() {
-        guard let scene = keyWindow?.windowScene else { return }
+        guard let scene = anyWindow?.windowScene else { return }
         let frame = scene.effectiveGeometry.systemFrame
         scene.requestGeometryUpdate(.Mac(systemFrame: CGRect(origin: frame.origin, size: CGSize(width: 1440, height: 900))))
     }
 
-    static func save() {
-        guard let window = keyWindow else { return }
+    static var isAutomatic: Bool { UserDefaults.standard.bool(forKey: "storeSnapshots") }
+    private static var hasRun = false
+
+    /// `-storeSnapshots YES` (with `-storeDemo YES`): all the store's
+    /// pictures without a click, then quits. The window only has to be there.
+    static func runIfAsked() {
+        guard isAutomatic, !hasRun else { return }
+        hasRun = true
+        Task {
+            func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
+            await wait(3)
+            resizeWindow()
+            await wait(14)
+            save("1-live")
+            for (page, name) in [(MacPage.program, "2-program"), (.stats, "4-stats"), (.message, "5-message"), (.profile, "6-profile")] {
+                AppNavigator.shared.pageRequests.send(page)
+                await wait(4)
+                save(name)
+            }
+            AppNavigator.shared.showRequests.send("beat-brunch-s-jaro-cossiga")
+            await wait(5)
+            save("3-tracklist")
+            exit(0)
+        }
+    }
+
+    private static var anyWindow: UIWindow? {
+        keyWindow ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first { !$0.isHidden }
+    }
+
+    static func save(_ name: String? = nil) {
+        guard let window = anyWindow else { return }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 2
         let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
@@ -169,7 +203,7 @@ enum MacStoreSnapshot {
                 .appendingPathComponent("Store", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let stamp = Int(Date().timeIntervalSince1970 * 1000)
-        try? image.pngData()?.write(to: folder.appendingPathComponent("mac-\(stamp).png"))
+        try? image.pngData()?.write(to: folder.appendingPathComponent("\(name ?? "mac-\(stamp)").png"))
     }
 }
 #endif
@@ -260,6 +294,9 @@ private struct MacWindowConfigurator: UIViewRepresentable {
         }
         scene.sizeRestrictions?.minimumSize = Self.minimumSize
         growIfSmall(scene)
+        #if DEBUG
+        MacStoreSnapshot.runIfAsked()
+        #endif
     }
 
     /// The system opens a new window at the minimum size, which feels
