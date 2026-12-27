@@ -62,6 +62,20 @@ class ProfileScreenshotTest {
 
     @Test fun signedOut() = capture("profile_signed_out_cs") { ProfileContent(State.SignedOut, busy = false, ProfileActions(), now) }
 
+    private val savedSongs = listOf("Herbie Hancock" to "No Means Yes", "Samuel Jonathan Johnson" to "My Music", "Jalen Ngonda" to "Anyone In Love", "Zhané" to "Vibe",
+        "Dames Brown" to "What Would You Do? (feat. Andrés & Amp Fiddler)").mapIndexed { index, (artist, title) ->
+        cz.slowdownradijo.app.data.SavedSong(artist, title, showName = "Beat Brunch", playedAt = now.minusSeconds(86_400L * index))
+    }
+    private val songActions = cz.slowdownradijo.app.shows.SongActions(saved = savedSongs.map { it.key }.toSet())
+
+    @Test fun signedOutWithSavedSongs() = capture("profile_signed_out_saved_cs", tall = true) { ProfileContent(State.SignedOut, busy = false, ProfileActions(savedSongs = savedSongs), now) }
+
+    @Test fun savedSongs() = capture("saved_songs_cs", padded = false) { cz.slowdownradijo.app.profile.SavedSongsScreen(savedSongs, songActions, onSignIn = null) {} }
+
+    @Test fun savedSongsWithoutAccountEnglish() = capture("saved_songs_no_account_en", AppLanguage.EN, padded = false) { cz.slowdownradijo.app.profile.SavedSongsScreen(savedSongs, songActions, onSignIn = {}) {} }
+
+    @Test fun savedSongsEmpty() = capture("saved_songs_empty_cs", padded = false) { cz.slowdownradijo.app.profile.SavedSongsScreen(emptyList(), songActions, onSignIn = {}) {} }
+
     @Test fun signedOutEnglish() = capture("profile_signed_out_en", AppLanguage.EN) { ProfileContent(State.SignedOut, busy = false, ProfileActions(), now) }
 
     private val slowrider = listener.copy(registeredAtText = "2026-11-07T09:00:00+00:00", chatMessagesCount = 48, voiceMessagesCount = 3)
@@ -75,7 +89,7 @@ class ProfileScreenshotTest {
     )
 
     @Test fun signedIn() = capture("profile_signed_in_cs", tall = true) {
-        ProfileContent(State.SignedIn(SignInMethod.APPLE, "tom@example.cz", slowrider), busy = false, ProfileActions(), now, stats)
+        ProfileContent(State.SignedIn(SignInMethod.APPLE, "tom@example.cz", slowrider), busy = false, ProfileActions(savedSongs = savedSongs), now, stats)
     }
 
     @Test fun anonymousWriter() = capture("profile_anonymous_cs", tall = true) {

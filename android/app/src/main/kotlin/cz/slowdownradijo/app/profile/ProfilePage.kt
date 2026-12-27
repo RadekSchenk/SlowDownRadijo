@@ -46,7 +46,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import cz.slowdownradijo.app.ui.theme.contentColumn
 
-private enum class ProfileRoute { MAIN, EMAIL, NICKNAME, HIDDEN, RULES, ADMIN, CONTESTS, BADGE }
+private enum class ProfileRoute { MAIN, EMAIL, NICKNAME, HIDDEN, RULES, ADMIN, CONTESTS, BADGE, SAVED }
 
 private const val PRIVACY_POLICY = "https://slowdownradijo.cz/ochrana-osobnich-udaju/"
 
@@ -83,6 +83,16 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
         account.refresh()
         app.hallOfFame.refreshMine()
     }
+    val savedSongs by app.savedSongs.songs.collectAsStateWithLifecycle()
+    // "Zobrazit" after saving a song; also when this page is only now shown.
+    val openingSaved by app.savedSongs.openRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(openingSaved) {
+        if (openingSaved) {
+            registerReason = null
+            route = ProfileRoute.SAVED
+            app.savedSongs.finishOpenRequest()
+        }
+    }
     BackHandler(route != ProfileRoute.MAIN) { route = ProfileRoute.MAIN }
 
     val actions = signInActions(context, scope, account, setBusy = { busy = it }, onEmail = { route = ProfileRoute.EMAIL }).copy(
@@ -113,6 +123,8 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
             route = ProfileRoute.BADGE
             app.analytics.track(cz.slowdownradijo.app.analytics.AnalyticsEvent.HallOfFameBadgeOpened("profile", own = true))
         },
+        savedSongs = savedSongs,
+        onSavedSongs = { route = ProfileRoute.SAVED },
         onOpenHallOfFame = { app.hallOfFame.open("profile") },
         onHallOfFameHidden = { hidden ->
             scope.launch {
@@ -179,6 +191,19 @@ fun ProfilePage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit = {}) {
             },
             back = { route = ProfileRoute.MAIN },
         )
+        ProfileRoute.SAVED -> {
+            LaunchedEffect(Unit) {
+                app.analytics.screen(cz.slowdownradijo.app.analytics.AnalyticsScreen.SAVED_SONGS)
+                app.savedSongs.scheduleSync()
+            }
+            val needsAccount = state is AccountService.State.SignedOut || state is AccountService.State.Anonymous
+            SavedSongsScreen(
+                savedSongs, cz.slowdownradijo.app.shows.rememberSongActions("saved"),
+                // To Profil, where the sign-in is.
+                onSignIn = { route = ProfileRoute.MAIN }.takeIf { needsAccount },
+                back = { route = ProfileRoute.MAIN },
+            )
+        }
         ProfileRoute.RULES -> ChatRulesScreen(back = { route = ProfileRoute.MAIN })
         ProfileRoute.BADGE -> {
             val mine = hofMine

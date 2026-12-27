@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 
 /// Plays a short iTunes preview clip when the user taps the play button on
-/// a "Co hrálo"/Favorites row (see `TrackDetailsRow`) — one clip at a time,
+/// a "Co hrálo" row (see `TrackDetailsRow`) — one clip at a time,
 /// ducking the live radio stream for its ~30s and handing control back
 /// afterward. Shared app-wide via environment rather than per-row, since
 /// only one preview should ever play at once.
@@ -10,7 +10,7 @@ import Foundation
 final class PreviewPlayerService: ObservableObject {
     /// The normalized `artist|title` key of the track currently loading or
     /// playing a preview, if any — rows compare this against their own key
-    /// (see `FavoriteTrack.normalize`) to render a loading/playing state
+    /// (see `SavedSong.key`) to render a loading/playing state
     /// instead of a plain play icon.
     @Published private(set) var activeKey: String?
     @Published private(set) var isLoading = false
@@ -43,7 +43,7 @@ final class PreviewPlayerService: ObservableObject {
     /// radio, if it was playing); tapping any other row switches to that
     /// one instead.
     func toggle(artist: String, title: String) {
-        let key = FavoriteTrack.normalize(artist: artist, title: title)
+        let key = SavedSong.key(artist: artist, title: title)
         guard activeKey != key else {
             stop()
             return

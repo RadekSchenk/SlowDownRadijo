@@ -134,6 +134,10 @@ class AccountService(
     /** Set while Apple's browser sign-in tries to link an anonymous user. */
     @Volatile private var appleLinkPending = false
 
+    /** The saved songs (1.8) before and after signing out; `true`: the account was deleted. */
+    var onSigningOut: suspend () -> Unit = {}
+    var onSignedOut: (deleted: Boolean) -> Unit = {}
+
     /** Starts following the session; call once at launch. */
     fun start() {
         scope.launch {
@@ -329,6 +333,12 @@ class AccountService(
 
     /** Signs out on this phone; stats start again under a new anonymous user. */
     suspend fun signOut() {
+        onSigningOut()
+        endSession()
+        onSignedOut(false)
+    }
+
+    private suspend fun endSession() {
         runCatching { auth.signOut() }
         runCatching { auth.clearSession() }
         _state.value = State.SignedOut
@@ -336,8 +346,11 @@ class AccountService(
 
     /** Deletes the account; chat messages stay as "Smazaný účet". */
     suspend fun deleteAccount() {
+        val registered = isRegistered
         wrap { supabase.postgrest.rpc("delete_my_account") }
-        signOut()
+        endSession()
+        // Without an account the songs are only on the device, not in what was deleted.
+        if (registered) onSignedOut(true)
     }
 
     private suspend fun <T> wrap(block: suspend () -> T): T = try {

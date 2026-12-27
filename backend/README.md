@@ -470,6 +470,18 @@ whatever the listener's stats setting. `live_sessions` keeps the present only
 apps before 1.8 with stats on. `listening_ping` can go once no 1.8 test build
 before 041 is in use.
 
+### Uložené skladby (app 1.8)
+
+`supabase/sql/042_saved_songs.sql` (after 041; **not on production yet**):
+`saved_songs`, one row per song a registered listener saved, readable by
+nobody directly. `sync_saved_songs(p_changes)` takes what changed on the device
+(saved / removed, at most 500) and returns the account's whole list; anonymous
+users are refused (`not_registered`), their songs stay on the phone. Deleted
+with the account. Until it is on production the apps keep the songs on the
+device and try again. Tested on Postgres 18 with stubs for `auth`: repeated
+saves, an old removal after a newer save, a clock ahead, broken input, another
+user, an anonymous one, account deletion.
+
 ## Local development
 
 ```

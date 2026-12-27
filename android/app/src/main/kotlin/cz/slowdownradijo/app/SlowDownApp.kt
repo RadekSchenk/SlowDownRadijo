@@ -34,6 +34,7 @@ import cz.slowdownradijo.app.account.AccountService
 import cz.slowdownradijo.app.account.SupabaseSessionProvider
 import cz.slowdownradijo.app.account.createAppSupabase
 import cz.slowdownradijo.app.reminders.ShowReminders
+import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -111,7 +112,22 @@ class SlowDownApp : Application() {
     /** Accounts, the chat and the stats session (see account/SupabaseSession.kt). */
     val supabase by lazy { createAppSupabase(this) }
     val sessions by lazy { SupabaseSessionProvider(supabase, getSharedPreferences("stats-session", MODE_PRIVATE)) }
-    val account by lazy { AccountService(supabase, sessions, scope) }
+    val account: AccountService by lazy {
+        AccountService(supabase, sessions, scope).also {
+            it.onSigningOut = { savedSongs.syncBeforeSignOut() }
+            it.onSignedOut = { deleted -> if (deleted) savedSongs.deleteAll() else savedSongs.signedOut() }
+        }
+    }
+    /** "Uložené skladby" (1.8): the heart beside a song. */
+    val savedSongs: cz.slowdownradijo.app.data.SavedSongsStore by lazy {
+        cz.slowdownradijo.app.data.SavedSongsStore(
+            File(filesDir, "saved-songs.json"), scope,
+            isSignedIn = { account.isRegistered },
+            send = { changes ->
+                supabase.postgrest.rpc("sync_saved_songs", kotlinx.serialization.json.buildJsonObject { put("p_changes", changes) }).data
+            },
+        )
+    }
     /** The superadmin's "Správa chatu" (Profil). */
     val chatAdmin by lazy { cz.slowdownradijo.app.chat.ChatAdmin(supabase) }
     /** The contest on the home screen (028_contests.sql). */
@@ -226,6 +242,9 @@ class SlowDownApp : Application() {
                     analytics.track(AnalyticsEvent.AccountSignedIn(event.method?.name?.lowercase() ?: "unknown", event.source))
             }
         }.launchIn(scope)
+        // The account's saved songs, and those saved before signing in go to it.
+        account.state.map { it is AccountService.State.SignedIn }.distinctUntilChanged()
+            .onEach { if (it) savedSongs.scheduleSync() }.launchIn(scope)
         analytics.start()
         playbackAnalytics.start(scope)
         listeningDevices.start()

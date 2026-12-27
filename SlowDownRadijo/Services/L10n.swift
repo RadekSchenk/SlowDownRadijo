@@ -48,16 +48,6 @@ enum L10n {
         }
     }
 
-    /// Short tab-bar label — kept distinct from `favoritesTitle` ("Oblíbené
-    /// skladby"), which is the fuller on-page heading, matching how every
-    /// other tab pairs a one-word tab label with its own page title.
-    static var tabFavorites: String {
-        switch lang {
-        case .cs: return "Oblíbené"
-        case .en: return "Favorites"
-        }
-    }
-
     // MARK: - Home
 
     static var onAir: String { "ON-AIR" }
@@ -888,78 +878,6 @@ enum L10n {
         }
     }
 
-    // MARK: - Favorites
-
-    static var favoritesTitle: String {
-        switch lang {
-        case .cs: return "Oblíbené skladby"
-        case .en: return "Favorite tracks"
-        }
-    }
-
-    static var favoritesEmptyTitle: String {
-        switch lang {
-        case .cs: return "Zatím žádné oblíbené"
-        case .en: return "No favorites yet"
-        }
-    }
-
-    static var favoritesEmptyBody: String {
-        switch lang {
-        case .cs: return "Klepni na srdce u skladby v Co hrálo a uložíš si ji sem."
-        case .en: return "Tap the heart on a track in Co hrálo to save it here."
-        }
-    }
-
-    static var favoritesDeleteTitle: String {
-        switch lang {
-        case .cs: return "Smazat ze seznamu?"
-        case .en: return "Remove from favorites?"
-        }
-    }
-
-    static func favoritesDeleteMessage(trackTitle: String) -> String {
-        switch lang {
-        case .cs: return "Opravdu chceš smazat „\(trackTitle)“ z oblíbených skladeb?"
-        case .en: return "Are you sure you want to remove “\(trackTitle)” from your favorites?"
-        }
-    }
-
-    static var favoritesDeleteConfirm: String {
-        switch lang {
-        case .cs: return "Smazat"
-        case .en: return "Remove"
-        }
-    }
-
-    static var favoritesDeleteCancel: String {
-        switch lang {
-        case .cs: return "Zrušit"
-        case .en: return "Cancel"
-        }
-    }
-
-    static var favoritesIntroTitle: String {
-        switch lang {
-        case .cs: return "Skladba uložena"
-        case .en: return "Track saved"
-        }
-    }
-
-    static var favoritesIntroBody: String {
-        switch lang {
-        case .cs: return "Kdykoliv klepneš na srdce, skladba se uloží do záložky Oblíbené, kde se k ní můžeš kdykoliv vrátit."
-        case .en: return "Whenever you tap the heart, the track is saved to the Favorites tab, where you can come back to it anytime."
-        }
-    }
-
-    static var favoritesIntroDismiss: String {
-        switch lang {
-        case .cs: return "Rozumím"
-        case .en: return "Got it"
-        }
-    }
-
     static var previewPlayAction: String {
         switch lang {
         case .cs: return "Přehrát ukázku"
@@ -978,20 +896,6 @@ enum L10n {
         switch lang {
         case .cs: return "Zastavit ukázku"
         case .en: return "Stop preview"
-        }
-    }
-
-    static var favoriteAddAction: String {
-        switch lang {
-        case .cs: return "Přidat do oblíbených"
-        case .en: return "Add to favorites"
-        }
-    }
-
-    static var favoriteRemoveAction: String {
-        switch lang {
-        case .cs: return "Odebrat z oblíbených"
-        case .en: return "Remove from favorites"
         }
     }
 
@@ -2329,8 +2233,8 @@ extension L10n {
 
     static var signOutConfirmBody: String {
         switch lang {
-        case .cs: return "Chat budeš dál vidět. Psát půjde po novém přihlášení."
-        case .en: return "You’ll still see the chat. To write, sign in again."
+        case .cs: return "Chat budeš dál vidět, psát půjde po novém přihlášení. Uložené skladby zmizí z tohohle zařízení, v účtu ti zůstanou."
+        case .en: return "You’ll still see the chat; to write, sign in again. Saved songs leave this device but stay in your account."
         }
     }
 
@@ -2343,8 +2247,8 @@ extension L10n {
 
     static var deleteAccountConfirmBody: String {
         switch lang {
-        case .cs: return "Smažeme přezdívku, přihlášení i statistiky poslechu. Tvoje zprávy v chatu zůstanou jako „Smazaný účet“. Vrátit to nepůjde."
-        case .en: return "We’ll delete your nickname, sign‑in and listening stats. Your chat messages stay as “Deleted account”. This can’t be undone."
+        case .cs: return "Smažeme přezdívku, přihlášení, statistiky poslechu i uložené skladby. Tvoje zprávy v chatu zůstanou jako „Smazaný účet“. Vrátit to nepůjde."
+        case .en: return "We’ll delete your nickname, sign‑in, listening stats and saved songs. Your chat messages stay as “Deleted account”. This can’t be undone."
         }
     }
 
@@ -3289,8 +3193,8 @@ extension L10n {
 
     static var benefitStatsBody: String {
         switch lang {
-        case .cs: return "Poslech se ukládá k účtu, takže ti zůstane i na novém telefonu."
-        case .en: return "Listening is saved to your account, so it moves with you to a new phone."
+        case .cs: return "Poslech i uložené skladby máš u účtu, takže ti zůstanou i na novém telefonu."
+        case .en: return "Your listening and saved songs are kept in your account, so they move with you to a new phone."
         }
     }
 
@@ -3317,8 +3221,8 @@ extension L10n {
 
     static var slowriderBenefitsIntro: String {
         switch lang {
-        case .cs: return "Poslouchat i psát do chatu můžeš bez účtu. Registrace ti k tomu přidá:"
-        case .en: return "You can listen and write in the chat without an account. Registering adds:"
+        case .cs: return "Poslouchat, psát do chatu i ukládat skladby můžeš bez účtu. Registrace ti k tomu přidá:"
+        case .en: return "You can listen, write in the chat and save songs without an account. Registering adds:"
         }
     }
 
@@ -5297,6 +5201,107 @@ extension L10n {
         }
     }
 
+    // MARK: - Saved songs (1.8)
+
+    static var savedSongsTitle: String {
+        switch lang {
+        case .cs: return "Uložené skladby"
+        case .en: return "Saved songs"
+        }
+    }
+
+    /// Profil, before the first saved song.
+    static var savedSongsHint: String {
+        switch lang {
+        case .cs: return "Klepni na srdíčko u skladby a najdeš ji tady."
+        case .en: return "Tap the heart next to a song and you’ll find it here."
+        }
+    }
+
+    static var savedSongsEmptyTitle: String {
+        switch lang {
+        case .cs: return "Zatím tu nic není"
+        case .en: return "Nothing here yet"
+        }
+    }
+
+    static var savedSongsEmptyBody: String {
+        switch lang {
+        case .cs: return "Klepni na srdíčko u skladby, která právě hraje, nebo v tracklistu pořadu."
+        case .en: return "Tap the heart next to the song playing now or in a show’s tracklist."
+        }
+    }
+
+    /// The list without an account; `savedSongsSignIn` follows on its own line.
+    static var savedSongsOnDevice: String {
+        switch lang {
+        case .cs: return "Skladby máš jen v tomhle zařízení. S účtem je budeš mít i na dalších."
+        case .en: return "Your songs are only on this device. With an account you’ll have them on your others too."
+        }
+    }
+
+    static var savedSongsSignIn: String {
+        switch lang {
+        case .cs: return "Přihlásit se"
+        case .en: return "Sign in"
+        }
+    }
+
+    static var songSave: String {
+        switch lang {
+        case .cs: return "Uložit skladbu"
+        case .en: return "Save song"
+        }
+    }
+
+    static var songUnsave: String {
+        switch lang {
+        case .cs: return "Odebrat z uložených"
+        case .en: return "Remove from saved"
+        }
+    }
+
+    static var songSavedToast: String {
+        switch lang {
+        case .cs: return "Uloženo"
+        case .en: return "Saved"
+        }
+    }
+
+    static var songSavedShow: String {
+        switch lang {
+        case .cs: return "Zobrazit"
+        case .en: return "Show"
+        }
+    }
+
+    static var songUnsavedToast: String {
+        switch lang {
+        case .cs: return "Odebráno z uložených"
+        case .en: return "Removed from saved"
+        }
+    }
+
+    static var songUnsavedUndo: String {
+        switch lang {
+        case .cs: return "Vrátit"
+        case .en: return "Undo"
+        }
+    }
+
+    /// Apple asks for the link with songs from ShazamKit; in the song's menu (long press).
+    static var appleMusicOpenAction: String {
+        switch lang {
+        case .cs: return "Otevřít v Apple Music"
+        case .en: return "Open in Apple Music"
+        }
+    }
+
+    /// Where a saved song was heard: "Beat Brunch · 25. 12."
+    static func savedSongHeard(show: String?, _ date: Date?) -> String {
+        [show, date.map { stationDate($0, cs: "d. M.", en: "MMM d") }].compactMap { $0 }.joined(separator: " · ")
+    }
+
     // MARK: - Tracklist (1.8)
 
     /// Home page: the row that opens today's earlier shows.
@@ -5375,13 +5380,6 @@ extension L10n {
         switch lang {
         case .cs: return "Vybere jiné vysílání"
         case .en: return "Chooses another broadcast"
-        }
-    }
-
-    static var tracklistAppleMusicHint: String {
-        switch lang {
-        case .cs: return "Otevře skladbu v Apple Music"
-        case .en: return "Opens the song in Apple Music"
         }
     }
 

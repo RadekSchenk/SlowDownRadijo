@@ -175,6 +175,10 @@ object L10nLogic {
     fun tracklistShortDay(english: Boolean, at: Instant): String =
         stationDate(english, at, "EEEE d. M.", "EEEE, MMM d").replaceFirstChar { it.uppercase() }
 
+    /** Where a saved song was heard: "Beat Brunch · 25. 12." */
+    fun savedSongHeard(english: Boolean, show: String?, at: Instant?): String =
+        listOfNotNull(show, at?.let { stationDate(english, it, "d. M.", "MMM d") }).joinToString(" · ")
+
     /** "Prosinec 2026" */
     fun tracklistMonth(english: Boolean, at: Instant): String = stationDate(english, at, "LLLL yyyy", "LLLL yyyy").replaceFirstChar { it.uppercase() }
 

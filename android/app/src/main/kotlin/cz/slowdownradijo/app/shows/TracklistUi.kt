@@ -1,7 +1,6 @@
 package cz.slowdownradijo.app.shows
 
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -27,11 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,6 +55,7 @@ import androidx.compose.ui.zIndex
 import coil3.compose.AsyncImage
 import cz.slowdownradijo.app.R
 import cz.slowdownradijo.app.data.RecognizedTrack
+import cz.slowdownradijo.app.data.SavedSong
 import cz.slowdownradijo.app.data.Tracklist
 import cz.slowdownradijo.app.data.TracklistBroadcast
 import cz.slowdownradijo.app.data.TracklistService
@@ -87,9 +86,8 @@ data class TracklistUi(
 class TracklistActions(
     val onTab: (tracklist: Boolean) -> Unit = {},
     val onBroadcast: (TracklistBroadcast) -> Unit = {},
-    val onSpotify: (RecognizedTrack) -> Unit = {},
-    val onAppleMusic: (RecognizedTrack) -> Unit = {},
     val onRetry: () -> Unit = {},
+    val songs: SongActions = SongActions(),
 )
 
 /** Loads one show's [TracklistUi] (`ShowTracklistModel` on iOS). [broadcast]: the airing to open on. */
@@ -171,7 +169,7 @@ private fun Tab(title: String, isSelected: Boolean, modifier: Modifier, onClick:
 /** One broadcast's songs, with the picker of other broadcasts above (`ShowTracklistView`). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShowTracklist(ui: TracklistUi, now: Instant, actions: TracklistActions) {
+fun ShowTracklist(showName: String, ui: TracklistUi, now: Instant, actions: TracklistActions) {
     val english = LocalAppLanguage.current.isEnglish
     var choosing by remember { mutableStateOf(false) }
     val isLive = ui.broadcast?.isLive(now) == true
@@ -207,7 +205,7 @@ fun ShowTracklist(ui: TracklistUi, now: Instant, actions: TracklistActions) {
         val tracks = ui.tracks
         when {
             tracks != null && tracks.isEmpty() -> Message(stringResource(R.string.tracklistEmpty))
-            tracks != null -> Songs(tracks, isLive, now, actions)
+            tracks != null -> Songs(showName, tracks, isLive, now, actions.songs)
             ui.failed -> Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.md)) {
                 Message(stringResource(R.string.tracklistFailed))
                 SecondaryActionButton(stringResource(R.string.statsRetry), onClick = actions.onRetry)
@@ -232,12 +230,12 @@ private fun Message(text: String) =
     Text(text, style = Theme.Typography.Copy.body, color = Theme.mutedText, modifier = Modifier.padding(vertical = Theme.Spacing.sm))
 
 @Composable
-private fun Songs(tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, actions: TracklistActions) {
+private fun Songs(showName: String, tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, actions: SongActions) {
     val playing = if (isLive) tracks.maxByOrNull { it.playedAt }?.takeIf { Tracklist.isPlaying(it, now) } else null
     Tracklist.rows(tracks, newestFirst = isLive).forEach { row ->
         ListDivider()
         when (row) {
-            is Tracklist.Row.Song -> SongRow(row.track, row.track == playing, { actions.onSpotify(row.track) }, { actions.onAppleMusic(row.track) })
+            is Tracklist.Row.Song -> TracklistSongRow(row.track, showName, row.track == playing, actions)
             is Tracklist.Row.Gap -> GapRow(row.minutes)
         }
     }
@@ -248,43 +246,20 @@ private fun Songs(tracks: List<RecognizedTrack>, isLive: Boolean, now: Instant, 
     )
 }
 
-/**
- * A song: when it started, its cover, title and artist. Opens a Spotify search,
- * as the song in the home page's header; the note beside it opens Apple Music,
- * which Apple asks for with ShazamKit's songs.
- */
+/** A song: when it started, its cover, title and artist, and the heart. */
 @Composable
-private fun SongRow(track: RecognizedTrack, isPlaying: Boolean, onSpotify: () -> Unit, onAppleMusic: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SongLink(track, isPlaying, Modifier.weight(1f), onSpotify)
-        IconButton(onClick = onAppleMusic, modifier = Modifier.size(48.dp).offset(x = 14.dp)) {
-            Icon(
-                Icons.Rounded.MusicNote, "${track.artist}, ${track.title}: ${stringResource(R.string.tracklistAppleMusicHint)}",
-                tint = Theme.subtleText, modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SongLink(track: RecognizedTrack, isPlaying: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val hint = stringResource(R.string.spotifyFindAction)
-    Row(
-        modifier.clickable(onClickLabel = hint, role = Role.Button, onClick = onClick).padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+private fun TracklistSongRow(track: RecognizedTrack, showName: String, isPlaying: Boolean, actions: SongActions) {
+    val playing = stringResource(R.string.tracklistPlaying)
+    val time = Tracklist.time(track.playedAt)
+    SongRow(
+        SavedSong(track, showName), actions,
+        label = listOf(if (isPlaying) playing else time, track.artist, track.title).joinToString(", "),
+        kicker = playing.takeIf { isPlaying },
     ) {
         Text(
-            Tracklist.time(track.playedAt), style = Theme.Typography.Copy.body.copy(fontFeatureSettings = "tnum"),
+            time, style = Theme.Typography.Copy.body.copy(fontFeatureSettings = "tnum"),
             color = if (isPlaying) Theme.liveRed else Theme.subtleText, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = TIME_WIDTH),
         )
-        SongCover(track.thumbnailUrl, 52.dp, 4.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            if (isPlaying) Text(stringResource(R.string.tracklistPlaying), style = Theme.Typography.Copy.captionStrong, color = Theme.liveRed)
-            Text(track.title, style = Theme.Typography.Copy.button, color = Theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(track.artist, style = Theme.Typography.Copy.textSmall, color = Theme.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Image(painterResource(R.drawable.spotify_icon), contentDescription = null, modifier = Modifier.size(19.dp, 19.6.dp))
     }
 }
 
@@ -350,11 +325,11 @@ fun BroadcastPicker(broadcasts: List<TracklistBroadcast>, selected: Instant?, no
     }
 }
 
-/** A song's cover, or a quiet placeholder. */
+/** A song's cover, or a quiet placeholder; without a [size] as big as its place. */
 @Composable
-fun SongCover(url: String?, size: Dp, corner: Dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(corner)).background(Theme.statsCardRaised), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.GraphicEq, null, tint = Theme.subtleText, modifier = Modifier.size(size * 0.42f))
+fun SongCover(url: String?, size: Dp?, corner: Dp) {
+    Box((if (size == null) Modifier.fillMaxSize() else Modifier.size(size)).clip(RoundedCornerShape(corner)).background(Theme.statsCardRaised), contentAlignment = Alignment.Center) {
+        Icon(Icons.Rounded.GraphicEq, null, tint = Theme.subtleText, modifier = Modifier.size((size ?: 60.dp) * 0.42f))
         if (url != null) AsyncImage(url, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
     }
 }

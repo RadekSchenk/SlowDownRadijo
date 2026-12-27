@@ -9,8 +9,11 @@ data class RecentSong(
     val playedAt: Instant,
     /** For a recognised song: Apple asks for the link with ShazamKit's songs. */
     val appleMusicUrl: String? = null,
+    val artworkUrl: String? = null,
+    /** The show it was recognised in; `null` for the stream's titles. */
+    val showId: String? = null,
 ) {
-    constructor(track: RecognizedTrack) : this(track.artist, track.title, track.playedAt, track.appleMusicLink)
+    constructor(track: RecognizedTrack) : this(track.artist, track.title, track.playedAt, track.appleMusicUrl, track.artworkUrl, track.showId)
 
     val track get() = NowPlayingTrack(artist, title)
 }

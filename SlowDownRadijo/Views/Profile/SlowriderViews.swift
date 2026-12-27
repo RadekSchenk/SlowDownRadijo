@@ -97,6 +97,7 @@ struct SlowrideDashboard: View {
             counters(summary)
             buttons
             HofAwardsSection()
+            SavedSongsSection()
             if !summary.shows.isEmpty {
                 favourites(summary)
             }

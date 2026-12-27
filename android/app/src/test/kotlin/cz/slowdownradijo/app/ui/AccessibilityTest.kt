@@ -107,6 +107,15 @@ class AccessibilityTest {
         }
     }
 
+    @Test fun savedSongs() = check {
+        val songs = listOf("Wind Parade", "Funky Sensation").map { cz.slowdownradijo.app.data.SavedSong("Donald Byrd", it, showName = "Beat Brunch", playedAt = now) }
+        cz.slowdownradijo.app.profile.SavedSongsScreen(songs, cz.slowdownradijo.app.shows.SongActions(saved = setOf(songs[0].key)), onSignIn = {}) {}
+    }
+
+    @Test fun savedSongsInProfile() = check {
+        Box(Modifier.padding(20.dp)) { cz.slowdownradijo.app.profile.SavedSongsSection(emptyList()) {} }
+    }
+
     @Test fun sleepTimer() = check {
         SleepTimerSheetContent(null, null, store.endDate(store.currentShow(now)!!, now), now, {}, {})
     }

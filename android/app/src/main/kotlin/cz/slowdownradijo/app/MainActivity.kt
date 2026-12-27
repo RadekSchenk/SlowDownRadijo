@@ -113,6 +113,12 @@ class MainActivity : ComponentActivity() {
             var menuOpen by rememberSaveable { mutableStateOf(false) }
             selectTab = { tab = it; menuOpen = false }
 
+            // "Zobrazit" after saving a song; the Profil page opens the list itself.
+            val openingSaved by app.savedSongs.openRequest.collectAsStateWithLifecycle()
+            androidx.compose.runtime.LaunchedEffect(openingSaved) {
+                if (openingSaved) selectTab(Tab.PROFILE)
+            }
+
             ProvideAppLanguage(language) {
                 CompositionLocalProvider(LocalReduceMotion provides systemReducesMotion()) {
                     SlowDownTheme {
@@ -188,6 +194,7 @@ class MainActivity : ComponentActivity() {
         app.reminders.reschedule()
         app.chat.resume()
         app.hallOfFame.foreground()
+        app.savedSongs.scheduleSync()
         app.listeningDevices.setForeground(true)
     }
 
@@ -418,25 +425,20 @@ private fun RadioPage(onOpenMenu: () -> Unit, onOpenStats: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { app.nowPlaying.refreshRecognized() }
     }
+    // "Zobrazit" after saving a song: the list is in Profil, not under a show's page.
+    val openingSaved by app.savedSongs.openRequest.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(openingSaved) { if (openingSaved) openedShow = null }
     val playingElsewhere by app.listeningDevices.otherPlaying.collectAsStateWithLifecycle()
     HomeScreen(
         HomeUi(onAir, playback, sleepFireAt, now, output, earlierSongs, winter = winterLook && cz.slowdownradijo.app.winter.WinterSeason.isSeason(now), alarm = alarmSettings,
-            playingElsewhere = playingElsewhere?.kind, liveListeners = cz.slowdownradijo.app.stats.liveListenersUi()?.now),
+            playingElsewhere = playingElsewhere?.kind, liveListeners = cz.slowdownradijo.app.stats.liveListenersUi()?.now,
+            showNames = remember(days) { days.flatMap { it.shows }.associate { it.id to it.displayTitle } }),
         HomeActions(
             togglePlay = { app.radio.togglePlayPause() },
             listenHere = { app.radio.play(PlayTrigger.HANDOFF) },
             openSleepTimer = { showingSleepTimer = true },
             openAlarm = { showingAlarm = true },
-            openSong = { track ->
-                app.analytics.track(AnalyticsEvent.SpotifyOpened(onAir.show?.id, "now_playing"))
-                spotifySearchUrl(track.artist, track.title)?.let {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
-                }
-            },
-            openAppleMusic = { url ->
-                app.analytics.track(AnalyticsEvent.AppleMusicOpened(onAir.show?.id, "now_playing"))
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            },
+            songs = cz.slowdownradijo.app.shows.rememberSongActions("now_playing"),
             openMenu = onOpenMenu,
             openStats = onOpenStats,
             openShow = { openedShow = it },

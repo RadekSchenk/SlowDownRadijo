@@ -152,6 +152,7 @@ class FeaturesScreenshotTest {
         cz.slowdownradijo.app.shows.ShowDetailContent(
             show, showInfo, days, java.time.Instant.parse(now), isOnAir = false, isFollowing = false, onBell = {}, onHost = {},
             tracklist = cz.slowdownradijo.app.shows.TracklistUi(isOpen = true, broadcasts = airings, selected = airings[0].startsAt, tracks = songs),
+            tracklistActions = cz.slowdownradijo.app.shows.TracklistActions(songs = cz.slowdownradijo.app.shows.SongActions(saved = setOf("gwen mccrae|funky sensation"))),
         )
     }
 

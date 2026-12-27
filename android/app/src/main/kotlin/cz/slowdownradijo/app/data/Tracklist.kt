@@ -19,7 +19,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 
-private object TimestampSerializer : KSerializer<Instant> {
+internal object TimestampSerializer : KSerializer<Instant> {
     override val descriptor = PrimitiveSerialDescriptor("timestamptz", PrimitiveKind.STRING)
     override fun deserialize(decoder: Decoder): Instant = OffsetDateTime.parse(decoder.decodeString()).toInstant()
     override fun serialize(encoder: Encoder, value: Instant) = encoder.encodeString(value.toString())
@@ -48,11 +48,10 @@ data class RecognizedTrack(
      * wherever songs recognised by ShazamKit are listed.
      */
     val appleMusicLink: String
-        get() = appleMusicUrl ?: "https://music.apple.com/cz/search".toHttpUrl().newBuilder()
-            .addQueryParameter("term", "$artist $title").build().toString()
+        get() = Tracklist.appleMusicLink(appleMusicUrl, artist, title)
 
     /** The cover at the size of a list row; the stored address is for 600 px. */
-    val thumbnailUrl: String? get() = artworkUrl?.replace(Regex("/\\d+x\\d+"), "/200x200")
+    val thumbnailUrl: String? get() = Tracklist.thumbnail(artworkUrl)
 }
 
 /** One airing of a show that has recognised songs. */
@@ -67,6 +66,11 @@ data class TracklistBroadcast(
 
 /** What the screens show from the songs; as `Tracklist` on iOS. */
 object Tracklist {
+    fun appleMusicLink(url: String?, artist: String, title: String): String =
+        url ?: "https://music.apple.com/cz/search".toHttpUrl().newBuilder().addQueryParameter("term", "$artist $title").build().toString()
+
+    fun thumbnail(artworkUrl: String?): String? = artworkUrl?.replace(Regex("/\\d+x\\d+"), "/200x200")
+
     /** Silence between two songs from which the list says so. */
     private const val GAP_MINUTES = 10
 

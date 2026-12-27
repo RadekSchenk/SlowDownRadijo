@@ -451,6 +451,12 @@ final class AccountService: ObservableObject {
     /// Signs out on this phone. Listening stats start again under a new
     /// anonymous user on the next upload.
     func signOut() async {
+        await SavedSongsStore.shared.syncBeforeSignOut()
+        await endSession()
+        SavedSongsStore.shared.signedOut()
+    }
+
+    private func endSession() async {
         try? await client.auth.signOut(scope: .local)
         try? await GIDSignIn.sharedInstance.signOut()
         state = .signedOut
@@ -459,12 +465,15 @@ final class AccountService: ObservableObject {
     /// Deletes the account and everything with it; chat messages stay as
     /// "Smazaný účet".
     func deleteAccount() async throws {
+        let registered = isSignedIn
         do {
             try await client.rpc("delete_my_account").execute()
         } catch {
             throw AccountError.from(error)
         }
-        await signOut()
+        await endSession()
+        // Without an account the songs are only on the device, not in what was deleted.
+        if registered { SavedSongsStore.shared.deleteAll() }
     }
 
     // MARK: - Helpers

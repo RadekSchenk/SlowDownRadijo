@@ -10,7 +10,6 @@ struct HomeView: View {
     @ObservedObject var history: HistoryViewModel
     @ObservedObject var scheduleStore: ScheduleStore
     @ObservedObject private var loc = LocalizationManager.shared
-    @EnvironmentObject private var favorites: FavoriteTrackStore
     @EnvironmentObject private var previewPlayer: PreviewPlayerService
     @Environment(\.openURL) private var openURL
     @ObservedObject private var analytics = Analytics.shared
@@ -20,12 +19,8 @@ struct HomeView: View {
     /// Tapping the stats block jumps to the Statistiky tab.
     var onOpenStats: () -> Void = {}
 
-    /// One-shot: flips true the first time a favorite is ever added, so the
-    /// explainer sheet below only appears once, ever.
-    @AppStorage("hasSeenFavoritesIntro") private var hasSeenFavoritesIntro = false
     /// "Zimní vzhled" (WinterSeason): snow in the header, the bauble on the logo.
     @AppStorage(WinterSeason.enabledKey) private var winterLookEnabled = true
-    @State private var isShowingFavoritesIntro = false
     /// The chat sheet, opened from the home page section — with the
     /// keyboard up when the listener tapped the field.
     @State private var chatOpening: ChatOpening?
@@ -160,10 +155,11 @@ struct HomeView: View {
         .refreshable {
             if FeatureFlags.nowPlayingHistoryAndFavorites { history.refresh() }
         }
-        .onChange(of: favorites.favorites.count) { oldCount, newCount in
-            guard FeatureFlags.nowPlayingHistoryAndFavorites, newCount > oldCount, !hasSeenFavoritesIntro else { return }
-            hasSeenFavoritesIntro = true
-            isShowingFavoritesIntro = true
+        // "Zobrazit" after saving a song: the list is in Profil, under the sheets.
+        .onReceive(SavedSongsStore.shared.$openRequest.compactMap { $0 }) { _ in
+            detailShow = nil
+            chatOpening = nil
+            openContest = nil
         }
         // "Otevřít chat" after linking a DJ account.
         .onReceive(ChatService.shared.$openRequestID.compactMap { $0 }) { _ in
@@ -174,6 +170,7 @@ struct HomeView: View {
             NavigationStack {
                 ShowDetailView(show: opened.show, scheduleStore: scheduleStore, tracklistOf: opened.broadcast)
             }
+            .toastOverlay()
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(Theme.Radius.sheet)
@@ -227,10 +224,6 @@ struct HomeView: View {
         }
         .onReceive(AccountService.shared.$state.removeDuplicates().dropFirst()) { _ in
             Task { await contests.refresh() }
-        }
-        .sheet(isPresented: $isShowingFavoritesIntro) {
-            FavoritesIntroView()
-                .appTextSizeLimit()
         }
         // A returning listener: the App Store's own rating dialog, once the
         // home screen has been up a moment (not over the launch cover, and
@@ -482,7 +475,7 @@ struct HomeView: View {
     private var nowPlayingPreview: PreviewButtonState? {
         guard let track = nowPlaying.track, !track.artist.isEmpty, !track.title.isEmpty,
               !nowPlaying.currentTrackHasNoITunesMatch else { return nil }
-        let key = FavoriteTrack.normalize(artist: track.artist, title: track.title)
+        let key = SavedSong.key(artist: track.artist, title: track.title)
         let playback: PreviewPlaybackState = previewPlayer.activeKey != key
             ? .idle
             : (previewPlayer.isLoading ? .loading : .playing)

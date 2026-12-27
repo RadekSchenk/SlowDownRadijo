@@ -27,7 +27,7 @@ struct ProfileView: View {
     @State private var registerReason: RegisterReason?
 
     enum Route: Hashable {
-        case email, nickname, hiddenUsers, rules
+        case email, nickname, hiddenUsers, rules, savedSongs
         /// Síň slávy (1.7) and a badge's detail.
         case hallOfFame
         case hofBadge(HofKind)
@@ -66,6 +66,7 @@ struct ProfileView: View {
                     case .nickname: NicknameEditView()
                     case .hiddenUsers: HiddenUsersView()
                     case .rules: ChatRulesView()
+                    case .savedSongs: SavedSongsView(onSignIn: { path.removeAll() })
                     case .hallOfFame: HallOfFameView(onBack: { path.removeLast() })
                     case .hofBadge(let kind): HofBadgeDetailView(kind: kind)
                     case .admin(let admin): adminDestination(admin)
@@ -97,6 +98,13 @@ struct ProfileView: View {
             Button(L10n.cancel, role: .cancel) {}
         } message: {
             Text(account.isSignedIn ? L10n.deleteAccountConfirmBody : L10n.deleteDataConfirmBody)
+        }
+        // "Zobrazit" after saving a song; also when this page is only now built.
+        .onReceive(SavedSongsStore.shared.$openRequest.compactMap { $0 }) { _ in
+            isShowingPrivacyPolicy = false
+            registerReason = nil
+            path = [.savedSongs]
+            Task { SavedSongsStore.shared.finishOpenRequest() }
         }
         .task { await account.refresh() }
         .task { await HallOfFameService.shared.refresh() }
@@ -142,6 +150,7 @@ struct ProfileView: View {
         columns {
             VStack(alignment: .leading, spacing: Theme.Spacing.lg) {
                 pageTitle
+                SavedSongsSection()
                 ProfileHeading(title: L10n.slowriderTitle, bodyText: L10n.slowriderBenefitsIntro, titleFont: Theme.Typography.Heading.hero)
                 SlowriderBenefits()
                 SignInButtons(onEmail: { path.append(.email) })
@@ -166,6 +175,7 @@ struct ProfileView: View {
                 if me.blocked || me.mutedUntil.map({ $0 > Date() }) == true {
                     MutedBanner(mutedUntil: me.mutedUntil, blocked: me.blocked)
                 }
+                SavedSongsSection()
                 SlowriderCard(nickname: me.nickname ?? "") { registerReason = .init(id: "profile_card") }
             }
         } right: {

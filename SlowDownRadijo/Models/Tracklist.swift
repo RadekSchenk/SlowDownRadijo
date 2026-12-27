@@ -26,17 +26,12 @@ struct RecognizedTrack: Decodable, Identifiable, Hashable {
     /// The song in Apple Music, or a search for it. Apple asks for the link
     /// wherever songs recognised by ShazamKit are listed.
     var appleMusicLink: URL? {
-        if let appleMusicURL { return appleMusicURL }
-        var components = URLComponents(string: "https://music.apple.com/cz/search")!
-        components.queryItems = [URLQueryItem(name: "term", value: "\(artist) \(title)")]
-        return components.url
+        Tracklist.appleMusicLink(appleMusicURL, artist: artist, title: title)
     }
 
     /// The cover at the size of a list row; the stored address is for 600 px.
     var thumbnailURL: URL? {
-        guard let artworkURL else { return nil }
-        let small = artworkURL.absoluteString.replacingOccurrences(of: #"/\d+x\d+"#, with: "/200x200", options: .regularExpression)
-        return URL(string: small) ?? artworkURL
+        Tracklist.thumbnail(artworkURL)
     }
 }
 
@@ -57,6 +52,19 @@ struct TracklistBroadcast: Decodable, Identifiable, Hashable {
 
 /// What the screens show from the songs; as `Tracklist.kt` on Android.
 enum Tracklist {
+    static func appleMusicLink(_ url: URL?, artist: String, title: String) -> URL? {
+        if let url { return url }
+        var components = URLComponents(string: "https://music.apple.com/cz/search")!
+        components.queryItems = [URLQueryItem(name: "term", value: "\(artist) \(title)")]
+        return components.url
+    }
+
+    static func thumbnail(_ artwork: URL?) -> URL? {
+        guard let artwork else { return nil }
+        let small = artwork.absoluteString.replacingOccurrences(of: #"/\d+x\d+"#, with: "/200x200", options: .regularExpression)
+        return URL(string: small) ?? artwork
+    }
+
     /// Silence between two songs from which the list says so.
     static let gapMinutes = 10
 
