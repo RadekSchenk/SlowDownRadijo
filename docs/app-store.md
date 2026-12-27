@@ -537,6 +537,46 @@ Keywords: the same as iOS, with `mac` in place of `budík` / `alarm`.
 - Menu > "Slow Down na Macu" shares the App Store link; on the Mac, a card on Živě and Settings > "Appka do mobilu" show App Store and Google Play QR codes. Nothing to buy.
 ```
 
+## 1.8 (iOS and Mac)
+
+Build 2612271257 (iOS and Mac), released automatically after approval.
+
+Screenshots: new sets for the iPhone (8), iPad (7) and Mac (6), without a
+contest. 3D devices, made by `tools/appstore/store3d/` (texts in `cards.json`)
+from the app's own screens; the iPhone's first two join into one picture.
+
+**1.8 — What's New, Czech** (iOS; the Mac adds the last line)
+
+```
+• Tracklisty: u pořadů najdeš, co v nich hrálo, den po dni.
+• Uložené skladby: klepni na srdíčko a skladbu najdeš v Profilu.
+• Premiéra, nebo repríza? V programu to teď poznáš na první pohled.
+• Chat: víc reakcí na zprávy, včetně palce nahoru.
+• Mac: přehlednější stránky a ostřejší fotky.
+```
+
+**1.8 — What's New, English**
+
+```
+• Tracklists: see what a show played, day by day.
+• Saved songs: tap the heart and find the song in your Profile.
+• Premiere or rerun? The schedule now tells you at a glance.
+• Chat: more reactions to messages, including a thumbs up.
+• Mac: clearer pages and sharper photos.
+```
+
+**Notes for 1.8** (the 1.5 notes with 9 replaced):
+
+```
+9. NEW IN 1.8
+- Tracklist (tap a show's title > Tracklist, also "Co dnes hrálo" on Rádio): the songs a show played, by date. The station recognises them from its own broadcast with ShazamKit, outside the app; the app only shows the list. Tap a song to search it on Spotify; press and hold for Apple Music.
+- Saved songs: tap the heart beside a song; the list is in Profil > Uložené skladby. Works without an account; with one it syncs between devices and is deleted with the account.
+- Schedule: shows are marked Premiéra (first broadcast) or Repríza (rerun).
+- Chat: more emoji reactions (press and hold a message, then +).
+- Vzkaz: an optional e-mail so the station can reply to a voice message.
+- Anonymous count of apps playing now (a random number per launch, no account or id); only the station's admins see it.
+```
+
 ## 1.7 (iOS and Mac)
 
 Sent for review on 18. 12. 2026, build 2612172340 (iOS and Mac), released
