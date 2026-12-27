@@ -298,10 +298,16 @@ struct HomeProgramSection: View {
                             .foregroundStyle(Theme.textPrimary)
                             .manropeLineHeight(22, fontSize: 17)
 
-                        if let hostName = show.hostName {
-                            Text(hostName)
-                                .font(Theme.Typography.Copy.label)
-                                .foregroundStyle(Theme.textPrimary)
+                        let airing = Reruns.shared.airing(of: show, weekday: selectedWeekday)
+                        if show.hostName != nil || airing != nil {
+                            HStack(spacing: 7) {
+                                if let airing { AiringTag(airing: airing) }
+                                if let hostName = show.hostName {
+                                    Text(hostName)
+                                        .font(Theme.Typography.Copy.label)
+                                        .foregroundStyle(Theme.textPrimary)
+                                }
+                            }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

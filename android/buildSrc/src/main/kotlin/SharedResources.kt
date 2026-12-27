@@ -121,7 +121,7 @@ $paths
             .lowercase()
 }
 
-/** schedule.json (the show catalogue) and hosts.json (shows' and hosts' texts, 1.5) as app assets. */
+/** schedule.json (the show catalogue), hosts.json (shows' and hosts' texts, 1.5) and reruns.json (1.8) as app assets. */
 abstract class SyncSharedAssets : DefaultTask() {
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -133,7 +133,7 @@ abstract class SyncSharedAssets : DefaultTask() {
     @TaskAction
     fun sync() {
         val out = output.get().asFile.apply { deleteRecursively(); mkdirs() }
-        listOf("schedule.json", "hosts.json").forEach { name ->
+        listOf("schedule.json", "hosts.json", "reruns.json").forEach { name ->
             File(iosResources.get().asFile, name).copyTo(File(out, name), overwrite = true)
         }
     }

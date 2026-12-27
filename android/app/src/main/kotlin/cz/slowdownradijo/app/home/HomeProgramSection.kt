@@ -51,7 +51,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import cz.slowdownradijo.app.R
+import cz.slowdownradijo.app.data.Airing
 import cz.slowdownradijo.app.data.RecognizedTrack
+import cz.slowdownradijo.app.data.Reruns
 import cz.slowdownradijo.app.data.ScheduleDay
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.STATION_ZONE
 import cz.slowdownradijo.app.data.ScheduleStore.Companion.weekdaySundayFirst
@@ -61,6 +63,7 @@ import cz.slowdownradijo.app.data.Tracklist
 import cz.slowdownradijo.app.l10n.L10nLogic
 import cz.slowdownradijo.app.l10n.LocalAppLanguage
 import cz.slowdownradijo.app.shows.TracklistCovers
+import cz.slowdownradijo.app.ui.components.AiringTag
 import cz.slowdownradijo.app.ui.components.ListDivider
 import cz.slowdownradijo.app.ui.theme.Theme
 import java.time.Instant
@@ -134,7 +137,7 @@ fun HomeProgramSection(
                 past.forEachIndexed { index, show ->
                     val tracks = tracksOf(show)
                     ShowRow(
-                        show, english, isFollowing = false, onOpen = { onOpen(show) }, isPast = true, tracks = tracks,
+                        show, english, Reruns.shared.airing(show, selected), isFollowing = false, onOpen = { onOpen(show) }, isPast = true, tracks = tracks,
                         onOpenTracklist = { Tracklist.startOf(show, today)?.let { onOpenTracklist(show, it) } },
                     ) {}
                     if (index < past.size - 1) ListDivider()
@@ -159,7 +162,7 @@ fun HomeProgramSection(
             )
         } else {
             upcoming.forEachIndexed { index, show ->
-                ShowRow(show, english, isFollowing = show.id in followed, onOpen = { onOpen(show) }) { onBell(show) }
+                ShowRow(show, english, Reruns.shared.airing(show, selected), isFollowing = show.id in followed, onOpen = { onOpen(show) }) { onBell(show) }
                 if (index < upcoming.size - 1) ListDivider()
             }
         }
@@ -218,6 +221,7 @@ private fun PlayedTodayRow(expanded: Boolean, count: Int, covers: List<String>, 
 private fun ShowRow(
     show: Show,
     english: Boolean,
+    airing: Airing?,
     isFollowing: Boolean,
     onOpen: () -> Unit = {},
     /** Already on today: no bell, and who played in place of the description once enough was recognised. */
@@ -243,7 +247,12 @@ private fun ShowRow(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(Theme.Spacing.xs)) {
                     Text(show.displayTitle, style = Theme.Typography.Heading.item.copy(lineHeight = 22.sp), color = Theme.textPrimary)
-                    show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.textPrimary) }
+                    if (airing != null || show.hostName != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            airing?.let { AiringTag(it) }
+                            show.hostName?.let { Text(it, style = Theme.Typography.Copy.label, color = Theme.textPrimary) }
+                        }
+                    }
                 }
             }
             ShowArtwork(show, Modifier.size(80.dp).clip(RoundedCornerShape(Theme.Radius.tile)))

@@ -50,6 +50,27 @@ struct TracklistBroadcast: Decodable, Identifiable, Hashable {
     func isLive(at now: Date) -> Bool { startsAt <= now && now < endsAt }
 }
 
+/// A song of a broadcast, only to tell whether two broadcasts are the same episode.
+struct TracklistSong: Decodable, Hashable {
+    let startsAt: Date
+    let artist: String
+    let title: String
+
+    enum CodingKeys: String, CodingKey { case startsAt = "starts_at", artist, title }
+}
+
+/// A broadcast in the Tracklist tab, with the later ones that repeated it.
+struct TracklistEpisode: Identifiable, Hashable {
+    let broadcast: TracklistBroadcast
+    var airing: Airing?
+    /// When it was on again, and when it still will be.
+    var reruns: [Date] = []
+    /// On air now and a repeat of the episode that started then.
+    var rerunOf: Date?
+
+    var id: Date { broadcast.startsAt }
+}
+
 /// What the screens show from the songs; as `Tracklist.kt` on Android.
 enum Tracklist {
     static func appleMusicLink(_ url: URL?, artist: String, title: String) -> URL? {
@@ -71,11 +92,14 @@ enum Tracklist {
     enum Row: Identifiable, Hashable {
         case song(RecognizedTrack)
         case gap(minutes: Int, after: Date)
+        /// "14:00" above the hour's songs, in long broadcasts.
+        case hour(Int, first: Date)
 
         var id: String {
             switch self {
             case .song(let track): return track.id
             case .gap(_, let after): return "gap|\(after.timeIntervalSince1970)"
+            case .hour(_, let first): return "hour|\(first.timeIntervalSince1970)"
             }
         }
     }
@@ -92,8 +116,70 @@ enum Tracklist {
             }
             rows.append(.song(track))
         }
-        return newestFirst ? rows.reversed() : rows
+        if newestFirst { rows.reverse() }
+        guard sorted.count > hoursFrom else { return rows }
+        var marked: [Row] = []
+        var last: Int?
+        for row in rows {
+            if case .song(let track) = row {
+                let hour = ScheduleStore.stationCalendar.component(.hour, from: track.playedAt)
+                if hour != last { marked.append(.hour(hour, first: track.playedAt)) }
+                last = hour
+            }
+            marked.append(row)
+        }
+        return marked
     }
+
+    /// A song's name for comparing broadcasts.
+    static func key(artist: String, title: String) -> String { "\(artist)|\(title)".lowercased() }
+
+    /// Whether two broadcasts are the same episode: at least three songs in
+    /// common and half of the shorter list. Real repeats share 88 % and
+    /// more (not every song is recognised each time), other broadcasts of
+    /// one show at most a third.
+    static func isSameEpisode(_ a: Set<String>, _ b: Set<String>) -> Bool {
+        let shared = a.intersection(b).count
+        return shared >= 3 && shared * 2 >= min(a.count, b.count)
+    }
+
+    /// How long after the first airing a repeat is looked for.
+    private static let rerunWindow: TimeInterval = 8 * 24 * 3600
+
+    /// The show's broadcasts, newest first, without the ones that only
+    /// repeat an earlier one: those are the earlier one's `reruns`. By the
+    /// songs, not the programme, so an episode put in a rerun's place is
+    /// never hidden. The one on air always stays.
+    static func episodes(showID: String, broadcasts: [TracklistBroadcast], songs: [Date: Set<String>], rules: Reruns, now: Date) -> [TracklistEpisode] {
+        var episodes: [TracklistEpisode] = []
+        for broadcast in broadcasts.sorted(by: { $0.startsAt < $1.startsAt }) {
+            var episode = TracklistEpisode(broadcast: broadcast, airing: rules.airing(showID: showID, startsAt: broadcast.startsAt))
+            let own = songs[broadcast.startsAt] ?? []
+            let isLive = broadcast.isLive(at: now)
+            if rules.repeats(showID), let original = episodes.lastIndex(where: {
+                broadcast.startsAt.timeIntervalSince($0.id) < rerunWindow && isSameEpisode(songs[$0.id] ?? [], own)
+            }) {
+                episodes[original].reruns.append(broadcast.startsAt)
+                if episodes[original].airing == nil { episodes[original].airing = .premiere }
+                guard isLive else { continue }
+                episode.airing = .rerun
+                episode.rerunOf = episodes[original].id
+            } else if episode.airing == .rerun, !isLive,
+                      let premiere = rules.premiere(showID: showID, startsAt: broadcast.startsAt), songs[premiere] != nil {
+                // In a rerun's place, but with other songs than the premiere.
+                episode.airing = nil
+            }
+            episodes.append(episode)
+        }
+        for index in episodes.indices {
+            let planned = rules.reruns(showID: showID, startsAt: episodes[index].id).filter { $0 > now }
+            episodes[index].reruns = Set(episodes[index].reruns + planned).sorted()
+        }
+        return episodes.reversed()
+    }
+
+    /// Songs in a block from which its hours are marked.
+    static let hoursFrom = 25
 
     /// How many shows, not broadcasts: The Best of Slow Down is on several
     /// times a day.

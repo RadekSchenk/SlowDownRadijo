@@ -33,6 +33,13 @@ final class NowPlayingViewModel: ObservableObject {
     @Published private(set) var songLine: SongLine?
     /// The recognised song's cover, while it plays.
     @Published private(set) var songArtworkURL: URL?
+    /// The show on air repeats the episode that was first on then (1.8);
+    /// `nil` until enough songs heard say so.
+    @Published private(set) var rerunOf: Date?
+    /// The airing whose premiere's songs are in `premiereSongs`.
+    private var rerunStart: Date?
+    private var premiereSongs: Set<String>?
+    private var premiereFetchedAt = Date.distantPast
     @Published private(set) var showArtwork: UIImage?
     /// Fraction (0...1) of `currentShow`'s scheduled block elapsed right now.
     @Published private(set) var showProgress: Double = 0
@@ -148,6 +155,7 @@ final class NowPlayingViewModel: ObservableObject {
                 self?.refreshRecognized()
                 // At most every `ScheduleStore.refreshInterval`.
                 await self?.scheduleStore.refresh()
+                await self?.refreshReruns()
             }
         }
 
@@ -168,6 +176,12 @@ final class NowPlayingViewModel: ObservableObject {
 
     var showName: String {
         currentShow?.localizedName ?? "Slow Down Rádijo"
+    }
+
+    /// Whether the show on air is a premiere or a rerun, by its slot.
+    var currentAiring: Airing? {
+        guard let currentShow, let currentShowStart else { return nil }
+        return Reruns.shared.airing(showID: currentShow.id, startsAt: currentShowStart)
     }
 
     /// When the show on air began (yesterday for one over midnight).
@@ -316,8 +330,48 @@ final class NowPlayingViewModel: ObservableObject {
         recognizedTask = Task { [weak self] in
             guard let tracks = try? await TracklistService.latest(), !Task.isCancelled, let self else { return }
             self.recognized = tracks
+            self.updateRerun()
             self.updateVerifiedTrack()
         }
+    }
+
+    /// The server's rules (1.8): the labels everywhere follow a change.
+    private func refreshReruns() async {
+        guard await Reruns.refresh() else { return }
+        rerunStart = nil
+        updateRerun()
+        objectWillChange.send()
+        scheduleStore.objectWillChange.send()
+    }
+
+    /// Compares the songs heard in a rerun with those of its premiere.
+    private func updateRerun() {
+        guard let currentShow, let start = currentShowStart,
+              let premiere = Reruns.shared.premiere(showID: currentShow.id, startsAt: start) else {
+            rerunStart = nil
+            if rerunOf != nil { rerunOf = nil }
+            return
+        }
+        if rerunStart != start {
+            rerunStart = start
+            premiereSongs = nil
+            premiereFetchedAt = .distantPast
+            if rerunOf != nil { rerunOf = nil }
+        }
+        guard rerunOf == nil else { return }
+        guard let premiereSongs else {
+            guard Date().timeIntervalSince(premiereFetchedAt) > 60 else { return }
+            premiereFetchedAt = Date()
+            Task { [weak self] in
+                guard let songs = try? await TracklistService.songs(showID: currentShow.id, startsAt: premiere),
+                      let self, self.rerunStart == start else { return }
+                self.premiereSongs = Set(songs.map { Tracklist.key(artist: $0.artist, title: $0.title) })
+                self.updateRerun()
+            }
+            return
+        }
+        let heard = recognized.filter { $0.showID == currentShow.id && $0.startsAt == start }
+        if Tracklist.isSameEpisode(premiereSongs, Set(heard.map { Tracklist.key(artist: $0.artist, title: $0.title) })) { rerunOf = premiere }
     }
 
     /// Asks `played_tracks` (logged every minute by `collect-now-playing`)
@@ -379,6 +433,7 @@ final class NowPlayingViewModel: ObservableObject {
             currentShow = show
             loadShowArtwork(for: show)
         }
+        updateRerun()
 
         if let show {
             showProgress = scheduleStore.progress(for: show, at: now)

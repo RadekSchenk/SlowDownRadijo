@@ -732,8 +732,14 @@
     <string name="showTabTracklist">Tracklist</string>
     <string name="tracklistNow">Právě teď</string>
     <string name="tracklistPlaying">Právě hraje</string>
-    <string name="tracklistBroadcastsTitle">Vysílání</string>
-    <string name="tracklistChooseHint">Vybere jiné vysílání</string>
+    <string name="tracklistOtherDay">Vybrat jiný den</string>
+    <string name="tracklistCalendarTitle">Vyber den</string>
+    <string name="tracklistCalendarNote">Zvýrazněné dny mají tracklist.</string>
+    <string name="airingPremiere">Premiéra</string>
+    <string name="airingRerun">Repríza</string>
+    <string name="tracklistBlockOpen">Rozbaleno</string>
+    <string name="tracklistBlockClosed">Sbaleno</string>
+    <string name="tracklistReruns">Reprízy: %1$s</string>
     <string name="tracklistNote">Skladby poznáváme automaticky ze zvuku. Některé mohou chybět.</string>
     <string name="tracklistEmpty">Z tohohle vysílání zatím žádné skladby nemáme.</string>
     <string name="tracklistFailed">Tracklist se nepodařilo načíst.</string>

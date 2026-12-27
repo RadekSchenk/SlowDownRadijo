@@ -339,6 +339,7 @@ private fun ShowRow(ui: HomeUi, openShow: (cz.slowdownradijo.app.data.Show) -> U
                     style = Theme.Typography.Copy.label, color = Theme.mutedText, maxLines = 2,
                 )
             }
+            ui.onAir.airing?.let { cz.slowdownradijo.app.ui.components.OnAirAiringLine(it, ui.onAir.rerunOf, ui.now) }
         }
     }
 }

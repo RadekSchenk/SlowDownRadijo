@@ -5384,18 +5384,84 @@ extension L10n {
         }
     }
 
-    static var tracklistBroadcastsTitle: String {
+    /// The calendar button beside the days.
+    static var tracklistOtherDay: String {
         switch lang {
-        case .cs: return "Vysílání"
-        case .en: return "Broadcasts"
+        case .cs: return "Vybrat jiný den"
+        case .en: return "Choose another day"
         }
     }
 
-    static var tracklistChooseHint: String {
+    static var tracklistCalendarTitle: String {
         switch lang {
-        case .cs: return "Vybere jiné vysílání"
-        case .en: return "Chooses another broadcast"
+        case .cs: return "Vyber den"
+        case .en: return "Choose a day"
         }
+    }
+
+    static var tracklistCalendarNote: String {
+        switch lang {
+        case .cs: return "Zvýrazněné dny mají tracklist."
+        case .en: return "Highlighted days have a tracklist."
+        }
+    }
+
+    /// The label of a show’s first airing in the week, and of a repeat.
+    static var airingPremiere: String {
+        switch lang {
+        case .cs: return "Premiéra"
+        case .en: return "Premiere"
+        }
+    }
+
+    static var airingRerun: String {
+        switch lang {
+        case .cs: return "Repríza"
+        case .en: return "Rerun"
+        }
+    }
+
+    /// VoiceOver: whether a broadcast's songs are listed under it.
+    static var tracklistBlockOpen: String {
+        switch lang {
+        case .cs: return "Rozbaleno"
+        case .en: return "Expanded"
+        }
+    }
+
+    static var tracklistBlockClosed: String {
+        switch lang {
+        case .cs: return "Sbaleno"
+        case .en: return "Collapsed"
+        }
+    }
+
+    /// Under an episode: "Reprízy: Pá 6:00, Ne 10:00".
+    static func tracklistReruns(_ times: String) -> String {
+        switch lang {
+        case .cs: return "Reprízy: \(times)"
+        case .en: return "Reruns: \(times)"
+        }
+    }
+
+    /// After "Repríza": when the episode was first on. "ze čtvrtka 24. 12.",
+    /// on the same day "z dnešních 13:00".
+    static func airingRerunFrom(_ premiere: Date, now: Date = AppClock.now) -> String {
+        let calendar = ScheduleStore.stationCalendar
+        if calendar.isDate(premiere, inSameDayAs: now) {
+            let time = TracklistTime.text(premiere)
+            return lang == .cs ? "z dnešních \(time)" : "from \(time) today"
+        }
+        let days = ["z neděle", "z pondělí", "z úterý", "ze středy", "ze čtvrtka", "z pátku", "ze soboty"]
+        let date = stationDate(premiere, cs: "d. M.", en: "EEEE, MMM d")
+        return lang == .cs ? "\(days[calendar.component(.weekday, from: premiere) - 1]) \(date)" : "from \(date)"
+    }
+
+    /// "Pá 6:00", or only the time on the day of `day`.
+    static func airingTime(_ date: Date, from day: Date) -> String {
+        let calendar = ScheduleStore.stationCalendar
+        let time = TracklistTime.text(date)
+        return calendar.isDate(date, inSameDayAs: day) ? time : "\(shortDayName(weekday: calendar.component(.weekday, from: date))) \(time)"
     }
 
     static var tracklistNote: String {
@@ -5464,6 +5530,9 @@ extension L10n {
         default: return day.prefix(1).uppercased() + day.dropFirst()
         }
     }
+
+    /// "21. 12." under the day's name.
+    static func tracklistDate(_ date: Date) -> String { stationDate(date, cs: "d. M.", en: "MMM d") }
 
     /// "Pondělí 21. 12."
     static func tracklistShortDay(_ date: Date) -> String {
