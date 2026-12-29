@@ -512,15 +512,17 @@ written in and don't ask.
 
 ### Posluchači z obou serverů (stěhování z play.cz)
 
-`supabase/sql/046_own_stream_listeners.sql` (after 016; not on production yet):
+`supabase/sql/046_own_stream_listeners.sql` (after 016; on production since 2026-12-29):
 `collect_playcz()` also reads `https://stream.slowdownradijo.cz/status-json.xsl` every
 5 minutes and adds it to play.cz's numbers, because versions up to 1.8 stay on play.cz.
 The `playcz_*` tables keep their names and shape, so the apps' "Právě poslouchá", the web
 dashboard and PostHog need no change; the own server's rows in `playcz_streams` start with
 `own-`. When play.cz is switched off, the own server's numbers go on alone. How many people
 are left on play.cz: `select * from playcz_streams where stream not like 'own-%' order by at desc limit 4`.
-`collect-now-playing` and the Tracklist listener take the stream's address from
-`stream_addresses()`. Tested on a throwaway Postgres with stubs for `pg_net`: both servers
+`collect-now-playing` (deployed 2026-12-29) and the Tracklist listener take the stream's
+address from `stream_addresses()`; the listener on the Mac mini is still the build that
+reads play.cz, to be installed with the 1.8.1 release (`tools/tracklist/install.sh`), because the
+own stream runs about half a minute behind. Tested on a throwaway Postgres with stubs for `pg_net`: both servers
 in one point, a missed count, broken answers, play.cz off, the daily numbers.
 
 ## Local development
