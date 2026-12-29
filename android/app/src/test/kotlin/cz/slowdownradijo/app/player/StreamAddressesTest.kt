@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.time.Instant
 
-/** The streams' addresses (1.8.1). As `StreamAddressesTests.swift` on iOS. */
+/** The streams' addresses (1.9). As `StreamAddressesTests.swift` on iOS. */
 @RunWith(RobolectricTestRunner::class)
 class StreamAddressesTest {
     private val context: Context = ApplicationProvider.getApplicationContext()

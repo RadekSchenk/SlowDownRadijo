@@ -1,7 +1,7 @@
 import XCTest
 @testable import SlowDownRadijo
 
-/// The streams' addresses (1.8.1). As `StreamAddressesTest.kt` on Android.
+/// The streams' addresses (1.9). As `StreamAddressesTest.kt` on Android.
 final class StreamAddressesTests: XCTestCase {
     private let answer = #"{"aac": "https://a.example/x.aac", "mp3": "https://b.example/x.mp3"}"#
 
