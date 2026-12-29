@@ -500,6 +500,16 @@ without a row has no label. Without an answer, or with an empty one, the apps ke
 last rules they had, at first those they were shipped with. Tested on Postgres 16:
 run twice, the same answer as `reruns.json`, no writing for `anon`, a wrong time refused.
 
+### Adresy streamu (app 1.8.1)
+
+`supabase/sql/045_stream_addresses.sql` (after 044; on production since 2026-12-29): `stream_addresses`,
+where the MP3 and the AAC stream are, public to read. **To move the broadcast, edit the
+rows in Supabase (Table Editor ▸ `stream_addresses`)**; the apps have it within about 15
+minutes and use it from the next start of the radio. Only HTTPS. Without an answer they
+keep the last addresses, at first those they were shipped with, and when an address
+doesn't play, reconnects also try the shipped ones. Versions up to 1.8 have play.cz
+written in and don't ask.
+
 ## Local development
 
 ```

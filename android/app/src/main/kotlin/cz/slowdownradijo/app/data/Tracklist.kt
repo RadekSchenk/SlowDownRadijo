@@ -288,6 +288,9 @@ class TracklistService(
     /** [Reruns] as the server has them. */
     suspend fun rerunRules(): String = fetch("rpc/show_rerun_rules", emptyList())
 
+    /** [cz.slowdownradijo.app.player.StreamAddresses] as the server has them. */
+    suspend fun streamAddresses(): String = fetch("rpc/stream_addresses", emptyList())
+
     /** The show's broadcasts with songs, newest first. */
     suspend fun broadcasts(showId: String, limit: Int = PAGE_SIZE, page: Int = 0): List<TracklistBroadcast> = get(
         "tracklist_broadcasts", "select" to "starts_at,ends_at,songs", "show_id" to "eq.$showId", "order" to "starts_at.desc",

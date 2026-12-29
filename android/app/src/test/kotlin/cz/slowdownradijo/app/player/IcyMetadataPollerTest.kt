@@ -21,7 +21,7 @@ class IcyMetadataPollerTest {
 
     private suspend fun poll(response: MockResponse): NowPlayingTrack? = MockWebServer().use { server ->
         server.enqueue(response)
-        val result = IcyMetadataPoller(OkHttpClient(), server.url("/slowdown.aac").toString()).pollOnce()
+        val result = IcyMetadataPoller(OkHttpClient(), { server.url("/slowdown.aac").toString() }).pollOnce()
         assertEquals("1", server.takeRequest().getHeader("Icy-MetaData"))
         result
     }

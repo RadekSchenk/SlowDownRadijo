@@ -1,16 +1,12 @@
 package cz.slowdownradijo.app.player
 
-/**
- * The two live mounts on play.cz, both over HTTPS, as `LiveStream` on iOS.
- * The `-fallback` mounts next to them are Icecast's own backup sources, not
- * for listeners.
- */
-enum class LiveStream(val id: String, val url: String) {
-    /** MP3, 160 kbps, 44.1 kHz stereo (~72 MB an hour). */
-    MP3("mp3", "https://icecast9.play.cz/slowdown.mp3"),
+/** The two live streams, as `LiveStream` on iOS; where they are is in [StreamAddresses]. */
+enum class LiveStream(val id: String) {
+    /** MP3, 160 kbps, 48 kHz stereo (~72 MB an hour). */
+    MP3("mp3"),
 
-    /** HE-AAC, 32 kbps (~14 MB an hour). */
-    AAC("aac", "https://icecast5.play.cz/slowdown.aac");
+    /** AAC-LC, 96 kbps, 48 kHz stereo (~43 MB an hour). */
+    AAC("aac");
 
     val other: LiveStream get() = if (this == MP3) AAC else MP3
 }

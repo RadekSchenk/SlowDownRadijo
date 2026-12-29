@@ -97,6 +97,8 @@ class RadioEngine(
     /** The stream playing (or connecting) now; `null` before the first play. */
     var currentStream: LiveStream? = null
         private set
+    /** Its address, kept while it plays: new metadata with another address would reconnect. */
+    private var currentUrl: String? = null
     /** Mobile data or a hotspot, as the system reports it. */
     private var networkMetered = false
 
@@ -137,7 +139,7 @@ class RadioEngine(
         connectTimeoutJob?.cancel()
         player.pause()
         // Close the connection too: a paused player kept the stream open, which
-        // used data and counted as a listener on play.cz. Play starts a fresh
+        // used data and counted as a listener. Play starts a fresh
         // connection anyway; the notification stays (Media3 shows it for a
         // player stopped after it was prepared).
         player.stop()
@@ -214,13 +216,15 @@ class RadioEngine(
 
     private fun mediaItem() = MediaItem.Builder()
         .setMediaId("live")
-        .setUri((currentStream ?: preferredStream).url)
+        .setUri(currentUrl ?: StreamAddresses.shared.url(preferredStream))
         .setMediaMetadata(metadata)
         .build()
 
     /** A fresh connection to the live edge, never stale buffered audio. */
     private fun startPlayback() {
-        currentStream = streamForThisAttempt
+        val stream = streamForThisAttempt
+        currentStream = stream
+        currentUrl = StreamAddresses.url(stream, reconnectAttempt)
         enterConnecting()
         player.setMediaItem(mediaItem())
         player.prepare()
@@ -335,7 +339,7 @@ class RadioEngine(
 
     companion object {
         /** The stream the song-on-air metadata is read from: the light AAC one, whatever plays. */
-        val STREAM_URL = LiveStream.AAC.url
+        val STREAM_URL: String get() = StreamAddresses.shared.url(LiveStream.AAC)
         val CONNECT_TIMEOUT: Duration = Duration.ofSeconds(20)
 
         private fun defaultPlayer(context: Context): ExoPlayer = ExoPlayer.Builder(context)

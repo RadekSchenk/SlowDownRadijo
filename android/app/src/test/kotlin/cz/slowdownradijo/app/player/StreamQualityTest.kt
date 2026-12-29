@@ -23,8 +23,8 @@ class StreamQualityTest {
         assertEquals(StreamQuality.LOW, StreamQuality.fromId("low"))
     }
 
-    @Test fun bothStreamsAreHttps() {
-        for (stream in LiveStream.entries) assert(stream.url.startsWith("https://"))
+    @Test fun eachStreamHasTheOther() {
+        assertEquals(LiveStream.MP3, LiveStream.AAC.other)
         assertEquals(LiveStream.AAC, LiveStream.MP3.other)
     }
 }
