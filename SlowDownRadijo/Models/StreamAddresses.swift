@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where the two live streams are (1.8.1), from the server
+/// Where the two live streams are (1.9), from the server
 /// (045_stream_addresses.sql), so that moving the broadcast needs no new
 /// version; until it answers, the addresses shipped with the app. As
 /// `StreamAddresses.kt` on Android.

@@ -500,7 +500,7 @@ without a row has no label. Without an answer, or with an empty one, the apps ke
 last rules they had, at first those they were shipped with. Tested on Postgres 16:
 run twice, the same answer as `reruns.json`, no writing for `anon`, a wrong time refused.
 
-### Adresy streamu (app 1.8.1)
+### Adresy streamu (app 1.9)
 
 `supabase/sql/045_stream_addresses.sql` (after 044; on production since 2026-12-29): `stream_addresses`,
 where the MP3 and the AAC stream are, public to read. **To move the broadcast, edit the
@@ -521,7 +521,7 @@ dashboard and PostHog need no change; the own server's rows in `playcz_streams` 
 are left on play.cz: `select * from playcz_streams where stream not like 'own-%' order by at desc limit 4`.
 `collect-now-playing` (deployed 2026-12-29) and the Tracklist listener take the stream's
 address from `stream_addresses()`; the listener on the Mac mini is still the build that
-reads play.cz, to be installed with the 1.8.1 release (`tools/tracklist/install.sh`), because the
+reads play.cz, to be installed with the 1.9 release (`tools/tracklist/install.sh`), because the
 own stream runs about half a minute behind. Tested on a throwaway Postgres with stubs for `pg_net`: both servers
 in one point, a missed count, broken answers, play.cz off, the daily numbers.
 

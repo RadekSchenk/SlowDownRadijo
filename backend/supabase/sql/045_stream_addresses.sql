@@ -1,4 +1,4 @@
--- Where the live streams are (app 1.8.1), so that moving the broadcast needs
+-- Where the live streams are (app 1.9), so that moving the broadcast needs
 -- no new version of the apps. They ask stream_addresses() at most every 15
 -- minutes, keep the answer, and without one use the addresses they were
 -- shipped with (StreamAddresses.swift / .kt).
