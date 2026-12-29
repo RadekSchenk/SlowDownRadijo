@@ -167,7 +167,7 @@
   <footer>
     <dl>
       <dt>Odkud čísla jsou</dt>
-      <dd>Statistiky poslechu v Supabase (všichni posluchači se zapnutými statistikami, ne jen ti se souhlasem s analytikou), chat a registrace v Supabase, celá stanice z play.cz. PostHog tu není: vidí jen lidi, kteří souhlasili s měřením.</dd>
+      <dd>Statistiky poslechu v Supabase (všichni posluchači se zapnutými statistikami, ne jen ti se souhlasem s analytikou), chat a registrace v Supabase, celá stanice ze serverů streamu (vlastní server a play.cz dohromady). PostHog tu není: vidí jen lidi, kteří souhlasili s měřením.</dd>
       <dt>Aktivní posluchač</dt>
       <dd>Aspoň 60 s poslechu za den (podle kalendáře v jeho telefonu). Platforma podle poslední verze appky, kterou posluchač měl.</dd>
       <dt>Období</dt>
@@ -519,10 +519,10 @@ function renderCharts() {
 
   card(document.getElementById("c-station"), {
     title: "Celá stanice: denní špička",
-    note: "Nejvíc lidí naráz na streamu (web, appky, přehrávače), podle play.cz.",
+    note: "Nejvíc lidí naráz na streamu (web, appky, přehrávače), vlastní server a play.cz dohromady.",
     svg: lineChart({ points: pts("station_peak"), color: "var(--s1)", name: "Špička", labelEvery: dEvery,
       aria: "Spojnicový graf denní špičky posluchačů celé stanice" }),
-    table: dayTable([["station_peak", "Špička (play.cz)"]]),
+    table: dayTable([["station_peak", "Špička streamu"]]),
   });
 }
 

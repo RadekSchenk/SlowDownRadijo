@@ -510,6 +510,19 @@ keep the last addresses, at first those they were shipped with, and when an addr
 doesn't play, reconnects also try the shipped ones. Versions up to 1.8 have play.cz
 written in and don't ask.
 
+### Posluchači z obou serverů (stěhování z play.cz)
+
+`supabase/sql/046_own_stream_listeners.sql` (after 016; not on production yet):
+`collect_playcz()` also reads `https://stream.slowdownradijo.cz/status-json.xsl` every
+5 minutes and adds it to play.cz's numbers, because versions up to 1.8 stay on play.cz.
+The `playcz_*` tables keep their names and shape, so the apps' "Právě poslouchá", the web
+dashboard and PostHog need no change; the own server's rows in `playcz_streams` start with
+`own-`. When play.cz is switched off, the own server's numbers go on alone. How many people
+are left on play.cz: `select * from playcz_streams where stream not like 'own-%' order by at desc limit 4`.
+`collect-now-playing` and the Tracklist listener take the stream's address from
+`stream_addresses()`. Tested on a throwaway Postgres with stubs for `pg_net`: both servers
+in one point, a missed count, broken answers, play.cz off, the daily numbers.
+
 ## Local development
 
 ```
@@ -523,7 +536,7 @@ never commit real keys.
 
 A one-page overview for the station — North Star (hours listened), active,
 new and returning listeners, iOS / Android / Mac, chat messages,
-registrations and the whole station's daily peak from play.cz — for
+registrations and the whole station's daily peak on the stream's servers — for
 yesterday, 7 days, 30 days and a year, each against the period before.
 Page: `web/dashboard/index.html` (static, no build, host it anywhere).
 

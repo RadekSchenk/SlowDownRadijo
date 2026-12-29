@@ -2,7 +2,8 @@ import AVFoundation
 
 /// Keeps the last seconds of the live MP3 stream and reconnects when it drops.
 final class StreamBuffer: NSObject, URLSessionDataDelegate {
-    private static let url = URL(string: "https://icecast9.play.cz/slowdown.mp3")!
+    /// Where the stream is when the server doesn't say (`address()`).
+    private static let url = URL(string: "https://stream.slowdownradijo.cz/slowdown.mp3")!
     private static let capacity = 600_000 // ~30 s at 160 kbit/s
 
     private let lock = NSLock()
@@ -16,9 +17,20 @@ final class StreamBuffer: NSObject, URLSessionDataDelegate {
     }()
 
     func start() {
-        var request = URLRequest(url: Self.url)
-        request.setValue("Mozilla/5.0 (Macintosh)", forHTTPHeaderField: "User-Agent")
-        session.dataTask(with: request).resume()
+        Task {
+            var request = URLRequest(url: await Self.address())
+            request.setValue("Mozilla/5.0 (Macintosh)", forHTTPHeaderField: "User-Agent")
+            session.dataTask(with: request).resume()
+        }
+    }
+
+    /// The MP3 stream's address as the apps get it (045_stream_addresses.sql),
+    /// asked for at every connection: moving the broadcast needs no new build.
+    private static func address() async -> URL {
+        struct Addresses: Decodable { let mp3: URL }
+        guard let (data, _) = try? await URLSession.shared.data(for: Uploader.request("stream_addresses", timeout: 10)),
+              let mp3 = try? JSONDecoder().decode(Addresses.self, from: data).mp3, mp3.scheme == "https" else { return url }
+        return mp3
     }
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,

@@ -13,6 +13,9 @@ In Apple Developer (team 9W8BX34TJH) ▸ Identifiers, register the App ID
 `cz.slowdownradijo.tracklist` (explicit) with **App Services ▸ ShazamKit** on.
 Without it every attempt ends with `HTTP 401`.
 
+The stream's address comes from the server (`stream_addresses()`, 045), asked for at every
+connection; without an answer it is `stream.slowdownradijo.cz`.
+
 ## Build and run
 
 ```
