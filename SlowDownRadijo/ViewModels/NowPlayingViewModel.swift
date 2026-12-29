@@ -156,6 +156,7 @@ final class NowPlayingViewModel: ObservableObject {
                 // At most every `ScheduleStore.refreshInterval`.
                 await self?.scheduleStore.refresh()
                 await self?.refreshReruns()
+                await StreamAddresses.refresh()
             }
         }
 

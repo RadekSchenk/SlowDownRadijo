@@ -12,20 +12,12 @@ enum PlaybackState: Equatable {
     case error(String)
 }
 
-/// The two live mounts on play.cz, both over HTTPS. The `-fallback` mounts
-/// next to them are Icecast's own backup sources, not for listeners.
+/// The two live streams; where they are is in `StreamAddresses`.
 enum LiveStream: String {
-    /// MP3, 160 kbps, 44.1 kHz stereo (~72 MB an hour).
+    /// MP3, 160 kbps, 48 kHz stereo (~72 MB an hour).
     case mp3
-    /// HE-AAC, 32 kbps (~14 MB an hour).
+    /// AAC-LC, 96 kbps, 48 kHz stereo (~43 MB an hour).
     case aac
-
-    var url: URL {
-        switch self {
-        case .mp3: return URL(string: "https://icecast9.play.cz/slowdown.mp3")!
-        case .aac: return URL(string: "https://icecast5.play.cz/slowdown.aac")!
-        }
-    }
 
     var other: LiveStream { self == .mp3 ? .aac : .mp3 }
 }
@@ -68,7 +60,7 @@ enum StreamQuality: String, CaseIterable, Identifiable {
 final class RadioPlayerService: NSObject, ObservableObject {
     /// The stream the song-on-air metadata is read from: the light AAC one,
     /// whatever plays.
-    static let streamURL = LiveStream.aac.url
+    static var streamURL: URL { StreamAddresses.shared.url(of: .aac) }
 
     @Published private(set) var state: PlaybackState = .idle
     /// The stream playing (or connecting) now; `nil` before the first play.
@@ -230,7 +222,7 @@ final class RadioPlayerService: NSObject, ObservableObject {
         connectTimeoutTimer?.invalidate()
         connectTimeoutTimer = nil
         // Close the connection too, not only pause: a paused player kept the
-        // stream open, which used data and counted as a listener on play.cz.
+        // stream open, which used data and counted as a listener.
         // Play starts a fresh connection to the live edge anyway.
         teardownPlayer()
         endVolumeRamp()
@@ -386,7 +378,7 @@ final class RadioPlayerService: NSObject, ObservableObject {
 
         let stream = streamForThisAttempt
         currentStream = stream
-        let item = AVPlayerItem(url: stream.url)
+        let item = AVPlayerItem(url: StreamAddresses.url(of: stream, attempt: reconnectAttempt))
         let newPlayer = AVPlayer(playerItem: item)
         newPlayer.automaticallyWaitsToMinimizeStalling = true
         newPlayer.volume = outputVolume

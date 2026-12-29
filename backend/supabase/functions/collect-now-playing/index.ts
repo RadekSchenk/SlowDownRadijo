@@ -20,7 +20,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // here and redeploy (`supabase functions deploy collect-now-playing`).
 import scheduleData from "./schedule.json" with { type: "json" };
 
-const STREAM_URL = "https://icecast5.play.cz/slowdown.aac";
+// The AAC stream; `stream_addresses` (045) says where it is, this is for
+// when it doesn't answer.
+const STREAM_URL = "https://stream.slowdownradijo.cz/slowdown.aac";
 // Auto-provided to every Edge Function by the Supabase platform — not a
 // secret we set ourselves.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -143,8 +145,8 @@ function parseStreamTitle(raw: string): ParsedTrack | null {
 /// Connects just long enough to read one ICY metadata block, then closes
 /// the connection — same bounded-single-read approach as
 /// `ICYMetadataService.pollOnce`, not a persistent listener.
-async function fetchCurrentTrack(): Promise<ParsedTrack | null> {
-  const response = await fetch(STREAM_URL, {
+async function fetchCurrentTrack(streamURL: string): Promise<ParsedTrack | null> {
+  const response = await fetch(streamURL, {
     headers: {
       "Icy-MetaData": "1",
       // The station's WAF has previously blocked requests without a
@@ -204,9 +206,13 @@ async function fetchCurrentTrack(): Promise<ParsedTrack | null> {
 Deno.serve(async (_req) => {
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
+  const { data: addresses } = await supabase.rpc("stream_addresses");
+  const aac = addresses?.aac;
+  const streamURL = typeof aac === "string" && aac.startsWith("https://") ? aac : STREAM_URL;
+
   let track: ParsedTrack | null;
   try {
-    track = await fetchCurrentTrack();
+    track = await fetchCurrentTrack(streamURL);
   } catch (error) {
     console.error("Stream fetch failed:", error);
     return new Response(JSON.stringify({ error: "Stream fetch failed" }), { status: 502 });

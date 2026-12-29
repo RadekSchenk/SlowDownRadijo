@@ -500,6 +500,31 @@ without a row has no label. Without an answer, or with an empty one, the apps ke
 last rules they had, at first those they were shipped with. Tested on Postgres 16:
 run twice, the same answer as `reruns.json`, no writing for `anon`, a wrong time refused.
 
+### Adresy streamu (app 1.8.1)
+
+`supabase/sql/045_stream_addresses.sql` (after 044; on production since 2026-12-29): `stream_addresses`,
+where the MP3 and the AAC stream are, public to read. **To move the broadcast, edit the
+rows in Supabase (Table Editor ▸ `stream_addresses`)**; the apps have it within about 15
+minutes and use it from the next start of the radio. Only HTTPS. Without an answer they
+keep the last addresses, at first those they were shipped with, and when an address
+doesn't play, reconnects also try the shipped ones. Versions up to 1.8 have play.cz
+written in and don't ask.
+
+### Posluchači z obou serverů (stěhování z play.cz)
+
+`supabase/sql/046_own_stream_listeners.sql` (after 016; on production since 2026-12-29):
+`collect_playcz()` also reads `https://stream.slowdownradijo.cz/status-json.xsl` every
+5 minutes and adds it to play.cz's numbers, because versions up to 1.8 stay on play.cz.
+The `playcz_*` tables keep their names and shape, so the apps' "Právě poslouchá", the web
+dashboard and PostHog need no change; the own server's rows in `playcz_streams` start with
+`own-`. When play.cz is switched off, the own server's numbers go on alone. How many people
+are left on play.cz: `select * from playcz_streams where stream not like 'own-%' order by at desc limit 4`.
+`collect-now-playing` (deployed 2026-12-29) and the Tracklist listener take the stream's
+address from `stream_addresses()`; the listener on the Mac mini is still the build that
+reads play.cz, to be installed with the 1.8.1 release (`tools/tracklist/install.sh`), because the
+own stream runs about half a minute behind. Tested on a throwaway Postgres with stubs for `pg_net`: both servers
+in one point, a missed count, broken answers, play.cz off, the daily numbers.
+
 ## Local development
 
 ```
@@ -513,7 +538,7 @@ never commit real keys.
 
 A one-page overview for the station — North Star (hours listened), active,
 new and returning listeners, iOS / Android / Mac, chat messages,
-registrations and the whole station's daily peak from play.cz — for
+registrations and the whole station's daily peak on the stream's servers — for
 yesterday, 7 days, 30 days and a year, each against the period before.
 Page: `web/dashboard/index.html` (static, no build, host it anywhere).
 

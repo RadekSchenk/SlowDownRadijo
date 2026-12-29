@@ -67,6 +67,9 @@ enum TracklistService {
     /// `Reruns` as the server has them.
     static func rerunRules() async throws -> Data { try await data("rpc/show_rerun_rules", []) }
 
+    /// `StreamAddresses` as the server has them.
+    static func streamAddresses() async throws -> Data { try await data("rpc/stream_addresses", []) }
+
     private static func data(_ path: String, _ query: [(String, String)]) async throws -> Data {
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         components.queryItems = query.map { URLQueryItem(name: $0.0, value: $0.1) }

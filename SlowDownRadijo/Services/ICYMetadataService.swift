@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Verified manually with:
 /// ```
-/// curl -H "Icy-MetaData: 1" -D - https://icecast5.play.cz/slowdown.aac
+/// curl -H "Icy-MetaData: 1" -D - https://stream.slowdownradijo.cz/slowdown.aac
 /// ```
 /// which returns an `icy-metaint: 16000` response header followed by an
 /// in-band `StreamTitle='ARTIST - TITLE';` block every 16000 audio bytes.
@@ -19,7 +19,8 @@ import Foundation
 final class ICYMetadataService: NSObject, ObservableObject {
     @Published private(set) var currentTrack: NowPlayingTrack?
 
-    private let streamURL: URL
+    /// Asked for at each read: the address can change (`StreamAddresses`).
+    private let streamURL: () -> URL
     private let pollInterval: TimeInterval
     private var timer: Timer?
     private var session: URLSession!
@@ -31,7 +32,7 @@ final class ICYMetadataService: NSObject, ObservableObject {
     private var expectingMetaLength = false
     private var metaLength = 0
 
-    init(streamURL: URL = RadioPlayerService.streamURL, pollInterval: TimeInterval = 20) {
+    init(streamURL: @escaping () -> URL = { RadioPlayerService.streamURL }, pollInterval: TimeInterval = 20) {
         self.streamURL = streamURL
         self.pollInterval = pollInterval
         super.init()
@@ -57,7 +58,7 @@ final class ICYMetadataService: NSObject, ObservableObject {
         guard activeTask == nil else { return }
         resetParseState()
 
-        var request = URLRequest(url: streamURL)
+        var request = URLRequest(url: streamURL())
         request.setValue("1", forHTTPHeaderField: "Icy-MetaData")
         request.timeoutInterval = 10
         request.cachePolicy = .reloadIgnoringLocalCacheData

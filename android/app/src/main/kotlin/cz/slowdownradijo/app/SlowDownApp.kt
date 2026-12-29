@@ -58,6 +58,7 @@ class SlowDownApp : Application() {
     override fun onCreate() {
         super.onCreate()
         cz.slowdownradijo.app.data.Reruns.load(this)
+        cz.slowdownradijo.app.player.StreamAddresses.load(this)
     }
 
     val http: OkHttpClient by lazy {
@@ -273,6 +274,7 @@ class SlowDownApp : Application() {
         nowPlaying.start(icy.track) {
             schedule.refresh(webSchedule::fetch)
             cz.slowdownradijo.app.data.Reruns.refresh(this, fetch = tracklists::rerunRules)
+            cz.slowdownradijo.app.player.StreamAddresses.refresh(this, fetch = tracklists::streamAddresses)
         }
         // The lock screen's "Moderuje" follows the app's language.
         scope.launch { language.language.drop(1).collect { nowPlaying.publishNowPlaying() } }

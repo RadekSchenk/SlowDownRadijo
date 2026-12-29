@@ -28,7 +28,8 @@ import java.time.Duration
  */
 class IcyMetadataPoller(
     private val client: OkHttpClient,
-    private val streamUrl: String = RadioEngine.STREAM_URL,
+    /** Asked for at each read: the address can change ([StreamAddresses]). */
+    private val streamUrl: () -> String = { RadioEngine.STREAM_URL },
     private val interval: Duration = Duration.ofSeconds(20),
 ) {
     private val _track = MutableStateFlow<NowPlayingTrack?>(null)
@@ -52,7 +53,7 @@ class IcyMetadataPoller(
 
     /** One read; `null` when the server has no title this cycle. */
     suspend fun pollOnce(): NowPlayingTrack? = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url(streamUrl).header("Icy-MetaData", "1").build()
+        val request = Request.Builder().url(streamUrl()).header("Icy-MetaData", "1").build()
         client.newCall(request).execute().use { response ->
             val metaInt = response.header("icy-metaint")?.toIntOrNull()?.takeIf { it > 0 } ?: return@use null
             readStreamTitle(response.body.byteStream(), metaInt)?.let(NowPlayingTrack::parse)

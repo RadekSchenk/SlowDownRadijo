@@ -4,7 +4,7 @@ import Foundation
 /// backend/supabase/sql/039_tracklist.sql). A song goes there from its second
 /// match, and again with every next one, so the app knows it is still on.
 actor Uploader {
-    private static let base = URL(string: "https://toqoqrshyutyezoyxvlj.supabase.co/rest/v1/rpc/record_recognized_tracks")!
+    private static let base = URL(string: "https://toqoqrshyutyezoyxvlj.supabase.co/rest/v1/rpc/")!
     /// The same public key as in the apps; writing needs `key` on top.
     private static let publishableKey = "sb_publishable_KjKHzi03xlmnhNAnxD87oQ_6p-Qb1Su"
     /// Samples kept to tell a new play from one that goes on. Long enough
@@ -46,15 +46,21 @@ actor Uploader {
         }
     }
 
+    /// A call of one of the database's functions, with the public key.
+    static func request(_ function: String, timeout: TimeInterval) -> URLRequest {
+        var request = URLRequest(url: base.appendingPathComponent(function), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        request.setValue(publishableKey, forHTTPHeaderField: "apikey")
+        return request
+    }
+
     private struct Body: Encodable {
         let p_key: String
         let p_tracks: [TrackRow]
     }
 
     private func send(_ rows: [TrackRow]) async throws {
-        var request = URLRequest(url: Self.base, timeoutInterval: 10)
+        var request = Self.request("record_recognized_tracks", timeout: 10)
         request.httpMethod = "POST"
-        request.setValue(Self.publishableKey, forHTTPHeaderField: "apikey")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
