@@ -126,7 +126,9 @@ struct HofChatCard: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            AnimatedBrandLogo(firstDelay: .seconds(1), interval: .seconds(6))
+            // Made at exactly this size (1x–3x): the big wordmark scaled down
+            // this far at run time broke up on a Mac's 1x display.
+            AnimatedBrandLogo(image: "HofCardLogo", firstDelay: .seconds(1), interval: .seconds(6))
                 .frame(width: 56, height: 46)
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.hofTitle.uppercased())

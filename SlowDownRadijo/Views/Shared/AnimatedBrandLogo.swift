@@ -10,6 +10,8 @@ import SwiftUI
 /// (`firstDelay` 1 s, `interval` 6 s); the story video draws it frame by
 /// frame with `BrandLogoShine`.
 struct AnimatedBrandLogo: View {
+    /// The picture drawn: a small logo needs one made at its size (`HofCardLogo`).
+    var image = "BrandLogo"
     var firstDelay: Duration = .seconds(2)
     var interval: Duration = .seconds(60)
 
@@ -20,7 +22,7 @@ struct AnimatedBrandLogo: View {
     private static let duration: Double = 1.6
 
     var body: some View {
-        BrandLogoShine(sweep: sweep)
+        BrandLogoShine(image: image, sweep: sweep)
             .accessibilityHidden(true)
             .task {
                 guard !reduceMotion else { return }
@@ -37,6 +39,7 @@ struct AnimatedBrandLogo: View {
 /// The wordmark with the band of light at `sweep` (0 waits left of the sun,
 /// 1 has passed out right).
 struct BrandLogoShine: View {
+    var image = "BrandLogo"
     var sweep: CGFloat
 
     /// Where the sun sits in `BrandLogo.png` (1225 × 1015), as fractions.
@@ -68,7 +71,7 @@ struct BrandLogoShine: View {
 
     private var logo: some View {
         // `BrandLogo` is the white wordmark (the app is dark-only).
-        Image("BrandLogo")
+        Image(image)
             .resizable()
             .aspectRatio(contentMode: .fit)
     }
