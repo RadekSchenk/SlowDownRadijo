@@ -31,10 +31,9 @@ struct AboutView: View {
                 BackHeaderView(title: L10n.aboutTitle, onBack: { dismiss() })
 
                 VStack(alignment: .leading, spacing: Theme.Spacing.md) {
-                    Image("BrandLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 64)
+                    // Made at exactly this size (64 pt tall, 1x–3x), as in the
+                    // Mac's sidebar: the big wordmark scaled down breaks up at 1x.
+                    Image("SidebarLogo")
                         .accessibilityHidden(true)
                     Text(L10n.aboutTagline)
                         .font(Theme.Typography.Heading.hero)
